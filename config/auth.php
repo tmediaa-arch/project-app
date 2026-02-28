@@ -1,6 +1,7 @@
 <?php
 
-use App\Models\User;
+use App\Models\Central\SystemAdmin;
+use App\Models\Tenant\User;
 
 return [
 
@@ -38,9 +39,16 @@ return [
     */
 
     'guards' => [
+        // guardِ کاربرانِ میزکار — اپلیکیشن مشتری (پایگاه‌دادهٔ مستأجر).
         'web' => [
             'driver' => 'session',
             'provider' => 'users',
+        ],
+
+        // guardِ اپراتورهای پنل مدیر سامانه (پایگاه‌دادهٔ مرکزی).
+        'system_admin' => [
+            'driver' => 'session',
+            'provider' => 'system_admins',
         ],
     ],
 
@@ -62,15 +70,17 @@ return [
     */
 
     'providers' => [
+        // کاربرانِ میزکار — در پایگاه‌دادهٔ مستأجر.
         'users' => [
             'driver' => 'eloquent',
             'model' => env('AUTH_MODEL', User::class),
         ],
 
-        // 'users' => [
-        //     'driver' => 'database',
-        //     'table' => 'users',
-        // ],
+        // اپراتورهای پلتفرم — در پایگاه‌دادهٔ مرکزی.
+        'system_admins' => [
+            'driver' => 'eloquent',
+            'model' => SystemAdmin::class,
+        ],
     ],
 
     /*
