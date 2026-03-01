@@ -29,7 +29,7 @@
 | **گفتگو (مشترک)** | مستأجر | Conversation، ConversationMember، Message، ReadReceipt، Poll، PollQuestion، PollOption، Vote |
 | **پروژه** | مستأجر | Project، ProjectMember، ProjectGroupCategory، ProjectGroupAssignment، Board، BoardColumn، Phase، GanttChart، TaskDependency |
 | **وظیفه** | مستأجر | Task، TaskAssignee، ChecklistItem، RecurrenceRule، TaskReport، TaskHistory، TaskVisit |
-| **جلسه** | مستأجر | OnlineMeeting، MeetingMinute، MeetingAgendaItem، MeetingResolution، MeetingAttendance، MeetingParticipant، MeetingReport، MeetingSignature |
+| **جلسه** | مستأجر | OnlineMeeting، OnlineMeetingParticipant، MeetingMinute، MeetingAgendaItem، MeetingResolution، MeetingParticipant، MeetingReport |
 | **نامه** | مستأجر | Letter، LetterRecipient، Paraph، LetterRegistry، RegistrySeries، LetterCustomerLink |
 | **یادداشت** | مستأجر | Note، NoteChecklistItem |
 | **CRM** | مستأجر | CustomerFile، PhoneNumber، Representative، CallReport، SalesOpportunity، FinancialDocument |
@@ -411,16 +411,21 @@ erDiagram
     Project {
         bigint id PK
         string title
-        string color
         string type
         string status
         json advanced_settings
+        decimal progress_percent
+        datetime archived_at
+        datetime deleted_at
     }
     ProjectMember {
         bigint id PK
         bigint project_id FK
         bigint user_id FK
         string role
+        bool gantt_readonly
+        bool monitoring_only
+        datetime last_visited_at
     }
     ProjectGroupCategory {
         bigint id PK
@@ -429,24 +434,27 @@ erDiagram
     ProjectGroupAssignment {
         bigint id PK
         bigint project_id FK
-        bigint group_category_id FK
+        bigint project_group_category_id FK
     }
     Board {
         bigint id PK
         bigint project_id FK
+        decimal progress_percent
     }
     BoardColumn {
         bigint id PK
         bigint board_id FK
         string title
         string preset_type
-        int order
+        int position
+        decimal progress_percent
+        bool is_done_column
     }
     Phase {
         bigint id PK
         bigint project_id FK
         string title
-        int order
+        int position
     }
     GanttChart {
         bigint id PK
@@ -455,8 +463,8 @@ erDiagram
     }
     TaskDependency {
         bigint id PK
-        bigint predecessor_id FK
-        bigint dependent_id FK
+        bigint predecessor_task_id FK
+        bigint dependent_task_id FK
         bool is_valid
     }
     Task {
@@ -466,34 +474,33 @@ erDiagram
         bigint board_column_id FK
         bigint phase_id FK
         string title
-        text description
         string state
         int progress_percent
         decimal weight
-        datetime reminder_at
         datetime due_at
+        int board_position
         bool is_template
+        bool is_shared
     }
     TaskAssignee {
         bigint id PK
         bigint task_id FK
         bigint user_id FK
         string role
+        datetime completed_at
     }
     ChecklistItem {
         bigint id PK
         bigint task_id FK
         string text
         bool is_done
-        int order
+        int position
     }
     RecurrenceRule {
         bigint id PK
         bigint task_id FK
         string frequency
         string end_condition
-        int end_count
-        date end_date
     }
     TaskReport {
         bigint id PK
@@ -501,22 +508,16 @@ erDiagram
         bigint author_id FK
         text body
     }
-    TaskHistory {
-        bigint id PK
-        bigint task_id FK
-        bigint actor_id FK
-        string change_type
-        json diff
-    }
     TaskVisit {
         bigint id PK
         bigint task_id FK
         bigint user_id FK
-        datetime visited_at
+        int visit_count
+        datetime last_visited_at
     }
 
-    Project ||--o{ ProjectMember : "اعضا"
-    Project ||--o{ ProjectGroupAssignment : "گروه‌بندی"
+    Project ||--o{ ProjectMember : "اعضا (واسط)"
+    Project ||--o{ ProjectGroupAssignment : "گروه‌بندی (واسط)"
     ProjectGroupCategory ||--o{ ProjectGroupAssignment : "شامل پروژه‌ها"
     Project ||--|| Board : "بُرد"
     Project ||--o{ Phase : "فازها"
@@ -525,14 +526,26 @@ erDiagram
     Board ||--o{ BoardColumn : "ستون‌ها"
     BoardColumn ||--o{ Task : "شامل"
     Phase ||--o{ Task : "شامل"
-    Task ||--o{ TaskAssignee : "انجام‌دهندگان/تأییدکننده"
+    Task ||--o{ TaskAssignee : "انجام‌دهندگان/تأییدکننده (واسط)"
     Task ||--o{ ChecklistItem : "چک‌لیست"
     Task ||--o| RecurrenceRule : "تکرار"
     Task ||--o{ TaskReport : "گزارش‌ها"
-    Task ||--o{ TaskHistory : "سابقه"
-    Task ||--o{ TaskVisit : "ردیابی بازدید"
-    Task ||--o{ TaskDependency : "وابستگی"
+    Task ||--o{ TaskVisit : "ردیابی بازدید (واسط)"
+    Task ||--o{ TaskDependency : "وابستگی (واسط خودارجاع)"
 ```
+
+> **اصلاحات این نسخه (پیاده‌سازی‌شده):**
+> - **`Board.progress_percent` و `BoardColumn.progress_percent`** — هر بُرد و
+>   هر ستون، درصد پیشرفتِ خود را به‌صورت کش‌شده ذخیره می‌کند (پوششِ
+>   F-PROJ-8 «نمودار پیشرفت به‌ازای هر ستون» و F-PROJ-11 «نمودار هر ستون»).
+> - **`Project.status` + `archived_at`** — آرشیوِ پروژه به‌صورتِ صریح، جدا
+>   از حذف‌نرم (`deleted_at`) مدل شده است.
+> - **`ProjectMember.last_visited_at`** — مبنایِ بجِ «تغییرات از آخرین
+>   بازدید» (F-PROJ-11)، per-user per-project.
+> - **`BoardColumn.is_done_column`** — معناشناسیِ ستونِ «انجام‌شده» برای
+>   import و تکمیلِ خودکار.
+> - سابقهٔ وظیفه (TaskHistory پیشین) اکنون در جدولِ چندریختیِ یکپارچهٔ
+>   `activity_logs` نگه‌داری می‌شود ([§۳.۶](#۳۶-دغدغههای-عرضی)).
 
 ### ۳.۳.۵ پایگاه‌دادهٔ مستأجر — جلسه و صورتجلسه
 
@@ -561,58 +574,46 @@ erDiagram
     }
     MeetingAgendaItem {
         bigint id PK
-        bigint minute_id FK
+        bigint meeting_minute_id FK
         string text
-        int order
+        int position
     }
     MeetingResolution {
         bigint id PK
-        bigint minute_id FK
+        bigint meeting_minute_id FK
         bigint task_id FK
+        bigint assigned_user_id FK
         text text
     }
     MeetingParticipant {
         bigint id PK
-        bigint minute_id FK
+        bigint meeting_minute_id FK
         bigint user_id FK
         string external_name
         string external_phone
         string role
-    }
-    MeetingAttendance {
-        bigint id PK
-        bigint minute_id FK
-        bigint participant_id FK
-        string status
+        string attendance_status
+        datetime signed_at
     }
     MeetingReport {
         bigint id PK
-        bigint minute_id FK
+        bigint meeting_minute_id FK
         bigint author_id FK
         text body
-    }
-    MeetingSignature {
-        bigint id PK
-        bigint minute_id FK
-        bigint participant_id FK
-        datetime signed_at
-    }
-    MeetingMinuteHistory {
-        bigint id PK
-        bigint minute_id FK
-        bigint actor_id FK
-        json snapshot
     }
 
     MeetingMinute ||--o{ MeetingAgendaItem : "دستور جلسه"
     MeetingMinute ||--o{ MeetingResolution : "مصوبات"
-    MeetingMinute ||--o{ MeetingParticipant : "شرکت‌کنندگان"
+    MeetingMinute ||--o{ MeetingParticipant : "شرکت‌کنندگان (واسط)"
     MeetingMinute ||--o{ MeetingReport : "گزارش‌ها"
-    MeetingMinute ||--o{ MeetingMinuteHistory : "سابقهٔ ویرایش"
     MeetingResolution ||--o| Task : "وظیفهٔ معادل"
-    MeetingParticipant ||--o| MeetingAttendance : "حضوروغیاب"
-    MeetingParticipant ||--o| MeetingSignature : "امضا"
 ```
+
+> **اصلاحِ این نسخه:** `MeetingAttendance` و `MeetingSignature` و
+> `MeetingMinuteHistory` به‌صورتِ جدول‌های جدا حذف شدند. حضوروغیاب
+> (`attendance_status`) و امضا (`signed_at`) درونِ همان جدولِ واسطِ
+> `meeting_participants` یکپارچه شدند؛ سابقهٔ ویرایشِ صورتجلسه از طریقِ
+> جدولِ چندریختیِ یکپارچهٔ `activity_logs` نگه‌داری می‌شود.
 
 ### ۳.۳.۶ پایگاه‌دادهٔ مستأجر — نامه، CRM و یادداشت
 
@@ -879,10 +880,11 @@ erDiagram
 `customer_file_id`). موجودیت‌های پشتیبان: `MeetingAgendaItem` (دستور
 جلسه)، `MeetingParticipant` (اعضای داخلی و شرکت‌کنندگان خارجی با
 `external_name`/`external_phone` و `role` ∈ {`expert`, `chair`,
-`secretary`, `observer`, `attendee`})، `MeetingAttendance` (حضوروغیاب)،
-`MeetingReport` (گزارش‌ها)، `MeetingSignature` (امضاها)،
-`MeetingMinuteHistory` (سابقهٔ ویرایشِ صورتجلسهٔ ساده با امکان بازگشت).
-هر `MeetingResolution` یک `Task` تولید می‌کند (۱:۱ اختیاری).
+`secretary`, `observer`, `attendee`} — حضوروغیاب با `attendance_status`
+و امضا با `signed_at` در همین جدولِ واسط یکپارچه شده‌اند) و
+`MeetingReport` (گزارش‌ها). سابقهٔ ویرایشِ صورتجلسه از طریقِ جدولِ
+چندریختیِ `activity_logs` نگه‌داری می‌شود. هر `MeetingResolution` یک
+`Task` تولید می‌کند (۱:۱ اختیاری).
 
 #### Letter (نامه) و دبیرخانه
 پرچم‌های چرخهٔ عمر متعامدند (`replied`/`forwarded`/`archived` و ثبتِ
@@ -1116,7 +1118,7 @@ TypeScript به‌صورت خودکار از آن‌ها تولید می‌شو�
 | پروژه (F-PROJ) | Project، ProjectMember، ProjectGroupCategory، ProjectGroupAssignment، Board، BoardColumn، Pin، ChangeHistory |
 | وظیفه (F-TASK) | Task، TaskAssignee، ChecklistItem، RecurrenceRule، TaskReport، TaskHistory، TaskVisit |
 | گانت (F-GANTT) | GanttChart، Phase، TaskDependency |
-| جلسه و صورتجلسه (F-MEET) | OnlineMeeting، MeetingMinute، MeetingAgendaItem، MeetingResolution، MeetingParticipant، MeetingAttendance، MeetingReport، MeetingSignature، MeetingMinuteHistory |
+| جلسه و صورتجلسه (F-MEET) | OnlineMeeting، OnlineMeetingParticipant، MeetingMinute، MeetingAgendaItem، MeetingResolution، MeetingParticipant (حضوروغیاب + امضا)، MeetingReport |
 | نامه (F-LET) | Letter، LetterRecipient، Paraph، LetterRegistry، RegistrySeries، LetterCustomerLink |
 | یادداشت (F-NOTE) | Note، NoteChecklistItem، Label (per-user) |
 | CRM (F-CRM) | CustomerFile، PhoneNumber، Representative، CallReport، SalesOpportunity، FinancialDocument، Conversation (`customer_group`) |
@@ -1126,7 +1128,72 @@ TypeScript به‌صورت خودکار از آن‌ها تولید می‌شو�
 | دستیار و اعلان (F-ASST/F-NOTIF) | Conversation (`assistant`)، Notification، Mention، PresenceLog |
 | عرضی (F-X) | Label، Attachment، Pin، Bookmark، ActivityLog |
 
-## ۳.۱۰ پرسش‌های باز
+## ۳.۱۰ روابط، جدول‌های Pivot و پیاده‌سازی لاراول
+
+این مدل اکنون به‌صورتِ یک اپلیکیشنِ لاراول ۱۳ پیاده‌سازی شده است.
+
+### ساختار کد
+
+| مسیر | محتوا |
+|------|-------|
+| `database/migrations/` | ۱۰ مهاجرتِ پایگاه‌دادهٔ مرکزی |
+| `database/migrations/tenant/` | ۱۰ مهاجرتِ ماژولیِ پایگاه‌دادهٔ مستأجر |
+| `app/Models/Central/` | ۱۲ مدلِ Eloquent مرکزی |
+| `app/Models/Tenant/` | ۴۸ مدلِ Eloquent مستأجر |
+| `app/Models/Concerns/` | ۶ تریتِ چندریختیِ مشترک |
+
+همهٔ مهاجرت‌ها روی هر جدول و ستون **کامنت فارسی** دارند و هر کلیدِ خارجی
+مستندسازی شده است. صحتِ هر ۲۰ مهاجرت با اجرای واقعی روی SQLite تأیید شده.
+
+### روابط بین مدل‌ها
+
+هر مدل، روابطِ خود را به‌صورتِ متدهای Eloquent تعریف می‌کند
+(`belongsTo`، `hasMany`، `hasOne`، `belongsToMany`، `morphTo`،
+`morphMany`، `morphToMany`). نمونه‌های محوری:
+
+- **Project** → `hasMany(Task)`، `hasMany(Phase)`، `hasOne(Board)`،
+  `hasOne(GanttChart)`، `hasOne(Conversation)`، `belongsToMany(User)`،
+  `belongsToMany(ProjectGroupCategory)`.
+- **Task** → `belongsTo(Project/BoardColumn/Phase)`،
+  `belongsToMany(User)` (انجام‌دهندگان)، `hasMany(ChecklistItem/TaskReport)`،
+  `hasOne(RecurrenceRule)`، و گرافِ خودارجاعِ پیش‌نیاز/وابسته.
+- **Conversation** → `hasMany(Message)`، `belongsToMany(User)`،
+  `belongsTo(Project/CustomerFile)`.
+
+### جدول‌های Pivot (۱۷ جدول واسط)
+
+| جدول واسط | بین | فیلدهای افزوده |
+|-----------|-----|-----------------|
+| `conversation_members` | User ↔ Conversation | role، notifications_enabled، last_read_message_id |
+| `message_read_receipts` | User ↔ Message | read_at |
+| `poll_votes` | User ↔ PollOption | poll_question_id، voted_at |
+| `project_members` | User ↔ Project | role، gantt_readonly، monitoring_only، **last_visited_at** |
+| `project_group_assignments` | Project ↔ ProjectGroupCategory | — |
+| `task_assignees` | User ↔ Task | role (assignee/approver)، completed_at |
+| `task_dependencies` | Task ↔ Task (خودارجاع) | is_valid |
+| `task_visits` | User ↔ Task | first/last_visited_at، visit_count |
+| `letter_recipients` | User ↔ Letter | kind (to/cc)، read_at |
+| `letter_customer_links` | Letter ↔ CustomerFile | linked_by_user_id |
+| `customer_file_members` | User ↔ CustomerFile | role |
+| `meeting_participants` | User ↔ MeetingMinute | role، attendance_status، signed_at |
+| `online_meeting_participants` | User ↔ OnlineMeeting | joined_at، left_at |
+| `labelables` | Label ↔ * (چندریختی) | — |
+| `mentions` | User ↔ * (چندریختی) | seen_at |
+| `bookmarks` | User ↔ * (چندریختی) | — |
+| `pins` | User ↔ * (چندریختی) | position |
+
+### روابط چندریختی و آینده‌نگری
+
+شش دغدغهٔ عرضی به‌صورتِ **چندریختی** پیاده شده‌اند و هرکدام یک **تریتِ
+مشترک** در `app/Models/Concerns/` دارند: `HasLabels`، `HasAttachments`،
+`HasActivityLogs`، `HasMentions`، `Pinnable`، `Bookmarkable`. افزودنِ یک
+ماژولِ جدید در آینده تنها نیازمندِ استفاده از تریتِ مربوط روی مدلِ آن است
+— **بدونِ هیچ مهاجرتِ اسکیمـا**. سایر تصمیم‌های آینده‌نگر: ستون‌های JSON
+(`advanced_settings`، `feature_flags`، `settings`)، شمارنده‌های کش‌شدهٔ
+مشتق (`progress_percent`، `visit_count`)، و کلیدِ خارجیِ `boards.project_id`
+که ساختار را برای چند بُرد در آینده آماده نگه می‌دارد.
+
+## ۳.۱۱ پرسش‌های باز
 
 موارد زیر باید با مالک محصول روشن شوند:
 
