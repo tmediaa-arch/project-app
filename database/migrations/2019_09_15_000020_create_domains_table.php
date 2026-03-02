@@ -35,6 +35,10 @@ return new class extends Migration
                 ->comment('وضعیت تأیید: pending | verified | failed — زیردامنه‌ها مستقیماً verified هستند');
             $table->timestamp('verified_at')->nullable()
                 ->comment('زمان تأیید DNS و صدور گواهی TLS برای دامنهٔ سفارشی');
+            $table->string('verification_token')->nullable()
+                ->comment('توکنِ تأییدِ مالکیت — مقدارِ رکوردِ TXT که مشتری باید در DNS بسازد');
+            $table->timestamp('verification_checked_at')->nullable()
+                ->comment('زمان آخرین بررسیِ خودکارِ رکوردِ DNS');
 
             $table->timestamps();
             $table->foreign('tenant_id')->references('id')->on('tenants')

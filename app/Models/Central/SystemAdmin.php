@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Models\Central;
 
+use Filament\Models\Contracts\FilamentUser;
+use Filament\Panel;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -20,10 +22,17 @@ use Stancl\Tenancy\Database\Concerns\CentralConnection;
  *  - hasMany(PlatformAuditLog) : اقدام‌های ممیزی‌شده.
  *  - hasMany(PlanChange)       : تغییرات پلنِ اعمال‌شده.
  */
-class SystemAdmin extends Authenticatable
+class SystemAdmin extends Authenticatable implements FilamentUser
 {
     use CentralConnection;
     use Notifiable;
+
+    /** اجازهٔ دسترسی به پنلِ landlord — فقط اپراتورهای فعال. */
+    public function canAccessPanel(Panel $panel): bool
+    {
+        return $this->is_active;
+    }
+
 
     protected $guarded = [];
 
