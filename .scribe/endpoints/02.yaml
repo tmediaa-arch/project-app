@@ -1,0 +1,158 @@
+name: '۳) میزکار'
+description: |-
+
+  اطلاعاتِ سطح‌سازمانِ میزکار: مشخصات، اعضا و سمت‌های سازمانی.
+endpoints:
+  -
+    custom: []
+    httpMethods:
+      - GET
+    uri: api/v1/workspace
+    metadata:
+      custom: []
+      groupName: '۳) میزکار'
+      groupDescription: |-
+
+        اطلاعاتِ سطح‌سازمانِ میزکار: مشخصات، اعضا و سمت‌های سازمانی.
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'مشخصاتِ میزکار'
+      description: ''
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_AUTH_KEY}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: '{"success":true,"message":"مشخصاتِ میزکار.","data":{"display_name":"شرکت نمونه","default_background":"bg-1","owner_id":1}}'
+        headers: []
+        description: ''
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - GET
+    uri: api/v1/workspace/members
+    metadata:
+      custom: []
+      groupName: '۳) میزکار'
+      groupDescription: |-
+
+        اطلاعاتِ سطح‌سازمانِ میزکار: مشخصات، اعضا و سمت‌های سازمانی.
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'فهرستِ اعضا'
+      description: 'فهرستِ صفحه‌بندی‌شدهٔ کاربرانِ فعالِ میزکار.'
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_AUTH_KEY}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters:
+      search:
+        custom: []
+        name: search
+        description: 'جستجو بر اساس نام.'
+        required: false
+        example: علی
+        type: string
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+      page:
+        custom: []
+        name: page
+        description: 'شمارهٔ صفحه.'
+        required: false
+        example: 1
+        type: integer
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+    cleanQueryParameters:
+      search: علی
+      page: 1
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: '{"success":true,"message":"اعضای میزکار.","data":[{"id":1,"full_name":"علی رضایی","role":"owner"}],"meta":{"current_page":1,"last_page":1,"per_page":20,"total":1}}'
+        headers: []
+        description: ''
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - GET
+    uri: api/v1/workspace/positions
+    metadata:
+      custom: []
+      groupName: '۳) میزکار'
+      groupDescription: |-
+
+        اطلاعاتِ سطح‌سازمانِ میزکار: مشخصات، اعضا و سمت‌های سازمانی.
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'فهرستِ سمت‌های سازمانی'
+      description: ''
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_AUTH_KEY}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: '{"success":true,"message":"سمت‌های سازمانی.","data":[{"id":1,"title":"مدیر فروش"}]}'
+        headers: []
+        description: ''
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null

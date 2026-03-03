@@ -1,0 +1,432 @@
+name: '۲) پروفایل و اکانت'
+description: |-
+
+  تنظیماتِ شخصیِ کاربرِ احرازشده: هویت، رمز، عکس، احراز دومرحله‌ای و
+  سابقهٔ ورود.
+endpoints:
+  -
+    custom: []
+    httpMethods:
+      - GET
+    uri: api/v1/profile
+    metadata:
+      custom: []
+      groupName: '۲) پروفایل و اکانت'
+      groupDescription: |-
+
+        تنظیماتِ شخصیِ کاربرِ احرازشده: هویت، رمز، عکس، احراز دومرحله‌ای و
+        سابقهٔ ورود.
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'نمایشِ پروفایل'
+      description: ''
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_AUTH_KEY}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: '{"success":true,"message":"پروفایلِ کاربر.","data":{"id":1,"mobile":"09120000000","full_name":"علی رضایی"}}'
+        headers: []
+        description: ''
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - PUT
+    uri: api/v1/profile
+    metadata:
+      custom: []
+      groupName: '۲) پروفایل و اکانت'
+      groupDescription: |-
+
+        تنظیماتِ شخصیِ کاربرِ احرازشده: هویت، رمز، عکس، احراز دومرحله‌ای و
+        سابقهٔ ورود.
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'ویرایشِ پروفایل'
+      description: ''
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_AUTH_KEY}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      first_name:
+        custom: []
+        name: first_name
+        description: نام.
+        required: false
+        example: علی
+        type: string
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+      last_name:
+        custom: []
+        name: last_name
+        description: 'نام خانوادگی.'
+        required: false
+        example: رضایی
+        type: string
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+      email:
+        custom: []
+        name: email
+        description: 'ایمیلِ اعلان.'
+        required: false
+        example: ali@example.com
+        type: string
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: true
+        deprecated: false
+      birthday:
+        custom: []
+        name: birthday
+        description: 'تاریخ تولد (YYYY-MM-DD).'
+        required: false
+        example: '1990-03-21'
+        type: date
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: true
+        deprecated: false
+      status_message:
+        custom: []
+        name: status_message
+        description: 'پیامِ وضعیت.'
+        required: false
+        example: 'در دسترس'
+        type: string
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: true
+        deprecated: false
+      background_preference:
+        custom: []
+        name: background_preference
+        description: 'ترجیحِ تصویرِ پس‌زمینه.'
+        required: false
+        example: bg-3
+        type: string
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: true
+        deprecated: false
+      background_shuffle:
+        custom: []
+        name: background_shuffle
+        description: ''
+        required: false
+        example: true
+        type: boolean
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanBodyParameters:
+      first_name: علی
+      last_name: رضایی
+      email: ali@example.com
+      birthday: '1990-03-21'
+      status_message: 'در دسترس'
+      background_preference: bg-3
+      background_shuffle: true
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: '{"success":true,"message":"پروفایل به‌روزرسانی شد."}'
+        headers: []
+        description: ''
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - PUT
+    uri: api/v1/profile/password
+    metadata:
+      custom: []
+      groupName: '۲) پروفایل و اکانت'
+      groupDescription: |-
+
+        تنظیماتِ شخصیِ کاربرِ احرازشده: هویت، رمز، عکس، احراز دومرحله‌ای و
+        سابقهٔ ورود.
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'تغییرِ رمز'
+      description: ''
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_AUTH_KEY}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      current_password:
+        custom: []
+        name: current_password
+        description: 'رمزِ فعلی.'
+        required: true
+        example: secret123
+        type: string
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+      password:
+        custom: []
+        name: password
+        description: 'رمزِ تازه (حداقل ۸ نویسه).'
+        required: true
+        example: newSecret123
+        type: string
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+      password_confirmation:
+        custom: []
+        name: password_confirmation
+        description: 'تکرارِ رمزِ تازه.'
+        required: true
+        example: newSecret123
+        type: string
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+    cleanBodyParameters:
+      current_password: secret123
+      password: newSecret123
+      password_confirmation: newSecret123
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: '{"success":true,"message":"رمز با موفقیت تغییر کرد."}'
+        headers: []
+        description: ''
+      -
+        custom: []
+        status: 422
+        content: '{"success":false,"message":"رمزِ فعلی نادرست است."}'
+        headers: []
+        description: 'رمزِ فعلی نادرست'
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - POST
+    uri: api/v1/profile/avatar
+    metadata:
+      custom: []
+      groupName: '۲) پروفایل و اکانت'
+      groupDescription: |-
+
+        تنظیماتِ شخصیِ کاربرِ احرازشده: هویت، رمز، عکس، احراز دومرحله‌ای و
+        سابقهٔ ورود.
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'تغییرِ عکسِ پروفایل'
+      description: ''
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_AUTH_KEY}'
+      Content-Type: multipart/form-data
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      avatar:
+        custom: []
+        name: avatar
+        description: 'فایلِ تصویر (jpg/png، حداکثر ۲ مگابایت).'
+        required: true
+        example: null
+        type: file
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanBodyParameters: []
+    fileParameters:
+      avatar: null
+    responses:
+      -
+        custom: []
+        status: 200
+        content: '{"success":true,"message":"عکسِ پروفایل به‌روزرسانی شد.","data":{"avatar_path":"avatars/abc.jpg"}}'
+        headers: []
+        description: ''
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - PUT
+    uri: api/v1/profile/two-factor
+    metadata:
+      custom: []
+      groupName: '۲) پروفایل و اکانت'
+      groupDescription: |-
+
+        تنظیماتِ شخصیِ کاربرِ احرازشده: هویت، رمز، عکس، احراز دومرحله‌ای و
+        سابقهٔ ورود.
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'فعال/غیرفعال‌سازیِ احراز دومرحله‌ای'
+      description: ''
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_AUTH_KEY}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      enabled:
+        custom: []
+        name: enabled
+        description: 'وضعیتِ احراز دومرحله‌ای.'
+        required: true
+        example: true
+        type: boolean
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+    cleanBodyParameters:
+      enabled: true
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: '{"success":true,"message":"تنظیماتِ احراز دومرحله‌ای ذخیره شد.","data":{"two_factor_enabled":true}}'
+        headers: []
+        description: ''
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - GET
+    uri: api/v1/profile/login-history
+    metadata:
+      custom: []
+      groupName: '۲) پروفایل و اکانت'
+      groupDescription: |-
+
+        تنظیماتِ شخصیِ کاربرِ احرازشده: هویت، رمز، عکس، احراز دومرحله‌ای و
+        سابقهٔ ورود.
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'سابقهٔ ورود'
+      description: 'فهرستِ صفحه‌بندی‌شدهٔ ورودهای موفق و ناموفقِ کاربر.'
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_AUTH_KEY}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters:
+      page:
+        custom: []
+        name: page
+        description: 'شمارهٔ صفحه.'
+        required: false
+        example: 1
+        type: integer
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+    cleanQueryParameters:
+      page: 1
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: '{"success":true,"message":"سابقهٔ ورود.","data":[{"id":1,"ip_address":"1.2.3.4","successful":true,"created_at":"2026-05-17T10:00:00+00:00"}],"meta":{"current_page":1,"last_page":1,"per_page":20,"total":1}}'
+        headers: []
+        description: ''
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null

@@ -1,0 +1,248 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers\Api\V1;
+
+use App\Http\Resources\ProjectResource;
+use App\Http\Resources\UserSummaryResource;
+use App\Models\Tenant\Pin;
+use App\Models\Tenant\Project;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+
+/**
+ * @group ۵) پروژه‌ها
+ *
+ * مدیریتِ پروژه‌ها — ظرفِ وظایف. کاربر فقط پروژه‌هایی را می‌بیند که عضوِ
+ * آن‌هاست.
+ *
+ * @authenticated
+ */
+class ProjectController extends ApiController
+{
+    /**
+     * فهرستِ پروژه‌ها
+     *
+     * پروژه‌هایی که کاربرِ جاری عضوِ آن‌هاست.
+     *
+     * @queryParam status string فیلتر بر اساس وضعیت (active/archived). Example: active
+     * @queryParam page integer شمارهٔ صفحه. Example: 1
+     *
+     * @response 200 {"success":true,"message":"فهرستِ پروژه‌ها.","data":[{"id":1,"title":"پروژهٔ نمونه","status":"active","progress_percent":40}],"meta":{"current_page":1,"last_page":1,"per_page":20,"total":1}}
+     */
+    public function index(Request $request): JsonResponse
+    {
+        $projects = auth('api')->user()->projects()
+            ->when($request->filled('status'), fn ($q) => $q->where('status', $request->string('status')))
+            ->withCount(['projectMembers', 'tasks'])
+            ->latest('projects.created_at')
+            ->paginate(20);
+
+        return $this->paginated('فهرستِ پروژه‌ها.', $projects, ProjectResource::collection($projects));
+    }
+
+    /**
+     * ساختِ پروژه
+     *
+     * پروژهٔ تازه را می‌سازد، کاربرِ جاری را مدیرِ آن می‌کند و یک بُردِ
+     * کانبان با سه ستونِ پیش‌فرض ایجاد می‌کند.
+     *
+     * @bodyParam title string required عنوانِ پروژه. Example: بازطراحیِ وب‌سایت
+     * @bodyParam description string توضیحات. Example: کارهای فاز اول
+     * @bodyParam color string رنگِ HEX. Example: #2563eb
+     * @bodyParam type string نوع (simple یا advanced). Example: simple
+     *
+     * @response 201 {"success":true,"message":"پروژه ساخته شد.","data":{"id":1,"title":"بازطراحیِ وب‌سایت","status":"active"}}
+     */
+    public function store(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'title' => ['required', 'string', 'max:255'],
+            'description' => ['nullable', 'string'],
+            'color' => ['nullable', 'string', 'max:9'],
+            'type' => ['nullable', 'in:simple,advanced'],
+        ]);
+
+        $user = auth('api')->user();
+
+        $project = Project::create([
+            'title' => $data['title'],
+            'description' => $data['description'] ?? null,
+            'color' => $data['color'] ?? '#2563eb',
+            'type' => $data['type'] ?? 'simple',
+            'status' => 'active',
+            'creator_id' => $user->id,
+        ]);
+
+        $project->projectMembers()->create([
+            'user_id' => $user->id,
+            'role' => 'manager',
+            'joined_at' => now(),
+        ]);
+
+        $board = $project->board()->create([]);
+        foreach (['انجام‌نشده', 'درحال‌انجام', 'انجام‌شده'] as $index => $title) {
+            $board->columns()->create([
+                'title' => $title,
+                'preset_type' => 'kanban',
+                'position' => $index,
+                'is_done_column' => $index === 2,
+            ]);
+        }
+
+        return $this->created('پروژه ساخته شد.', ProjectResource::make($project));
+    }
+
+    /**
+     * نمایشِ یک پروژه
+     *
+     * @urlParam project integer required شناسهٔ پروژه. Example: 1
+     *
+     * @response 200 {"success":true,"message":"جزئیاتِ پروژه.","data":{"id":1,"title":"پروژهٔ نمونه","status":"active"}}
+     * @response 403 {"success":false,"message":"به این پروژه دسترسی ندارید."}
+     */
+    public function show(Project $project): JsonResponse
+    {
+        $this->authorizeMember($project);
+
+        $project->loadCount(['projectMembers', 'tasks'])->load('creator', 'members');
+
+        return $this->ok('جزئیاتِ پروژه.', ProjectResource::make($project));
+    }
+
+    /**
+     * ویرایشِ پروژه
+     *
+     * @urlParam project integer required شناسهٔ پروژه. Example: 1
+     * @bodyParam title string عنوان. Example: عنوانِ تازه
+     * @bodyParam description string توضیحات. Example: توضیحِ تازه
+     * @bodyParam color string رنگِ HEX. Example: #7c3aed
+     * @bodyParam advanced_settings object تنظیماتِ پیشرفته (JSON).
+     *
+     * @response 200 {"success":true,"message":"پروژه به‌روزرسانی شد."}
+     */
+    public function update(Request $request, Project $project): JsonResponse
+    {
+        $this->authorizeManager($project);
+
+        $data = $request->validate([
+            'title' => ['sometimes', 'string', 'max:255'],
+            'description' => ['sometimes', 'nullable', 'string'],
+            'color' => ['sometimes', 'string', 'max:9'],
+            'advanced_settings' => ['sometimes', 'array'],
+        ]);
+
+        $project->update($data);
+
+        return $this->ok('پروژه به‌روزرسانی شد.', ProjectResource::make($project));
+    }
+
+    /**
+     * آرشیوِ پروژه
+     *
+     * پروژه آرشیو می‌شود (حذف نمی‌شود).
+     *
+     * @urlParam project integer required شناسهٔ پروژه. Example: 1
+     *
+     * @response 200 {"success":true,"message":"پروژه آرشیو شد."}
+     */
+    public function archive(Project $project): JsonResponse
+    {
+        $this->authorizeManager($project);
+
+        $project->update([
+            'status' => 'archived',
+            'archived_at' => now(),
+            'archived_by_user_id' => auth('api')->id(),
+        ]);
+
+        return $this->ok('پروژه آرشیو شد.', ProjectResource::make($project));
+    }
+
+    /**
+     * فهرستِ اعضای پروژه
+     *
+     * @urlParam project integer required شناسهٔ پروژه. Example: 1
+     *
+     * @response 200 {"success":true,"message":"اعضای پروژه.","data":[{"id":1,"full_name":"علی رضایی","role":"owner"}]}
+     */
+    public function members(Project $project): JsonResponse
+    {
+        $this->authorizeMember($project);
+
+        return $this->ok('اعضای پروژه.', UserSummaryResource::collection($project->members()->get()));
+    }
+
+    /**
+     * پین‌کردنِ پروژه
+     *
+     * پروژه را برای کاربرِ جاری پین می‌کند (حداکثر ۳ پین).
+     *
+     * @urlParam project integer required شناسهٔ پروژه. Example: 1
+     *
+     * @response 200 {"success":true,"message":"پروژه پین شد."}
+     * @response 422 scenario="عبور از سقف" {"success":false,"message":"حداکثر ۳ پروژه قابلِ پین است."}
+     */
+    public function pin(Project $project): JsonResponse
+    {
+        $this->authorizeMember($project);
+        $user = auth('api')->user();
+
+        $pinned = Pin::where('user_id', $user->id)
+            ->where('pinnable_type', Project::class)
+            ->count();
+
+        if ($pinned >= 3) {
+            return $this->fail('حداکثر ۳ پروژه قابلِ پین است.', 422);
+        }
+
+        Pin::firstOrCreate([
+            'user_id' => $user->id,
+            'pinnable_type' => Project::class,
+            'pinnable_id' => $project->id,
+        ], ['created_at' => now()]);
+
+        return $this->ok('پروژه پین شد.');
+    }
+
+    /**
+     * برداشتنِ پینِ پروژه
+     *
+     * @urlParam project integer required شناسهٔ پروژه. Example: 1
+     *
+     * @response 200 {"success":true,"message":"پینِ پروژه برداشته شد."}
+     */
+    public function unpin(Project $project): JsonResponse
+    {
+        Pin::where('user_id', auth('api')->id())
+            ->where('pinnable_type', Project::class)
+            ->where('pinnable_id', $project->id)
+            ->delete();
+
+        return $this->ok('پینِ پروژه برداشته شد.');
+    }
+
+    /** بررسیِ عضویتِ کاربرِ جاری در پروژه. */
+    private function authorizeMember(Project $project): void
+    {
+        abort_unless(
+            $project->members()->whereKey(auth('api')->id())->exists(),
+            403,
+            'به این پروژه دسترسی ندارید.',
+        );
+    }
+
+    /** بررسیِ مدیر‌بودنِ کاربرِ جاری در پروژه. */
+    private function authorizeManager(Project $project): void
+    {
+        abort_unless(
+            $project->projectMembers()
+                ->where('user_id', auth('api')->id())
+                ->where('role', 'manager')
+                ->exists(),
+            403,
+            'برای این اقدام باید مدیرِ پروژه باشید.',
+        );
+    }
+}

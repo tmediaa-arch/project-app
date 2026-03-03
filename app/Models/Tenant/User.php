@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use PHPOpenSourceSaver\JWTAuth\Contracts\JWTSubject;
 
 /**
  * مدل «کاربر» — جدولِ users در پایگاه‌دادهٔ مستأجر.
@@ -16,6 +17,9 @@ use Illuminate\Notifications\Notifiable;
  * کارمندِ این میزکار. کاربران سراسری نیستند؛ هر کاربر تنها به یک میزکار
  * تعلق دارد. نقشِ درشت (owner/admin/member/guest) روی ستونِ role است و
  * موجودیتِ جداگانهٔ Membership وجود ندارد.
+ *
+ * این مدل JWTSubject را پیاده می‌کند تا guardِ `api` بتواند برایش
+ * توکنِ JSON Web Token صادر کند.
  *
  * روابط:
  *  - belongsTo(OrganizationalPosition) : سمتِ سازمانی.
@@ -25,7 +29,7 @@ use Illuminate\Notifications\Notifiable;
  *  - hasMany(Task) به‌عنوان سازنده، hasMany(Project) به‌عنوان سازنده.
  *  - hasMany(Note) : یادداشت‌های خصوصی.
  */
-class User extends Authenticatable
+class User extends Authenticatable implements JWTSubject
 {
     use Notifiable;
 
@@ -36,6 +40,27 @@ class User extends Authenticatable
         'remember_token',
         'two_factor_secret',
     ];
+
+    /** شناسه‌ای که در claimِ `sub` توکن قرار می‌گیرد. */
+    public function getJWTIdentifier(): mixed
+    {
+        return $this->getKey();
+    }
+
+    /**
+     * claimهای سفارشیِ توکن.
+     *
+     * شناسهٔ مستأجر (`tid`) درون توکن قرار می‌گیرد تا یک توکن فقط روی
+     * همان مستأجرِ صادرکننده معتبر باشد (جلوگیری از سوءاستفادهٔ میان‌مستأجری).
+     *
+     * @return array<string, mixed>
+     */
+    public function getJWTCustomClaims(): array
+    {
+        return [
+            'tid' => tenant('id'),
+        ];
+    }
 
     protected function casts(): array
     {

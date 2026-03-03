@@ -1,0 +1,296 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers\Api\V1;
+
+use App\Http\Resources\TaskResource;
+use App\Http\Resources\UserSummaryResource;
+use App\Models\Tenant\Project;
+use App\Models\Tenant\Task;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+
+/**
+ * @group ۶) وظایف
+ *
+ * مدیریتِ وظایف — واحدِ کار. هر وظیفه به یک پروژه تعلق دارد و کاربر فقط
+ * وظایفِ پروژه‌هایی را می‌بیند که عضوِ آن‌هاست.
+ *
+ * @authenticated
+ */
+class TaskController extends ApiController
+{
+    /**
+     * فهرستِ وظایف
+     *
+     * @queryParam project_id integer فیلتر بر اساس پروژه. Example: 1
+     * @queryParam state string فیلتر بر اساس وضعیت (unassigned/active/awaiting_approval/completed). Example: active
+     * @queryParam page integer شمارهٔ صفحه. Example: 1
+     *
+     * @response 200 {"success":true,"message":"فهرستِ وظایف.","data":[{"id":1,"title":"طراحیِ صفحهٔ ورود","state":"active","progress_percent":30}],"meta":{"current_page":1,"last_page":1,"per_page":20,"total":1}}
+     */
+    public function index(Request $request): JsonResponse
+    {
+        $projectIds = auth('api')->user()->projects()->pluck('projects.id');
+
+        $tasks = Task::whereIn('project_id', $projectIds)
+            ->when($request->filled('project_id'), fn ($q) => $q->where('project_id', $request->integer('project_id')))
+            ->when($request->filled('state'), fn ($q) => $q->where('state', $request->string('state')))
+            ->with(['creator', 'assignees'])
+            ->latest()
+            ->paginate(20);
+
+        return $this->paginated('فهرستِ وظایف.', $tasks, TaskResource::collection($tasks));
+    }
+
+    /**
+     * ساختِ وظیفه
+     *
+     * @bodyParam project_id integer required شناسهٔ پروژهٔ مالک. Example: 1
+     * @bodyParam title string required عنوانِ وظیفه. Example: طراحیِ صفحهٔ ورود
+     * @bodyParam description string توضیحات. Example: شاملِ نسخهٔ موبایل
+     * @bodyParam board_column_id integer شناسهٔ ستونِ بُرد. Example: 2
+     * @bodyParam phase_id integer شناسهٔ فازِ گانت. Example: 1
+     * @bodyParam due_at string تاریخ سررسید (ISO 8601). Example: 2026-06-01T12:00:00Z
+     * @bodyParam weight number وزنِ وظیفه. Example: 3
+     * @bodyParam assignee_ids integer[] شناسهٔ کاربرانِ انجام‌دهنده. Example: [1,2]
+     *
+     * @response 201 {"success":true,"message":"وظیفه ساخته شد.","data":{"id":1,"title":"طراحیِ صفحهٔ ورود","state":"active"}}
+     */
+    public function store(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'project_id' => ['required', 'integer'],
+            'title' => ['required', 'string', 'max:255'],
+            'description' => ['nullable', 'string'],
+            'board_column_id' => ['nullable', 'integer'],
+            'phase_id' => ['nullable', 'integer'],
+            'due_at' => ['nullable', 'date'],
+            'reminder_at' => ['nullable', 'date'],
+            'weight' => ['nullable', 'numeric'],
+            'assignee_ids' => ['nullable', 'array'],
+            'assignee_ids.*' => ['integer'],
+        ]);
+
+        $project = Project::findOrFail($data['project_id']);
+        $this->authorizeProject($project);
+
+        $assigneeIds = $data['assignee_ids'] ?? [];
+
+        $task = Task::create([
+            'project_id' => $project->id,
+            'creator_id' => auth('api')->id(),
+            'board_column_id' => $data['board_column_id'] ?? null,
+            'phase_id' => $data['phase_id'] ?? null,
+            'title' => $data['title'],
+            'description' => $data['description'] ?? null,
+            'due_at' => $data['due_at'] ?? null,
+            'reminder_at' => $data['reminder_at'] ?? null,
+            'weight' => $data['weight'] ?? null,
+            'state' => $assigneeIds === [] ? 'unassigned' : 'active',
+            'is_shared' => count($assigneeIds) > 1,
+        ]);
+
+        foreach ($assigneeIds as $userId) {
+            $task->taskAssignees()->create([
+                'user_id' => $userId,
+                'role' => 'assignee',
+                'assigned_at' => now(),
+            ]);
+        }
+
+        return $this->created('وظیفه ساخته شد.', TaskResource::make($task->load('creator', 'assignees')));
+    }
+
+    /**
+     * نمایشِ یک وظیفه
+     *
+     * @urlParam task integer required شناسهٔ وظیفه. Example: 1
+     *
+     * @response 200 {"success":true,"message":"جزئیاتِ وظیفه.","data":{"id":1,"title":"طراحیِ صفحهٔ ورود","state":"active"}}
+     */
+    public function show(Task $task): JsonResponse
+    {
+        $this->authorizeTask($task);
+
+        return $this->ok('جزئیاتِ وظیفه.', TaskResource::make(
+            $task->load('creator', 'assignees', 'project'),
+        ));
+    }
+
+    /**
+     * ویرایشِ وظیفه
+     *
+     * @urlParam task integer required شناسهٔ وظیفه. Example: 1
+     * @bodyParam title string عنوان. Example: عنوانِ تازه
+     * @bodyParam description string توضیحات.
+     * @bodyParam progress_percent integer درصد پیشرفت (۰ تا ۱۰۰). Example: 50
+     * @bodyParam board_column_id integer جابه‌جایی به ستونِ دیگر. Example: 3
+     * @bodyParam due_at string تاریخ سررسید.
+     *
+     * @response 200 {"success":true,"message":"وظیفه به‌روزرسانی شد."}
+     */
+    public function update(Request $request, Task $task): JsonResponse
+    {
+        $this->authorizeTask($task);
+
+        $data = $request->validate([
+            'title' => ['sometimes', 'string', 'max:255'],
+            'description' => ['sometimes', 'nullable', 'string'],
+            'progress_percent' => ['sometimes', 'integer', 'min:0', 'max:100'],
+            'board_column_id' => ['sometimes', 'nullable', 'integer'],
+            'phase_id' => ['sometimes', 'nullable', 'integer'],
+            'due_at' => ['sometimes', 'nullable', 'date'],
+            'reminder_at' => ['sometimes', 'nullable', 'date'],
+            'weight' => ['sometimes', 'nullable', 'numeric'],
+        ]);
+
+        $task->update($data);
+
+        return $this->ok('وظیفه به‌روزرسانی شد.', TaskResource::make($task));
+    }
+
+    /**
+     * حذفِ وظیفه
+     *
+     * حذفِ نرم؛ وظیفه قابلِ بازیابی است.
+     *
+     * @urlParam task integer required شناسهٔ وظیفه. Example: 1
+     *
+     * @response 200 {"success":true,"message":"وظیفه حذف شد."}
+     */
+    public function destroy(Task $task): JsonResponse
+    {
+        $this->authorizeTask($task);
+        $task->delete();
+
+        return $this->ok('وظیفه حذف شد.');
+    }
+
+    /**
+     * تکمیلِ وظیفه
+     *
+     * @urlParam task integer required شناسهٔ وظیفه. Example: 1
+     *
+     * @response 200 {"success":true,"message":"وظیفه تکمیل شد.","data":{"id":1,"state":"completed","progress_percent":100}}
+     */
+    public function complete(Task $task): JsonResponse
+    {
+        $this->authorizeTask($task);
+
+        $task->update([
+            'state' => 'completed',
+            'progress_percent' => 100,
+            'completed_at' => now(),
+        ]);
+
+        return $this->ok('وظیفه تکمیل شد.', TaskResource::make($task));
+    }
+
+    /**
+     * تخصیصِ انجام‌دهنده
+     *
+     * افزودنِ کاربران به‌عنوان انجام‌دهنده یا تأییدکنندهٔ وظیفه.
+     *
+     * @urlParam task integer required شناسهٔ وظیفه. Example: 1
+     * @bodyParam user_ids integer[] required شناسهٔ کاربران. Example: [2,3]
+     * @bodyParam role string نقش (assignee یا approver). Example: assignee
+     *
+     * @response 200 {"success":true,"message":"انجام‌دهندگان به‌روزرسانی شدند."}
+     */
+    public function assign(Request $request, Task $task): JsonResponse
+    {
+        $this->authorizeTask($task);
+
+        $data = $request->validate([
+            'user_ids' => ['required', 'array', 'min:1'],
+            'user_ids.*' => ['integer'],
+            'role' => ['nullable', 'in:assignee,approver'],
+        ]);
+
+        $role = $data['role'] ?? 'assignee';
+
+        foreach ($data['user_ids'] as $userId) {
+            $task->taskAssignees()->firstOrCreate(
+                ['user_id' => $userId, 'role' => $role],
+                ['assigned_at' => now()],
+            );
+        }
+
+        if ($task->state === 'unassigned') {
+            $task->update(['state' => 'active']);
+        }
+
+        return $this->ok('انجام‌دهندگان به‌روزرسانی شدند.', TaskResource::make($task->load('assignees')));
+    }
+
+    /**
+     * فهرستِ گزارش‌های وظیفه
+     *
+     * @urlParam task integer required شناسهٔ وظیفه. Example: 1
+     *
+     * @response 200 {"success":true,"message":"گزارش‌های وظیفه.","data":[{"id":1,"body":"بخشِ اول انجام شد","created_at":"2026-05-17T10:00:00+00:00"}],"meta":{"current_page":1,"last_page":1,"per_page":20,"total":1}}
+     */
+    public function reports(Task $task): JsonResponse
+    {
+        $this->authorizeTask($task);
+
+        $reports = $task->reports()->with('author')->latest()->paginate(20);
+
+        return $this->paginated('گزارش‌های وظیفه.', $reports, collect($reports->items())->map(fn ($r): array => [
+            'id' => $r->id,
+            'body' => $r->body,
+            'reply_to_report_id' => $r->reply_to_report_id,
+            'author' => UserSummaryResource::make($r->author),
+            'created_at' => $r->created_at?->toIso8601String(),
+        ]));
+    }
+
+    /**
+     * ثبتِ گزارشِ پیشرفت
+     *
+     * @urlParam task integer required شناسهٔ وظیفه. Example: 1
+     * @bodyParam body string required متنِ گزارش. Example: بخشِ اول کامل شد.
+     * @bodyParam reply_to_report_id integer پاسخ به یک گزارشِ پیشین. Example: 4
+     *
+     * @response 201 {"success":true,"message":"گزارش ثبت شد.","data":{"id":5,"body":"بخشِ اول کامل شد."}}
+     */
+    public function addReport(Request $request, Task $task): JsonResponse
+    {
+        $this->authorizeTask($task);
+
+        $data = $request->validate([
+            'body' => ['required', 'string'],
+            'reply_to_report_id' => ['nullable', 'integer'],
+        ]);
+
+        $report = $task->reports()->create([
+            'author_id' => auth('api')->id(),
+            'body' => $data['body'],
+            'reply_to_report_id' => $data['reply_to_report_id'] ?? null,
+        ]);
+
+        return $this->created('گزارش ثبت شد.', [
+            'id' => $report->id,
+            'body' => $report->body,
+            'created_at' => $report->created_at?->toIso8601String(),
+        ]);
+    }
+
+    /** بررسیِ دسترسیِ کاربر به وظیفه از طریقِ عضویت در پروژهٔ آن. */
+    private function authorizeTask(Task $task): void
+    {
+        $this->authorizeProject($task->project);
+    }
+
+    /** بررسیِ عضویتِ کاربرِ جاری در پروژه. */
+    private function authorizeProject(Project $project): void
+    {
+        abort_unless(
+            $project->members()->whereKey(auth('api')->id())->exists(),
+            403,
+            'به این پروژه دسترسی ندارید.',
+        );
+    }
+}

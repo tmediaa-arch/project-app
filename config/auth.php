@@ -50,6 +50,12 @@ return [
             'driver' => 'session',
             'provider' => 'system_admins',
         ],
+
+        // guardِ APIِ فرانت‌اندِ مستأجر — مبتنی بر JSON Web Token.
+        'api' => [
+            'driver' => 'jwt',
+            'provider' => 'users',
+        ],
     ],
 
     /*

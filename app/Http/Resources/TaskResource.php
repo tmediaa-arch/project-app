@@ -1,0 +1,39 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Resources;
+
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+
+/** خروجیِ API برای «وظیفه». */
+class TaskResource extends JsonResource
+{
+    /** @return array<string, mixed> */
+    public function toArray(Request $request): array
+    {
+        return [
+            'id' => $this->id,
+            'project_id' => $this->project_id,
+            'board_column_id' => $this->board_column_id,
+            'phase_id' => $this->phase_id,
+            'title' => $this->title,
+            'description' => $this->description,
+            'state' => $this->state,
+            'progress_percent' => (int) $this->progress_percent,
+            'weight' => $this->weight !== null ? (float) $this->weight : null,
+            'reminder_at' => $this->reminder_at?->toIso8601String(),
+            'due_at' => $this->due_at?->toIso8601String(),
+            'starts_at' => $this->starts_at?->toIso8601String(),
+            'completed_at' => $this->completed_at?->toIso8601String(),
+            'is_template' => (bool) $this->is_template,
+            'is_shared' => (bool) $this->is_shared,
+            'board_position' => (int) $this->board_position,
+            'creator' => UserSummaryResource::make($this->whenLoaded('creator')),
+            'assignees' => UserSummaryResource::collection($this->whenLoaded('assignees')),
+            'project' => ProjectResource::make($this->whenLoaded('project')),
+            'created_at' => $this->created_at?->toIso8601String(),
+        ];
+    }
+}

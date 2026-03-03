@@ -1,0 +1,105 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers\Api\V1;
+
+use App\Http\Resources\ConversationResource;
+use App\Models\Tenant\Conversation;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+
+/**
+ * @group ۷) گفتگوها
+ *
+ * مدیریتِ گفتگوها (چتِ دونفره، گروه و کانال). کاربر فقط گفتگوهایی را
+ * می‌بیند که عضوِ آن‌هاست.
+ *
+ * @authenticated
+ */
+class ConversationController extends ApiController
+{
+    /**
+     * فهرستِ گفتگوها
+     *
+     * @queryParam type string فیلتر بر اساس نوع (direct/group/channel). Example: group
+     * @queryParam page integer شمارهٔ صفحه. Example: 1
+     *
+     * @response 200 {"success":true,"message":"فهرستِ گفتگوها.","data":[{"id":1,"type":"group","title":"تیمِ محصول"}],"meta":{"current_page":1,"last_page":1,"per_page":20,"total":1}}
+     */
+    public function index(Request $request): JsonResponse
+    {
+        $conversations = auth('api')->user()->conversations()
+            ->when($request->filled('type'), fn ($q) => $q->where('type', $request->string('type')))
+            ->withCount('conversationMembers')
+            ->latest('conversations.created_at')
+            ->paginate(20);
+
+        return $this->paginated('فهرستِ گفتگوها.', $conversations, ConversationResource::collection($conversations));
+    }
+
+    /**
+     * ساختِ گفتگو
+     *
+     * @bodyParam type string required نوعِ گفتگو (direct/group/channel). Example: group
+     * @bodyParam title string عنوان (برای گروه و کانال). Example: تیمِ محصول
+     * @bodyParam member_ids integer[] شناسهٔ اعضای اولیه. Example: [2,3]
+     *
+     * @response 201 {"success":true,"message":"گفتگو ساخته شد.","data":{"id":1,"type":"group","title":"تیمِ محصول"}}
+     */
+    public function store(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'type' => ['required', 'in:direct,group,channel'],
+            'title' => ['nullable', 'string', 'max:255'],
+            'member_ids' => ['nullable', 'array'],
+            'member_ids.*' => ['integer'],
+        ]);
+
+        $user = auth('api')->user();
+
+        $conversation = Conversation::create([
+            'type' => $data['type'],
+            'title' => $data['title'] ?? null,
+            'creator_id' => $user->id,
+        ]);
+
+        $memberIds = collect($data['member_ids'] ?? [])->push($user->id)->unique();
+        foreach ($memberIds as $memberId) {
+            $conversation->conversationMembers()->create([
+                'user_id' => $memberId,
+                'role' => $memberId === $user->id ? 'admin' : 'member',
+                'joined_at' => now(),
+            ]);
+        }
+
+        return $this->created('گفتگو ساخته شد.', ConversationResource::make($conversation));
+    }
+
+    /**
+     * نمایشِ یک گفتگو
+     *
+     * @urlParam conversation integer required شناسهٔ گفتگو. Example: 1
+     *
+     * @response 200 {"success":true,"message":"جزئیاتِ گفتگو.","data":{"id":1,"type":"group","title":"تیمِ محصول"}}
+     * @response 403 {"success":false,"message":"به این گفتگو دسترسی ندارید."}
+     */
+    public function show(Conversation $conversation): JsonResponse
+    {
+        $this->authorizeMember($conversation);
+
+        return $this->ok('جزئیاتِ گفتگو.', ConversationResource::make(
+            $conversation->loadCount('conversationMembers')->load('members'),
+        ));
+    }
+
+    /** بررسیِ عضویتِ کاربرِ جاری در گفتگو. */
+    private function authorizeMember(Conversation $conversation): void
+    {
+        abort_unless(
+            $conversation->members()->whereKey(auth('api')->id())->exists(),
+            403,
+            'به این گفتگو دسترسی ندارید.',
+        );
+    }
+}
