@@ -16,9 +16,11 @@ use Illuminate\Support\Facades\Schema;
  * activation_codes         : کدهای یک‌بارمصرف (OTP) برای ورود/بازیابی/دعوت.
  * login_audits             : سابقهٔ ورودِ موفق و ناموفق.
  * user_substitutions       : عملیاتِ جانشینی/تحویلِ کارِ کاربران.
+ * permission_grants        : مجوزهای ریزدانهٔ هر کاربر (مستقل از نقشِ درشت).
  *
  * مدل‌ها: App\Models\Tenant\{OrganizationalPosition, User, WorkspaceProfile,
- *         Invitation, ActivationCode, LoginAudit, UserSubstitution}.
+ *         Invitation, ActivationCode, LoginAudit, UserSubstitution,
+ *         PermissionGrant}.
  */
 return new class extends Migration
 {
@@ -159,6 +161,22 @@ return new class extends Migration
             $table->timestamps();
         });
 
+        // ---- اعطای مجوزهای ریزدانه ----
+        Schema::create('permission_grants', function (Blueprint $table) {
+            $table->comment('اعطای مجوز ریز — مجوزهای ریزدانهٔ مستقل از نقشِ درشتِ کاربر');
+
+            $table->id()->comment('شناسهٔ یکتا');
+            $table->foreignId('user_id')->constrained('users')->cascadeOnDelete()
+                ->comment('کاربرِ دارندهٔ مجوز — کلید خارجی به users');
+            $table->string('permission_key')
+                ->comment('کلیدِ مجوز: secretariat | crm | monitoring | create_channel | ...');
+            $table->foreignId('granted_by_user_id')->nullable()->constrained('users')->nullOnDelete()
+                ->comment('اعطاکنندهٔ مجوز — کلید خارجی به users');
+            $table->timestamps();
+
+            $table->unique(['user_id', 'permission_key']);
+        });
+
         // ---- جدول‌های زیرساختیِ احراز هویتِ میزکار ----
         Schema::create('password_reset_tokens', function (Blueprint $table) {
             $table->comment('توکن‌های بازیابیِ رمزِ کاربرانِ میزکار');
@@ -185,6 +203,7 @@ return new class extends Migration
     {
         Schema::dropIfExists('sessions');
         Schema::dropIfExists('password_reset_tokens');
+        Schema::dropIfExists('permission_grants');
         Schema::dropIfExists('user_substitutions');
         Schema::dropIfExists('login_audits');
         Schema::dropIfExists('activation_codes');

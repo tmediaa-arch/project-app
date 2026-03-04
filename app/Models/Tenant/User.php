@@ -149,6 +149,18 @@ class User extends Authenticatable implements JWTSubject
             ->withPivot('role')->withTimestamps();
     }
 
+    /** مجوزهای ریزدانهٔ اعطاشده به کاربر. */
+    public function permissionGrants(): HasMany
+    {
+        return $this->hasMany(PermissionGrant::class);
+    }
+
+    /** بررسیِ دارابودنِ یک مجوزِ ریز. */
+    public function hasPermission(string $key): bool
+    {
+        return $this->permissionGrants()->where('permission_key', $key)->exists();
+    }
+
     /** سابقهٔ ورودِ کاربر. */
     public function loginAudits(): HasMany
     {

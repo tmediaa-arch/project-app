@@ -1139,7 +1139,7 @@ TypeScript به‌صورت خودکار از آن‌ها تولید می‌شو�
 | `database/migrations/` | ۱۰ مهاجرتِ پایگاه‌دادهٔ مرکزی |
 | `database/migrations/tenant/` | ۱۰ مهاجرتِ ماژولیِ پایگاه‌دادهٔ مستأجر |
 | `app/Models/Central/` | ۱۲ مدلِ Eloquent مرکزی |
-| `app/Models/Tenant/` | ۴۸ مدلِ Eloquent مستأجر |
+| `app/Models/Tenant/` | ۶۰ مدلِ Eloquent مستأجر |
 | `app/Models/Concerns/` | ۶ تریتِ چندریختیِ مشترک |
 
 همهٔ مهاجرت‌ها روی هر جدول و ستون **کامنت فارسی** دارند و هر کلیدِ خارجی
