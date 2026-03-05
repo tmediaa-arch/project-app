@@ -1,0 +1,1057 @@
+name: '۱۶) پروندهٔ مشتریان (CRM)'
+description: |-
+
+  مدیریتِ پرونده‌های مشتری و دادهٔ مرتبط: گزارشِ تماس، فرصتِ فروش و
+  اسنادِ مالی. این ماژول مجوزدار است.
+endpoints:
+  -
+    custom: []
+    httpMethods:
+      - GET
+    uri: api/v1/customer-files
+    metadata:
+      custom: []
+      groupName: '۱۶) پروندهٔ مشتریان (CRM)'
+      groupDescription: |-
+
+        مدیریتِ پرونده‌های مشتری و دادهٔ مرتبط: گزارشِ تماس، فرصتِ فروش و
+        اسنادِ مالی. این ماژول مجوزدار است.
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'فهرستِ پرونده‌های مشتری'
+      description: ''
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_AUTH_KEY}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters:
+      search:
+        custom: []
+        name: search
+        description: 'جستجو بر اساس نام/نام تجاری.'
+        required: false
+        example: شرکت
+        type: string
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+      status:
+        custom: []
+        name: status
+        description: 'فیلتر بر اساس وضعیت (active/archived).'
+        required: false
+        example: active
+        type: string
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+    cleanQueryParameters:
+      search: شرکت
+      status: active
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: '{"success":true,"message":"فهرستِ پرونده‌ها.","data":[{"id":1,"customer_name":"شرکت نمونه","status":"active"}],"meta":{"current_page":1,"last_page":1,"per_page":20,"total":1}}'
+        headers: []
+        description: ''
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - POST
+    uri: api/v1/customer-files
+    metadata:
+      custom: []
+      groupName: '۱۶) پروندهٔ مشتریان (CRM)'
+      groupDescription: |-
+
+        مدیریتِ پرونده‌های مشتری و دادهٔ مرتبط: گزارشِ تماس، فرصتِ فروش و
+        اسنادِ مالی. این ماژول مجوزدار است.
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'ساختِ پروندهٔ مشتری'
+      description: ''
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_AUTH_KEY}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      customer_name:
+        custom: []
+        name: customer_name
+        description: 'نامِ مشتری.'
+        required: true
+        example: 'علی محمدی'
+        type: string
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+      business_name:
+        custom: []
+        name: business_name
+        description: 'نامِ تجاری.'
+        required: false
+        example: 'شرکت نمونه'
+        type: string
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: true
+        deprecated: false
+      address:
+        custom: []
+        name: address
+        description: آدرس.
+        required: false
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      postal_code:
+        custom: []
+        name: postal_code
+        description: 'Must not be greater than 20 characters.'
+        required: false
+        example: ngzmiyvdljnikhwa
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      website:
+        custom: []
+        name: website
+        description: 'Must not be greater than 255 characters.'
+        required: false
+        example: 'y'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      email:
+        custom: []
+        name: email
+        description: ایمیل.
+        required: false
+        example: info@example.com
+        type: string
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: true
+        deprecated: false
+      fax:
+        custom: []
+        name: fax
+        description: 'Must not be greater than 50 characters.'
+        required: false
+        example: w
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      economic_code:
+        custom: []
+        name: economic_code
+        description: 'Must not be greater than 50 characters.'
+        required: false
+        example: p
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      description:
+        custom: []
+        name: description
+        description: توضیحات.
+        required: false
+        example: 'Eius et animi quos velit et.'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+    cleanBodyParameters:
+      customer_name: 'علی محمدی'
+      business_name: 'شرکت نمونه'
+      address: architecto
+      postal_code: ngzmiyvdljnikhwa
+      website: 'y'
+      email: info@example.com
+      fax: w
+      economic_code: p
+      description: 'Eius et animi quos velit et.'
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 201
+        content: '{"success":true,"message":"پروندهٔ مشتری ساخته شد.","data":{"id":1,"customer_name":"علی محمدی"}}'
+        headers: []
+        description: ''
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - GET
+    uri: 'api/v1/customer-files/{customerFile_id}'
+    metadata:
+      custom: []
+      groupName: '۱۶) پروندهٔ مشتریان (CRM)'
+      groupDescription: |-
+
+        مدیریتِ پرونده‌های مشتری و دادهٔ مرتبط: گزارشِ تماس، فرصتِ فروش و
+        اسنادِ مالی. این ماژول مجوزدار است.
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'نمایشِ پروندهٔ مشتری'
+      description: ''
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_AUTH_KEY}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      customerFile_id:
+        custom: []
+        name: customerFile_id
+        description: 'The ID of the customerFile.'
+        required: true
+        example: 16
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      customer_file:
+        custom: []
+        name: customer_file
+        description: 'شناسهٔ پرونده.'
+        required: true
+        example: 1
+        type: integer
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      customerFile_id: 16
+      customer_file: 1
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: '{"success":true,"message":"جزئیاتِ پرونده.","data":{"id":1,"customer_name":"علی محمدی"}}'
+        headers: []
+        description: ''
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - PUT
+    uri: 'api/v1/customer-files/{customerFile_id}'
+    metadata:
+      custom: []
+      groupName: '۱۶) پروندهٔ مشتریان (CRM)'
+      groupDescription: |-
+
+        مدیریتِ پرونده‌های مشتری و دادهٔ مرتبط: گزارشِ تماس، فرصتِ فروش و
+        اسنادِ مالی. این ماژول مجوزدار است.
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'ویرایشِ پروندهٔ مشتری'
+      description: ''
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_AUTH_KEY}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      customerFile_id:
+        custom: []
+        name: customerFile_id
+        description: 'The ID of the customerFile.'
+        required: true
+        example: 16
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      customer_file:
+        custom: []
+        name: customer_file
+        description: 'شناسهٔ پرونده.'
+        required: true
+        example: 1
+        type: integer
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      customerFile_id: 16
+      customer_file: 1
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      customer_name:
+        custom: []
+        name: customer_name
+        description: 'نامِ مشتری.'
+        required: false
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      business_name:
+        custom: []
+        name: business_name
+        description: 'Must not be greater than 255 characters.'
+        required: false
+        example: 'n'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      address:
+        custom: []
+        name: address
+        description: ''
+        required: false
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      email:
+        custom: []
+        name: email
+        description: 'Must be a valid email address.'
+        required: false
+        example: zbailey@example.net
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      description:
+        custom: []
+        name: description
+        description: توضیحات.
+        required: false
+        example: 'Eius et animi quos velit et.'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+    cleanBodyParameters:
+      customer_name: architecto
+      business_name: 'n'
+      address: architecto
+      email: zbailey@example.net
+      description: 'Eius et animi quos velit et.'
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: '{"success":true,"message":"پرونده به‌روزرسانی شد."}'
+        headers: []
+        description: ''
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - DELETE
+    uri: 'api/v1/customer-files/{customerFile_id}'
+    metadata:
+      custom: []
+      groupName: '۱۶) پروندهٔ مشتریان (CRM)'
+      groupDescription: |-
+
+        مدیریتِ پرونده‌های مشتری و دادهٔ مرتبط: گزارشِ تماس، فرصتِ فروش و
+        اسنادِ مالی. این ماژول مجوزدار است.
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'حذفِ (آرشیوِ) پروندهٔ مشتری'
+      description: ''
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_AUTH_KEY}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      customerFile_id:
+        custom: []
+        name: customerFile_id
+        description: 'The ID of the customerFile.'
+        required: true
+        example: 16
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      customer_file:
+        custom: []
+        name: customer_file
+        description: 'شناسهٔ پرونده.'
+        required: true
+        example: 1
+        type: integer
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      customerFile_id: 16
+      customer_file: 1
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: '{"success":true,"message":"پرونده حذف شد."}'
+        headers: []
+        description: ''
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - GET
+    uri: 'api/v1/customer-files/{customerFile_id}/call-reports'
+    metadata:
+      custom: []
+      groupName: '۱۶) پروندهٔ مشتریان (CRM)'
+      groupDescription: |-
+
+        مدیریتِ پرونده‌های مشتری و دادهٔ مرتبط: گزارشِ تماس، فرصتِ فروش و
+        اسنادِ مالی. این ماژول مجوزدار است.
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'فهرستِ گزارش‌های تماس'
+      description: ''
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_AUTH_KEY}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      customerFile_id:
+        custom: []
+        name: customerFile_id
+        description: 'The ID of the customerFile.'
+        required: true
+        example: 16
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      customer_file:
+        custom: []
+        name: customer_file
+        description: 'شناسهٔ پرونده.'
+        required: true
+        example: 1
+        type: integer
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      customerFile_id: 16
+      customer_file: 1
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: '{"success":true,"message":"گزارش‌های تماس.","data":[{"id":1,"direction":"outbound","body":"پیگیری سفارش"}]}'
+        headers: []
+        description: ''
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - POST
+    uri: 'api/v1/customer-files/{customerFile_id}/call-reports'
+    metadata:
+      custom: []
+      groupName: '۱۶) پروندهٔ مشتریان (CRM)'
+      groupDescription: |-
+
+        مدیریتِ پرونده‌های مشتری و دادهٔ مرتبط: گزارشِ تماس، فرصتِ فروش و
+        اسنادِ مالی. این ماژول مجوزدار است.
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'ثبتِ گزارشِ تماس'
+      description: ''
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_AUTH_KEY}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      customerFile_id:
+        custom: []
+        name: customerFile_id
+        description: 'The ID of the customerFile.'
+        required: true
+        example: 16
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      customer_file:
+        custom: []
+        name: customer_file
+        description: 'شناسهٔ پرونده.'
+        required: true
+        example: 1
+        type: integer
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      customerFile_id: 16
+      customer_file: 1
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      direction:
+        custom: []
+        name: direction
+        description: 'جهتِ تماس (inbound/outbound).'
+        required: true
+        example: outbound
+        type: string
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+      body:
+        custom: []
+        name: body
+        description: 'شرحِ تماس.'
+        required: true
+        example: 'پیگیریِ سفارش'
+        type: string
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+      called_at:
+        custom: []
+        name: called_at
+        description: 'زمانِ تماس (ISO 8601).'
+        required: false
+        example: '2026-05-18T09:00:00Z'
+        type: string
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: true
+        deprecated: false
+    cleanBodyParameters:
+      direction: outbound
+      body: 'پیگیریِ سفارش'
+      called_at: '2026-05-18T09:00:00Z'
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 201
+        content: '{"success":true,"message":"گزارشِ تماس ثبت شد."}'
+        headers: []
+        description: ''
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - GET
+    uri: 'api/v1/customer-files/{customerFile_id}/opportunities'
+    metadata:
+      custom: []
+      groupName: '۱۶) پروندهٔ مشتریان (CRM)'
+      groupDescription: |-
+
+        مدیریتِ پرونده‌های مشتری و دادهٔ مرتبط: گزارشِ تماس، فرصتِ فروش و
+        اسنادِ مالی. این ماژول مجوزدار است.
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'فهرستِ فرصت‌های فروش'
+      description: ''
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_AUTH_KEY}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      customerFile_id:
+        custom: []
+        name: customerFile_id
+        description: 'The ID of the customerFile.'
+        required: true
+        example: 16
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      customer_file:
+        custom: []
+        name: customer_file
+        description: 'شناسهٔ پرونده.'
+        required: true
+        example: 1
+        type: integer
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      customerFile_id: 16
+      customer_file: 1
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: '{"success":true,"message":"فرصت‌های فروش.","data":[{"id":1,"title":"فروشِ نسخهٔ پیشرفته","value":"50000000.00","probability":60}]}'
+        headers: []
+        description: ''
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - POST
+    uri: 'api/v1/customer-files/{customerFile_id}/opportunities'
+    metadata:
+      custom: []
+      groupName: '۱۶) پروندهٔ مشتریان (CRM)'
+      groupDescription: |-
+
+        مدیریتِ پرونده‌های مشتری و دادهٔ مرتبط: گزارشِ تماس، فرصتِ فروش و
+        اسنادِ مالی. این ماژول مجوزدار است.
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'ثبتِ فرصتِ فروش'
+      description: ''
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_AUTH_KEY}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      customerFile_id:
+        custom: []
+        name: customerFile_id
+        description: 'The ID of the customerFile.'
+        required: true
+        example: 16
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      customer_file:
+        custom: []
+        name: customer_file
+        description: 'شناسهٔ پرونده.'
+        required: true
+        example: 1
+        type: integer
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      customerFile_id: 16
+      customer_file: 1
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      title:
+        custom: []
+        name: title
+        description: 'عنوانِ فرصت.'
+        required: true
+        example: 'فروشِ نسخهٔ پیشرفته'
+        type: string
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+      value:
+        custom: []
+        name: value
+        description: 'ارزشِ اسمی.'
+        required: true
+        example: 50000000.0
+        type: number
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+      probability:
+        custom: []
+        name: probability
+        description: 'احتمالِ موفقیت (۰ تا ۱۰۰).'
+        required: false
+        example: 60
+        type: integer
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: true
+        deprecated: false
+      description:
+        custom: []
+        name: description
+        description: ''
+        required: false
+        example: 'Eius et animi quos velit et.'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+    cleanBodyParameters:
+      title: 'فروشِ نسخهٔ پیشرفته'
+      value: 50000000.0
+      probability: 60
+      description: 'Eius et animi quos velit et.'
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 201
+        content: '{"success":true,"message":"فرصتِ فروش ثبت شد."}'
+        headers: []
+        description: ''
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - GET
+    uri: 'api/v1/customer-files/{customerFile_id}/financial-documents'
+    metadata:
+      custom: []
+      groupName: '۱۶) پروندهٔ مشتریان (CRM)'
+      groupDescription: |-
+
+        مدیریتِ پرونده‌های مشتری و دادهٔ مرتبط: گزارشِ تماس، فرصتِ فروش و
+        اسنادِ مالی. این ماژول مجوزدار است.
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'فهرستِ اسنادِ مالی'
+      description: ''
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_AUTH_KEY}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      customerFile_id:
+        custom: []
+        name: customerFile_id
+        description: 'The ID of the customerFile.'
+        required: true
+        example: 16
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      customer_file:
+        custom: []
+        name: customer_file
+        description: 'شناسهٔ پرونده.'
+        required: true
+        example: 1
+        type: integer
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      customerFile_id: 16
+      customer_file: 1
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: '{"success":true,"message":"اسنادِ مالی.","data":[{"id":1,"amount":"12000000.00","direction":"inbound","settlement_status":"definite"}]}'
+        headers: []
+        description: ''
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - POST
+    uri: 'api/v1/customer-files/{customerFile_id}/financial-documents'
+    metadata:
+      custom: []
+      groupName: '۱۶) پروندهٔ مشتریان (CRM)'
+      groupDescription: |-
+
+        مدیریتِ پرونده‌های مشتری و دادهٔ مرتبط: گزارشِ تماس، فرصتِ فروش و
+        اسنادِ مالی. این ماژول مجوزدار است.
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'ثبتِ سندِ مالی'
+      description: ''
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_AUTH_KEY}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      customerFile_id:
+        custom: []
+        name: customerFile_id
+        description: 'The ID of the customerFile.'
+        required: true
+        example: 16
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      customer_file:
+        custom: []
+        name: customer_file
+        description: 'شناسهٔ پرونده.'
+        required: true
+        example: 1
+        type: integer
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      customerFile_id: 16
+      customer_file: 1
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      amount:
+        custom: []
+        name: amount
+        description: مبلغ.
+        required: true
+        example: 12000000.0
+        type: number
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+      direction:
+        custom: []
+        name: direction
+        description: 'جهت (inbound/outbound).'
+        required: true
+        example: inbound
+        type: string
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+      instrument_type:
+        custom: []
+        name: instrument_type
+        description: 'نوعِ ابزار (cash/cheque/probable/cancellation).'
+        required: true
+        example: cheque
+        type: string
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+      settlement_status:
+        custom: []
+        name: settlement_status
+        description: ''
+        required: false
+        example: overdue
+        type: string
+        enumValues:
+          - definite
+          - probable
+          - overdue
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      document_date:
+        custom: []
+        name: document_date
+        description: 'تاریخِ سند (YYYY-MM-DD).'
+        required: true
+        example: '2026-05-18'
+        type: string
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+      description:
+        custom: []
+        name: description
+        description: ''
+        required: false
+        example: 'Eius et animi quos velit et.'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+    cleanBodyParameters:
+      amount: 12000000.0
+      direction: inbound
+      instrument_type: cheque
+      settlement_status: overdue
+      document_date: '2026-05-18'
+      description: 'Eius et animi quos velit et.'
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 201
+        content: '{"success":true,"message":"سندِ مالی ثبت شد."}'
+        headers: []
+        description: ''
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null

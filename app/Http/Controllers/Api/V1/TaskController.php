@@ -278,6 +278,74 @@ class TaskController extends ApiController
         ]);
     }
 
+    /**
+     * فهرستِ ردیف‌های چک‌لیست
+     *
+     * @urlParam task integer required شناسهٔ وظیفه. Example: 1
+     *
+     * @response 200 {"success":true,"message":"چک‌لیستِ وظیفه.","data":[{"id":1,"text":"نسخهٔ موبایل","is_done":false}]}
+     */
+    public function checklist(Task $task): JsonResponse
+    {
+        $this->authorizeTask($task);
+
+        return $this->ok('چک‌لیستِ وظیفه.', $task->checklistItems()->get(['id', 'text', 'is_done', 'position']));
+    }
+
+    /**
+     * افزودنِ ردیفِ چک‌لیست
+     *
+     * @urlParam task integer required شناسهٔ وظیفه. Example: 1
+     * @bodyParam text string required متنِ ردیف. Example: تستِ نهایی
+     *
+     * @response 201 {"success":true,"message":"ردیفِ چک‌لیست افزوده شد.","data":{"id":2,"text":"تستِ نهایی","is_done":false}}
+     */
+    public function addChecklistItem(Request $request, Task $task): JsonResponse
+    {
+        $this->authorizeTask($task);
+        $data = $request->validate(['text' => ['required', 'string', 'max:255']]);
+
+        $item = $task->checklistItems()->create([
+            'text' => $data['text'],
+            'position' => $task->checklistItems()->count(),
+        ]);
+
+        return $this->created('ردیفِ چک‌لیست افزوده شد.', [
+            'id' => $item->id, 'text' => $item->text, 'is_done' => false,
+        ]);
+    }
+
+    /**
+     * تغییرِ وضعیتِ ردیفِ چک‌لیست
+     *
+     * تیک‌زدن/برداشتنِ تیکِ یک ردیف. تیک‌خوردنِ همهٔ ردیف‌ها وظیفه را تکمیل می‌کند.
+     *
+     * @urlParam task integer required شناسهٔ وظیفه. Example: 1
+     * @urlParam item integer required شناسهٔ ردیفِ چک‌لیست. Example: 2
+     * @bodyParam is_done boolean required وضعیتِ تازه. Example: true
+     *
+     * @response 200 {"success":true,"message":"ردیفِ چک‌لیست به‌روزرسانی شد."}
+     */
+    public function toggleChecklistItem(Request $request, Task $task, int $item): JsonResponse
+    {
+        $this->authorizeTask($task);
+        $data = $request->validate(['is_done' => ['required', 'boolean']]);
+
+        $checklistItem = $task->checklistItems()->findOrFail($item);
+        $checklistItem->update([
+            'is_done' => $data['is_done'],
+            'completed_by_user_id' => $data['is_done'] ? auth('api')->id() : null,
+            'completed_at' => $data['is_done'] ? now() : null,
+        ]);
+
+        // اگر همهٔ ردیف‌ها تیک خوردند، وظیفه تکمیل می‌شود.
+        if ($task->checklistItems()->where('is_done', false)->doesntExist()) {
+            $task->update(['state' => 'completed', 'progress_percent' => 100, 'completed_at' => now()]);
+        }
+
+        return $this->ok('ردیفِ چک‌لیست به‌روزرسانی شد.');
+    }
+
     /** بررسیِ دسترسیِ کاربر به وظیفه از طریقِ عضویت در پروژهٔ آن. */
     private function authorizeTask(Task $task): void
     {

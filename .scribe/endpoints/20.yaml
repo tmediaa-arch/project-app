@@ -1,0 +1,213 @@
+name: '۱۱) دستیار و منشن‌ها'
+description: |-
+
+  تحویلِ منشن‌های کاربر (چت، وظیفه، گزارش) از طریقِ دستیار.
+endpoints:
+  -
+    custom: []
+    httpMethods:
+      - GET
+    uri: api/v1/mentions
+    metadata:
+      custom: []
+      groupName: '۱۱) دستیار و منشن‌ها'
+      groupDescription: |-
+
+        تحویلِ منشن‌های کاربر (چت، وظیفه، گزارش) از طریقِ دستیار.
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'فهرستِ منشن‌ها'
+      description: ''
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_AUTH_KEY}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters:
+      filter:
+        custom: []
+        name: filter
+        description: 'فیلتر (all یا unseen).'
+        required: false
+        example: unseen
+        type: string
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+    cleanQueryParameters:
+      filter: unseen
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: '{"success":true,"message":"فهرستِ منشن‌ها.","data":[{"id":1,"mentionable_type":"Message","seen_at":null}],"meta":{"current_page":1,"last_page":1,"per_page":20,"total":1}}'
+        headers: []
+        description: ''
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - GET
+    uri: api/v1/mentions/unseen-count
+    metadata:
+      custom: []
+      groupName: '۱۱) دستیار و منشن‌ها'
+      groupDescription: |-
+
+        تحویلِ منشن‌های کاربر (چت، وظیفه، گزارش) از طریقِ دستیار.
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'شمارِ منشن‌های دیده‌نشده'
+      description: ''
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_AUTH_KEY}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: '{"success":true,"message":"شمارِ منشن‌های دیده‌نشده.","data":{"unseen_count":4}}'
+        headers: []
+        description: ''
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - POST
+    uri: 'api/v1/mentions/{mention}/seen'
+    metadata:
+      custom: []
+      groupName: '۱۱) دستیار و منشن‌ها'
+      groupDescription: |-
+
+        تحویلِ منشن‌های کاربر (چت، وظیفه، گزارش) از طریقِ دستیار.
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'علامت‌گذاریِ منشن به‌عنوان دیده‌شده'
+      description: ''
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_AUTH_KEY}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      mention:
+        custom: []
+        name: mention
+        description: 'شناسهٔ منشن.'
+        required: true
+        example: 1
+        type: integer
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      mention: 1
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: '{"success":true,"message":"منشن دیده‌شده علامت خورد."}'
+        headers: []
+        description: ''
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - POST
+    uri: 'api/v1/mentions/{mention}/unseen'
+    metadata:
+      custom: []
+      groupName: '۱۱) دستیار و منشن‌ها'
+      groupDescription: |-
+
+        تحویلِ منشن‌های کاربر (چت، وظیفه، گزارش) از طریقِ دستیار.
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'بازگرداندنِ منشن به دیده‌نشده'
+      description: ''
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_AUTH_KEY}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      mention:
+        custom: []
+        name: mention
+        description: 'شناسهٔ منشن.'
+        required: true
+        example: 1
+        type: integer
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      mention: 1
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: '{"success":true,"message":"منشن دیده‌نشده علامت خورد."}'
+        headers: []
+        description: ''
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null

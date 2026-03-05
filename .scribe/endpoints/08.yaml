@@ -1,86 +1,55 @@
-name: '۹) اعلان‌ها'
+name: '۱۵) گانت‌چارت'
 description: |-
 
-  خواندن و مدیریتِ اعلان‌های کاربرِ جاری.
+  نمای خط زمانیِ پروژه — فازها، نوارهای وظیفه و وابستگی‌ها.
 endpoints:
   -
     custom: []
     httpMethods:
       - GET
-    uri: api/v1/notifications
+    uri: 'api/v1/projects/{project_id}/gantt'
     metadata:
       custom: []
-      groupName: '۹) اعلان‌ها'
+      groupName: '۱۵) گانت‌چارت'
       groupDescription: |-
 
-        خواندن و مدیریتِ اعلان‌های کاربرِ جاری.
+        نمای خط زمانیِ پروژه — فازها، نوارهای وظیفه و وابستگی‌ها.
       subgroup: ''
       subgroupDescription: ''
-      title: 'فهرستِ اعلان‌ها'
-      description: ''
+      title: 'نمای گانتِ یک پروژه'
+      description: 'فازها، وظایف (با بازهٔ زمانی) و وابستگی‌های پروژه را برمی‌گرداند.'
       authenticated: true
       deprecated: false
     headers:
       Authorization: 'Bearer {YOUR_AUTH_KEY}'
       Content-Type: application/json
       Accept: application/json
-    urlParameters: []
-    cleanUrlParameters: []
-    queryParameters:
-      page:
+    urlParameters:
+      project_id:
         custom: []
-        name: page
-        description: 'شمارهٔ صفحه.'
-        required: false
+        name: project_id
+        description: 'The ID of the project.'
+        required: true
+        example: 16
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      project:
+        custom: []
+        name: project
+        description: 'شناسهٔ پروژه.'
+        required: true
         example: 1
         type: integer
         enumValues: []
         exampleWasSpecified: true
         nullable: false
         deprecated: false
-    cleanQueryParameters:
-      page: 1
-    bodyParameters: []
-    cleanBodyParameters: []
-    fileParameters: []
-    responses:
-      -
-        custom: []
-        status: 200
-        content: '{"success":true,"message":"فهرستِ اعلان‌ها.","data":[{"id":"uuid","type":"App\\Notifications\\TaskAssigned","data":{},"read_at":null}],"meta":{"current_page":1,"last_page":1,"per_page":20,"total":1}}'
-        headers: []
-        description: ''
-    responseFields: []
-    auth:
-      - headers
-      - Authorization
-      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
-    controller: null
-    method: null
-    route: null
-  -
-    custom: []
-    httpMethods:
-      - GET
-    uri: api/v1/notifications/unread-count
-    metadata:
-      custom: []
-      groupName: '۹) اعلان‌ها'
-      groupDescription: |-
-
-        خواندن و مدیریتِ اعلان‌های کاربرِ جاری.
-      subgroup: ''
-      subgroupDescription: ''
-      title: 'شمارِ اعلان‌های نخوانده'
-      description: ''
-      authenticated: true
-      deprecated: false
-    headers:
-      Authorization: 'Bearer {YOUR_AUTH_KEY}'
-      Content-Type: application/json
-      Accept: application/json
-    urlParameters: []
-    cleanUrlParameters: []
+    cleanUrlParameters:
+      project_id: 16
+      project: 1
     queryParameters: []
     cleanQueryParameters: []
     bodyParameters: []
@@ -90,7 +59,7 @@ endpoints:
       -
         custom: []
         status: 200
-        content: '{"success":true,"message":"شمارِ اعلان‌های نخوانده.","data":{"unread_count":3}}'
+        content: '{"success":true,"message":"نمای گانت.","data":{"phases":[{"id":1,"title":"فاز اول"}],"tasks":[{"id":1,"title":"وظیفه","starts_at":null,"due_at":null,"phase_id":1}],"dependencies":[{"predecessor_task_id":1,"dependent_task_id":2,"is_valid":true}]}}'
         headers: []
         description: ''
     responseFields: []
@@ -105,16 +74,16 @@ endpoints:
     custom: []
     httpMethods:
       - POST
-    uri: 'api/v1/notifications/{id}/read'
+    uri: 'api/v1/projects/{project_id}/gantt/phases'
     metadata:
       custom: []
-      groupName: '۹) اعلان‌ها'
+      groupName: '۱۵) گانت‌چارت'
       groupDescription: |-
 
-        خواندن و مدیریتِ اعلان‌های کاربرِ جاری.
+        نمای خط زمانیِ پروژه — فازها، نوارهای وظیفه و وابستگی‌ها.
       subgroup: ''
       subgroupDescription: ''
-      title: 'علامت‌گذاریِ یک اعلان به‌عنوان خوانده‌شده'
+      title: 'افزودنِ فاز'
       description: ''
       authenticated: true
       deprecated: false
@@ -123,29 +92,65 @@ endpoints:
       Content-Type: application/json
       Accept: application/json
     urlParameters:
-      id:
+      project_id:
         custom: []
-        name: id
-        description: 'شناسهٔ اعلان (UUID).'
+        name: project_id
+        description: 'The ID of the project.'
         required: true
-        example: 9b1c...e4
-        type: string
+        example: 16
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      project:
+        custom: []
+        name: project
+        description: 'شناسهٔ پروژه.'
+        required: true
+        example: 1
+        type: integer
         enumValues: []
         exampleWasSpecified: true
         nullable: false
         deprecated: false
     cleanUrlParameters:
-      id: 9b1c...e4
+      project_id: 16
+      project: 1
     queryParameters: []
     cleanQueryParameters: []
-    bodyParameters: []
-    cleanBodyParameters: []
+    bodyParameters:
+      title:
+        custom: []
+        name: title
+        description: 'عنوانِ فاز.'
+        required: true
+        example: 'فاز طراحی'
+        type: string
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+      color:
+        custom: []
+        name: color
+        description: 'رنگِ HEX.'
+        required: false
+        example: '#22c55e'
+        type: string
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: true
+        deprecated: false
+    cleanBodyParameters:
+      title: 'فاز طراحی'
+      color: '#22c55e'
     fileParameters: []
     responses:
       -
         custom: []
-        status: 200
-        content: '{"success":true,"message":"اعلان خوانده شد."}'
+        status: 201
+        content: '{"success":true,"message":"فاز افزوده شد.","data":{"id":1,"title":"فاز طراحی"}}'
         headers: []
         description: ''
     responseFields: []
@@ -160,16 +165,113 @@ endpoints:
     custom: []
     httpMethods:
       - POST
-    uri: api/v1/notifications/read-all
+    uri: 'api/v1/projects/{project_id}/gantt/dependencies'
     metadata:
       custom: []
-      groupName: '۹) اعلان‌ها'
+      groupName: '۱۵) گانت‌چارت'
       groupDescription: |-
 
-        خواندن و مدیریتِ اعلان‌های کاربرِ جاری.
+        نمای خط زمانیِ پروژه — فازها، نوارهای وظیفه و وابستگی‌ها.
       subgroup: ''
       subgroupDescription: ''
-      title: 'علامت‌گذاریِ همهٔ اعلان‌ها به‌عنوان خوانده‌شده'
+      title: 'افزودنِ وابستگیِ وظیفه'
+      description: 'یک پیکانِ پیش‌نیاز ← وابسته میان دو وظیفه ایجاد می‌کند.'
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_AUTH_KEY}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      project_id:
+        custom: []
+        name: project_id
+        description: 'The ID of the project.'
+        required: true
+        example: 16
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      project:
+        custom: []
+        name: project
+        description: 'شناسهٔ پروژه.'
+        required: true
+        example: 1
+        type: integer
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      project_id: 16
+      project: 1
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      predecessor_task_id:
+        custom: []
+        name: predecessor_task_id
+        description: 'شناسهٔ وظیفهٔ پیش‌نیاز.'
+        required: true
+        example: 1
+        type: integer
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+      dependent_task_id:
+        custom: []
+        name: dependent_task_id
+        description: 'شناسهٔ وظیفهٔ وابسته.'
+        required: true
+        example: 2
+        type: integer
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+    cleanBodyParameters:
+      predecessor_task_id: 1
+      dependent_task_id: 2
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 201
+        content: '{"success":true,"message":"وابستگی افزوده شد."}'
+        headers: []
+        description: ''
+      -
+        custom: []
+        status: 422
+        content: '{"success":false,"message":"هر دو وظیفه باید متعلق به همین پروژه باشند."}'
+        headers: []
+        description: 'وظیفهٔ خارج از پروژه'
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - DELETE
+    uri: 'api/v1/projects/{project_id}/gantt/dependencies/{dependency}'
+    metadata:
+      custom: []
+      groupName: '۱۵) گانت‌چارت'
+      groupDescription: |-
+
+        نمای خط زمانیِ پروژه — فازها، نوارهای وظیفه و وابستگی‌ها.
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'حذفِ وابستگیِ وظیفه'
       description: ''
       authenticated: true
       deprecated: false
@@ -177,8 +279,44 @@ endpoints:
       Authorization: 'Bearer {YOUR_AUTH_KEY}'
       Content-Type: application/json
       Accept: application/json
-    urlParameters: []
-    cleanUrlParameters: []
+    urlParameters:
+      project_id:
+        custom: []
+        name: project_id
+        description: 'The ID of the project.'
+        required: true
+        example: 16
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      dependency:
+        custom: []
+        name: dependency
+        description: 'شناسهٔ وابستگی.'
+        required: true
+        example: 1
+        type: integer
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+      project:
+        custom: []
+        name: project
+        description: 'شناسهٔ پروژه.'
+        required: true
+        example: 1
+        type: integer
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      project_id: 16
+      dependency: 1
+      project: 1
     queryParameters: []
     cleanQueryParameters: []
     bodyParameters: []
@@ -188,7 +326,7 @@ endpoints:
       -
         custom: []
         status: 200
-        content: '{"success":true,"message":"همهٔ اعلان‌ها خوانده شدند."}'
+        content: '{"success":true,"message":"وابستگی حذف شد."}'
         headers: []
         description: ''
     responseFields: []

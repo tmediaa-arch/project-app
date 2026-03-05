@@ -148,7 +148,7 @@ endpoints:
         name: background_shuffle
         description: ''
         required: false
-        example: true
+        example: false
         type: boolean
         enumValues: []
         exampleWasSpecified: false
@@ -161,7 +161,7 @@ endpoints:
       birthday: '1990-03-21'
       status_message: 'در دسترس'
       background_preference: bg-3
-      background_shuffle: true
+      background_shuffle: false
     fileParameters: []
     responses:
       -

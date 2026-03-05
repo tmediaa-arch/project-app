@@ -11,8 +11,47 @@ tags:
     name: '۱) احراز هویت'
     description: "\nمدیریتِ ورود، احراز دومرحله‌ای، توکنِ JWT و بازیابیِ رمزِ کاربرانِ میزکار.\n\nجریانِ کلی: «ورود» → در صورتِ فعال‌بودنِ ۲مرحله‌ای، «کد دومرحله‌ای» →\nدریافتِ `access_token` → ارسالِ آن در هدرِ `Authorization: Bearer <token>`."
   -
+    name: '۱۰) یادداشت‌ها'
+    description: "\nیادداشت‌های شخصیِ کاملاً خصوصی — فقط مالک آن‌ها را می‌بیند."
+  -
+    name: '۱۱) دستیار و منشن‌ها'
+    description: "\nتحویلِ منشن‌های کاربر (چت، وظیفه، گزارش) از طریقِ دستیار."
+  -
+    name: '۱۲) ورود داده'
+    description: "\nمهاجرتِ داده از ترلو/اکسل/CSV. ورودِ داده فقط برای مدیرِ میزکار است."
+  -
+    name: '۱۳) نامه‌ها و مکاتبات'
+    description: "\nمکاتباتِ رسمیِ درون‌سازمانی — نامه، پاسخ، ارجاع، پاراف و آرشیو."
+  -
+    name: '۱۴) جلسات و صورتجلسه'
+    description: "\nصورتجلسه‌ها (ساده و پیشرفته) و جلساتِ تصویریِ آنلاین."
+  -
+    name: '۱۵) گانت‌چارت'
+    description: "\nنمای خط زمانیِ پروژه — فازها، نوارهای وظیفه و وابستگی‌ها."
+  -
+    name: '۱۶) پروندهٔ مشتریان (CRM)'
+    description: "\nمدیریتِ پرونده‌های مشتری و دادهٔ مرتبط: گزارشِ تماس، فرصتِ فروش و\nاسنادِ مالی. این ماژول مجوزدار است."
+  -
+    name: '۱۷) نظرسنجی'
+    description: "\nنظرسنجی درونِ گفتگوها — موتورِ نظرسنجیِ مشترک."
+  -
+    name: '۱۸) مانیتورینگ تیم'
+    description: "\nگزارش‌گیریِ مدیریتیِ فقط‌خواندنی. این ماژول مجوزدار است و دسترسیِ\nپر‌اعتمادی محسوب می‌شود."
+  -
+    name: '۱۹) مدیریتِ اعضا'
+    description: "\nمدیریتِ اعضای میزکار: دعوت، تغییر نقش، حذف/بازیابی و مجوزهای ریز.\nفقط مالک و مدیرانِ میزکار به این بخش دسترسی دارند."
+  -
     name: '۲) پروفایل و اکانت'
     description: "\nتنظیماتِ شخصیِ کاربرِ احرازشده: هویت، رمز، عکس، احراز دومرحله‌ای و\nسابقهٔ ورود."
+  -
+    name: '۲۰) سمت‌های سازمانی'
+    description: "\nمدیریتِ عناوینِ شغلیِ قابلِ تخصیص به اعضای میزکار."
+  -
+    name: '۲۱) بُردِ کانبان'
+    description: "\nبُردِ پروژه و ستون‌های قابلِ سفارشیِ آن. هر ستون درصد پیشرفت را\nکش می‌کند."
+  -
+    name: '۲۲) گروه‌بندیِ پروژه‌ها'
+    description: "\nسازماندهیِ پروژه‌ها در گروه‌های نام‌دار (یک پروژه می‌تواند در چند گروه باشد)."
   -
     name: '۳) میزکار'
     description: "\nاطلاعاتِ سطح‌سازمانِ میزکار: مشخصات، اعضا و سمت‌های سازمانی."
@@ -602,6 +641,3368 @@ paths:
                     example: 'خروج انجام شد.'
       tags:
         - '۱) احراز هویت'
+  /api/v1/notes:
+    get:
+      summary: 'فهرستِ یادداشت‌ها'
+      operationId: ''
+      description: ''
+      parameters:
+        -
+          in: query
+          name: state
+          description: 'فیلتر بر اساس وضعیت (active/archived/deleted).'
+          example: active
+          required: false
+          schema:
+            type: string
+            description: 'فیلتر بر اساس وضعیت (active/archived/deleted).'
+            example: active
+        -
+          in: query
+          name: search
+          description: 'جستجو در عنوان و متن.'
+          example: جلسه
+          required: false
+          schema:
+            type: string
+            description: 'جستجو در عنوان و متن.'
+            example: جلسه
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  success: true
+                  message: 'فهرستِ یادداشت‌ها.'
+                  data:
+                    -
+                      id: 1
+                      title: 'یادداشتِ نمونه'
+                      state: active
+                  meta:
+                    current_page: 1
+                    last_page: 1
+                    per_page: 20
+                    total: 1
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: 'فهرستِ یادداشت‌ها.'
+                  data:
+                    type: array
+                    example:
+                      -
+                        id: 1
+                        title: 'یادداشتِ نمونه'
+                        state: active
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: integer
+                          example: 1
+                        title:
+                          type: string
+                          example: 'یادداشتِ نمونه'
+                        state:
+                          type: string
+                          example: active
+                  meta:
+                    type: object
+                    properties:
+                      current_page:
+                        type: integer
+                        example: 1
+                      last_page:
+                        type: integer
+                        example: 1
+                      per_page:
+                        type: integer
+                        example: 20
+                      total:
+                        type: integer
+                        example: 1
+      tags:
+        - '۱۰) یادداشت‌ها'
+    post:
+      summary: 'ساختِ یادداشت'
+      operationId: ''
+      description: ''
+      parameters: []
+      responses:
+        201:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  success: true
+                  message: 'یادداشت ساخته شد.'
+                  data:
+                    id: 1
+                    title: 'کارهای امروز'
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: 'یادداشت ساخته شد.'
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                        example: 1
+                      title:
+                        type: string
+                        example: 'کارهای امروز'
+      tags:
+        - '۱۰) یادداشت‌ها'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                  description: عنوان.
+                  example: 'کارهای امروز'
+                body:
+                  type: string
+                  description: 'متنِ یادداشت.'
+                  example: 'تماس با مشتری'
+                  nullable: true
+                color:
+                  type: string
+                  description: 'رنگِ HEX.'
+                  example: '#fde68a'
+                  nullable: true
+                checklist_items:
+                  type: array
+                  description: 'ردیف‌های چک‌لیست.'
+                  example:
+                    - تماس
+                    - ایمیل
+                  items:
+                    type: string
+              required:
+                - title
+  '/api/v1/notes/{note_id}':
+    get:
+      summary: 'نمایشِ یادداشت'
+      operationId: ''
+      description: ''
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  success: true
+                  message: 'جزئیاتِ یادداشت.'
+                  data:
+                    id: 1
+                    title: 'کارهای امروز'
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: 'جزئیاتِ یادداشت.'
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                        example: 1
+                      title:
+                        type: string
+                        example: 'کارهای امروز'
+      tags:
+        - '۱۰) یادداشت‌ها'
+    put:
+      summary: 'ویرایشِ یادداشت'
+      operationId: ''
+      description: ''
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  success: true
+                  message: 'یادداشت به‌روزرسانی شد.'
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: 'یادداشت به‌روزرسانی شد.'
+      tags:
+        - '۱۰) یادداشت‌ها'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                  description: عنوان.
+                  example: 'عنوانِ تازه'
+                body:
+                  type: string
+                  description: متن.
+                  example: architecto
+                  nullable: true
+                color:
+                  type: string
+                  description: 'رنگِ HEX.'
+                  example: '#bfdbfe'
+                  nullable: true
+    delete:
+      summary: 'حذفِ یادداشت'
+      operationId: ''
+      description: 'حذفِ نرم؛ یادداشتِ حذف‌شده تا ۳۰ روز قابلِ بازیابی است.'
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  success: true
+                  message: 'یادداشت حذف شد.'
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: 'یادداشت حذف شد.'
+      tags:
+        - '۱۰) یادداشت‌ها'
+    parameters:
+      -
+        in: path
+        name: note_id
+        description: 'The ID of the note.'
+        example: 16
+        required: true
+        schema:
+          type: integer
+      -
+        in: path
+        name: note
+        description: 'شناسهٔ یادداشت.'
+        example: 1
+        required: true
+        schema:
+          type: integer
+  '/api/v1/notes/{note_id}/archive':
+    post:
+      summary: 'آرشیوِ یادداشت'
+      operationId: ''
+      description: ''
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  success: true
+                  message: 'یادداشت آرشیو شد.'
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: 'یادداشت آرشیو شد.'
+      tags:
+        - '۱۰) یادداشت‌ها'
+    parameters:
+      -
+        in: path
+        name: note_id
+        description: 'The ID of the note.'
+        example: 16
+        required: true
+        schema:
+          type: integer
+      -
+        in: path
+        name: note
+        description: 'شناسهٔ یادداشت.'
+        example: 1
+        required: true
+        schema:
+          type: integer
+  '/api/v1/notes/{note}/restore':
+    post:
+      summary: 'بازیابیِ یادداشت'
+      operationId: ''
+      description: ''
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  success: true
+                  message: 'یادداشت بازیابی شد.'
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: 'یادداشت بازیابی شد.'
+      tags:
+        - '۱۰) یادداشت‌ها'
+    parameters:
+      -
+        in: path
+        name: note
+        description: 'شناسهٔ یادداشت.'
+        example: 1
+        required: true
+        schema:
+          type: integer
+  /api/v1/mentions:
+    get:
+      summary: 'فهرستِ منشن‌ها'
+      operationId: ''
+      description: ''
+      parameters:
+        -
+          in: query
+          name: filter
+          description: 'فیلتر (all یا unseen).'
+          example: unseen
+          required: false
+          schema:
+            type: string
+            description: 'فیلتر (all یا unseen).'
+            example: unseen
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  success: true
+                  message: 'فهرستِ منشن‌ها.'
+                  data:
+                    -
+                      id: 1
+                      mentionable_type: Message
+                      seen_at: null
+                  meta:
+                    current_page: 1
+                    last_page: 1
+                    per_page: 20
+                    total: 1
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: 'فهرستِ منشن‌ها.'
+                  data:
+                    type: array
+                    example:
+                      -
+                        id: 1
+                        mentionable_type: Message
+                        seen_at: null
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: integer
+                          example: 1
+                        mentionable_type:
+                          type: string
+                          example: Message
+                        seen_at:
+                          type: string
+                          example: null
+                          nullable: true
+                  meta:
+                    type: object
+                    properties:
+                      current_page:
+                        type: integer
+                        example: 1
+                      last_page:
+                        type: integer
+                        example: 1
+                      per_page:
+                        type: integer
+                        example: 20
+                      total:
+                        type: integer
+                        example: 1
+      tags:
+        - '۱۱) دستیار و منشن‌ها'
+  /api/v1/mentions/unseen-count:
+    get:
+      summary: 'شمارِ منشن‌های دیده‌نشده'
+      operationId: ''
+      description: ''
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  success: true
+                  message: 'شمارِ منشن‌های دیده‌نشده.'
+                  data:
+                    unseen_count: 4
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: 'شمارِ منشن‌های دیده‌نشده.'
+                  data:
+                    type: object
+                    properties:
+                      unseen_count:
+                        type: integer
+                        example: 4
+      tags:
+        - '۱۱) دستیار و منشن‌ها'
+  '/api/v1/mentions/{mention}/seen':
+    post:
+      summary: 'علامت‌گذاریِ منشن به‌عنوان دیده‌شده'
+      operationId: ''
+      description: ''
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  success: true
+                  message: 'منشن دیده‌شده علامت خورد.'
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: 'منشن دیده‌شده علامت خورد.'
+      tags:
+        - '۱۱) دستیار و منشن‌ها'
+    parameters:
+      -
+        in: path
+        name: mention
+        description: 'شناسهٔ منشن.'
+        example: 1
+        required: true
+        schema:
+          type: integer
+  '/api/v1/mentions/{mention}/unseen':
+    post:
+      summary: 'بازگرداندنِ منشن به دیده‌نشده'
+      operationId: ''
+      description: ''
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  success: true
+                  message: 'منشن دیده‌نشده علامت خورد.'
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: 'منشن دیده‌نشده علامت خورد.'
+      tags:
+        - '۱۱) دستیار و منشن‌ها'
+    parameters:
+      -
+        in: path
+        name: mention
+        description: 'شناسهٔ منشن.'
+        example: 1
+        required: true
+        schema:
+          type: integer
+  /api/v1/imports:
+    get:
+      summary: 'فهرستِ کارهای ورود'
+      operationId: ''
+      description: ''
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  success: true
+                  message: 'کارهای ورودِ داده.'
+                  data:
+                    -
+                      id: 1
+                      type: trello
+                      status: completed
+                  meta:
+                    current_page: 1
+                    last_page: 1
+                    per_page: 20
+                    total: 1
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: 'کارهای ورودِ داده.'
+                  data:
+                    type: array
+                    example:
+                      -
+                        id: 1
+                        type: trello
+                        status: completed
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: integer
+                          example: 1
+                        type:
+                          type: string
+                          example: trello
+                        status:
+                          type: string
+                          example: completed
+                  meta:
+                    type: object
+                    properties:
+                      current_page:
+                        type: integer
+                        example: 1
+                      last_page:
+                        type: integer
+                        example: 1
+                      per_page:
+                        type: integer
+                        example: 20
+                      total:
+                        type: integer
+                        example: 1
+      tags:
+        - '۱۲) ورود داده'
+    post:
+      summary: 'ساختِ کارِ ورود'
+      operationId: ''
+      description: 'فایلِ ورودی آپلود می‌شود و یک کارِ ورود در صفِ پردازش قرار می‌گیرد.'
+      parameters: []
+      responses:
+        201:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  success: true
+                  message: 'کارِ ورود ثبت شد و در صفِ پردازش است.'
+                  data:
+                    id: 1
+                    type: excel_tasks
+                    status: pending
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: 'کارِ ورود ثبت شد و در صفِ پردازش است.'
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                        example: 1
+                      type:
+                        type: string
+                        example: excel_tasks
+                      status:
+                        type: string
+                        example: pending
+      tags:
+        - '۱۲) ورود داده'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                type:
+                  type: string
+                  description: 'نوعِ ورود (trello/excel_tasks/csv_tasks/excel_customers).'
+                  example: excel_tasks
+                file:
+                  type: string
+                  format: binary
+                  description: 'فایلِ ورودی (json/xlsx/csv).'
+                target_project_id:
+                  type: integer
+                  description: 'پروژهٔ مقصد (برای ورودِ وظایف).'
+                  example: 1
+                  nullable: true
+                column_mapping:
+                  type: object
+                  description: 'نگاشتِ ستون‌ها.'
+                  example: []
+                  properties: {  }
+                  nullable: true
+              required:
+                - type
+                - file
+  '/api/v1/imports/{importJob_id}':
+    get:
+      summary: 'نمایشِ وضعیتِ کارِ ورود'
+      operationId: ''
+      description: ''
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  success: true
+                  message: 'وضعیتِ کارِ ورود.'
+                  data:
+                    id: 1
+                    status: completed
+                    success_count: 120
+                    error_count: 3
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: 'وضعیتِ کارِ ورود.'
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                        example: 1
+                      status:
+                        type: string
+                        example: completed
+                      success_count:
+                        type: integer
+                        example: 120
+                      error_count:
+                        type: integer
+                        example: 3
+      tags:
+        - '۱۲) ورود داده'
+    parameters:
+      -
+        in: path
+        name: importJob_id
+        description: 'The ID of the importJob.'
+        example: 16
+        required: true
+        schema:
+          type: integer
+      -
+        in: path
+        name: import_job
+        description: 'شناسهٔ کارِ ورود.'
+        example: 1
+        required: true
+        schema:
+          type: integer
+  /api/v1/letters:
+    get:
+      summary: 'فهرستِ نامه‌ها'
+      operationId: ''
+      description: ''
+      parameters:
+        -
+          in: query
+          name: box
+          description: 'صندوق (inbox=دریافتی، sent=ارسالی، archived=آرشیو).'
+          example: inbox
+          required: false
+          schema:
+            type: string
+            description: 'صندوق (inbox=دریافتی، sent=ارسالی، archived=آرشیو).'
+            example: inbox
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  success: true
+                  message: 'فهرستِ نامه‌ها.'
+                  data:
+                    -
+                      id: 1
+                      subject: 'دعوت به جلسه'
+                      kind: original
+                  meta:
+                    current_page: 1
+                    last_page: 1
+                    per_page: 20
+                    total: 1
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: 'فهرستِ نامه‌ها.'
+                  data:
+                    type: array
+                    example:
+                      -
+                        id: 1
+                        subject: 'دعوت به جلسه'
+                        kind: original
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: integer
+                          example: 1
+                        subject:
+                          type: string
+                          example: 'دعوت به جلسه'
+                        kind:
+                          type: string
+                          example: original
+                  meta:
+                    type: object
+                    properties:
+                      current_page:
+                        type: integer
+                        example: 1
+                      last_page:
+                        type: integer
+                        example: 1
+                      per_page:
+                        type: integer
+                        example: 20
+                      total:
+                        type: integer
+                        example: 1
+      tags:
+        - '۱۳) نامه‌ها و مکاتبات'
+    post:
+      summary: 'ساختِ نامه'
+      operationId: ''
+      description: ''
+      parameters: []
+      responses:
+        201:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  success: true
+                  message: 'نامه ارسال شد.'
+                  data:
+                    id: 1
+                    subject: 'دعوت به جلسهٔ هفتگی'
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: 'نامه ارسال شد.'
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                        example: 1
+                      subject:
+                        type: string
+                        example: 'دعوت به جلسهٔ هفتگی'
+      tags:
+        - '۱۳) نامه‌ها و مکاتبات'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                subject:
+                  type: string
+                  description: 'موضوعِ نامه.'
+                  example: 'دعوت به جلسهٔ هفتگی'
+                body:
+                  type: string
+                  description: 'متنِ نامه.'
+                  example: 'با سلام، جلسه روز یکشنبه برگزار می‌شود.'
+                recipient_ids:
+                  type: array
+                  description: 'شناسهٔ گیرندگانِ اصلی.'
+                  example:
+                    - 2
+                    - 3
+                  items:
+                    type: integer
+                cc_ids:
+                  type: array
+                  description: 'شناسهٔ گیرندگانِ رونوشت.'
+                  example:
+                    - 4
+                  items:
+                    type: integer
+              required:
+                - subject
+                - body
+                - recipient_ids
+  '/api/v1/letters/{letter_id}':
+    get:
+      summary: 'نمایشِ نامه'
+      operationId: ''
+      description: 'با بازکردنِ نامه، رسیدِ خواندنِ گیرنده ثبت می‌شود.'
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  success: true
+                  message: 'جزئیاتِ نامه.'
+                  data:
+                    id: 1
+                    subject: 'دعوت به جلسه'
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: 'جزئیاتِ نامه.'
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                        example: 1
+                      subject:
+                        type: string
+                        example: 'دعوت به جلسه'
+      tags:
+        - '۱۳) نامه‌ها و مکاتبات'
+    parameters:
+      -
+        in: path
+        name: letter_id
+        description: 'The ID of the letter.'
+        example: 16
+        required: true
+        schema:
+          type: integer
+      -
+        in: path
+        name: letter
+        description: 'شناسهٔ نامه.'
+        example: 1
+        required: true
+        schema:
+          type: integer
+  '/api/v1/letters/{letter_id}/reply':
+    post:
+      summary: 'پاسخ به نامه'
+      operationId: ''
+      description: ''
+      parameters: []
+      responses:
+        201:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  success: true
+                  message: 'پاسخ ارسال شد.'
+                  data:
+                    id: 2
+                    kind: reply
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: 'پاسخ ارسال شد.'
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                        example: 2
+                      kind:
+                        type: string
+                        example: reply
+      tags:
+        - '۱۳) نامه‌ها و مکاتبات'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                body:
+                  type: string
+                  description: 'متنِ پاسخ.'
+                  example: 'با تشکر، حضور خواهم داشت.'
+              required:
+                - body
+    parameters:
+      -
+        in: path
+        name: letter_id
+        description: 'The ID of the letter.'
+        example: 16
+        required: true
+        schema:
+          type: integer
+      -
+        in: path
+        name: letter
+        description: 'شناسهٔ نامهٔ مبدأ.'
+        example: 1
+        required: true
+        schema:
+          type: integer
+  '/api/v1/letters/{letter_id}/paraphs':
+    post:
+      summary: 'افزودنِ پاراف'
+      operationId: ''
+      description: ''
+      parameters: []
+      responses:
+        201:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  success: true
+                  message: 'پاراف ثبت شد.'
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: 'پاراف ثبت شد.'
+      tags:
+        - '۱۳) نامه‌ها و مکاتبات'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                body:
+                  type: string
+                  description: 'متنِ پاراف.'
+                  example: 'لطفاً پیگیری شود.'
+                kind:
+                  type: string
+                  description: 'نوعِ پاراف (comment/reply/number_registration).'
+                  example: comment
+                  nullable: true
+              required:
+                - body
+    parameters:
+      -
+        in: path
+        name: letter_id
+        description: 'The ID of the letter.'
+        example: 16
+        required: true
+        schema:
+          type: integer
+      -
+        in: path
+        name: letter
+        description: 'شناسهٔ نامه.'
+        example: 1
+        required: true
+        schema:
+          type: integer
+  '/api/v1/letters/{letter_id}/archive':
+    post:
+      summary: 'آرشیوِ نامه'
+      operationId: ''
+      description: ''
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  success: true
+                  message: 'نامه آرشیو شد.'
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: 'نامه آرشیو شد.'
+      tags:
+        - '۱۳) نامه‌ها و مکاتبات'
+    parameters:
+      -
+        in: path
+        name: letter_id
+        description: 'The ID of the letter.'
+        example: 16
+        required: true
+        schema:
+          type: integer
+      -
+        in: path
+        name: letter
+        description: 'شناسهٔ نامه.'
+        example: 1
+        required: true
+        schema:
+          type: integer
+  /api/v1/meetings:
+    get:
+      summary: 'فهرستِ صورتجلسه‌ها'
+      operationId: ''
+      description: ''
+      parameters:
+        -
+          in: query
+          name: project_id
+          description: 'فیلتر بر اساس پروژه.'
+          example: 1
+          required: false
+          schema:
+            type: integer
+            description: 'فیلتر بر اساس پروژه.'
+            example: 1
+        -
+          in: query
+          name: customer_file_id
+          description: 'فیلتر بر اساس پروندهٔ مشتری.'
+          example: 2
+          required: false
+          schema:
+            type: integer
+            description: 'فیلتر بر اساس پروندهٔ مشتری.'
+            example: 2
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  success: true
+                  message: 'فهرستِ صورتجلسه‌ها.'
+                  data:
+                    -
+                      id: 1
+                      subject: 'جلسهٔ هفتگی'
+                      type: simple
+                  meta:
+                    current_page: 1
+                    last_page: 1
+                    per_page: 20
+                    total: 1
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: 'فهرستِ صورتجلسه‌ها.'
+                  data:
+                    type: array
+                    example:
+                      -
+                        id: 1
+                        subject: 'جلسهٔ هفتگی'
+                        type: simple
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: integer
+                          example: 1
+                        subject:
+                          type: string
+                          example: 'جلسهٔ هفتگی'
+                        type:
+                          type: string
+                          example: simple
+                  meta:
+                    type: object
+                    properties:
+                      current_page:
+                        type: integer
+                        example: 1
+                      last_page:
+                        type: integer
+                        example: 1
+                      per_page:
+                        type: integer
+                        example: 20
+                      total:
+                        type: integer
+                        example: 1
+      tags:
+        - '۱۴) جلسات و صورتجلسه'
+    post:
+      summary: 'ساختِ صورتجلسه'
+      operationId: ''
+      description: 'صورتجلسه فقط درونِ یک پروژه یا پروندهٔ مشتری ساخته می‌شود.'
+      parameters: []
+      responses:
+        201:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  success: true
+                  message: 'صورتجلسه ساخته شد.'
+                  data:
+                    id: 1
+                    subject: 'جلسهٔ هفتگیِ تیم'
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: 'صورتجلسه ساخته شد.'
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                        example: 1
+                      subject:
+                        type: string
+                        example: 'جلسهٔ هفتگیِ تیم'
+      tags:
+        - '۱۴) جلسات و صورتجلسه'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                type:
+                  type: string
+                  description: 'نوع (simple/advanced).'
+                  example: simple
+                subject:
+                  type: string
+                  description: 'موضوعِ جلسه.'
+                  example: 'جلسهٔ هفتگیِ تیم'
+                project_id:
+                  type: integer
+                  description: 'شناسهٔ پروژهٔ میزبان.'
+                  example: 1
+                  nullable: true
+                customer_file_id:
+                  type: integer
+                  description: 'شناسهٔ پروندهٔ میزبان.'
+                  example: 2
+                  nullable: true
+                location:
+                  type: string
+                  description: 'مکانِ جلسه.'
+                  example: 'اتاق جلسات'
+                  nullable: true
+                held_at:
+                  type: string
+                  description: 'تاریخ و زمانِ برگزاری (ISO 8601).'
+                  example: '2026-06-01T10:00:00Z'
+                  nullable: true
+                body:
+                  type: string
+                  description: 'متنِ مشروحِ جلسه.'
+                  example: architecto
+                  nullable: true
+                agenda_items:
+                  type: array
+                  description: 'بندهای دستورِ جلسه.'
+                  example:
+                    - 'بررسی پیشرفت'
+                    - 'برنامهٔ هفته'
+                  items:
+                    type: string
+              required:
+                - type
+                - subject
+  '/api/v1/meetings/{meetingMinute_id}':
+    get:
+      summary: 'نمایشِ صورتجلسه'
+      operationId: ''
+      description: ''
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  success: true
+                  message: 'جزئیاتِ صورتجلسه.'
+                  data:
+                    id: 1
+                    subject: 'جلسهٔ هفتگی'
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: 'جزئیاتِ صورتجلسه.'
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                        example: 1
+                      subject:
+                        type: string
+                        example: 'جلسهٔ هفتگی'
+      tags:
+        - '۱۴) جلسات و صورتجلسه'
+    put:
+      summary: 'ویرایشِ صورتجلسه'
+      operationId: ''
+      description: ''
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  success: true
+                  message: 'صورتجلسه به‌روزرسانی شد.'
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: 'صورتجلسه به‌روزرسانی شد.'
+      tags:
+        - '۱۴) جلسات و صورتجلسه'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                subject:
+                  type: string
+                  description: موضوع.
+                  example: architecto
+                location:
+                  type: string
+                  description: ''
+                  example: architecto
+                  nullable: true
+                body:
+                  type: string
+                  description: 'متنِ مشروح.'
+                  example: architecto
+                  nullable: true
+                held_at:
+                  type: string
+                  description: 'Must be a valid date.'
+                  example: '2026-05-18T04:46:30'
+                  nullable: true
+                state:
+                  type: string
+                  description: 'وضعیت (draft/in_session/signing/operational).'
+                  example: in_session
+    parameters:
+      -
+        in: path
+        name: meetingMinute_id
+        description: 'The ID of the meetingMinute.'
+        example: 16
+        required: true
+        schema:
+          type: integer
+      -
+        in: path
+        name: meeting_minute
+        description: 'شناسهٔ صورتجلسه.'
+        example: 1
+        required: true
+        schema:
+          type: integer
+  '/api/v1/meetings/{meetingMinute_id}/resolutions':
+    post:
+      summary: 'افزودنِ مصوبه'
+      operationId: ''
+      description: 'هر مصوبه می‌تواند به‌صورتِ یک وظیفه برای فردِ مسئول ارجاع شود.'
+      parameters: []
+      responses:
+        201:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  success: true
+                  message: 'مصوبه ثبت شد.'
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: 'مصوبه ثبت شد.'
+      tags:
+        - '۱۴) جلسات و صورتجلسه'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                text:
+                  type: string
+                  description: 'متنِ مصوبه.'
+                  example: 'تهیهٔ گزارشِ ماهانه'
+                assigned_user_id:
+                  type: integer
+                  description: 'شناسهٔ فردِ مسئول.'
+                  example: 3
+                  nullable: true
+              required:
+                - text
+    parameters:
+      -
+        in: path
+        name: meetingMinute_id
+        description: 'The ID of the meetingMinute.'
+        example: 16
+        required: true
+        schema:
+          type: integer
+      -
+        in: path
+        name: meeting_minute
+        description: 'شناسهٔ صورتجلسه.'
+        example: 1
+        required: true
+        schema:
+          type: integer
+  /api/v1/online-meetings:
+    post:
+      summary: 'شروعِ جلسهٔ آنلاین'
+      operationId: ''
+      description: ''
+      parameters: []
+      responses:
+        201:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  success: true
+                  message: 'جلسهٔ آنلاین آغاز شد.'
+                  data:
+                    id: 1
+                    room_token: rm_a1b2c3
+                    status: active
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: 'جلسهٔ آنلاین آغاز شد.'
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                        example: 1
+                      room_token:
+                        type: string
+                        example: rm_a1b2c3
+                      status:
+                        type: string
+                        example: active
+      tags:
+        - '۱۴) جلسات و صورتجلسه'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                conversation_id:
+                  type: integer
+                  description: 'شناسهٔ گفتگوی مبدأ.'
+                  example: 1
+                  nullable: true
+                project_id:
+                  type: integer
+                  description: 'شناسهٔ پروژهٔ مبدأ.'
+                  example: 2
+                  nullable: true
+  '/api/v1/projects/{project_id}/gantt':
+    get:
+      summary: 'نمای گانتِ یک پروژه'
+      operationId: ''
+      description: 'فازها، وظایف (با بازهٔ زمانی) و وابستگی‌های پروژه را برمی‌گرداند.'
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  success: true
+                  message: 'نمای گانت.'
+                  data:
+                    phases:
+                      -
+                        id: 1
+                        title: 'فاز اول'
+                    tasks:
+                      -
+                        id: 1
+                        title: وظیفه
+                        starts_at: null
+                        due_at: null
+                        phase_id: 1
+                    dependencies:
+                      -
+                        predecessor_task_id: 1
+                        dependent_task_id: 2
+                        is_valid: true
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: 'نمای گانت.'
+                  data:
+                    type: object
+                    properties:
+                      phases:
+                        type: array
+                        example:
+                          -
+                            id: 1
+                            title: 'فاز اول'
+                        items:
+                          type: object
+                          properties:
+                            id:
+                              type: integer
+                              example: 1
+                            title:
+                              type: string
+                              example: 'فاز اول'
+                      tasks:
+                        type: array
+                        example:
+                          -
+                            id: 1
+                            title: وظیفه
+                            starts_at: null
+                            due_at: null
+                            phase_id: 1
+                        items:
+                          type: object
+                          properties:
+                            id:
+                              type: integer
+                              example: 1
+                            title:
+                              type: string
+                              example: وظیفه
+                            starts_at:
+                              type: string
+                              example: null
+                              nullable: true
+                            due_at:
+                              type: string
+                              example: null
+                              nullable: true
+                            phase_id:
+                              type: integer
+                              example: 1
+                      dependencies:
+                        type: array
+                        example:
+                          -
+                            predecessor_task_id: 1
+                            dependent_task_id: 2
+                            is_valid: true
+                        items:
+                          type: object
+                          properties:
+                            predecessor_task_id:
+                              type: integer
+                              example: 1
+                            dependent_task_id:
+                              type: integer
+                              example: 2
+                            is_valid:
+                              type: boolean
+                              example: true
+      tags:
+        - '۱۵) گانت‌چارت'
+    parameters:
+      -
+        in: path
+        name: project_id
+        description: 'The ID of the project.'
+        example: 16
+        required: true
+        schema:
+          type: integer
+      -
+        in: path
+        name: project
+        description: 'شناسهٔ پروژه.'
+        example: 1
+        required: true
+        schema:
+          type: integer
+  '/api/v1/projects/{project_id}/gantt/phases':
+    post:
+      summary: 'افزودنِ فاز'
+      operationId: ''
+      description: ''
+      parameters: []
+      responses:
+        201:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  success: true
+                  message: 'فاز افزوده شد.'
+                  data:
+                    id: 1
+                    title: 'فاز طراحی'
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: 'فاز افزوده شد.'
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                        example: 1
+                      title:
+                        type: string
+                        example: 'فاز طراحی'
+      tags:
+        - '۱۵) گانت‌چارت'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                  description: 'عنوانِ فاز.'
+                  example: 'فاز طراحی'
+                color:
+                  type: string
+                  description: 'رنگِ HEX.'
+                  example: '#22c55e'
+                  nullable: true
+              required:
+                - title
+    parameters:
+      -
+        in: path
+        name: project_id
+        description: 'The ID of the project.'
+        example: 16
+        required: true
+        schema:
+          type: integer
+      -
+        in: path
+        name: project
+        description: 'شناسهٔ پروژه.'
+        example: 1
+        required: true
+        schema:
+          type: integer
+  '/api/v1/projects/{project_id}/gantt/dependencies':
+    post:
+      summary: 'افزودنِ وابستگیِ وظیفه'
+      operationId: ''
+      description: 'یک پیکانِ پیش‌نیاز ← وابسته میان دو وظیفه ایجاد می‌کند.'
+      parameters: []
+      responses:
+        201:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  success: true
+                  message: 'وابستگی افزوده شد.'
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: 'وابستگی افزوده شد.'
+        422:
+          description: 'وظیفهٔ خارج از پروژه'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  success: false
+                  message: 'هر دو وظیفه باید متعلق به همین پروژه باشند.'
+                properties:
+                  success:
+                    type: boolean
+                    example: false
+                  message:
+                    type: string
+                    example: 'هر دو وظیفه باید متعلق به همین پروژه باشند.'
+      tags:
+        - '۱۵) گانت‌چارت'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                predecessor_task_id:
+                  type: integer
+                  description: 'شناسهٔ وظیفهٔ پیش‌نیاز.'
+                  example: 1
+                dependent_task_id:
+                  type: integer
+                  description: 'شناسهٔ وظیفهٔ وابسته.'
+                  example: 2
+              required:
+                - predecessor_task_id
+                - dependent_task_id
+    parameters:
+      -
+        in: path
+        name: project_id
+        description: 'The ID of the project.'
+        example: 16
+        required: true
+        schema:
+          type: integer
+      -
+        in: path
+        name: project
+        description: 'شناسهٔ پروژه.'
+        example: 1
+        required: true
+        schema:
+          type: integer
+  '/api/v1/projects/{project_id}/gantt/dependencies/{dependency}':
+    delete:
+      summary: 'حذفِ وابستگیِ وظیفه'
+      operationId: ''
+      description: ''
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  success: true
+                  message: 'وابستگی حذف شد.'
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: 'وابستگی حذف شد.'
+      tags:
+        - '۱۵) گانت‌چارت'
+    parameters:
+      -
+        in: path
+        name: project_id
+        description: 'The ID of the project.'
+        example: 16
+        required: true
+        schema:
+          type: integer
+      -
+        in: path
+        name: dependency
+        description: 'شناسهٔ وابستگی.'
+        example: 1
+        required: true
+        schema:
+          type: integer
+      -
+        in: path
+        name: project
+        description: 'شناسهٔ پروژه.'
+        example: 1
+        required: true
+        schema:
+          type: integer
+  /api/v1/customer-files:
+    get:
+      summary: 'فهرستِ پرونده‌های مشتری'
+      operationId: ''
+      description: ''
+      parameters:
+        -
+          in: query
+          name: search
+          description: 'جستجو بر اساس نام/نام تجاری.'
+          example: شرکت
+          required: false
+          schema:
+            type: string
+            description: 'جستجو بر اساس نام/نام تجاری.'
+            example: شرکت
+        -
+          in: query
+          name: status
+          description: 'فیلتر بر اساس وضعیت (active/archived).'
+          example: active
+          required: false
+          schema:
+            type: string
+            description: 'فیلتر بر اساس وضعیت (active/archived).'
+            example: active
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  success: true
+                  message: 'فهرستِ پرونده‌ها.'
+                  data:
+                    -
+                      id: 1
+                      customer_name: 'شرکت نمونه'
+                      status: active
+                  meta:
+                    current_page: 1
+                    last_page: 1
+                    per_page: 20
+                    total: 1
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: 'فهرستِ پرونده‌ها.'
+                  data:
+                    type: array
+                    example:
+                      -
+                        id: 1
+                        customer_name: 'شرکت نمونه'
+                        status: active
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: integer
+                          example: 1
+                        customer_name:
+                          type: string
+                          example: 'شرکت نمونه'
+                        status:
+                          type: string
+                          example: active
+                  meta:
+                    type: object
+                    properties:
+                      current_page:
+                        type: integer
+                        example: 1
+                      last_page:
+                        type: integer
+                        example: 1
+                      per_page:
+                        type: integer
+                        example: 20
+                      total:
+                        type: integer
+                        example: 1
+      tags:
+        - '۱۶) پروندهٔ مشتریان (CRM)'
+    post:
+      summary: 'ساختِ پروندهٔ مشتری'
+      operationId: ''
+      description: ''
+      parameters: []
+      responses:
+        201:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  success: true
+                  message: 'پروندهٔ مشتری ساخته شد.'
+                  data:
+                    id: 1
+                    customer_name: 'علی محمدی'
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: 'پروندهٔ مشتری ساخته شد.'
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                        example: 1
+                      customer_name:
+                        type: string
+                        example: 'علی محمدی'
+      tags:
+        - '۱۶) پروندهٔ مشتریان (CRM)'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                customer_name:
+                  type: string
+                  description: 'نامِ مشتری.'
+                  example: 'علی محمدی'
+                business_name:
+                  type: string
+                  description: 'نامِ تجاری.'
+                  example: 'شرکت نمونه'
+                  nullable: true
+                address:
+                  type: string
+                  description: آدرس.
+                  example: architecto
+                  nullable: true
+                postal_code:
+                  type: string
+                  description: 'Must not be greater than 20 characters.'
+                  example: ngzmiyvdljnikhwa
+                  nullable: true
+                website:
+                  type: string
+                  description: 'Must not be greater than 255 characters.'
+                  example: 'y'
+                  nullable: true
+                email:
+                  type: string
+                  description: ایمیل.
+                  example: info@example.com
+                  nullable: true
+                fax:
+                  type: string
+                  description: 'Must not be greater than 50 characters.'
+                  example: w
+                  nullable: true
+                economic_code:
+                  type: string
+                  description: 'Must not be greater than 50 characters.'
+                  example: p
+                  nullable: true
+                description:
+                  type: string
+                  description: توضیحات.
+                  example: 'Eius et animi quos velit et.'
+                  nullable: true
+              required:
+                - customer_name
+  '/api/v1/customer-files/{customerFile_id}':
+    get:
+      summary: 'نمایشِ پروندهٔ مشتری'
+      operationId: ''
+      description: ''
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  success: true
+                  message: 'جزئیاتِ پرونده.'
+                  data:
+                    id: 1
+                    customer_name: 'علی محمدی'
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: 'جزئیاتِ پرونده.'
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                        example: 1
+                      customer_name:
+                        type: string
+                        example: 'علی محمدی'
+      tags:
+        - '۱۶) پروندهٔ مشتریان (CRM)'
+    put:
+      summary: 'ویرایشِ پروندهٔ مشتری'
+      operationId: ''
+      description: ''
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  success: true
+                  message: 'پرونده به‌روزرسانی شد.'
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: 'پرونده به‌روزرسانی شد.'
+      tags:
+        - '۱۶) پروندهٔ مشتریان (CRM)'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                customer_name:
+                  type: string
+                  description: 'نامِ مشتری.'
+                  example: architecto
+                business_name:
+                  type: string
+                  description: 'Must not be greater than 255 characters.'
+                  example: 'n'
+                  nullable: true
+                address:
+                  type: string
+                  description: ''
+                  example: architecto
+                  nullable: true
+                email:
+                  type: string
+                  description: 'Must be a valid email address.'
+                  example: zbailey@example.net
+                  nullable: true
+                description:
+                  type: string
+                  description: توضیحات.
+                  example: 'Eius et animi quos velit et.'
+                  nullable: true
+    delete:
+      summary: 'حذفِ (آرشیوِ) پروندهٔ مشتری'
+      operationId: ''
+      description: ''
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  success: true
+                  message: 'پرونده حذف شد.'
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: 'پرونده حذف شد.'
+      tags:
+        - '۱۶) پروندهٔ مشتریان (CRM)'
+    parameters:
+      -
+        in: path
+        name: customerFile_id
+        description: 'The ID of the customerFile.'
+        example: 16
+        required: true
+        schema:
+          type: integer
+      -
+        in: path
+        name: customer_file
+        description: 'شناسهٔ پرونده.'
+        example: 1
+        required: true
+        schema:
+          type: integer
+  '/api/v1/customer-files/{customerFile_id}/call-reports':
+    get:
+      summary: 'فهرستِ گزارش‌های تماس'
+      operationId: ''
+      description: ''
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  success: true
+                  message: 'گزارش‌های تماس.'
+                  data:
+                    -
+                      id: 1
+                      direction: outbound
+                      body: 'پیگیری سفارش'
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: 'گزارش‌های تماس.'
+                  data:
+                    type: array
+                    example:
+                      -
+                        id: 1
+                        direction: outbound
+                        body: 'پیگیری سفارش'
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: integer
+                          example: 1
+                        direction:
+                          type: string
+                          example: outbound
+                        body:
+                          type: string
+                          example: 'پیگیری سفارش'
+      tags:
+        - '۱۶) پروندهٔ مشتریان (CRM)'
+    post:
+      summary: 'ثبتِ گزارشِ تماس'
+      operationId: ''
+      description: ''
+      parameters: []
+      responses:
+        201:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  success: true
+                  message: 'گزارشِ تماس ثبت شد.'
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: 'گزارشِ تماس ثبت شد.'
+      tags:
+        - '۱۶) پروندهٔ مشتریان (CRM)'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                direction:
+                  type: string
+                  description: 'جهتِ تماس (inbound/outbound).'
+                  example: outbound
+                body:
+                  type: string
+                  description: 'شرحِ تماس.'
+                  example: 'پیگیریِ سفارش'
+                called_at:
+                  type: string
+                  description: 'زمانِ تماس (ISO 8601).'
+                  example: '2026-05-18T09:00:00Z'
+                  nullable: true
+              required:
+                - direction
+                - body
+    parameters:
+      -
+        in: path
+        name: customerFile_id
+        description: 'The ID of the customerFile.'
+        example: 16
+        required: true
+        schema:
+          type: integer
+      -
+        in: path
+        name: customer_file
+        description: 'شناسهٔ پرونده.'
+        example: 1
+        required: true
+        schema:
+          type: integer
+  '/api/v1/customer-files/{customerFile_id}/opportunities':
+    get:
+      summary: 'فهرستِ فرصت‌های فروش'
+      operationId: ''
+      description: ''
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  success: true
+                  message: 'فرصت‌های فروش.'
+                  data:
+                    -
+                      id: 1
+                      title: 'فروشِ نسخهٔ پیشرفته'
+                      value: '50000000.00'
+                      probability: 60
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: 'فرصت‌های فروش.'
+                  data:
+                    type: array
+                    example:
+                      -
+                        id: 1
+                        title: 'فروشِ نسخهٔ پیشرفته'
+                        value: '50000000.00'
+                        probability: 60
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: integer
+                          example: 1
+                        title:
+                          type: string
+                          example: 'فروشِ نسخهٔ پیشرفته'
+                        value:
+                          type: string
+                          example: '50000000.00'
+                        probability:
+                          type: integer
+                          example: 60
+      tags:
+        - '۱۶) پروندهٔ مشتریان (CRM)'
+    post:
+      summary: 'ثبتِ فرصتِ فروش'
+      operationId: ''
+      description: ''
+      parameters: []
+      responses:
+        201:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  success: true
+                  message: 'فرصتِ فروش ثبت شد.'
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: 'فرصتِ فروش ثبت شد.'
+      tags:
+        - '۱۶) پروندهٔ مشتریان (CRM)'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                  description: 'عنوانِ فرصت.'
+                  example: 'فروشِ نسخهٔ پیشرفته'
+                value:
+                  type: number
+                  description: 'ارزشِ اسمی.'
+                  example: 50000000.0
+                probability:
+                  type: integer
+                  description: 'احتمالِ موفقیت (۰ تا ۱۰۰).'
+                  example: 60
+                  nullable: true
+                description:
+                  type: string
+                  description: ''
+                  example: 'Eius et animi quos velit et.'
+                  nullable: true
+              required:
+                - title
+                - value
+    parameters:
+      -
+        in: path
+        name: customerFile_id
+        description: 'The ID of the customerFile.'
+        example: 16
+        required: true
+        schema:
+          type: integer
+      -
+        in: path
+        name: customer_file
+        description: 'شناسهٔ پرونده.'
+        example: 1
+        required: true
+        schema:
+          type: integer
+  '/api/v1/customer-files/{customerFile_id}/financial-documents':
+    get:
+      summary: 'فهرستِ اسنادِ مالی'
+      operationId: ''
+      description: ''
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  success: true
+                  message: 'اسنادِ مالی.'
+                  data:
+                    -
+                      id: 1
+                      amount: '12000000.00'
+                      direction: inbound
+                      settlement_status: definite
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: 'اسنادِ مالی.'
+                  data:
+                    type: array
+                    example:
+                      -
+                        id: 1
+                        amount: '12000000.00'
+                        direction: inbound
+                        settlement_status: definite
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: integer
+                          example: 1
+                        amount:
+                          type: string
+                          example: '12000000.00'
+                        direction:
+                          type: string
+                          example: inbound
+                        settlement_status:
+                          type: string
+                          example: definite
+      tags:
+        - '۱۶) پروندهٔ مشتریان (CRM)'
+    post:
+      summary: 'ثبتِ سندِ مالی'
+      operationId: ''
+      description: ''
+      parameters: []
+      responses:
+        201:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  success: true
+                  message: 'سندِ مالی ثبت شد.'
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: 'سندِ مالی ثبت شد.'
+      tags:
+        - '۱۶) پروندهٔ مشتریان (CRM)'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                amount:
+                  type: number
+                  description: مبلغ.
+                  example: 12000000.0
+                direction:
+                  type: string
+                  description: 'جهت (inbound/outbound).'
+                  example: inbound
+                instrument_type:
+                  type: string
+                  description: 'نوعِ ابزار (cash/cheque/probable/cancellation).'
+                  example: cheque
+                settlement_status:
+                  type: string
+                  description: ''
+                  example: overdue
+                  enum:
+                    - definite
+                    - probable
+                    - overdue
+                  nullable: true
+                document_date:
+                  type: string
+                  description: 'تاریخِ سند (YYYY-MM-DD).'
+                  example: '2026-05-18'
+                description:
+                  type: string
+                  description: ''
+                  example: 'Eius et animi quos velit et.'
+                  nullable: true
+              required:
+                - amount
+                - direction
+                - instrument_type
+                - document_date
+    parameters:
+      -
+        in: path
+        name: customerFile_id
+        description: 'The ID of the customerFile.'
+        example: 16
+        required: true
+        schema:
+          type: integer
+      -
+        in: path
+        name: customer_file
+        description: 'شناسهٔ پرونده.'
+        example: 1
+        required: true
+        schema:
+          type: integer
+  /api/v1/polls:
+    get:
+      summary: 'فهرستِ نظرسنجی‌های یک گفتگو'
+      operationId: ''
+      description: ''
+      parameters:
+        -
+          in: query
+          name: conversation_id
+          description: 'شناسهٔ گفتگو.'
+          example: 1
+          required: true
+          schema:
+            type: integer
+            description: 'شناسهٔ گفتگو.'
+            example: 1
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  success: true
+                  message: 'فهرستِ نظرسنجی‌ها.'
+                  data:
+                    -
+                      id: 1
+                      title: 'زمانِ جلسه'
+                      state: started
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: 'فهرستِ نظرسنجی‌ها.'
+                  data:
+                    type: array
+                    example:
+                      -
+                        id: 1
+                        title: 'زمانِ جلسه'
+                        state: started
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: integer
+                          example: 1
+                        title:
+                          type: string
+                          example: 'زمانِ جلسه'
+                        state:
+                          type: string
+                          example: started
+      tags:
+        - '۱۷) نظرسنجی'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                conversation_id:
+                  type: integer
+                  description: ''
+                  example: 16
+              required:
+                - conversation_id
+    post:
+      summary: 'ساختِ نظرسنجی'
+      operationId: ''
+      description: ''
+      parameters: []
+      responses:
+        201:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  success: true
+                  message: 'نظرسنجی ساخته شد.'
+                  data:
+                    id: 1
+                    title: 'زمانِ مناسبِ جلسه'
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: 'نظرسنجی ساخته شد.'
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                        example: 1
+                      title:
+                        type: string
+                        example: 'زمانِ مناسبِ جلسه'
+      tags:
+        - '۱۷) نظرسنجی'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                conversation_id:
+                  type: integer
+                  description: 'شناسهٔ گفتگوی میزبان.'
+                  example: 1
+                title:
+                  type: string
+                  description: 'عنوانِ نظرسنجی.'
+                  example: 'زمانِ مناسبِ جلسه'
+                description:
+                  type: string
+                  description: ''
+                  example: 'Eius et animi quos velit et.'
+                  nullable: true
+                mode:
+                  type: string
+                  description: 'حالت (normal/secret/multi/quiz/survey/quiz_survey).'
+                  example: normal
+                  nullable: true
+                questions:
+                  type: array
+                  description: 'سؤال‌ها؛ هر سؤال شاملِ text و options است.'
+                  example:
+                    - []
+                  items:
+                    type: object
+                    properties:
+                      text:
+                        type: string
+                        description: ''
+                        example: architecto
+                      options:
+                        type: array
+                        description: ''
+                        example:
+                          - architecto
+                        items:
+                          type: string
+                    required:
+                      - text
+              required:
+                - conversation_id
+                - title
+                - questions
+  '/api/v1/polls/{poll_id}':
+    get:
+      summary: 'نمایشِ نظرسنجی'
+      operationId: ''
+      description: ''
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  success: true
+                  message: 'جزئیاتِ نظرسنجی.'
+                  data:
+                    id: 1
+                    title: 'زمانِ مناسبِ جلسه'
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: 'جزئیاتِ نظرسنجی.'
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                        example: 1
+                      title:
+                        type: string
+                        example: 'زمانِ مناسبِ جلسه'
+      tags:
+        - '۱۷) نظرسنجی'
+    parameters:
+      -
+        in: path
+        name: poll_id
+        description: 'The ID of the poll.'
+        example: 16
+        required: true
+        schema:
+          type: integer
+      -
+        in: path
+        name: poll
+        description: 'شناسهٔ نظرسنجی.'
+        example: 1
+        required: true
+        schema:
+          type: integer
+  '/api/v1/polls/{poll_id}/vote':
+    post:
+      summary: 'ثبتِ رأی'
+      operationId: ''
+      description: ''
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  success: true
+                  message: 'رأیِ شما ثبت شد.'
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: 'رأیِ شما ثبت شد.'
+        422:
+          description: 'نظرسنجیِ بسته'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  success: false
+                  message: 'این نظرسنجی فعال نیست.'
+                properties:
+                  success:
+                    type: boolean
+                    example: false
+                  message:
+                    type: string
+                    example: 'این نظرسنجی فعال نیست.'
+      tags:
+        - '۱۷) نظرسنجی'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                option_ids:
+                  type: array
+                  description: 'شناسهٔ گزینه‌های انتخاب‌شده.'
+                  example:
+                    - 3
+                  items:
+                    type: integer
+              required:
+                - option_ids
+    parameters:
+      -
+        in: path
+        name: poll_id
+        description: 'The ID of the poll.'
+        example: 16
+        required: true
+        schema:
+          type: integer
+      -
+        in: path
+        name: poll
+        description: 'شناسهٔ نظرسنجی.'
+        example: 1
+        required: true
+        schema:
+          type: integer
+  '/api/v1/polls/{poll_id}/close':
+    post:
+      summary: 'پایانِ نظرسنجی'
+      operationId: ''
+      description: ''
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  success: true
+                  message: 'نظرسنجی پایان یافت.'
+                  data:
+                    id: 1
+                    state: ended
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: 'نظرسنجی پایان یافت.'
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                        example: 1
+                      state:
+                        type: string
+                        example: ended
+      tags:
+        - '۱۷) نظرسنجی'
+    parameters:
+      -
+        in: path
+        name: poll_id
+        description: 'The ID of the poll.'
+        example: 16
+        required: true
+        schema:
+          type: integer
+      -
+        in: path
+        name: poll
+        description: 'شناسهٔ نظرسنجی.'
+        example: 1
+        required: true
+        schema:
+          type: integer
+  /api/v1/monitoring/overview:
+    get:
+      summary: 'داشبوردِ کلیِ مانیتورینگ'
+      operationId: ''
+      description: 'سنجه‌های ۳۰ روزهٔ سراسرِ میزکار.'
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  success: true
+                  message: 'داشبوردِ مانیتورینگ.'
+                  data:
+                    messages_30d: 1200
+                    letters_30d: 40
+                    tasks_created_30d: 85
+                    tasks_completed_30d: 60
+                    customer_files: 15
+                    notes: 30
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: 'داشبوردِ مانیتورینگ.'
+                  data:
+                    type: object
+                    properties:
+                      messages_30d:
+                        type: integer
+                        example: 1200
+                      letters_30d:
+                        type: integer
+                        example: 40
+                      tasks_created_30d:
+                        type: integer
+                        example: 85
+                      tasks_completed_30d:
+                        type: integer
+                        example: 60
+                      customer_files:
+                        type: integer
+                        example: 15
+                      notes:
+                        type: integer
+                        example: 30
+      tags:
+        - '۱۸) مانیتورینگ تیم'
+  /api/v1/monitoring/members:
+    get:
+      summary: 'مانیتورینگِ اعضا'
+      operationId: ''
+      description: 'فعالیتِ هر عضو: وظایفِ تخصیص‌یافته و تکمیل‌شده و حضورِ آنلاین.'
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  success: true
+                  message: 'مانیتورینگِ اعضا.'
+                  data:
+                    -
+                      id: 1
+                      full_name: 'علی رضایی'
+                      tasks_assigned: 12
+                      tasks_completed: 7
+                      presence_status: online
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: 'مانیتورینگِ اعضا.'
+                  data:
+                    type: array
+                    example:
+                      -
+                        id: 1
+                        full_name: 'علی رضایی'
+                        tasks_assigned: 12
+                        tasks_completed: 7
+                        presence_status: online
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: integer
+                          example: 1
+                        full_name:
+                          type: string
+                          example: 'علی رضایی'
+                        tasks_assigned:
+                          type: integer
+                          example: 12
+                        tasks_completed:
+                          type: integer
+                          example: 7
+                        presence_status:
+                          type: string
+                          example: online
+      tags:
+        - '۱۸) مانیتورینگ تیم'
+  /api/v1/monitoring/projects:
+    get:
+      summary: 'مانیتورینگِ پروژه‌ها'
+      operationId: ''
+      description: 'وضعیتِ کلیِ همهٔ پروژه‌ها به‌همراه درصد پیشرفت.'
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  success: true
+                  message: 'مانیتورینگِ پروژه‌ها.'
+                  data:
+                    -
+                      id: 1
+                      title: 'پروژهٔ نمونه'
+                      status: active
+                      progress_percent: 40
+                      tasks_count: 24
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: 'مانیتورینگِ پروژه‌ها.'
+                  data:
+                    type: array
+                    example:
+                      -
+                        id: 1
+                        title: 'پروژهٔ نمونه'
+                        status: active
+                        progress_percent: 40
+                        tasks_count: 24
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: integer
+                          example: 1
+                        title:
+                          type: string
+                          example: 'پروژهٔ نمونه'
+                        status:
+                          type: string
+                          example: active
+                        progress_percent:
+                          type: integer
+                          example: 40
+                        tasks_count:
+                          type: integer
+                          example: 24
+      tags:
+        - '۱۸) مانیتورینگ تیم'
+  /api/v1/members/invite:
+    post:
+      summary: 'دعوتِ عضو جدید'
+      operationId: ''
+      description: 'یک دعوت‌نامه با توکنِ یکتا می‌سازد (که با پیامک ارسال می‌شود).'
+      parameters: []
+      responses:
+        201:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  success: true
+                  message: 'دعوت‌نامه ساخته شد.'
+                  data:
+                    token: ...
+                    mobile: '09120000001'
+                    type: member
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: 'دعوت‌نامه ساخته شد.'
+                  data:
+                    type: object
+                    properties:
+                      token:
+                        type: string
+                        example: ...
+                      mobile:
+                        type: string
+                        example: '09120000001'
+                      type:
+                        type: string
+                        example: member
+      tags:
+        - '۱۹) مدیریتِ اعضا'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                mobile:
+                  type: string
+                  description: 'شمارهٔ موبایلِ دعوت‌شونده.'
+                  example: '09120000001'
+                type:
+                  type: string
+                  description: 'نوعِ عضویت (member/guest).'
+                  example: member
+                  nullable: true
+              required:
+                - mobile
+  /api/v1/members/removed:
+    get:
+      summary: 'فهرستِ اعضای حذف‌شده'
+      operationId: ''
+      description: ''
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  success: true
+                  message: 'اعضای حذف‌شده.'
+                  data:
+                    -
+                      id: 2
+                      full_name: 'سارا احمدی'
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: 'اعضای حذف‌شده.'
+                  data:
+                    type: array
+                    example:
+                      -
+                        id: 2
+                        full_name: 'سارا احمدی'
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: integer
+                          example: 2
+                        full_name:
+                          type: string
+                          example: 'سارا احمدی'
+      tags:
+        - '۱۹) مدیریتِ اعضا'
+  '/api/v1/members/{user_id}/role':
+    put:
+      summary: 'تغییرِ نقشِ عضو'
+      operationId: ''
+      description: ''
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  success: true
+                  message: 'نقشِ عضو تغییر کرد.'
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: 'نقشِ عضو تغییر کرد.'
+      tags:
+        - '۱۹) مدیریتِ اعضا'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                role:
+                  type: string
+                  description: 'نقشِ تازه (admin/member/guest).'
+                  example: admin
+              required:
+                - role
+    parameters:
+      -
+        in: path
+        name: user_id
+        description: 'The ID of the user.'
+        example: 16
+        required: true
+        schema:
+          type: integer
+      -
+        in: path
+        name: user
+        description: 'شناسهٔ کاربر.'
+        example: 2
+        required: true
+        schema:
+          type: integer
+  '/api/v1/members/{user_id}':
+    delete:
+      summary: 'حذفِ عضو'
+      operationId: ''
+      description: 'دسترسیِ عضو سلب می‌شود اما مشارکت‌های گذشتهٔ او حفظ می‌ماند.'
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  success: true
+                  message: 'عضو حذف شد.'
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: 'عضو حذف شد.'
+      tags:
+        - '۱۹) مدیریتِ اعضا'
+    parameters:
+      -
+        in: path
+        name: user_id
+        description: 'The ID of the user.'
+        example: 16
+        required: true
+        schema:
+          type: integer
+      -
+        in: path
+        name: user
+        description: 'شناسهٔ کاربر.'
+        example: 2
+        required: true
+        schema:
+          type: integer
+  '/api/v1/members/{user_id}/restore':
+    post:
+      summary: 'بازیابیِ عضوِ حذف‌شده'
+      operationId: ''
+      description: ''
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  success: true
+                  message: 'عضو بازیابی شد.'
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: 'عضو بازیابی شد.'
+      tags:
+        - '۱۹) مدیریتِ اعضا'
+    parameters:
+      -
+        in: path
+        name: user_id
+        description: 'The ID of the user.'
+        example: 16
+        required: true
+        schema:
+          type: integer
+      -
+        in: path
+        name: user
+        description: 'شناسهٔ کاربر.'
+        example: 2
+        required: true
+        schema:
+          type: integer
+  '/api/v1/members/{user_id}/permissions':
+    post:
+      summary: 'اعطای مجوزِ ریز'
+      operationId: ''
+      description: ''
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  success: true
+                  message: 'مجوز اعطا شد.'
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: 'مجوز اعطا شد.'
+      tags:
+        - '۱۹) مدیریتِ اعضا'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                permission_key:
+                  type: string
+                  description: 'کلیدِ مجوز (crm/secretariat/monitoring/...).'
+                  example: crm
+              required:
+                - permission_key
+    delete:
+      summary: 'سلبِ مجوزِ ریز'
+      operationId: ''
+      description: ''
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  success: true
+                  message: 'مجوز سلب شد.'
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: 'مجوز سلب شد.'
+      tags:
+        - '۱۹) مدیریتِ اعضا'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                permission_key:
+                  type: string
+                  description: 'کلیدِ مجوز.'
+                  example: crm
+              required:
+                - permission_key
+    parameters:
+      -
+        in: path
+        name: user_id
+        description: 'The ID of the user.'
+        example: 16
+        required: true
+        schema:
+          type: integer
+      -
+        in: path
+        name: user
+        description: 'شناسهٔ کاربر.'
+        example: 2
+        required: true
+        schema:
+          type: integer
   /api/v1/profile:
     get:
       summary: 'نمایشِ پروفایل'
@@ -705,7 +4106,7 @@ paths:
                 background_shuffle:
                   type: boolean
                   description: ''
-                  example: true
+                  example: false
   /api/v1/profile/password:
     put:
       summary: 'تغییرِ رمز'
@@ -946,6 +4347,705 @@ paths:
                         example: 1
       tags:
         - '۲) پروفایل و اکانت'
+  /api/v1/positions:
+    get:
+      summary: 'فهرستِ سمت‌ها'
+      operationId: ''
+      description: ''
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  success: true
+                  message: 'سمت‌های سازمانی.'
+                  data:
+                    -
+                      id: 1
+                      title: 'مدیر فروش'
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: 'سمت‌های سازمانی.'
+                  data:
+                    type: array
+                    example:
+                      -
+                        id: 1
+                        title: 'مدیر فروش'
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: integer
+                          example: 1
+                        title:
+                          type: string
+                          example: 'مدیر فروش'
+      tags:
+        - '۲۰) سمت‌های سازمانی'
+    post:
+      summary: 'ساختِ سمت'
+      operationId: ''
+      description: ''
+      parameters: []
+      responses:
+        201:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  success: true
+                  message: 'سمت ساخته شد.'
+                  data:
+                    id: 1
+                    title: 'کارشناس پشتیبانی'
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: 'سمت ساخته شد.'
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                        example: 1
+                      title:
+                        type: string
+                        example: 'کارشناس پشتیبانی'
+      tags:
+        - '۲۰) سمت‌های سازمانی'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                  description: 'عنوانِ سمت.'
+                  example: 'کارشناس پشتیبانی'
+              required:
+                - title
+  '/api/v1/positions/{position_id}':
+    put:
+      summary: 'ویرایشِ سمت'
+      operationId: ''
+      description: ''
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  success: true
+                  message: 'سمت به‌روزرسانی شد.'
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: 'سمت به‌روزرسانی شد.'
+      tags:
+        - '۲۰) سمت‌های سازمانی'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                  description: 'عنوانِ تازه.'
+                  example: 'مدیر پشتیبانی'
+              required:
+                - title
+    delete:
+      summary: 'حذفِ سمت'
+      operationId: ''
+      description: ''
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  success: true
+                  message: 'سمت حذف شد.'
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: 'سمت حذف شد.'
+      tags:
+        - '۲۰) سمت‌های سازمانی'
+    parameters:
+      -
+        in: path
+        name: position_id
+        description: 'The ID of the position.'
+        example: 16
+        required: true
+        schema:
+          type: integer
+      -
+        in: path
+        name: position
+        description: 'شناسهٔ سمت.'
+        example: 1
+        required: true
+        schema:
+          type: integer
+  '/api/v1/projects/{project_id}/board':
+    get:
+      summary: 'نمایشِ بُردِ پروژه'
+      operationId: ''
+      description: 'ستون‌ها به‌همراهِ وظایفِ هر ستون.'
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  success: true
+                  message: 'بُردِ پروژه.'
+                  data:
+                    board_id: 1
+                    progress_percent: 40
+                    columns:
+                      -
+                        id: 1
+                        title: انجام‌نشده
+                        progress_percent: 0
+                        tasks: []
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: 'بُردِ پروژه.'
+                  data:
+                    type: object
+                    properties:
+                      board_id:
+                        type: integer
+                        example: 1
+                      progress_percent:
+                        type: integer
+                        example: 40
+                      columns:
+                        type: array
+                        example:
+                          -
+                            id: 1
+                            title: انجام‌نشده
+                            progress_percent: 0
+                            tasks: []
+                        items:
+                          type: object
+                          properties:
+                            id:
+                              type: integer
+                              example: 1
+                            title:
+                              type: string
+                              example: انجام‌نشده
+                            progress_percent:
+                              type: integer
+                              example: 0
+                            tasks:
+                              type: array
+                              example: []
+      tags:
+        - '۲۱) بُردِ کانبان'
+    parameters:
+      -
+        in: path
+        name: project_id
+        description: 'The ID of the project.'
+        example: 16
+        required: true
+        schema:
+          type: integer
+      -
+        in: path
+        name: project
+        description: 'شناسهٔ پروژه.'
+        example: 1
+        required: true
+        schema:
+          type: integer
+  '/api/v1/projects/{project_id}/board/columns':
+    post:
+      summary: 'افزودنِ ستون به بُرد'
+      operationId: ''
+      description: ''
+      parameters: []
+      responses:
+        201:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  success: true
+                  message: 'ستون افزوده شد.'
+                  data:
+                    id: 4
+                    title: بازبینی
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: 'ستون افزوده شد.'
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                        example: 4
+                      title:
+                        type: string
+                        example: بازبینی
+      tags:
+        - '۲۱) بُردِ کانبان'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                  description: 'عنوانِ ستون.'
+                  example: بازبینی
+                preset_type:
+                  type: string
+                  description: 'نوعِ پیش‌فرض (kanban/org_unit/team_member/weekday/custom).'
+                  example: custom
+                  nullable: true
+                is_done_column:
+                  type: boolean
+                  description: 'آیا ستونِ «انجام‌شده» است؟'
+                  example: false
+                  nullable: true
+              required:
+                - title
+    parameters:
+      -
+        in: path
+        name: project_id
+        description: 'The ID of the project.'
+        example: 16
+        required: true
+        schema:
+          type: integer
+      -
+        in: path
+        name: project
+        description: 'شناسهٔ پروژه.'
+        example: 1
+        required: true
+        schema:
+          type: integer
+  '/api/v1/projects/{project_id}/board/columns/{column_id}':
+    put:
+      summary: 'ویرایشِ ستونِ بُرد'
+      operationId: ''
+      description: ''
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  success: true
+                  message: 'ستون به‌روزرسانی شد.'
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: 'ستون به‌روزرسانی شد.'
+      tags:
+        - '۲۱) بُردِ کانبان'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                  description: عنوان.
+                  example: 'بازبینیِ نهایی'
+                position:
+                  type: integer
+                  description: 'ترتیبِ ستون.'
+                  example: 2
+                is_done_column:
+                  type: boolean
+                  description: ''
+                  example: false
+    delete:
+      summary: 'حذفِ ستونِ بُرد'
+      operationId: ''
+      description: 'ستون فقط در صورتِ خالی‌بودن (نداشتنِ وظیفه) قابلِ حذف است.'
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  success: true
+                  message: 'ستون حذف شد.'
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: 'ستون حذف شد.'
+        422:
+          description: 'ستونِ ناخالی'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  success: false
+                  message: 'ستون باید خالی باشد تا حذف شود.'
+                properties:
+                  success:
+                    type: boolean
+                    example: false
+                  message:
+                    type: string
+                    example: 'ستون باید خالی باشد تا حذف شود.'
+      tags:
+        - '۲۱) بُردِ کانبان'
+    parameters:
+      -
+        in: path
+        name: project_id
+        description: 'The ID of the project.'
+        example: 16
+        required: true
+        schema:
+          type: integer
+      -
+        in: path
+        name: column_id
+        description: 'The ID of the column.'
+        example: 16
+        required: true
+        schema:
+          type: integer
+      -
+        in: path
+        name: project
+        description: 'شناسهٔ پروژه.'
+        example: 1
+        required: true
+        schema:
+          type: integer
+      -
+        in: path
+        name: column
+        description: 'شناسهٔ ستون.'
+        example: 4
+        required: true
+        schema:
+          type: integer
+  /api/v1/project-groups:
+    get:
+      summary: 'فهرستِ گروه‌های پروژه'
+      operationId: ''
+      description: ''
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  success: true
+                  message: 'گروه‌های پروژه.'
+                  data:
+                    -
+                      id: 1
+                      title: 'پروژه‌های بازاریابی'
+                      projects_count: 3
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: 'گروه‌های پروژه.'
+                  data:
+                    type: array
+                    example:
+                      -
+                        id: 1
+                        title: 'پروژه‌های بازاریابی'
+                        projects_count: 3
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: integer
+                          example: 1
+                        title:
+                          type: string
+                          example: 'پروژه‌های بازاریابی'
+                        projects_count:
+                          type: integer
+                          example: 3
+      tags:
+        - '۲۲) گروه‌بندیِ پروژه‌ها'
+    post:
+      summary: 'ساختِ گروهِ پروژه'
+      operationId: ''
+      description: ''
+      parameters: []
+      responses:
+        201:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  success: true
+                  message: 'گروه ساخته شد.'
+                  data:
+                    id: 1
+                    title: 'پروژه‌های بازاریابی'
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: 'گروه ساخته شد.'
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                        example: 1
+                      title:
+                        type: string
+                        example: 'پروژه‌های بازاریابی'
+      tags:
+        - '۲۲) گروه‌بندیِ پروژه‌ها'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                  description: 'عنوانِ گروه.'
+                  example: 'پروژه‌های بازاریابی'
+                color:
+                  type: string
+                  description: 'رنگِ HEX.'
+                  example: '#f59e0b'
+                  nullable: true
+              required:
+                - title
+  '/api/v1/project-groups/{projectGroup_id}':
+    delete:
+      summary: 'حذفِ گروهِ پروژه'
+      operationId: ''
+      description: ''
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  success: true
+                  message: 'گروه حذف شد.'
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: 'گروه حذف شد.'
+      tags:
+        - '۲۲) گروه‌بندیِ پروژه‌ها'
+    parameters:
+      -
+        in: path
+        name: projectGroup_id
+        description: 'The ID of the projectGroup.'
+        example: 16
+        required: true
+        schema:
+          type: integer
+      -
+        in: path
+        name: project_group
+        description: 'شناسهٔ گروه.'
+        example: 1
+        required: true
+        schema:
+          type: integer
+  '/api/v1/project-groups/{projectGroup_id}/projects':
+    post:
+      summary: 'افزودنِ پروژه به گروه'
+      operationId: ''
+      description: ''
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  success: true
+                  message: 'پروژه به گروه افزوده شد.'
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: 'پروژه به گروه افزوده شد.'
+      tags:
+        - '۲۲) گروه‌بندیِ پروژه‌ها'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                project_id:
+                  type: integer
+                  description: 'شناسهٔ پروژه.'
+                  example: 2
+              required:
+                - project_id
+    parameters:
+      -
+        in: path
+        name: projectGroup_id
+        description: 'The ID of the projectGroup.'
+        example: 16
+        required: true
+        schema:
+          type: integer
+      -
+        in: path
+        name: project_group
+        description: 'شناسهٔ گروه.'
+        example: 1
+        required: true
+        schema:
+          type: integer
+  '/api/v1/project-groups/{projectGroup_id}/projects/{project}':
+    delete:
+      summary: 'برداشتنِ پروژه از گروه'
+      operationId: ''
+      description: ''
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  success: true
+                  message: 'پروژه از گروه برداشته شد.'
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: 'پروژه از گروه برداشته شد.'
+      tags:
+        - '۲۲) گروه‌بندیِ پروژه‌ها'
+    parameters:
+      -
+        in: path
+        name: projectGroup_id
+        description: 'The ID of the projectGroup.'
+        example: 16
+        required: true
+        schema:
+          type: integer
+      -
+        in: path
+        name: project
+        description: 'شناسهٔ پروژه.'
+        example: 2
+        required: true
+        schema:
+          type: integer
+      -
+        in: path
+        name: project_group
+        description: 'شناسهٔ گروه.'
+        example: 1
+        required: true
+        schema:
+          type: integer
   /api/v1/workspace:
     get:
       summary: 'مشخصاتِ میزکار'
@@ -1826,7 +5926,7 @@ paths:
                 reminder_at:
                   type: string
                   description: 'Must be a valid date.'
-                  example: '2026-05-17T22:15:40'
+                  example: '2026-05-18T04:46:30'
                   nullable: true
                 weight:
                   type: number
@@ -1947,7 +6047,7 @@ paths:
                 reminder_at:
                   type: string
                   description: 'Must be a valid date.'
-                  example: '2026-05-17T22:15:40'
+                  example: '2026-05-18T04:46:30'
                   nullable: true
                 weight:
                   type: number
@@ -2246,6 +6346,188 @@ paths:
         name: task_id
         description: 'The ID of the task.'
         example: 16
+        required: true
+        schema:
+          type: integer
+      -
+        in: path
+        name: task
+        description: 'شناسهٔ وظیفه.'
+        example: 1
+        required: true
+        schema:
+          type: integer
+  '/api/v1/tasks/{task_id}/checklist':
+    get:
+      summary: 'فهرستِ ردیف‌های چک‌لیست'
+      operationId: ''
+      description: ''
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  success: true
+                  message: 'چک‌لیستِ وظیفه.'
+                  data:
+                    -
+                      id: 1
+                      text: 'نسخهٔ موبایل'
+                      is_done: false
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: 'چک‌لیستِ وظیفه.'
+                  data:
+                    type: array
+                    example:
+                      -
+                        id: 1
+                        text: 'نسخهٔ موبایل'
+                        is_done: false
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: integer
+                          example: 1
+                        text:
+                          type: string
+                          example: 'نسخهٔ موبایل'
+                        is_done:
+                          type: boolean
+                          example: false
+      tags:
+        - '۶) وظایف'
+    post:
+      summary: 'افزودنِ ردیفِ چک‌لیست'
+      operationId: ''
+      description: ''
+      parameters: []
+      responses:
+        201:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  success: true
+                  message: 'ردیفِ چک‌لیست افزوده شد.'
+                  data:
+                    id: 2
+                    text: 'تستِ نهایی'
+                    is_done: false
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: 'ردیفِ چک‌لیست افزوده شد.'
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                        example: 2
+                      text:
+                        type: string
+                        example: 'تستِ نهایی'
+                      is_done:
+                        type: boolean
+                        example: false
+      tags:
+        - '۶) وظایف'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                text:
+                  type: string
+                  description: 'متنِ ردیف.'
+                  example: 'تستِ نهایی'
+              required:
+                - text
+    parameters:
+      -
+        in: path
+        name: task_id
+        description: 'The ID of the task.'
+        example: 16
+        required: true
+        schema:
+          type: integer
+      -
+        in: path
+        name: task
+        description: 'شناسهٔ وظیفه.'
+        example: 1
+        required: true
+        schema:
+          type: integer
+  '/api/v1/tasks/{task_id}/checklist/{item}':
+    put:
+      summary: 'تغییرِ وضعیتِ ردیفِ چک‌لیست'
+      operationId: ''
+      description: 'تیک‌زدن/برداشتنِ تیکِ یک ردیف. تیک‌خوردنِ همهٔ ردیف‌ها وظیفه را تکمیل می‌کند.'
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  success: true
+                  message: 'ردیفِ چک‌لیست به‌روزرسانی شد.'
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: 'ردیفِ چک‌لیست به‌روزرسانی شد.'
+      tags:
+        - '۶) وظایف'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                is_done:
+                  type: boolean
+                  description: 'وضعیتِ تازه.'
+                  example: true
+              required:
+                - is_done
+    parameters:
+      -
+        in: path
+        name: task_id
+        description: 'The ID of the task.'
+        example: 16
+        required: true
+        schema:
+          type: integer
+      -
+        in: path
+        name: item
+        description: 'شناسهٔ ردیفِ چک‌لیست.'
+        example: 2
         required: true
         schema:
           type: integer
@@ -2657,6 +6939,175 @@ paths:
         name: conversation
         description: 'شناسهٔ گفتگو.'
         example: 1
+        required: true
+        schema:
+          type: integer
+  '/api/v1/conversations/{conversation_id}/messages/{message_id}':
+    put:
+      summary: 'ویرایشِ پیام'
+      operationId: ''
+      description: 'فقط فرستنده و فقط تا پیش از دیده‌شدنِ پیام می‌تواند آن را ویرایش کند.'
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  success: true
+                  message: 'پیام ویرایش شد.'
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: 'پیام ویرایش شد.'
+        403:
+          description: دیده‌شده
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  success: false
+                  message: 'پیامِ دیده‌شده قابلِ ویرایش نیست.'
+                properties:
+                  success:
+                    type: boolean
+                    example: false
+                  message:
+                    type: string
+                    example: 'پیامِ دیده‌شده قابلِ ویرایش نیست.'
+      tags:
+        - '۸) پیام‌ها'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                body:
+                  type: string
+                  description: 'متنِ تازهٔ پیام.'
+                  example: 'متنِ اصلاح‌شده'
+              required:
+                - body
+    delete:
+      summary: 'حذفِ پیام'
+      operationId: ''
+      description: 'فرستنده تا پیش از دیده‌شدن، یا مدیرِ میزکار در هر زمان.'
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  success: true
+                  message: 'پیام حذف شد.'
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: 'پیام حذف شد.'
+      tags:
+        - '۸) پیام‌ها'
+    parameters:
+      -
+        in: path
+        name: conversation_id
+        description: 'The ID of the conversation.'
+        example: 16
+        required: true
+        schema:
+          type: integer
+      -
+        in: path
+        name: message_id
+        description: 'The ID of the message.'
+        example: 16
+        required: true
+        schema:
+          type: integer
+      -
+        in: path
+        name: conversation
+        description: 'شناسهٔ گفتگو.'
+        example: 1
+        required: true
+        schema:
+          type: integer
+      -
+        in: path
+        name: message
+        description: 'شناسهٔ پیام.'
+        example: 11
+        required: true
+        schema:
+          type: integer
+  '/api/v1/conversations/{conversation_id}/messages/{message_id}/read':
+    post:
+      summary: 'ثبتِ رسیدِ خواندن'
+      operationId: ''
+      description: 'پیام را برای کاربرِ جاری «خوانده‌شده» علامت می‌زند.'
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  success: true
+                  message: 'رسیدِ خواندن ثبت شد.'
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: 'رسیدِ خواندن ثبت شد.'
+      tags:
+        - '۸) پیام‌ها'
+    parameters:
+      -
+        in: path
+        name: conversation_id
+        description: 'The ID of the conversation.'
+        example: 16
+        required: true
+        schema:
+          type: integer
+      -
+        in: path
+        name: message_id
+        description: 'The ID of the message.'
+        example: 16
+        required: true
+        schema:
+          type: integer
+      -
+        in: path
+        name: conversation
+        description: 'شناسهٔ گفتگو.'
+        example: 1
+        required: true
+        schema:
+          type: integer
+      -
+        in: path
+        name: message
+        description: 'شناسهٔ پیام.'
+        example: 11
         required: true
         schema:
           type: integer

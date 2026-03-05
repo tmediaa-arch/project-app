@@ -1,0 +1,526 @@
+name: '۱۰) یادداشت‌ها'
+description: |-
+
+  یادداشت‌های شخصیِ کاملاً خصوصی — فقط مالک آن‌ها را می‌بیند.
+endpoints:
+  -
+    custom: []
+    httpMethods:
+      - GET
+    uri: api/v1/notes
+    metadata:
+      custom: []
+      groupName: '۱۰) یادداشت‌ها'
+      groupDescription: |-
+
+        یادداشت‌های شخصیِ کاملاً خصوصی — فقط مالک آن‌ها را می‌بیند.
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'فهرستِ یادداشت‌ها'
+      description: ''
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_AUTH_KEY}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters:
+      state:
+        custom: []
+        name: state
+        description: 'فیلتر بر اساس وضعیت (active/archived/deleted).'
+        required: false
+        example: active
+        type: string
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+      search:
+        custom: []
+        name: search
+        description: 'جستجو در عنوان و متن.'
+        required: false
+        example: جلسه
+        type: string
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+    cleanQueryParameters:
+      state: active
+      search: جلسه
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: '{"success":true,"message":"فهرستِ یادداشت‌ها.","data":[{"id":1,"title":"یادداشتِ نمونه","state":"active"}],"meta":{"current_page":1,"last_page":1,"per_page":20,"total":1}}'
+        headers: []
+        description: ''
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - POST
+    uri: api/v1/notes
+    metadata:
+      custom: []
+      groupName: '۱۰) یادداشت‌ها'
+      groupDescription: |-
+
+        یادداشت‌های شخصیِ کاملاً خصوصی — فقط مالک آن‌ها را می‌بیند.
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'ساختِ یادداشت'
+      description: ''
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_AUTH_KEY}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      title:
+        custom: []
+        name: title
+        description: عنوان.
+        required: true
+        example: 'کارهای امروز'
+        type: string
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+      body:
+        custom: []
+        name: body
+        description: 'متنِ یادداشت.'
+        required: false
+        example: 'تماس با مشتری'
+        type: string
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: true
+        deprecated: false
+      color:
+        custom: []
+        name: color
+        description: 'رنگِ HEX.'
+        required: false
+        example: '#fde68a'
+        type: string
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: true
+        deprecated: false
+      checklist_items:
+        custom: []
+        name: checklist_items
+        description: 'ردیف‌های چک‌لیست.'
+        required: false
+        example:
+          - تماس
+          - ایمیل
+        type: 'string[]'
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+    cleanBodyParameters:
+      title: 'کارهای امروز'
+      body: 'تماس با مشتری'
+      color: '#fde68a'
+      checklist_items:
+        - تماس
+        - ایمیل
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 201
+        content: '{"success":true,"message":"یادداشت ساخته شد.","data":{"id":1,"title":"کارهای امروز"}}'
+        headers: []
+        description: ''
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - GET
+    uri: 'api/v1/notes/{note_id}'
+    metadata:
+      custom: []
+      groupName: '۱۰) یادداشت‌ها'
+      groupDescription: |-
+
+        یادداشت‌های شخصیِ کاملاً خصوصی — فقط مالک آن‌ها را می‌بیند.
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'نمایشِ یادداشت'
+      description: ''
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_AUTH_KEY}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      note_id:
+        custom: []
+        name: note_id
+        description: 'The ID of the note.'
+        required: true
+        example: 16
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      note:
+        custom: []
+        name: note
+        description: 'شناسهٔ یادداشت.'
+        required: true
+        example: 1
+        type: integer
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      note_id: 16
+      note: 1
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: '{"success":true,"message":"جزئیاتِ یادداشت.","data":{"id":1,"title":"کارهای امروز"}}'
+        headers: []
+        description: ''
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - PUT
+    uri: 'api/v1/notes/{note_id}'
+    metadata:
+      custom: []
+      groupName: '۱۰) یادداشت‌ها'
+      groupDescription: |-
+
+        یادداشت‌های شخصیِ کاملاً خصوصی — فقط مالک آن‌ها را می‌بیند.
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'ویرایشِ یادداشت'
+      description: ''
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_AUTH_KEY}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      note_id:
+        custom: []
+        name: note_id
+        description: 'The ID of the note.'
+        required: true
+        example: 16
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      note:
+        custom: []
+        name: note
+        description: 'شناسهٔ یادداشت.'
+        required: true
+        example: 1
+        type: integer
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      note_id: 16
+      note: 1
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      title:
+        custom: []
+        name: title
+        description: عنوان.
+        required: false
+        example: 'عنوانِ تازه'
+        type: string
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+      body:
+        custom: []
+        name: body
+        description: متن.
+        required: false
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+      color:
+        custom: []
+        name: color
+        description: 'رنگِ HEX.'
+        required: false
+        example: '#bfdbfe'
+        type: string
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: true
+        deprecated: false
+    cleanBodyParameters:
+      title: 'عنوانِ تازه'
+      body: architecto
+      color: '#bfdbfe'
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: '{"success":true,"message":"یادداشت به‌روزرسانی شد."}'
+        headers: []
+        description: ''
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - DELETE
+    uri: 'api/v1/notes/{note_id}'
+    metadata:
+      custom: []
+      groupName: '۱۰) یادداشت‌ها'
+      groupDescription: |-
+
+        یادداشت‌های شخصیِ کاملاً خصوصی — فقط مالک آن‌ها را می‌بیند.
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'حذفِ یادداشت'
+      description: 'حذفِ نرم؛ یادداشتِ حذف‌شده تا ۳۰ روز قابلِ بازیابی است.'
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_AUTH_KEY}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      note_id:
+        custom: []
+        name: note_id
+        description: 'The ID of the note.'
+        required: true
+        example: 16
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      note:
+        custom: []
+        name: note
+        description: 'شناسهٔ یادداشت.'
+        required: true
+        example: 1
+        type: integer
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      note_id: 16
+      note: 1
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: '{"success":true,"message":"یادداشت حذف شد."}'
+        headers: []
+        description: ''
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - POST
+    uri: 'api/v1/notes/{note_id}/archive'
+    metadata:
+      custom: []
+      groupName: '۱۰) یادداشت‌ها'
+      groupDescription: |-
+
+        یادداشت‌های شخصیِ کاملاً خصوصی — فقط مالک آن‌ها را می‌بیند.
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'آرشیوِ یادداشت'
+      description: ''
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_AUTH_KEY}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      note_id:
+        custom: []
+        name: note_id
+        description: 'The ID of the note.'
+        required: true
+        example: 16
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      note:
+        custom: []
+        name: note
+        description: 'شناسهٔ یادداشت.'
+        required: true
+        example: 1
+        type: integer
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      note_id: 16
+      note: 1
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: '{"success":true,"message":"یادداشت آرشیو شد."}'
+        headers: []
+        description: ''
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - POST
+    uri: 'api/v1/notes/{note}/restore'
+    metadata:
+      custom: []
+      groupName: '۱۰) یادداشت‌ها'
+      groupDescription: |-
+
+        یادداشت‌های شخصیِ کاملاً خصوصی — فقط مالک آن‌ها را می‌بیند.
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'بازیابیِ یادداشت'
+      description: ''
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_AUTH_KEY}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      note:
+        custom: []
+        name: note
+        description: 'شناسهٔ یادداشت.'
+        required: true
+        example: 1
+        type: integer
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      note: 1
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: '{"success":true,"message":"یادداشت بازیابی شد."}'
+        headers: []
+        description: ''
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null

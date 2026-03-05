@@ -1,0 +1,478 @@
+name: '۸) پیام‌ها'
+description: |-
+
+  خواندن و ارسالِ پیام درونِ یک گفتگو.
+endpoints:
+  -
+    custom: []
+    httpMethods:
+      - GET
+    uri: 'api/v1/conversations/{conversation_id}/messages'
+    metadata:
+      custom: []
+      groupName: '۸) پیام‌ها'
+      groupDescription: |-
+
+        خواندن و ارسالِ پیام درونِ یک گفتگو.
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'فهرستِ پیام‌های یک گفتگو'
+      description: 'پیام‌ها از تازه به قدیم صفحه‌بندی می‌شوند.'
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_AUTH_KEY}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      conversation_id:
+        custom: []
+        name: conversation_id
+        description: 'The ID of the conversation.'
+        required: true
+        example: 16
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      conversation:
+        custom: []
+        name: conversation
+        description: 'شناسهٔ گفتگو.'
+        required: true
+        example: 1
+        type: integer
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      conversation_id: 16
+      conversation: 1
+    queryParameters:
+      page:
+        custom: []
+        name: page
+        description: 'شمارهٔ صفحه.'
+        required: false
+        example: 1
+        type: integer
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+    cleanQueryParameters:
+      page: 1
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: '{"success":true,"message":"پیام‌های گفتگو.","data":[{"id":10,"type":"text","body":"سلام","sender":{"id":2,"full_name":"سارا"}}],"meta":{"current_page":1,"last_page":1,"per_page":30,"total":1}}'
+        headers: []
+        description: ''
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - POST
+    uri: 'api/v1/conversations/{conversation_id}/messages'
+    metadata:
+      custom: []
+      groupName: '۸) پیام‌ها'
+      groupDescription: |-
+
+        خواندن و ارسالِ پیام درونِ یک گفتگو.
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'ارسالِ پیام'
+      description: ''
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_AUTH_KEY}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      conversation_id:
+        custom: []
+        name: conversation_id
+        description: 'The ID of the conversation.'
+        required: true
+        example: 16
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      conversation:
+        custom: []
+        name: conversation
+        description: 'شناسهٔ گفتگو.'
+        required: true
+        example: 1
+        type: integer
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      conversation_id: 16
+      conversation: 1
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      type:
+        custom: []
+        name: type
+        description: 'نوعِ پیام (text/image/video/file/voice/emoji).'
+        required: false
+        example: text
+        type: string
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: true
+        deprecated: false
+      body:
+        custom: []
+        name: body
+        description: 'متنِ پیام (یا کپشن برای رسانه).'
+        required: true
+        example: 'سلام، جلسه ساعت ۱۰.'
+        type: string
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+      reply_to_id:
+        custom: []
+        name: reply_to_id
+        description: 'پاسخ به یک پیامِ مشخص.'
+        required: false
+        example: 8
+        type: integer
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: true
+        deprecated: false
+    cleanBodyParameters:
+      type: text
+      body: 'سلام، جلسه ساعت ۱۰.'
+      reply_to_id: 8
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 201
+        content: '{"success":true,"message":"پیام ارسال شد.","data":{"id":11,"type":"text","body":"سلام، جلسه ساعت ۱۰."}}'
+        headers: []
+        description: ''
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - PUT
+    uri: 'api/v1/conversations/{conversation_id}/messages/{message_id}'
+    metadata:
+      custom: []
+      groupName: '۸) پیام‌ها'
+      groupDescription: |-
+
+        خواندن و ارسالِ پیام درونِ یک گفتگو.
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'ویرایشِ پیام'
+      description: 'فقط فرستنده و فقط تا پیش از دیده‌شدنِ پیام می‌تواند آن را ویرایش کند.'
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_AUTH_KEY}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      conversation_id:
+        custom: []
+        name: conversation_id
+        description: 'The ID of the conversation.'
+        required: true
+        example: 16
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      message_id:
+        custom: []
+        name: message_id
+        description: 'The ID of the message.'
+        required: true
+        example: 16
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      conversation:
+        custom: []
+        name: conversation
+        description: 'شناسهٔ گفتگو.'
+        required: true
+        example: 1
+        type: integer
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+      message:
+        custom: []
+        name: message
+        description: 'شناسهٔ پیام.'
+        required: true
+        example: 11
+        type: integer
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      conversation_id: 16
+      message_id: 16
+      conversation: 1
+      message: 11
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      body:
+        custom: []
+        name: body
+        description: 'متنِ تازهٔ پیام.'
+        required: true
+        example: 'متنِ اصلاح‌شده'
+        type: string
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+    cleanBodyParameters:
+      body: 'متنِ اصلاح‌شده'
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: '{"success":true,"message":"پیام ویرایش شد."}'
+        headers: []
+        description: ''
+      -
+        custom: []
+        status: 403
+        content: '{"success":false,"message":"پیامِ دیده‌شده قابلِ ویرایش نیست."}'
+        headers: []
+        description: دیده‌شده
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - DELETE
+    uri: 'api/v1/conversations/{conversation_id}/messages/{message_id}'
+    metadata:
+      custom: []
+      groupName: '۸) پیام‌ها'
+      groupDescription: |-
+
+        خواندن و ارسالِ پیام درونِ یک گفتگو.
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'حذفِ پیام'
+      description: 'فرستنده تا پیش از دیده‌شدن، یا مدیرِ میزکار در هر زمان.'
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_AUTH_KEY}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      conversation_id:
+        custom: []
+        name: conversation_id
+        description: 'The ID of the conversation.'
+        required: true
+        example: 16
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      message_id:
+        custom: []
+        name: message_id
+        description: 'The ID of the message.'
+        required: true
+        example: 16
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      conversation:
+        custom: []
+        name: conversation
+        description: 'شناسهٔ گفتگو.'
+        required: true
+        example: 1
+        type: integer
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+      message:
+        custom: []
+        name: message
+        description: 'شناسهٔ پیام.'
+        required: true
+        example: 11
+        type: integer
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      conversation_id: 16
+      message_id: 16
+      conversation: 1
+      message: 11
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: '{"success":true,"message":"پیام حذف شد."}'
+        headers: []
+        description: ''
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - POST
+    uri: 'api/v1/conversations/{conversation_id}/messages/{message_id}/read'
+    metadata:
+      custom: []
+      groupName: '۸) پیام‌ها'
+      groupDescription: |-
+
+        خواندن و ارسالِ پیام درونِ یک گفتگو.
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'ثبتِ رسیدِ خواندن'
+      description: 'پیام را برای کاربرِ جاری «خوانده‌شده» علامت می‌زند.'
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_AUTH_KEY}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      conversation_id:
+        custom: []
+        name: conversation_id
+        description: 'The ID of the conversation.'
+        required: true
+        example: 16
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      message_id:
+        custom: []
+        name: message_id
+        description: 'The ID of the message.'
+        required: true
+        example: 16
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      conversation:
+        custom: []
+        name: conversation
+        description: 'شناسهٔ گفتگو.'
+        required: true
+        example: 1
+        type: integer
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+      message:
+        custom: []
+        name: message
+        description: 'شناسهٔ پیام.'
+        required: true
+        example: 11
+        type: integer
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      conversation_id: 16
+      message_id: 16
+      conversation: 1
+      message: 11
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: '{"success":true,"message":"رسیدِ خواندن ثبت شد."}'
+        headers: []
+        description: ''
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null

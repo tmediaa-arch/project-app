@@ -10,7 +10,7 @@
     ],
     "info": {
         "name": "Laravel API Documentation",
-        "_postman_id": "84b03519-1854-4935-bf64-0b644c436036",
+        "_postman_id": "ef66074d-6d40-47bf-820b-138e534eebcf",
         "description": "API\u0650 \u0646\u0633\u062e\u0647\u0654 \u06f1 \u0627\u067e\u0644\u06cc\u06a9\u06cc\u0634\u0646\u0650 \u0645\u0634\u062a\u0631\u06cc \u2014 \u0686\u0646\u062f\u0645\u0633\u062a\u0623\u062c\u0631\u06cc\u060c \u0628\u0627 \u0627\u062d\u0631\u0627\u0632 \u0647\u0648\u06cc\u062a\u0650 JSON Web Token.",
         "schema": "https:\/\/schema.getpostman.com\/json\/collection\/v2.1.0\/collection.json"
     },
@@ -389,6 +389,2512 @@
             ]
         },
         {
+            "name": "\u06f1\u06f0) \u06cc\u0627\u062f\u062f\u0627\u0634\u062a\u200c\u0647\u0627",
+            "description": "\n\u06cc\u0627\u062f\u062f\u0627\u0634\u062a\u200c\u0647\u0627\u06cc \u0634\u062e\u0635\u06cc\u0650 \u06a9\u0627\u0645\u0644\u0627\u064b \u062e\u0635\u0648\u0635\u06cc \u2014 \u0641\u0642\u0637 \u0645\u0627\u0644\u06a9 \u0622\u0646\u200c\u0647\u0627 \u0631\u0627 \u0645\u06cc\u200c\u0628\u06cc\u0646\u062f.",
+            "item": [
+                {
+                    "name": "\u0641\u0647\u0631\u0633\u062a\u0650 \u06cc\u0627\u062f\u062f\u0627\u0634\u062a\u200c\u0647\u0627",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/notes",
+                            "query": [
+                                {
+                                    "key": "state",
+                                    "value": "active",
+                                    "description": "\u0641\u06cc\u0644\u062a\u0631 \u0628\u0631 \u0627\u0633\u0627\u0633 \u0648\u0636\u0639\u06cc\u062a (active\/archived\/deleted).",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "search",
+                                    "value": "%D8%AC%D9%84%D8%B3%D9%87",
+                                    "description": "\u062c\u0633\u062a\u062c\u0648 \u062f\u0631 \u0639\u0646\u0648\u0627\u0646 \u0648 \u0645\u062a\u0646.",
+                                    "disabled": false
+                                }
+                            ],
+                            "raw": "{{baseUrl}}\/api\/v1\/notes?state=active&search=%D8%AC%D9%84%D8%B3%D9%87"
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"success\":true,\"message\":\"\u0641\u0647\u0631\u0633\u062a\u0650 \u06cc\u0627\u062f\u062f\u0627\u0634\u062a\u200c\u0647\u0627.\",\"data\":[{\"id\":1,\"title\":\"\u06cc\u0627\u062f\u062f\u0627\u0634\u062a\u0650 \u0646\u0645\u0648\u0646\u0647\",\"state\":\"active\"}],\"meta\":{\"current_page\":1,\"last_page\":1,\"per_page\":20,\"total\":1}}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "\u0633\u0627\u062e\u062a\u0650 \u06cc\u0627\u062f\u062f\u0627\u0634\u062a",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/notes",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/notes"
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"title\":\"\u06a9\u0627\u0631\u0647\u0627\u06cc \u0627\u0645\u0631\u0648\u0632\",\"body\":\"\u062a\u0645\u0627\u0633 \u0628\u0627 \u0645\u0634\u062a\u0631\u06cc\",\"color\":\"#fde68a\",\"checklist_items\":[\"\u062a\u0645\u0627\u0633\",\"\u0627\u06cc\u0645\u06cc\u0644\"]}"
+                        },
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 201,
+                            "body": "{\"success\":true,\"message\":\"\u06cc\u0627\u062f\u062f\u0627\u0634\u062a \u0633\u0627\u062e\u062a\u0647 \u0634\u062f.\",\"data\":{\"id\":1,\"title\":\"\u06a9\u0627\u0631\u0647\u0627\u06cc \u0627\u0645\u0631\u0648\u0632\"}}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "\u0646\u0645\u0627\u06cc\u0634\u0650 \u06cc\u0627\u062f\u062f\u0627\u0634\u062a",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/notes\/:note_id",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/notes\/:note_id",
+                            "variable": [
+                                {
+                                    "id": "note_id",
+                                    "key": "note_id",
+                                    "value": "16",
+                                    "description": "The ID of the note."
+                                },
+                                {
+                                    "id": "note",
+                                    "key": "note",
+                                    "value": "1",
+                                    "description": "\u0634\u0646\u0627\u0633\u0647\u0654 \u06cc\u0627\u062f\u062f\u0627\u0634\u062a."
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"success\":true,\"message\":\"\u062c\u0632\u0626\u06cc\u0627\u062a\u0650 \u06cc\u0627\u062f\u062f\u0627\u0634\u062a.\",\"data\":{\"id\":1,\"title\":\"\u06a9\u0627\u0631\u0647\u0627\u06cc \u0627\u0645\u0631\u0648\u0632\"}}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "\u0648\u06cc\u0631\u0627\u06cc\u0634\u0650 \u06cc\u0627\u062f\u062f\u0627\u0634\u062a",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/notes\/:note_id",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/notes\/:note_id",
+                            "variable": [
+                                {
+                                    "id": "note_id",
+                                    "key": "note_id",
+                                    "value": "16",
+                                    "description": "The ID of the note."
+                                },
+                                {
+                                    "id": "note",
+                                    "key": "note",
+                                    "value": "1",
+                                    "description": "\u0634\u0646\u0627\u0633\u0647\u0654 \u06cc\u0627\u062f\u062f\u0627\u0634\u062a."
+                                }
+                            ]
+                        },
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"title\":\"\u0639\u0646\u0648\u0627\u0646\u0650 \u062a\u0627\u0632\u0647\",\"body\":\"architecto\",\"color\":\"#bfdbfe\"}"
+                        },
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"success\":true,\"message\":\"\u06cc\u0627\u062f\u062f\u0627\u0634\u062a \u0628\u0647\u200c\u0631\u0648\u0632\u0631\u0633\u0627\u0646\u06cc \u0634\u062f.\"}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "\u062d\u0630\u0641\u0650 \u06cc\u0627\u062f\u062f\u0627\u0634\u062a",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/notes\/:note_id",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/notes\/:note_id",
+                            "variable": [
+                                {
+                                    "id": "note_id",
+                                    "key": "note_id",
+                                    "value": "16",
+                                    "description": "The ID of the note."
+                                },
+                                {
+                                    "id": "note",
+                                    "key": "note",
+                                    "value": "1",
+                                    "description": "\u0634\u0646\u0627\u0633\u0647\u0654 \u06cc\u0627\u062f\u062f\u0627\u0634\u062a."
+                                }
+                            ]
+                        },
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "\u062d\u0630\u0641\u0650 \u0646\u0631\u0645\u061b \u06cc\u0627\u062f\u062f\u0627\u0634\u062a\u0650 \u062d\u0630\u0641\u200c\u0634\u062f\u0647 \u062a\u0627 \u06f3\u06f0 \u0631\u0648\u0632 \u0642\u0627\u0628\u0644\u0650 \u0628\u0627\u0632\u06cc\u0627\u0628\u06cc \u0627\u0633\u062a."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"success\":true,\"message\":\"\u06cc\u0627\u062f\u062f\u0627\u0634\u062a \u062d\u0630\u0641 \u0634\u062f.\"}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "\u0622\u0631\u0634\u06cc\u0648\u0650 \u06cc\u0627\u062f\u062f\u0627\u0634\u062a",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/notes\/:note_id\/archive",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/notes\/:note_id\/archive",
+                            "variable": [
+                                {
+                                    "id": "note_id",
+                                    "key": "note_id",
+                                    "value": "16",
+                                    "description": "The ID of the note."
+                                },
+                                {
+                                    "id": "note",
+                                    "key": "note",
+                                    "value": "1",
+                                    "description": "\u0634\u0646\u0627\u0633\u0647\u0654 \u06cc\u0627\u062f\u062f\u0627\u0634\u062a."
+                                }
+                            ]
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"success\":true,\"message\":\"\u06cc\u0627\u062f\u062f\u0627\u0634\u062a \u0622\u0631\u0634\u06cc\u0648 \u0634\u062f.\"}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "\u0628\u0627\u0632\u06cc\u0627\u0628\u06cc\u0650 \u06cc\u0627\u062f\u062f\u0627\u0634\u062a",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/notes\/:note\/restore",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/notes\/:note\/restore",
+                            "variable": [
+                                {
+                                    "id": "note",
+                                    "key": "note",
+                                    "value": "1",
+                                    "description": "\u0634\u0646\u0627\u0633\u0647\u0654 \u06cc\u0627\u062f\u062f\u0627\u0634\u062a."
+                                }
+                            ]
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"success\":true,\"message\":\"\u06cc\u0627\u062f\u062f\u0627\u0634\u062a \u0628\u0627\u0632\u06cc\u0627\u0628\u06cc \u0634\u062f.\"}",
+                            "name": ""
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "\u06f1\u06f1) \u062f\u0633\u062a\u06cc\u0627\u0631 \u0648 \u0645\u0646\u0634\u0646\u200c\u0647\u0627",
+            "description": "\n\u062a\u062d\u0648\u06cc\u0644\u0650 \u0645\u0646\u0634\u0646\u200c\u0647\u0627\u06cc \u06a9\u0627\u0631\u0628\u0631 (\u0686\u062a\u060c \u0648\u0638\u06cc\u0641\u0647\u060c \u06af\u0632\u0627\u0631\u0634) \u0627\u0632 \u0637\u0631\u06cc\u0642\u0650 \u062f\u0633\u062a\u06cc\u0627\u0631.",
+            "item": [
+                {
+                    "name": "\u0641\u0647\u0631\u0633\u062a\u0650 \u0645\u0646\u0634\u0646\u200c\u0647\u0627",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/mentions",
+                            "query": [
+                                {
+                                    "key": "filter",
+                                    "value": "unseen",
+                                    "description": "\u0641\u06cc\u0644\u062a\u0631 (all \u06cc\u0627 unseen).",
+                                    "disabled": false
+                                }
+                            ],
+                            "raw": "{{baseUrl}}\/api\/v1\/mentions?filter=unseen"
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"success\":true,\"message\":\"\u0641\u0647\u0631\u0633\u062a\u0650 \u0645\u0646\u0634\u0646\u200c\u0647\u0627.\",\"data\":[{\"id\":1,\"mentionable_type\":\"Message\",\"seen_at\":null}],\"meta\":{\"current_page\":1,\"last_page\":1,\"per_page\":20,\"total\":1}}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "\u0634\u0645\u0627\u0631\u0650 \u0645\u0646\u0634\u0646\u200c\u0647\u0627\u06cc \u062f\u06cc\u062f\u0647\u200c\u0646\u0634\u062f\u0647",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/mentions\/unseen-count",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/mentions\/unseen-count"
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"success\":true,\"message\":\"\u0634\u0645\u0627\u0631\u0650 \u0645\u0646\u0634\u0646\u200c\u0647\u0627\u06cc \u062f\u06cc\u062f\u0647\u200c\u0646\u0634\u062f\u0647.\",\"data\":{\"unseen_count\":4}}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "\u0639\u0644\u0627\u0645\u062a\u200c\u06af\u0630\u0627\u0631\u06cc\u0650 \u0645\u0646\u0634\u0646 \u0628\u0647\u200c\u0639\u0646\u0648\u0627\u0646 \u062f\u06cc\u062f\u0647\u200c\u0634\u062f\u0647",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/mentions\/:mention\/seen",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/mentions\/:mention\/seen",
+                            "variable": [
+                                {
+                                    "id": "mention",
+                                    "key": "mention",
+                                    "value": "1",
+                                    "description": "\u0634\u0646\u0627\u0633\u0647\u0654 \u0645\u0646\u0634\u0646."
+                                }
+                            ]
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"success\":true,\"message\":\"\u0645\u0646\u0634\u0646 \u062f\u06cc\u062f\u0647\u200c\u0634\u062f\u0647 \u0639\u0644\u0627\u0645\u062a \u062e\u0648\u0631\u062f.\"}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "\u0628\u0627\u0632\u06af\u0631\u062f\u0627\u0646\u062f\u0646\u0650 \u0645\u0646\u0634\u0646 \u0628\u0647 \u062f\u06cc\u062f\u0647\u200c\u0646\u0634\u062f\u0647",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/mentions\/:mention\/unseen",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/mentions\/:mention\/unseen",
+                            "variable": [
+                                {
+                                    "id": "mention",
+                                    "key": "mention",
+                                    "value": "1",
+                                    "description": "\u0634\u0646\u0627\u0633\u0647\u0654 \u0645\u0646\u0634\u0646."
+                                }
+                            ]
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"success\":true,\"message\":\"\u0645\u0646\u0634\u0646 \u062f\u06cc\u062f\u0647\u200c\u0646\u0634\u062f\u0647 \u0639\u0644\u0627\u0645\u062a \u062e\u0648\u0631\u062f.\"}",
+                            "name": ""
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "\u06f1\u06f2) \u0648\u0631\u0648\u062f \u062f\u0627\u062f\u0647",
+            "description": "\n\u0645\u0647\u0627\u062c\u0631\u062a\u0650 \u062f\u0627\u062f\u0647 \u0627\u0632 \u062a\u0631\u0644\u0648\/\u0627\u06a9\u0633\u0644\/CSV. \u0648\u0631\u0648\u062f\u0650 \u062f\u0627\u062f\u0647 \u0641\u0642\u0637 \u0628\u0631\u0627\u06cc \u0645\u062f\u06cc\u0631\u0650 \u0645\u06cc\u0632\u06a9\u0627\u0631 \u0627\u0633\u062a.",
+            "item": [
+                {
+                    "name": "\u0641\u0647\u0631\u0633\u062a\u0650 \u06a9\u0627\u0631\u0647\u0627\u06cc \u0648\u0631\u0648\u062f",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/imports",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/imports"
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"success\":true,\"message\":\"\u06a9\u0627\u0631\u0647\u0627\u06cc \u0648\u0631\u0648\u062f\u0650 \u062f\u0627\u062f\u0647.\",\"data\":[{\"id\":1,\"type\":\"trello\",\"status\":\"completed\"}],\"meta\":{\"current_page\":1,\"last_page\":1,\"per_page\":20,\"total\":1}}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "\u0633\u0627\u062e\u062a\u0650 \u06a9\u0627\u0631\u0650 \u0648\u0631\u0648\u062f",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/imports",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/imports"
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "multipart\/form-data"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "formdata",
+                            "formdata": [
+                                {
+                                    "key": "type",
+                                    "value": "excel_tasks",
+                                    "type": "text",
+                                    "description": "\u0646\u0648\u0639\u0650 \u0648\u0631\u0648\u062f (trello\/excel_tasks\/csv_tasks\/excel_customers)."
+                                },
+                                {
+                                    "key": "target_project_id",
+                                    "value": "1",
+                                    "type": "text",
+                                    "description": "\u067e\u0631\u0648\u0698\u0647\u0654 \u0645\u0642\u0635\u062f (\u0628\u0631\u0627\u06cc \u0648\u0631\u0648\u062f\u0650 \u0648\u0638\u0627\u06cc\u0641)."
+                                },
+                                {
+                                    "key": "file",
+                                    "src": [],
+                                    "type": "file"
+                                }
+                            ]
+                        },
+                        "description": "\u0641\u0627\u06cc\u0644\u0650 \u0648\u0631\u0648\u062f\u06cc \u0622\u067e\u0644\u0648\u062f \u0645\u06cc\u200c\u0634\u0648\u062f \u0648 \u06cc\u06a9 \u06a9\u0627\u0631\u0650 \u0648\u0631\u0648\u062f \u062f\u0631 \u0635\u0641\u0650 \u067e\u0631\u062f\u0627\u0632\u0634 \u0642\u0631\u0627\u0631 \u0645\u06cc\u200c\u06af\u06cc\u0631\u062f."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 201,
+                            "body": "{\"success\":true,\"message\":\"\u06a9\u0627\u0631\u0650 \u0648\u0631\u0648\u062f \u062b\u0628\u062a \u0634\u062f \u0648 \u062f\u0631 \u0635\u0641\u0650 \u067e\u0631\u062f\u0627\u0632\u0634 \u0627\u0633\u062a.\",\"data\":{\"id\":1,\"type\":\"excel_tasks\",\"status\":\"pending\"}}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "\u0646\u0645\u0627\u06cc\u0634\u0650 \u0648\u0636\u0639\u06cc\u062a\u0650 \u06a9\u0627\u0631\u0650 \u0648\u0631\u0648\u062f",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/imports\/:importJob_id",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/imports\/:importJob_id",
+                            "variable": [
+                                {
+                                    "id": "importJob_id",
+                                    "key": "importJob_id",
+                                    "value": "16",
+                                    "description": "The ID of the importJob."
+                                },
+                                {
+                                    "id": "import_job",
+                                    "key": "import_job",
+                                    "value": "1",
+                                    "description": "\u0634\u0646\u0627\u0633\u0647\u0654 \u06a9\u0627\u0631\u0650 \u0648\u0631\u0648\u062f."
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"success\":true,\"message\":\"\u0648\u0636\u0639\u06cc\u062a\u0650 \u06a9\u0627\u0631\u0650 \u0648\u0631\u0648\u062f.\",\"data\":{\"id\":1,\"status\":\"completed\",\"success_count\":120,\"error_count\":3}}",
+                            "name": ""
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "\u06f1\u06f3) \u0646\u0627\u0645\u0647\u200c\u0647\u0627 \u0648 \u0645\u06a9\u0627\u062a\u0628\u0627\u062a",
+            "description": "\n\u0645\u06a9\u0627\u062a\u0628\u0627\u062a\u0650 \u0631\u0633\u0645\u06cc\u0650 \u062f\u0631\u0648\u0646\u200c\u0633\u0627\u0632\u0645\u0627\u0646\u06cc \u2014 \u0646\u0627\u0645\u0647\u060c \u067e\u0627\u0633\u062e\u060c \u0627\u0631\u062c\u0627\u0639\u060c \u067e\u0627\u0631\u0627\u0641 \u0648 \u0622\u0631\u0634\u06cc\u0648.",
+            "item": [
+                {
+                    "name": "\u0641\u0647\u0631\u0633\u062a\u0650 \u0646\u0627\u0645\u0647\u200c\u0647\u0627",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/letters",
+                            "query": [
+                                {
+                                    "key": "box",
+                                    "value": "inbox",
+                                    "description": "\u0635\u0646\u062f\u0648\u0642 (inbox=\u062f\u0631\u06cc\u0627\u0641\u062a\u06cc\u060c sent=\u0627\u0631\u0633\u0627\u0644\u06cc\u060c archived=\u0622\u0631\u0634\u06cc\u0648).",
+                                    "disabled": false
+                                }
+                            ],
+                            "raw": "{{baseUrl}}\/api\/v1\/letters?box=inbox"
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"success\":true,\"message\":\"\u0641\u0647\u0631\u0633\u062a\u0650 \u0646\u0627\u0645\u0647\u200c\u0647\u0627.\",\"data\":[{\"id\":1,\"subject\":\"\u062f\u0639\u0648\u062a \u0628\u0647 \u062c\u0644\u0633\u0647\",\"kind\":\"original\"}],\"meta\":{\"current_page\":1,\"last_page\":1,\"per_page\":20,\"total\":1}}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "\u0633\u0627\u062e\u062a\u0650 \u0646\u0627\u0645\u0647",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/letters",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/letters"
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"subject\":\"\u062f\u0639\u0648\u062a \u0628\u0647 \u062c\u0644\u0633\u0647\u0654 \u0647\u0641\u062a\u06af\u06cc\",\"body\":\"\u0628\u0627 \u0633\u0644\u0627\u0645\u060c \u062c\u0644\u0633\u0647 \u0631\u0648\u0632 \u06cc\u06a9\u0634\u0646\u0628\u0647 \u0628\u0631\u06af\u0632\u0627\u0631 \u0645\u06cc\u200c\u0634\u0648\u062f.\",\"recipient_ids\":[2,3],\"cc_ids\":[4]}"
+                        },
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 201,
+                            "body": "{\"success\":true,\"message\":\"\u0646\u0627\u0645\u0647 \u0627\u0631\u0633\u0627\u0644 \u0634\u062f.\",\"data\":{\"id\":1,\"subject\":\"\u062f\u0639\u0648\u062a \u0628\u0647 \u062c\u0644\u0633\u0647\u0654 \u0647\u0641\u062a\u06af\u06cc\"}}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "\u0646\u0645\u0627\u06cc\u0634\u0650 \u0646\u0627\u0645\u0647",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/letters\/:letter_id",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/letters\/:letter_id",
+                            "variable": [
+                                {
+                                    "id": "letter_id",
+                                    "key": "letter_id",
+                                    "value": "16",
+                                    "description": "The ID of the letter."
+                                },
+                                {
+                                    "id": "letter",
+                                    "key": "letter",
+                                    "value": "1",
+                                    "description": "\u0634\u0646\u0627\u0633\u0647\u0654 \u0646\u0627\u0645\u0647."
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "\u0628\u0627 \u0628\u0627\u0632\u06a9\u0631\u062f\u0646\u0650 \u0646\u0627\u0645\u0647\u060c \u0631\u0633\u06cc\u062f\u0650 \u062e\u0648\u0627\u0646\u062f\u0646\u0650 \u06af\u06cc\u0631\u0646\u062f\u0647 \u062b\u0628\u062a \u0645\u06cc\u200c\u0634\u0648\u062f."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"success\":true,\"message\":\"\u062c\u0632\u0626\u06cc\u0627\u062a\u0650 \u0646\u0627\u0645\u0647.\",\"data\":{\"id\":1,\"subject\":\"\u062f\u0639\u0648\u062a \u0628\u0647 \u062c\u0644\u0633\u0647\"}}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "\u067e\u0627\u0633\u062e \u0628\u0647 \u0646\u0627\u0645\u0647",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/letters\/:letter_id\/reply",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/letters\/:letter_id\/reply",
+                            "variable": [
+                                {
+                                    "id": "letter_id",
+                                    "key": "letter_id",
+                                    "value": "16",
+                                    "description": "The ID of the letter."
+                                },
+                                {
+                                    "id": "letter",
+                                    "key": "letter",
+                                    "value": "1",
+                                    "description": "\u0634\u0646\u0627\u0633\u0647\u0654 \u0646\u0627\u0645\u0647\u0654 \u0645\u0628\u062f\u0623."
+                                }
+                            ]
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"body\":\"\u0628\u0627 \u062a\u0634\u06a9\u0631\u060c \u062d\u0636\u0648\u0631 \u062e\u0648\u0627\u0647\u0645 \u062f\u0627\u0634\u062a.\"}"
+                        },
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 201,
+                            "body": "{\"success\":true,\"message\":\"\u067e\u0627\u0633\u062e \u0627\u0631\u0633\u0627\u0644 \u0634\u062f.\",\"data\":{\"id\":2,\"kind\":\"reply\"}}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "\u0627\u0641\u0632\u0648\u062f\u0646\u0650 \u067e\u0627\u0631\u0627\u0641",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/letters\/:letter_id\/paraphs",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/letters\/:letter_id\/paraphs",
+                            "variable": [
+                                {
+                                    "id": "letter_id",
+                                    "key": "letter_id",
+                                    "value": "16",
+                                    "description": "The ID of the letter."
+                                },
+                                {
+                                    "id": "letter",
+                                    "key": "letter",
+                                    "value": "1",
+                                    "description": "\u0634\u0646\u0627\u0633\u0647\u0654 \u0646\u0627\u0645\u0647."
+                                }
+                            ]
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"body\":\"\u0644\u0637\u0641\u0627\u064b \u067e\u06cc\u06af\u06cc\u0631\u06cc \u0634\u0648\u062f.\",\"kind\":\"comment\"}"
+                        },
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 201,
+                            "body": "{\"success\":true,\"message\":\"\u067e\u0627\u0631\u0627\u0641 \u062b\u0628\u062a \u0634\u062f.\"}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "\u0622\u0631\u0634\u06cc\u0648\u0650 \u0646\u0627\u0645\u0647",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/letters\/:letter_id\/archive",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/letters\/:letter_id\/archive",
+                            "variable": [
+                                {
+                                    "id": "letter_id",
+                                    "key": "letter_id",
+                                    "value": "16",
+                                    "description": "The ID of the letter."
+                                },
+                                {
+                                    "id": "letter",
+                                    "key": "letter",
+                                    "value": "1",
+                                    "description": "\u0634\u0646\u0627\u0633\u0647\u0654 \u0646\u0627\u0645\u0647."
+                                }
+                            ]
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"success\":true,\"message\":\"\u0646\u0627\u0645\u0647 \u0622\u0631\u0634\u06cc\u0648 \u0634\u062f.\"}",
+                            "name": ""
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "\u06f1\u06f4) \u062c\u0644\u0633\u0627\u062a \u0648 \u0635\u0648\u0631\u062a\u062c\u0644\u0633\u0647",
+            "description": "\n\u0635\u0648\u0631\u062a\u062c\u0644\u0633\u0647\u200c\u0647\u0627 (\u0633\u0627\u062f\u0647 \u0648 \u067e\u06cc\u0634\u0631\u0641\u062a\u0647) \u0648 \u062c\u0644\u0633\u0627\u062a\u0650 \u062a\u0635\u0648\u06cc\u0631\u06cc\u0650 \u0622\u0646\u0644\u0627\u06cc\u0646.",
+            "item": [
+                {
+                    "name": "\u0641\u0647\u0631\u0633\u062a\u0650 \u0635\u0648\u0631\u062a\u062c\u0644\u0633\u0647\u200c\u0647\u0627",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/meetings",
+                            "query": [
+                                {
+                                    "key": "project_id",
+                                    "value": "1",
+                                    "description": "\u0641\u06cc\u0644\u062a\u0631 \u0628\u0631 \u0627\u0633\u0627\u0633 \u067e\u0631\u0648\u0698\u0647.",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "customer_file_id",
+                                    "value": "2",
+                                    "description": "\u0641\u06cc\u0644\u062a\u0631 \u0628\u0631 \u0627\u0633\u0627\u0633 \u067e\u0631\u0648\u0646\u062f\u0647\u0654 \u0645\u0634\u062a\u0631\u06cc.",
+                                    "disabled": false
+                                }
+                            ],
+                            "raw": "{{baseUrl}}\/api\/v1\/meetings?project_id=1&customer_file_id=2"
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"success\":true,\"message\":\"\u0641\u0647\u0631\u0633\u062a\u0650 \u0635\u0648\u0631\u062a\u062c\u0644\u0633\u0647\u200c\u0647\u0627.\",\"data\":[{\"id\":1,\"subject\":\"\u062c\u0644\u0633\u0647\u0654 \u0647\u0641\u062a\u06af\u06cc\",\"type\":\"simple\"}],\"meta\":{\"current_page\":1,\"last_page\":1,\"per_page\":20,\"total\":1}}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "\u0633\u0627\u062e\u062a\u0650 \u0635\u0648\u0631\u062a\u062c\u0644\u0633\u0647",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/meetings",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/meetings"
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"type\":\"simple\",\"subject\":\"\u062c\u0644\u0633\u0647\u0654 \u0647\u0641\u062a\u06af\u06cc\u0650 \u062a\u06cc\u0645\",\"project_id\":1,\"customer_file_id\":2,\"location\":\"\u0627\u062a\u0627\u0642 \u062c\u0644\u0633\u0627\u062a\",\"held_at\":\"2026-06-01T10:00:00Z\",\"body\":\"architecto\",\"agenda_items\":[\"\u0628\u0631\u0631\u0633\u06cc \u067e\u06cc\u0634\u0631\u0641\u062a\",\"\u0628\u0631\u0646\u0627\u0645\u0647\u0654 \u0647\u0641\u062a\u0647\"]}"
+                        },
+                        "description": "\u0635\u0648\u0631\u062a\u062c\u0644\u0633\u0647 \u0641\u0642\u0637 \u062f\u0631\u0648\u0646\u0650 \u06cc\u06a9 \u067e\u0631\u0648\u0698\u0647 \u06cc\u0627 \u067e\u0631\u0648\u0646\u062f\u0647\u0654 \u0645\u0634\u062a\u0631\u06cc \u0633\u0627\u062e\u062a\u0647 \u0645\u06cc\u200c\u0634\u0648\u062f."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 201,
+                            "body": "{\"success\":true,\"message\":\"\u0635\u0648\u0631\u062a\u062c\u0644\u0633\u0647 \u0633\u0627\u062e\u062a\u0647 \u0634\u062f.\",\"data\":{\"id\":1,\"subject\":\"\u062c\u0644\u0633\u0647\u0654 \u0647\u0641\u062a\u06af\u06cc\u0650 \u062a\u06cc\u0645\"}}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "\u0646\u0645\u0627\u06cc\u0634\u0650 \u0635\u0648\u0631\u062a\u062c\u0644\u0633\u0647",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/meetings\/:meetingMinute_id",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/meetings\/:meetingMinute_id",
+                            "variable": [
+                                {
+                                    "id": "meetingMinute_id",
+                                    "key": "meetingMinute_id",
+                                    "value": "16",
+                                    "description": "The ID of the meetingMinute."
+                                },
+                                {
+                                    "id": "meeting_minute",
+                                    "key": "meeting_minute",
+                                    "value": "1",
+                                    "description": "\u0634\u0646\u0627\u0633\u0647\u0654 \u0635\u0648\u0631\u062a\u062c\u0644\u0633\u0647."
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"success\":true,\"message\":\"\u062c\u0632\u0626\u06cc\u0627\u062a\u0650 \u0635\u0648\u0631\u062a\u062c\u0644\u0633\u0647.\",\"data\":{\"id\":1,\"subject\":\"\u062c\u0644\u0633\u0647\u0654 \u0647\u0641\u062a\u06af\u06cc\"}}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "\u0648\u06cc\u0631\u0627\u06cc\u0634\u0650 \u0635\u0648\u0631\u062a\u062c\u0644\u0633\u0647",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/meetings\/:meetingMinute_id",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/meetings\/:meetingMinute_id",
+                            "variable": [
+                                {
+                                    "id": "meetingMinute_id",
+                                    "key": "meetingMinute_id",
+                                    "value": "16",
+                                    "description": "The ID of the meetingMinute."
+                                },
+                                {
+                                    "id": "meeting_minute",
+                                    "key": "meeting_minute",
+                                    "value": "1",
+                                    "description": "\u0634\u0646\u0627\u0633\u0647\u0654 \u0635\u0648\u0631\u062a\u062c\u0644\u0633\u0647."
+                                }
+                            ]
+                        },
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"subject\":\"architecto\",\"location\":\"architecto\",\"body\":\"architecto\",\"held_at\":\"2026-05-18T04:46:30\",\"state\":\"in_session\"}"
+                        },
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"success\":true,\"message\":\"\u0635\u0648\u0631\u062a\u062c\u0644\u0633\u0647 \u0628\u0647\u200c\u0631\u0648\u0632\u0631\u0633\u0627\u0646\u06cc \u0634\u062f.\"}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "\u0627\u0641\u0632\u0648\u062f\u0646\u0650 \u0645\u0635\u0648\u0628\u0647",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/meetings\/:meetingMinute_id\/resolutions",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/meetings\/:meetingMinute_id\/resolutions",
+                            "variable": [
+                                {
+                                    "id": "meetingMinute_id",
+                                    "key": "meetingMinute_id",
+                                    "value": "16",
+                                    "description": "The ID of the meetingMinute."
+                                },
+                                {
+                                    "id": "meeting_minute",
+                                    "key": "meeting_minute",
+                                    "value": "1",
+                                    "description": "\u0634\u0646\u0627\u0633\u0647\u0654 \u0635\u0648\u0631\u062a\u062c\u0644\u0633\u0647."
+                                }
+                            ]
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"text\":\"\u062a\u0647\u06cc\u0647\u0654 \u06af\u0632\u0627\u0631\u0634\u0650 \u0645\u0627\u0647\u0627\u0646\u0647\",\"assigned_user_id\":3}"
+                        },
+                        "description": "\u0647\u0631 \u0645\u0635\u0648\u0628\u0647 \u0645\u06cc\u200c\u062a\u0648\u0627\u0646\u062f \u0628\u0647\u200c\u0635\u0648\u0631\u062a\u0650 \u06cc\u06a9 \u0648\u0638\u06cc\u0641\u0647 \u0628\u0631\u0627\u06cc \u0641\u0631\u062f\u0650 \u0645\u0633\u0626\u0648\u0644 \u0627\u0631\u062c\u0627\u0639 \u0634\u0648\u062f."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 201,
+                            "body": "{\"success\":true,\"message\":\"\u0645\u0635\u0648\u0628\u0647 \u062b\u0628\u062a \u0634\u062f.\"}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "\u0634\u0631\u0648\u0639\u0650 \u062c\u0644\u0633\u0647\u0654 \u0622\u0646\u0644\u0627\u06cc\u0646",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/online-meetings",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/online-meetings"
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"conversation_id\":1,\"project_id\":2}"
+                        },
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 201,
+                            "body": "{\"success\":true,\"message\":\"\u062c\u0644\u0633\u0647\u0654 \u0622\u0646\u0644\u0627\u06cc\u0646 \u0622\u063a\u0627\u0632 \u0634\u062f.\",\"data\":{\"id\":1,\"room_token\":\"rm_a1b2c3\",\"status\":\"active\"}}",
+                            "name": ""
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "\u06f1\u06f5) \u06af\u0627\u0646\u062a\u200c\u0686\u0627\u0631\u062a",
+            "description": "\n\u0646\u0645\u0627\u06cc \u062e\u0637 \u0632\u0645\u0627\u0646\u06cc\u0650 \u067e\u0631\u0648\u0698\u0647 \u2014 \u0641\u0627\u0632\u0647\u0627\u060c \u0646\u0648\u0627\u0631\u0647\u0627\u06cc \u0648\u0638\u06cc\u0641\u0647 \u0648 \u0648\u0627\u0628\u0633\u062a\u06af\u06cc\u200c\u0647\u0627.",
+            "item": [
+                {
+                    "name": "\u0646\u0645\u0627\u06cc \u06af\u0627\u0646\u062a\u0650 \u06cc\u06a9 \u067e\u0631\u0648\u0698\u0647",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/projects\/:project_id\/gantt",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/projects\/:project_id\/gantt",
+                            "variable": [
+                                {
+                                    "id": "project_id",
+                                    "key": "project_id",
+                                    "value": "16",
+                                    "description": "The ID of the project."
+                                },
+                                {
+                                    "id": "project",
+                                    "key": "project",
+                                    "value": "1",
+                                    "description": "\u0634\u0646\u0627\u0633\u0647\u0654 \u067e\u0631\u0648\u0698\u0647."
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "\u0641\u0627\u0632\u0647\u0627\u060c \u0648\u0638\u0627\u06cc\u0641 (\u0628\u0627 \u0628\u0627\u0632\u0647\u0654 \u0632\u0645\u0627\u0646\u06cc) \u0648 \u0648\u0627\u0628\u0633\u062a\u06af\u06cc\u200c\u0647\u0627\u06cc \u067e\u0631\u0648\u0698\u0647 \u0631\u0627 \u0628\u0631\u0645\u06cc\u200c\u06af\u0631\u062f\u0627\u0646\u062f."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"success\":true,\"message\":\"\u0646\u0645\u0627\u06cc \u06af\u0627\u0646\u062a.\",\"data\":{\"phases\":[{\"id\":1,\"title\":\"\u0641\u0627\u0632 \u0627\u0648\u0644\"}],\"tasks\":[{\"id\":1,\"title\":\"\u0648\u0638\u06cc\u0641\u0647\",\"starts_at\":null,\"due_at\":null,\"phase_id\":1}],\"dependencies\":[{\"predecessor_task_id\":1,\"dependent_task_id\":2,\"is_valid\":true}]}}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "\u0627\u0641\u0632\u0648\u062f\u0646\u0650 \u0641\u0627\u0632",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/projects\/:project_id\/gantt\/phases",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/projects\/:project_id\/gantt\/phases",
+                            "variable": [
+                                {
+                                    "id": "project_id",
+                                    "key": "project_id",
+                                    "value": "16",
+                                    "description": "The ID of the project."
+                                },
+                                {
+                                    "id": "project",
+                                    "key": "project",
+                                    "value": "1",
+                                    "description": "\u0634\u0646\u0627\u0633\u0647\u0654 \u067e\u0631\u0648\u0698\u0647."
+                                }
+                            ]
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"title\":\"\u0641\u0627\u0632 \u0637\u0631\u0627\u062d\u06cc\",\"color\":\"#22c55e\"}"
+                        },
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 201,
+                            "body": "{\"success\":true,\"message\":\"\u0641\u0627\u0632 \u0627\u0641\u0632\u0648\u062f\u0647 \u0634\u062f.\",\"data\":{\"id\":1,\"title\":\"\u0641\u0627\u0632 \u0637\u0631\u0627\u062d\u06cc\"}}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "\u0627\u0641\u0632\u0648\u062f\u0646\u0650 \u0648\u0627\u0628\u0633\u062a\u06af\u06cc\u0650 \u0648\u0638\u06cc\u0641\u0647",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/projects\/:project_id\/gantt\/dependencies",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/projects\/:project_id\/gantt\/dependencies",
+                            "variable": [
+                                {
+                                    "id": "project_id",
+                                    "key": "project_id",
+                                    "value": "16",
+                                    "description": "The ID of the project."
+                                },
+                                {
+                                    "id": "project",
+                                    "key": "project",
+                                    "value": "1",
+                                    "description": "\u0634\u0646\u0627\u0633\u0647\u0654 \u067e\u0631\u0648\u0698\u0647."
+                                }
+                            ]
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"predecessor_task_id\":1,\"dependent_task_id\":2}"
+                        },
+                        "description": "\u06cc\u06a9 \u067e\u06cc\u06a9\u0627\u0646\u0650 \u067e\u06cc\u0634\u200c\u0646\u06cc\u0627\u0632 \u2190 \u0648\u0627\u0628\u0633\u062a\u0647 \u0645\u06cc\u0627\u0646 \u062f\u0648 \u0648\u0638\u06cc\u0641\u0647 \u0627\u06cc\u062c\u0627\u062f \u0645\u06cc\u200c\u06a9\u0646\u062f."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 201,
+                            "body": "{\"success\":true,\"message\":\"\u0648\u0627\u0628\u0633\u062a\u06af\u06cc \u0627\u0641\u0632\u0648\u062f\u0647 \u0634\u062f.\"}",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "{\"success\":false,\"message\":\"\u0647\u0631 \u062f\u0648 \u0648\u0638\u06cc\u0641\u0647 \u0628\u0627\u06cc\u062f \u0645\u062a\u0639\u0644\u0642 \u0628\u0647 \u0647\u0645\u06cc\u0646 \u067e\u0631\u0648\u0698\u0647 \u0628\u0627\u0634\u0646\u062f.\"}",
+                            "name": "\u0648\u0638\u06cc\u0641\u0647\u0654 \u062e\u0627\u0631\u062c \u0627\u0632 \u067e\u0631\u0648\u0698\u0647"
+                        }
+                    ]
+                },
+                {
+                    "name": "\u062d\u0630\u0641\u0650 \u0648\u0627\u0628\u0633\u062a\u06af\u06cc\u0650 \u0648\u0638\u06cc\u0641\u0647",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/projects\/:project_id\/gantt\/dependencies\/:dependency",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/projects\/:project_id\/gantt\/dependencies\/:dependency",
+                            "variable": [
+                                {
+                                    "id": "project_id",
+                                    "key": "project_id",
+                                    "value": "16",
+                                    "description": "The ID of the project."
+                                },
+                                {
+                                    "id": "dependency",
+                                    "key": "dependency",
+                                    "value": "1",
+                                    "description": "\u0634\u0646\u0627\u0633\u0647\u0654 \u0648\u0627\u0628\u0633\u062a\u06af\u06cc."
+                                },
+                                {
+                                    "id": "project",
+                                    "key": "project",
+                                    "value": "1",
+                                    "description": "\u0634\u0646\u0627\u0633\u0647\u0654 \u067e\u0631\u0648\u0698\u0647."
+                                }
+                            ]
+                        },
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"success\":true,\"message\":\"\u0648\u0627\u0628\u0633\u062a\u06af\u06cc \u062d\u0630\u0641 \u0634\u062f.\"}",
+                            "name": ""
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "\u06f1\u06f6) \u067e\u0631\u0648\u0646\u062f\u0647\u0654 \u0645\u0634\u062a\u0631\u06cc\u0627\u0646 (CRM)",
+            "description": "\n\u0645\u062f\u06cc\u0631\u06cc\u062a\u0650 \u067e\u0631\u0648\u0646\u062f\u0647\u200c\u0647\u0627\u06cc \u0645\u0634\u062a\u0631\u06cc \u0648 \u062f\u0627\u062f\u0647\u0654 \u0645\u0631\u062a\u0628\u0637: \u06af\u0632\u0627\u0631\u0634\u0650 \u062a\u0645\u0627\u0633\u060c \u0641\u0631\u0635\u062a\u0650 \u0641\u0631\u0648\u0634 \u0648\n\u0627\u0633\u0646\u0627\u062f\u0650 \u0645\u0627\u0644\u06cc. \u0627\u06cc\u0646 \u0645\u0627\u0698\u0648\u0644 \u0645\u062c\u0648\u0632\u062f\u0627\u0631 \u0627\u0633\u062a.",
+            "item": [
+                {
+                    "name": "\u0641\u0647\u0631\u0633\u062a\u0650 \u067e\u0631\u0648\u0646\u062f\u0647\u200c\u0647\u0627\u06cc \u0645\u0634\u062a\u0631\u06cc",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/customer-files",
+                            "query": [
+                                {
+                                    "key": "search",
+                                    "value": "%D8%B4%D8%B1%DA%A9%D8%AA",
+                                    "description": "\u062c\u0633\u062a\u062c\u0648 \u0628\u0631 \u0627\u0633\u0627\u0633 \u0646\u0627\u0645\/\u0646\u0627\u0645 \u062a\u062c\u0627\u0631\u06cc.",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "status",
+                                    "value": "active",
+                                    "description": "\u0641\u06cc\u0644\u062a\u0631 \u0628\u0631 \u0627\u0633\u0627\u0633 \u0648\u0636\u0639\u06cc\u062a (active\/archived).",
+                                    "disabled": false
+                                }
+                            ],
+                            "raw": "{{baseUrl}}\/api\/v1\/customer-files?search=%D8%B4%D8%B1%DA%A9%D8%AA&status=active"
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"success\":true,\"message\":\"\u0641\u0647\u0631\u0633\u062a\u0650 \u067e\u0631\u0648\u0646\u062f\u0647\u200c\u0647\u0627.\",\"data\":[{\"id\":1,\"customer_name\":\"\u0634\u0631\u06a9\u062a \u0646\u0645\u0648\u0646\u0647\",\"status\":\"active\"}],\"meta\":{\"current_page\":1,\"last_page\":1,\"per_page\":20,\"total\":1}}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "\u0633\u0627\u062e\u062a\u0650 \u067e\u0631\u0648\u0646\u062f\u0647\u0654 \u0645\u0634\u062a\u0631\u06cc",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/customer-files",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/customer-files"
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"customer_name\":\"\u0639\u0644\u06cc \u0645\u062d\u0645\u062f\u06cc\",\"business_name\":\"\u0634\u0631\u06a9\u062a \u0646\u0645\u0648\u0646\u0647\",\"address\":\"architecto\",\"postal_code\":\"ngzmiyvdljnikhwa\",\"website\":\"y\",\"email\":\"info@example.com\",\"fax\":\"w\",\"economic_code\":\"p\",\"description\":\"Eius et animi quos velit et.\"}"
+                        },
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 201,
+                            "body": "{\"success\":true,\"message\":\"\u067e\u0631\u0648\u0646\u062f\u0647\u0654 \u0645\u0634\u062a\u0631\u06cc \u0633\u0627\u062e\u062a\u0647 \u0634\u062f.\",\"data\":{\"id\":1,\"customer_name\":\"\u0639\u0644\u06cc \u0645\u062d\u0645\u062f\u06cc\"}}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "\u0646\u0645\u0627\u06cc\u0634\u0650 \u067e\u0631\u0648\u0646\u062f\u0647\u0654 \u0645\u0634\u062a\u0631\u06cc",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/customer-files\/:customerFile_id",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/customer-files\/:customerFile_id",
+                            "variable": [
+                                {
+                                    "id": "customerFile_id",
+                                    "key": "customerFile_id",
+                                    "value": "16",
+                                    "description": "The ID of the customerFile."
+                                },
+                                {
+                                    "id": "customer_file",
+                                    "key": "customer_file",
+                                    "value": "1",
+                                    "description": "\u0634\u0646\u0627\u0633\u0647\u0654 \u067e\u0631\u0648\u0646\u062f\u0647."
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"success\":true,\"message\":\"\u062c\u0632\u0626\u06cc\u0627\u062a\u0650 \u067e\u0631\u0648\u0646\u062f\u0647.\",\"data\":{\"id\":1,\"customer_name\":\"\u0639\u0644\u06cc \u0645\u062d\u0645\u062f\u06cc\"}}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "\u0648\u06cc\u0631\u0627\u06cc\u0634\u0650 \u067e\u0631\u0648\u0646\u062f\u0647\u0654 \u0645\u0634\u062a\u0631\u06cc",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/customer-files\/:customerFile_id",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/customer-files\/:customerFile_id",
+                            "variable": [
+                                {
+                                    "id": "customerFile_id",
+                                    "key": "customerFile_id",
+                                    "value": "16",
+                                    "description": "The ID of the customerFile."
+                                },
+                                {
+                                    "id": "customer_file",
+                                    "key": "customer_file",
+                                    "value": "1",
+                                    "description": "\u0634\u0646\u0627\u0633\u0647\u0654 \u067e\u0631\u0648\u0646\u062f\u0647."
+                                }
+                            ]
+                        },
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"customer_name\":\"architecto\",\"business_name\":\"n\",\"address\":\"architecto\",\"email\":\"zbailey@example.net\",\"description\":\"Eius et animi quos velit et.\"}"
+                        },
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"success\":true,\"message\":\"\u067e\u0631\u0648\u0646\u062f\u0647 \u0628\u0647\u200c\u0631\u0648\u0632\u0631\u0633\u0627\u0646\u06cc \u0634\u062f.\"}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "\u062d\u0630\u0641\u0650 (\u0622\u0631\u0634\u06cc\u0648\u0650) \u067e\u0631\u0648\u0646\u062f\u0647\u0654 \u0645\u0634\u062a\u0631\u06cc",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/customer-files\/:customerFile_id",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/customer-files\/:customerFile_id",
+                            "variable": [
+                                {
+                                    "id": "customerFile_id",
+                                    "key": "customerFile_id",
+                                    "value": "16",
+                                    "description": "The ID of the customerFile."
+                                },
+                                {
+                                    "id": "customer_file",
+                                    "key": "customer_file",
+                                    "value": "1",
+                                    "description": "\u0634\u0646\u0627\u0633\u0647\u0654 \u067e\u0631\u0648\u0646\u062f\u0647."
+                                }
+                            ]
+                        },
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"success\":true,\"message\":\"\u067e\u0631\u0648\u0646\u062f\u0647 \u062d\u0630\u0641 \u0634\u062f.\"}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "\u0641\u0647\u0631\u0633\u062a\u0650 \u06af\u0632\u0627\u0631\u0634\u200c\u0647\u0627\u06cc \u062a\u0645\u0627\u0633",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/customer-files\/:customerFile_id\/call-reports",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/customer-files\/:customerFile_id\/call-reports",
+                            "variable": [
+                                {
+                                    "id": "customerFile_id",
+                                    "key": "customerFile_id",
+                                    "value": "16",
+                                    "description": "The ID of the customerFile."
+                                },
+                                {
+                                    "id": "customer_file",
+                                    "key": "customer_file",
+                                    "value": "1",
+                                    "description": "\u0634\u0646\u0627\u0633\u0647\u0654 \u067e\u0631\u0648\u0646\u062f\u0647."
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"success\":true,\"message\":\"\u06af\u0632\u0627\u0631\u0634\u200c\u0647\u0627\u06cc \u062a\u0645\u0627\u0633.\",\"data\":[{\"id\":1,\"direction\":\"outbound\",\"body\":\"\u067e\u06cc\u06af\u06cc\u0631\u06cc \u0633\u0641\u0627\u0631\u0634\"}]}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "\u062b\u0628\u062a\u0650 \u06af\u0632\u0627\u0631\u0634\u0650 \u062a\u0645\u0627\u0633",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/customer-files\/:customerFile_id\/call-reports",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/customer-files\/:customerFile_id\/call-reports",
+                            "variable": [
+                                {
+                                    "id": "customerFile_id",
+                                    "key": "customerFile_id",
+                                    "value": "16",
+                                    "description": "The ID of the customerFile."
+                                },
+                                {
+                                    "id": "customer_file",
+                                    "key": "customer_file",
+                                    "value": "1",
+                                    "description": "\u0634\u0646\u0627\u0633\u0647\u0654 \u067e\u0631\u0648\u0646\u062f\u0647."
+                                }
+                            ]
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"direction\":\"outbound\",\"body\":\"\u067e\u06cc\u06af\u06cc\u0631\u06cc\u0650 \u0633\u0641\u0627\u0631\u0634\",\"called_at\":\"2026-05-18T09:00:00Z\"}"
+                        },
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 201,
+                            "body": "{\"success\":true,\"message\":\"\u06af\u0632\u0627\u0631\u0634\u0650 \u062a\u0645\u0627\u0633 \u062b\u0628\u062a \u0634\u062f.\"}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "\u0641\u0647\u0631\u0633\u062a\u0650 \u0641\u0631\u0635\u062a\u200c\u0647\u0627\u06cc \u0641\u0631\u0648\u0634",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/customer-files\/:customerFile_id\/opportunities",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/customer-files\/:customerFile_id\/opportunities",
+                            "variable": [
+                                {
+                                    "id": "customerFile_id",
+                                    "key": "customerFile_id",
+                                    "value": "16",
+                                    "description": "The ID of the customerFile."
+                                },
+                                {
+                                    "id": "customer_file",
+                                    "key": "customer_file",
+                                    "value": "1",
+                                    "description": "\u0634\u0646\u0627\u0633\u0647\u0654 \u067e\u0631\u0648\u0646\u062f\u0647."
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"success\":true,\"message\":\"\u0641\u0631\u0635\u062a\u200c\u0647\u0627\u06cc \u0641\u0631\u0648\u0634.\",\"data\":[{\"id\":1,\"title\":\"\u0641\u0631\u0648\u0634\u0650 \u0646\u0633\u062e\u0647\u0654 \u067e\u06cc\u0634\u0631\u0641\u062a\u0647\",\"value\":\"50000000.00\",\"probability\":60}]}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "\u062b\u0628\u062a\u0650 \u0641\u0631\u0635\u062a\u0650 \u0641\u0631\u0648\u0634",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/customer-files\/:customerFile_id\/opportunities",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/customer-files\/:customerFile_id\/opportunities",
+                            "variable": [
+                                {
+                                    "id": "customerFile_id",
+                                    "key": "customerFile_id",
+                                    "value": "16",
+                                    "description": "The ID of the customerFile."
+                                },
+                                {
+                                    "id": "customer_file",
+                                    "key": "customer_file",
+                                    "value": "1",
+                                    "description": "\u0634\u0646\u0627\u0633\u0647\u0654 \u067e\u0631\u0648\u0646\u062f\u0647."
+                                }
+                            ]
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"title\":\"\u0641\u0631\u0648\u0634\u0650 \u0646\u0633\u062e\u0647\u0654 \u067e\u06cc\u0634\u0631\u0641\u062a\u0647\",\"value\":50000000,\"probability\":60,\"description\":\"Eius et animi quos velit et.\"}"
+                        },
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 201,
+                            "body": "{\"success\":true,\"message\":\"\u0641\u0631\u0635\u062a\u0650 \u0641\u0631\u0648\u0634 \u062b\u0628\u062a \u0634\u062f.\"}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "\u0641\u0647\u0631\u0633\u062a\u0650 \u0627\u0633\u0646\u0627\u062f\u0650 \u0645\u0627\u0644\u06cc",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/customer-files\/:customerFile_id\/financial-documents",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/customer-files\/:customerFile_id\/financial-documents",
+                            "variable": [
+                                {
+                                    "id": "customerFile_id",
+                                    "key": "customerFile_id",
+                                    "value": "16",
+                                    "description": "The ID of the customerFile."
+                                },
+                                {
+                                    "id": "customer_file",
+                                    "key": "customer_file",
+                                    "value": "1",
+                                    "description": "\u0634\u0646\u0627\u0633\u0647\u0654 \u067e\u0631\u0648\u0646\u062f\u0647."
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"success\":true,\"message\":\"\u0627\u0633\u0646\u0627\u062f\u0650 \u0645\u0627\u0644\u06cc.\",\"data\":[{\"id\":1,\"amount\":\"12000000.00\",\"direction\":\"inbound\",\"settlement_status\":\"definite\"}]}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "\u062b\u0628\u062a\u0650 \u0633\u0646\u062f\u0650 \u0645\u0627\u0644\u06cc",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/customer-files\/:customerFile_id\/financial-documents",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/customer-files\/:customerFile_id\/financial-documents",
+                            "variable": [
+                                {
+                                    "id": "customerFile_id",
+                                    "key": "customerFile_id",
+                                    "value": "16",
+                                    "description": "The ID of the customerFile."
+                                },
+                                {
+                                    "id": "customer_file",
+                                    "key": "customer_file",
+                                    "value": "1",
+                                    "description": "\u0634\u0646\u0627\u0633\u0647\u0654 \u067e\u0631\u0648\u0646\u062f\u0647."
+                                }
+                            ]
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"amount\":12000000,\"direction\":\"inbound\",\"instrument_type\":\"cheque\",\"settlement_status\":\"overdue\",\"document_date\":\"2026-05-18\",\"description\":\"Eius et animi quos velit et.\"}"
+                        },
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 201,
+                            "body": "{\"success\":true,\"message\":\"\u0633\u0646\u062f\u0650 \u0645\u0627\u0644\u06cc \u062b\u0628\u062a \u0634\u062f.\"}",
+                            "name": ""
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "\u06f1\u06f7) \u0646\u0638\u0631\u0633\u0646\u062c\u06cc",
+            "description": "\n\u0646\u0638\u0631\u0633\u0646\u062c\u06cc \u062f\u0631\u0648\u0646\u0650 \u06af\u0641\u062a\u06af\u0648\u0647\u0627 \u2014 \u0645\u0648\u062a\u0648\u0631\u0650 \u0646\u0638\u0631\u0633\u0646\u062c\u06cc\u0650 \u0645\u0634\u062a\u0631\u06a9.",
+            "item": [
+                {
+                    "name": "\u0641\u0647\u0631\u0633\u062a\u0650 \u0646\u0638\u0631\u0633\u0646\u062c\u06cc\u200c\u0647\u0627\u06cc \u06cc\u06a9 \u06af\u0641\u062a\u06af\u0648",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/polls",
+                            "query": [
+                                {
+                                    "key": "conversation_id",
+                                    "value": "1",
+                                    "description": "\u0634\u0646\u0627\u0633\u0647\u0654 \u06af\u0641\u062a\u06af\u0648.",
+                                    "disabled": false
+                                }
+                            ],
+                            "raw": "{{baseUrl}}\/api\/v1\/polls?conversation_id=1"
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"conversation_id\":16}"
+                        },
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"success\":true,\"message\":\"\u0641\u0647\u0631\u0633\u062a\u0650 \u0646\u0638\u0631\u0633\u0646\u062c\u06cc\u200c\u0647\u0627.\",\"data\":[{\"id\":1,\"title\":\"\u0632\u0645\u0627\u0646\u0650 \u062c\u0644\u0633\u0647\",\"state\":\"started\"}]}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "\u0633\u0627\u062e\u062a\u0650 \u0646\u0638\u0631\u0633\u0646\u062c\u06cc",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/polls",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/polls"
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"conversation_id\":1,\"title\":\"\u0632\u0645\u0627\u0646\u0650 \u0645\u0646\u0627\u0633\u0628\u0650 \u062c\u0644\u0633\u0647\",\"description\":\"Eius et animi quos velit et.\",\"mode\":\"normal\",\"questions\":[{\"text\":\"architecto\",\"options\":[\"architecto\"]}]}"
+                        },
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 201,
+                            "body": "{\"success\":true,\"message\":\"\u0646\u0638\u0631\u0633\u0646\u062c\u06cc \u0633\u0627\u062e\u062a\u0647 \u0634\u062f.\",\"data\":{\"id\":1,\"title\":\"\u0632\u0645\u0627\u0646\u0650 \u0645\u0646\u0627\u0633\u0628\u0650 \u062c\u0644\u0633\u0647\"}}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "\u0646\u0645\u0627\u06cc\u0634\u0650 \u0646\u0638\u0631\u0633\u0646\u062c\u06cc",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/polls\/:poll_id",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/polls\/:poll_id",
+                            "variable": [
+                                {
+                                    "id": "poll_id",
+                                    "key": "poll_id",
+                                    "value": "16",
+                                    "description": "The ID of the poll."
+                                },
+                                {
+                                    "id": "poll",
+                                    "key": "poll",
+                                    "value": "1",
+                                    "description": "\u0634\u0646\u0627\u0633\u0647\u0654 \u0646\u0638\u0631\u0633\u0646\u062c\u06cc."
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"success\":true,\"message\":\"\u062c\u0632\u0626\u06cc\u0627\u062a\u0650 \u0646\u0638\u0631\u0633\u0646\u062c\u06cc.\",\"data\":{\"id\":1,\"title\":\"\u0632\u0645\u0627\u0646\u0650 \u0645\u0646\u0627\u0633\u0628\u0650 \u062c\u0644\u0633\u0647\"}}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "\u062b\u0628\u062a\u0650 \u0631\u0623\u06cc",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/polls\/:poll_id\/vote",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/polls\/:poll_id\/vote",
+                            "variable": [
+                                {
+                                    "id": "poll_id",
+                                    "key": "poll_id",
+                                    "value": "16",
+                                    "description": "The ID of the poll."
+                                },
+                                {
+                                    "id": "poll",
+                                    "key": "poll",
+                                    "value": "1",
+                                    "description": "\u0634\u0646\u0627\u0633\u0647\u0654 \u0646\u0638\u0631\u0633\u0646\u062c\u06cc."
+                                }
+                            ]
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"option_ids\":[3]}"
+                        },
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"success\":true,\"message\":\"\u0631\u0623\u06cc\u0650 \u0634\u0645\u0627 \u062b\u0628\u062a \u0634\u062f.\"}",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "{\"success\":false,\"message\":\"\u0627\u06cc\u0646 \u0646\u0638\u0631\u0633\u0646\u062c\u06cc \u0641\u0639\u0627\u0644 \u0646\u06cc\u0633\u062a.\"}",
+                            "name": "\u0646\u0638\u0631\u0633\u0646\u062c\u06cc\u0650 \u0628\u0633\u062a\u0647"
+                        }
+                    ]
+                },
+                {
+                    "name": "\u067e\u0627\u06cc\u0627\u0646\u0650 \u0646\u0638\u0631\u0633\u0646\u062c\u06cc",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/polls\/:poll_id\/close",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/polls\/:poll_id\/close",
+                            "variable": [
+                                {
+                                    "id": "poll_id",
+                                    "key": "poll_id",
+                                    "value": "16",
+                                    "description": "The ID of the poll."
+                                },
+                                {
+                                    "id": "poll",
+                                    "key": "poll",
+                                    "value": "1",
+                                    "description": "\u0634\u0646\u0627\u0633\u0647\u0654 \u0646\u0638\u0631\u0633\u0646\u062c\u06cc."
+                                }
+                            ]
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"success\":true,\"message\":\"\u0646\u0638\u0631\u0633\u0646\u062c\u06cc \u067e\u0627\u06cc\u0627\u0646 \u06cc\u0627\u0641\u062a.\",\"data\":{\"id\":1,\"state\":\"ended\"}}",
+                            "name": ""
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "\u06f1\u06f8) \u0645\u0627\u0646\u06cc\u062a\u0648\u0631\u06cc\u0646\u06af \u062a\u06cc\u0645",
+            "description": "\n\u06af\u0632\u0627\u0631\u0634\u200c\u06af\u06cc\u0631\u06cc\u0650 \u0645\u062f\u06cc\u0631\u06cc\u062a\u06cc\u0650 \u0641\u0642\u0637\u200c\u062e\u0648\u0627\u0646\u062f\u0646\u06cc. \u0627\u06cc\u0646 \u0645\u0627\u0698\u0648\u0644 \u0645\u062c\u0648\u0632\u062f\u0627\u0631 \u0627\u0633\u062a \u0648 \u062f\u0633\u062a\u0631\u0633\u06cc\u0650\n\u067e\u0631\u200c\u0627\u0639\u062a\u0645\u0627\u062f\u06cc \u0645\u062d\u0633\u0648\u0628 \u0645\u06cc\u200c\u0634\u0648\u062f.",
+            "item": [
+                {
+                    "name": "\u062f\u0627\u0634\u0628\u0648\u0631\u062f\u0650 \u06a9\u0644\u06cc\u0650 \u0645\u0627\u0646\u06cc\u062a\u0648\u0631\u06cc\u0646\u06af",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/monitoring\/overview",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/monitoring\/overview"
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "\u0633\u0646\u062c\u0647\u200c\u0647\u0627\u06cc \u06f3\u06f0 \u0631\u0648\u0632\u0647\u0654 \u0633\u0631\u0627\u0633\u0631\u0650 \u0645\u06cc\u0632\u06a9\u0627\u0631."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"success\":true,\"message\":\"\u062f\u0627\u0634\u0628\u0648\u0631\u062f\u0650 \u0645\u0627\u0646\u06cc\u062a\u0648\u0631\u06cc\u0646\u06af.\",\"data\":{\"messages_30d\":1200,\"letters_30d\":40,\"tasks_created_30d\":85,\"tasks_completed_30d\":60,\"customer_files\":15,\"notes\":30}}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "\u0645\u0627\u0646\u06cc\u062a\u0648\u0631\u06cc\u0646\u06af\u0650 \u0627\u0639\u0636\u0627",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/monitoring\/members",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/monitoring\/members"
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "\u0641\u0639\u0627\u0644\u06cc\u062a\u0650 \u0647\u0631 \u0639\u0636\u0648: \u0648\u0638\u0627\u06cc\u0641\u0650 \u062a\u062e\u0635\u06cc\u0635\u200c\u06cc\u0627\u0641\u062a\u0647 \u0648 \u062a\u06a9\u0645\u06cc\u0644\u200c\u0634\u062f\u0647 \u0648 \u062d\u0636\u0648\u0631\u0650 \u0622\u0646\u0644\u0627\u06cc\u0646."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"success\":true,\"message\":\"\u0645\u0627\u0646\u06cc\u062a\u0648\u0631\u06cc\u0646\u06af\u0650 \u0627\u0639\u0636\u0627.\",\"data\":[{\"id\":1,\"full_name\":\"\u0639\u0644\u06cc \u0631\u0636\u0627\u06cc\u06cc\",\"tasks_assigned\":12,\"tasks_completed\":7,\"presence_status\":\"online\"}]}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "\u0645\u0627\u0646\u06cc\u062a\u0648\u0631\u06cc\u0646\u06af\u0650 \u067e\u0631\u0648\u0698\u0647\u200c\u0647\u0627",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/monitoring\/projects",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/monitoring\/projects"
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "\u0648\u0636\u0639\u06cc\u062a\u0650 \u06a9\u0644\u06cc\u0650 \u0647\u0645\u0647\u0654 \u067e\u0631\u0648\u0698\u0647\u200c\u0647\u0627 \u0628\u0647\u200c\u0647\u0645\u0631\u0627\u0647 \u062f\u0631\u0635\u062f \u067e\u06cc\u0634\u0631\u0641\u062a."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"success\":true,\"message\":\"\u0645\u0627\u0646\u06cc\u062a\u0648\u0631\u06cc\u0646\u06af\u0650 \u067e\u0631\u0648\u0698\u0647\u200c\u0647\u0627.\",\"data\":[{\"id\":1,\"title\":\"\u067e\u0631\u0648\u0698\u0647\u0654 \u0646\u0645\u0648\u0646\u0647\",\"status\":\"active\",\"progress_percent\":40,\"tasks_count\":24}]}",
+                            "name": ""
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "\u06f1\u06f9) \u0645\u062f\u06cc\u0631\u06cc\u062a\u0650 \u0627\u0639\u0636\u0627",
+            "description": "\n\u0645\u062f\u06cc\u0631\u06cc\u062a\u0650 \u0627\u0639\u0636\u0627\u06cc \u0645\u06cc\u0632\u06a9\u0627\u0631: \u062f\u0639\u0648\u062a\u060c \u062a\u063a\u06cc\u06cc\u0631 \u0646\u0642\u0634\u060c \u062d\u0630\u0641\/\u0628\u0627\u0632\u06cc\u0627\u0628\u06cc \u0648 \u0645\u062c\u0648\u0632\u0647\u0627\u06cc \u0631\u06cc\u0632.\n\u0641\u0642\u0637 \u0645\u0627\u0644\u06a9 \u0648 \u0645\u062f\u06cc\u0631\u0627\u0646\u0650 \u0645\u06cc\u0632\u06a9\u0627\u0631 \u0628\u0647 \u0627\u06cc\u0646 \u0628\u062e\u0634 \u062f\u0633\u062a\u0631\u0633\u06cc \u062f\u0627\u0631\u0646\u062f.",
+            "item": [
+                {
+                    "name": "\u062f\u0639\u0648\u062a\u0650 \u0639\u0636\u0648 \u062c\u062f\u06cc\u062f",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/members\/invite",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/members\/invite"
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"mobile\":\"09120000001\",\"type\":\"member\"}"
+                        },
+                        "description": "\u06cc\u06a9 \u062f\u0639\u0648\u062a\u200c\u0646\u0627\u0645\u0647 \u0628\u0627 \u062a\u0648\u06a9\u0646\u0650 \u06cc\u06a9\u062a\u0627 \u0645\u06cc\u200c\u0633\u0627\u0632\u062f (\u06a9\u0647 \u0628\u0627 \u067e\u06cc\u0627\u0645\u06a9 \u0627\u0631\u0633\u0627\u0644 \u0645\u06cc\u200c\u0634\u0648\u062f)."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 201,
+                            "body": "{\"success\":true,\"message\":\"\u062f\u0639\u0648\u062a\u200c\u0646\u0627\u0645\u0647 \u0633\u0627\u062e\u062a\u0647 \u0634\u062f.\",\"data\":{\"token\":\"...\",\"mobile\":\"09120000001\",\"type\":\"member\"}}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "\u0641\u0647\u0631\u0633\u062a\u0650 \u0627\u0639\u0636\u0627\u06cc \u062d\u0630\u0641\u200c\u0634\u062f\u0647",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/members\/removed",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/members\/removed"
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"success\":true,\"message\":\"\u0627\u0639\u0636\u0627\u06cc \u062d\u0630\u0641\u200c\u0634\u062f\u0647.\",\"data\":[{\"id\":2,\"full_name\":\"\u0633\u0627\u0631\u0627 \u0627\u062d\u0645\u062f\u06cc\"}]}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "\u062a\u063a\u06cc\u06cc\u0631\u0650 \u0646\u0642\u0634\u0650 \u0639\u0636\u0648",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/members\/:user_id\/role",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/members\/:user_id\/role",
+                            "variable": [
+                                {
+                                    "id": "user_id",
+                                    "key": "user_id",
+                                    "value": "16",
+                                    "description": "The ID of the user."
+                                },
+                                {
+                                    "id": "user",
+                                    "key": "user",
+                                    "value": "2",
+                                    "description": "\u0634\u0646\u0627\u0633\u0647\u0654 \u06a9\u0627\u0631\u0628\u0631."
+                                }
+                            ]
+                        },
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"role\":\"admin\"}"
+                        },
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"success\":true,\"message\":\"\u0646\u0642\u0634\u0650 \u0639\u0636\u0648 \u062a\u063a\u06cc\u06cc\u0631 \u06a9\u0631\u062f.\"}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "\u062d\u0630\u0641\u0650 \u0639\u0636\u0648",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/members\/:user_id",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/members\/:user_id",
+                            "variable": [
+                                {
+                                    "id": "user_id",
+                                    "key": "user_id",
+                                    "value": "16",
+                                    "description": "The ID of the user."
+                                },
+                                {
+                                    "id": "user",
+                                    "key": "user",
+                                    "value": "2",
+                                    "description": "\u0634\u0646\u0627\u0633\u0647\u0654 \u06a9\u0627\u0631\u0628\u0631."
+                                }
+                            ]
+                        },
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "\u062f\u0633\u062a\u0631\u0633\u06cc\u0650 \u0639\u0636\u0648 \u0633\u0644\u0628 \u0645\u06cc\u200c\u0634\u0648\u062f \u0627\u0645\u0627 \u0645\u0634\u0627\u0631\u06a9\u062a\u200c\u0647\u0627\u06cc \u06af\u0630\u0634\u062a\u0647\u0654 \u0627\u0648 \u062d\u0641\u0638 \u0645\u06cc\u200c\u0645\u0627\u0646\u062f."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"success\":true,\"message\":\"\u0639\u0636\u0648 \u062d\u0630\u0641 \u0634\u062f.\"}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "\u0628\u0627\u0632\u06cc\u0627\u0628\u06cc\u0650 \u0639\u0636\u0648\u0650 \u062d\u0630\u0641\u200c\u0634\u062f\u0647",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/members\/:user_id\/restore",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/members\/:user_id\/restore",
+                            "variable": [
+                                {
+                                    "id": "user_id",
+                                    "key": "user_id",
+                                    "value": "16",
+                                    "description": "The ID of the user."
+                                },
+                                {
+                                    "id": "user",
+                                    "key": "user",
+                                    "value": "2",
+                                    "description": "\u0634\u0646\u0627\u0633\u0647\u0654 \u06a9\u0627\u0631\u0628\u0631."
+                                }
+                            ]
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"success\":true,\"message\":\"\u0639\u0636\u0648 \u0628\u0627\u0632\u06cc\u0627\u0628\u06cc \u0634\u062f.\"}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "\u0627\u0639\u0637\u0627\u06cc \u0645\u062c\u0648\u0632\u0650 \u0631\u06cc\u0632",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/members\/:user_id\/permissions",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/members\/:user_id\/permissions",
+                            "variable": [
+                                {
+                                    "id": "user_id",
+                                    "key": "user_id",
+                                    "value": "16",
+                                    "description": "The ID of the user."
+                                },
+                                {
+                                    "id": "user",
+                                    "key": "user",
+                                    "value": "2",
+                                    "description": "\u0634\u0646\u0627\u0633\u0647\u0654 \u06a9\u0627\u0631\u0628\u0631."
+                                }
+                            ]
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"permission_key\":\"crm\"}"
+                        },
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"success\":true,\"message\":\"\u0645\u062c\u0648\u0632 \u0627\u0639\u0637\u0627 \u0634\u062f.\"}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "\u0633\u0644\u0628\u0650 \u0645\u062c\u0648\u0632\u0650 \u0631\u06cc\u0632",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/members\/:user_id\/permissions",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/members\/:user_id\/permissions",
+                            "variable": [
+                                {
+                                    "id": "user_id",
+                                    "key": "user_id",
+                                    "value": "16",
+                                    "description": "The ID of the user."
+                                },
+                                {
+                                    "id": "user",
+                                    "key": "user",
+                                    "value": "2",
+                                    "description": "\u0634\u0646\u0627\u0633\u0647\u0654 \u06a9\u0627\u0631\u0628\u0631."
+                                }
+                            ]
+                        },
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"permission_key\":\"crm\"}"
+                        },
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"success\":true,\"message\":\"\u0645\u062c\u0648\u0632 \u0633\u0644\u0628 \u0634\u062f.\"}",
+                            "name": ""
+                        }
+                    ]
+                }
+            ]
+        },
+        {
             "name": "\u06f2) \u067e\u0631\u0648\u0641\u0627\u06cc\u0644 \u0648 \u0627\u06a9\u0627\u0646\u062a",
             "description": "\n\u062a\u0646\u0638\u06cc\u0645\u0627\u062a\u0650 \u0634\u062e\u0635\u06cc\u0650 \u06a9\u0627\u0631\u0628\u0631\u0650 \u0627\u062d\u0631\u0627\u0632\u0634\u062f\u0647: \u0647\u0648\u06cc\u062a\u060c \u0631\u0645\u0632\u060c \u0639\u06a9\u0633\u060c \u0627\u062d\u0631\u0627\u0632 \u062f\u0648\u0645\u0631\u062d\u0644\u0647\u200c\u0627\u06cc \u0648\n\u0633\u0627\u0628\u0642\u0647\u0654 \u0648\u0631\u0648\u062f.",
             "item": [
@@ -446,7 +2952,7 @@
                         ],
                         "body": {
                             "mode": "raw",
-                            "raw": "{\"first_name\":\"\u0639\u0644\u06cc\",\"last_name\":\"\u0631\u0636\u0627\u06cc\u06cc\",\"email\":\"ali@example.com\",\"birthday\":\"1990-03-21\",\"status_message\":\"\u062f\u0631 \u062f\u0633\u062a\u0631\u0633\",\"background_preference\":\"bg-3\",\"background_shuffle\":true}"
+                            "raw": "{\"first_name\":\"\u0639\u0644\u06cc\",\"last_name\":\"\u0631\u0636\u0627\u06cc\u06cc\",\"email\":\"ali@example.com\",\"birthday\":\"1990-03-21\",\"status_message\":\"\u062f\u0631 \u062f\u0633\u062a\u0631\u0633\",\"background_preference\":\"bg-3\",\"background_shuffle\":false}"
                         },
                         "description": ""
                     },
@@ -611,6 +3117,620 @@
                             "header": [],
                             "code": 200,
                             "body": "{\"success\":true,\"message\":\"\u0633\u0627\u0628\u0642\u0647\u0654 \u0648\u0631\u0648\u062f.\",\"data\":[{\"id\":1,\"ip_address\":\"1.2.3.4\",\"successful\":true,\"created_at\":\"2026-05-17T10:00:00+00:00\"}],\"meta\":{\"current_page\":1,\"last_page\":1,\"per_page\":20,\"total\":1}}",
+                            "name": ""
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "\u06f2\u06f0) \u0633\u0645\u062a\u200c\u0647\u0627\u06cc \u0633\u0627\u0632\u0645\u0627\u0646\u06cc",
+            "description": "\n\u0645\u062f\u06cc\u0631\u06cc\u062a\u0650 \u0639\u0646\u0627\u0648\u06cc\u0646\u0650 \u0634\u063a\u0644\u06cc\u0650 \u0642\u0627\u0628\u0644\u0650 \u062a\u062e\u0635\u06cc\u0635 \u0628\u0647 \u0627\u0639\u0636\u0627\u06cc \u0645\u06cc\u0632\u06a9\u0627\u0631.",
+            "item": [
+                {
+                    "name": "\u0641\u0647\u0631\u0633\u062a\u0650 \u0633\u0645\u062a\u200c\u0647\u0627",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/positions",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/positions"
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"success\":true,\"message\":\"\u0633\u0645\u062a\u200c\u0647\u0627\u06cc \u0633\u0627\u0632\u0645\u0627\u0646\u06cc.\",\"data\":[{\"id\":1,\"title\":\"\u0645\u062f\u06cc\u0631 \u0641\u0631\u0648\u0634\"}]}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "\u0633\u0627\u062e\u062a\u0650 \u0633\u0645\u062a",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/positions",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/positions"
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"title\":\"\u06a9\u0627\u0631\u0634\u0646\u0627\u0633 \u067e\u0634\u062a\u06cc\u0628\u0627\u0646\u06cc\"}"
+                        },
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 201,
+                            "body": "{\"success\":true,\"message\":\"\u0633\u0645\u062a \u0633\u0627\u062e\u062a\u0647 \u0634\u062f.\",\"data\":{\"id\":1,\"title\":\"\u06a9\u0627\u0631\u0634\u0646\u0627\u0633 \u067e\u0634\u062a\u06cc\u0628\u0627\u0646\u06cc\"}}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "\u0648\u06cc\u0631\u0627\u06cc\u0634\u0650 \u0633\u0645\u062a",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/positions\/:position_id",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/positions\/:position_id",
+                            "variable": [
+                                {
+                                    "id": "position_id",
+                                    "key": "position_id",
+                                    "value": "16",
+                                    "description": "The ID of the position."
+                                },
+                                {
+                                    "id": "position",
+                                    "key": "position",
+                                    "value": "1",
+                                    "description": "\u0634\u0646\u0627\u0633\u0647\u0654 \u0633\u0645\u062a."
+                                }
+                            ]
+                        },
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"title\":\"\u0645\u062f\u06cc\u0631 \u067e\u0634\u062a\u06cc\u0628\u0627\u0646\u06cc\"}"
+                        },
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"success\":true,\"message\":\"\u0633\u0645\u062a \u0628\u0647\u200c\u0631\u0648\u0632\u0631\u0633\u0627\u0646\u06cc \u0634\u062f.\"}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "\u062d\u0630\u0641\u0650 \u0633\u0645\u062a",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/positions\/:position_id",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/positions\/:position_id",
+                            "variable": [
+                                {
+                                    "id": "position_id",
+                                    "key": "position_id",
+                                    "value": "16",
+                                    "description": "The ID of the position."
+                                },
+                                {
+                                    "id": "position",
+                                    "key": "position",
+                                    "value": "1",
+                                    "description": "\u0634\u0646\u0627\u0633\u0647\u0654 \u0633\u0645\u062a."
+                                }
+                            ]
+                        },
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"success\":true,\"message\":\"\u0633\u0645\u062a \u062d\u0630\u0641 \u0634\u062f.\"}",
+                            "name": ""
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "\u06f2\u06f1) \u0628\u064f\u0631\u062f\u0650 \u06a9\u0627\u0646\u0628\u0627\u0646",
+            "description": "\n\u0628\u064f\u0631\u062f\u0650 \u067e\u0631\u0648\u0698\u0647 \u0648 \u0633\u062a\u0648\u0646\u200c\u0647\u0627\u06cc \u0642\u0627\u0628\u0644\u0650 \u0633\u0641\u0627\u0631\u0634\u06cc\u0650 \u0622\u0646. \u0647\u0631 \u0633\u062a\u0648\u0646 \u062f\u0631\u0635\u062f \u067e\u06cc\u0634\u0631\u0641\u062a \u0631\u0627\n\u06a9\u0634 \u0645\u06cc\u200c\u06a9\u0646\u062f.",
+            "item": [
+                {
+                    "name": "\u0646\u0645\u0627\u06cc\u0634\u0650 \u0628\u064f\u0631\u062f\u0650 \u067e\u0631\u0648\u0698\u0647",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/projects\/:project_id\/board",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/projects\/:project_id\/board",
+                            "variable": [
+                                {
+                                    "id": "project_id",
+                                    "key": "project_id",
+                                    "value": "16",
+                                    "description": "The ID of the project."
+                                },
+                                {
+                                    "id": "project",
+                                    "key": "project",
+                                    "value": "1",
+                                    "description": "\u0634\u0646\u0627\u0633\u0647\u0654 \u067e\u0631\u0648\u0698\u0647."
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "\u0633\u062a\u0648\u0646\u200c\u0647\u0627 \u0628\u0647\u200c\u0647\u0645\u0631\u0627\u0647\u0650 \u0648\u0638\u0627\u06cc\u0641\u0650 \u0647\u0631 \u0633\u062a\u0648\u0646."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"success\":true,\"message\":\"\u0628\u064f\u0631\u062f\u0650 \u067e\u0631\u0648\u0698\u0647.\",\"data\":{\"board_id\":1,\"progress_percent\":40,\"columns\":[{\"id\":1,\"title\":\"\u0627\u0646\u062c\u0627\u0645\u200c\u0646\u0634\u062f\u0647\",\"progress_percent\":0,\"tasks\":[]}]}}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "\u0627\u0641\u0632\u0648\u062f\u0646\u0650 \u0633\u062a\u0648\u0646 \u0628\u0647 \u0628\u064f\u0631\u062f",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/projects\/:project_id\/board\/columns",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/projects\/:project_id\/board\/columns",
+                            "variable": [
+                                {
+                                    "id": "project_id",
+                                    "key": "project_id",
+                                    "value": "16",
+                                    "description": "The ID of the project."
+                                },
+                                {
+                                    "id": "project",
+                                    "key": "project",
+                                    "value": "1",
+                                    "description": "\u0634\u0646\u0627\u0633\u0647\u0654 \u067e\u0631\u0648\u0698\u0647."
+                                }
+                            ]
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"title\":\"\u0628\u0627\u0632\u0628\u06cc\u0646\u06cc\",\"preset_type\":\"custom\",\"is_done_column\":false}"
+                        },
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 201,
+                            "body": "{\"success\":true,\"message\":\"\u0633\u062a\u0648\u0646 \u0627\u0641\u0632\u0648\u062f\u0647 \u0634\u062f.\",\"data\":{\"id\":4,\"title\":\"\u0628\u0627\u0632\u0628\u06cc\u0646\u06cc\"}}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "\u0648\u06cc\u0631\u0627\u06cc\u0634\u0650 \u0633\u062a\u0648\u0646\u0650 \u0628\u064f\u0631\u062f",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/projects\/:project_id\/board\/columns\/:column_id",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/projects\/:project_id\/board\/columns\/:column_id",
+                            "variable": [
+                                {
+                                    "id": "project_id",
+                                    "key": "project_id",
+                                    "value": "16",
+                                    "description": "The ID of the project."
+                                },
+                                {
+                                    "id": "column_id",
+                                    "key": "column_id",
+                                    "value": "16",
+                                    "description": "The ID of the column."
+                                },
+                                {
+                                    "id": "project",
+                                    "key": "project",
+                                    "value": "1",
+                                    "description": "\u0634\u0646\u0627\u0633\u0647\u0654 \u067e\u0631\u0648\u0698\u0647."
+                                },
+                                {
+                                    "id": "column",
+                                    "key": "column",
+                                    "value": "4",
+                                    "description": "\u0634\u0646\u0627\u0633\u0647\u0654 \u0633\u062a\u0648\u0646."
+                                }
+                            ]
+                        },
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"title\":\"\u0628\u0627\u0632\u0628\u06cc\u0646\u06cc\u0650 \u0646\u0647\u0627\u06cc\u06cc\",\"position\":2,\"is_done_column\":false}"
+                        },
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"success\":true,\"message\":\"\u0633\u062a\u0648\u0646 \u0628\u0647\u200c\u0631\u0648\u0632\u0631\u0633\u0627\u0646\u06cc \u0634\u062f.\"}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "\u062d\u0630\u0641\u0650 \u0633\u062a\u0648\u0646\u0650 \u0628\u064f\u0631\u062f",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/projects\/:project_id\/board\/columns\/:column_id",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/projects\/:project_id\/board\/columns\/:column_id",
+                            "variable": [
+                                {
+                                    "id": "project_id",
+                                    "key": "project_id",
+                                    "value": "16",
+                                    "description": "The ID of the project."
+                                },
+                                {
+                                    "id": "column_id",
+                                    "key": "column_id",
+                                    "value": "16",
+                                    "description": "The ID of the column."
+                                },
+                                {
+                                    "id": "project",
+                                    "key": "project",
+                                    "value": "1",
+                                    "description": "\u0634\u0646\u0627\u0633\u0647\u0654 \u067e\u0631\u0648\u0698\u0647."
+                                },
+                                {
+                                    "id": "column",
+                                    "key": "column",
+                                    "value": "4",
+                                    "description": "\u0634\u0646\u0627\u0633\u0647\u0654 \u0633\u062a\u0648\u0646."
+                                }
+                            ]
+                        },
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "\u0633\u062a\u0648\u0646 \u0641\u0642\u0637 \u062f\u0631 \u0635\u0648\u0631\u062a\u0650 \u062e\u0627\u0644\u06cc\u200c\u0628\u0648\u062f\u0646 (\u0646\u062f\u0627\u0634\u062a\u0646\u0650 \u0648\u0638\u06cc\u0641\u0647) \u0642\u0627\u0628\u0644\u0650 \u062d\u0630\u0641 \u0627\u0633\u062a."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"success\":true,\"message\":\"\u0633\u062a\u0648\u0646 \u062d\u0630\u0641 \u0634\u062f.\"}",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "{\"success\":false,\"message\":\"\u0633\u062a\u0648\u0646 \u0628\u0627\u06cc\u062f \u062e\u0627\u0644\u06cc \u0628\u0627\u0634\u062f \u062a\u0627 \u062d\u0630\u0641 \u0634\u0648\u062f.\"}",
+                            "name": "\u0633\u062a\u0648\u0646\u0650 \u0646\u0627\u062e\u0627\u0644\u06cc"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "\u06f2\u06f2) \u06af\u0631\u0648\u0647\u200c\u0628\u0646\u062f\u06cc\u0650 \u067e\u0631\u0648\u0698\u0647\u200c\u0647\u0627",
+            "description": "\n\u0633\u0627\u0632\u0645\u0627\u0646\u062f\u0647\u06cc\u0650 \u067e\u0631\u0648\u0698\u0647\u200c\u0647\u0627 \u062f\u0631 \u06af\u0631\u0648\u0647\u200c\u0647\u0627\u06cc \u0646\u0627\u0645\u200c\u062f\u0627\u0631 (\u06cc\u06a9 \u067e\u0631\u0648\u0698\u0647 \u0645\u06cc\u200c\u062a\u0648\u0627\u0646\u062f \u062f\u0631 \u0686\u0646\u062f \u06af\u0631\u0648\u0647 \u0628\u0627\u0634\u062f).",
+            "item": [
+                {
+                    "name": "\u0641\u0647\u0631\u0633\u062a\u0650 \u06af\u0631\u0648\u0647\u200c\u0647\u0627\u06cc \u067e\u0631\u0648\u0698\u0647",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/project-groups",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/project-groups"
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"success\":true,\"message\":\"\u06af\u0631\u0648\u0647\u200c\u0647\u0627\u06cc \u067e\u0631\u0648\u0698\u0647.\",\"data\":[{\"id\":1,\"title\":\"\u067e\u0631\u0648\u0698\u0647\u200c\u0647\u0627\u06cc \u0628\u0627\u0632\u0627\u0631\u06cc\u0627\u0628\u06cc\",\"projects_count\":3}]}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "\u0633\u0627\u062e\u062a\u0650 \u06af\u0631\u0648\u0647\u0650 \u067e\u0631\u0648\u0698\u0647",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/project-groups",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/project-groups"
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"title\":\"\u067e\u0631\u0648\u0698\u0647\u200c\u0647\u0627\u06cc \u0628\u0627\u0632\u0627\u0631\u06cc\u0627\u0628\u06cc\",\"color\":\"#f59e0b\"}"
+                        },
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 201,
+                            "body": "{\"success\":true,\"message\":\"\u06af\u0631\u0648\u0647 \u0633\u0627\u062e\u062a\u0647 \u0634\u062f.\",\"data\":{\"id\":1,\"title\":\"\u067e\u0631\u0648\u0698\u0647\u200c\u0647\u0627\u06cc \u0628\u0627\u0632\u0627\u0631\u06cc\u0627\u0628\u06cc\"}}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "\u062d\u0630\u0641\u0650 \u06af\u0631\u0648\u0647\u0650 \u067e\u0631\u0648\u0698\u0647",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/project-groups\/:projectGroup_id",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/project-groups\/:projectGroup_id",
+                            "variable": [
+                                {
+                                    "id": "projectGroup_id",
+                                    "key": "projectGroup_id",
+                                    "value": "16",
+                                    "description": "The ID of the projectGroup."
+                                },
+                                {
+                                    "id": "project_group",
+                                    "key": "project_group",
+                                    "value": "1",
+                                    "description": "\u0634\u0646\u0627\u0633\u0647\u0654 \u06af\u0631\u0648\u0647."
+                                }
+                            ]
+                        },
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"success\":true,\"message\":\"\u06af\u0631\u0648\u0647 \u062d\u0630\u0641 \u0634\u062f.\"}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "\u0627\u0641\u0632\u0648\u062f\u0646\u0650 \u067e\u0631\u0648\u0698\u0647 \u0628\u0647 \u06af\u0631\u0648\u0647",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/project-groups\/:projectGroup_id\/projects",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/project-groups\/:projectGroup_id\/projects",
+                            "variable": [
+                                {
+                                    "id": "projectGroup_id",
+                                    "key": "projectGroup_id",
+                                    "value": "16",
+                                    "description": "The ID of the projectGroup."
+                                },
+                                {
+                                    "id": "project_group",
+                                    "key": "project_group",
+                                    "value": "1",
+                                    "description": "\u0634\u0646\u0627\u0633\u0647\u0654 \u06af\u0631\u0648\u0647."
+                                }
+                            ]
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"project_id\":2}"
+                        },
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"success\":true,\"message\":\"\u067e\u0631\u0648\u0698\u0647 \u0628\u0647 \u06af\u0631\u0648\u0647 \u0627\u0641\u0632\u0648\u062f\u0647 \u0634\u062f.\"}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "\u0628\u0631\u062f\u0627\u0634\u062a\u0646\u0650 \u067e\u0631\u0648\u0698\u0647 \u0627\u0632 \u06af\u0631\u0648\u0647",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/project-groups\/:projectGroup_id\/projects\/:project",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/project-groups\/:projectGroup_id\/projects\/:project",
+                            "variable": [
+                                {
+                                    "id": "projectGroup_id",
+                                    "key": "projectGroup_id",
+                                    "value": "16",
+                                    "description": "The ID of the projectGroup."
+                                },
+                                {
+                                    "id": "project",
+                                    "key": "project",
+                                    "value": "2",
+                                    "description": "\u0634\u0646\u0627\u0633\u0647\u0654 \u067e\u0631\u0648\u0698\u0647."
+                                },
+                                {
+                                    "id": "project_group",
+                                    "key": "project_group",
+                                    "value": "1",
+                                    "description": "\u0634\u0646\u0627\u0633\u0647\u0654 \u06af\u0631\u0648\u0647."
+                                }
+                            ]
+                        },
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"success\":true,\"message\":\"\u067e\u0631\u0648\u0698\u0647 \u0627\u0632 \u06af\u0631\u0648\u0647 \u0628\u0631\u062f\u0627\u0634\u062a\u0647 \u0634\u062f.\"}",
                             "name": ""
                         }
                     ]
@@ -1224,7 +4344,7 @@
                         ],
                         "body": {
                             "mode": "raw",
-                            "raw": "{\"project_id\":1,\"title\":\"\u0637\u0631\u0627\u062d\u06cc\u0650 \u0635\u0641\u062d\u0647\u0654 \u0648\u0631\u0648\u062f\",\"description\":\"\u0634\u0627\u0645\u0644\u0650 \u0646\u0633\u062e\u0647\u0654 \u0645\u0648\u0628\u0627\u06cc\u0644\",\"board_column_id\":2,\"phase_id\":1,\"due_at\":\"2026-06-01T12:00:00Z\",\"reminder_at\":\"2026-05-17T22:15:40\",\"weight\":3,\"assignee_ids\":[1,2]}"
+                            "raw": "{\"project_id\":1,\"title\":\"\u0637\u0631\u0627\u062d\u06cc\u0650 \u0635\u0641\u062d\u0647\u0654 \u0648\u0631\u0648\u062f\",\"description\":\"\u0634\u0627\u0645\u0644\u0650 \u0646\u0633\u062e\u0647\u0654 \u0645\u0648\u0628\u0627\u06cc\u0644\",\"board_column_id\":2,\"phase_id\":1,\"due_at\":\"2026-06-01T12:00:00Z\",\"reminder_at\":\"2026-05-18T04:46:30\",\"weight\":3,\"assignee_ids\":[1,2]}"
                         },
                         "description": ""
                     },
@@ -1319,7 +4439,7 @@
                         ],
                         "body": {
                             "mode": "raw",
-                            "raw": "{\"title\":\"\u0639\u0646\u0648\u0627\u0646\u0650 \u062a\u0627\u0632\u0647\",\"description\":\"Eius et animi quos velit et.\",\"progress_percent\":50,\"board_column_id\":3,\"phase_id\":16,\"due_at\":\"architecto\",\"reminder_at\":\"2026-05-17T22:15:40\",\"weight\":4326.41688}"
+                            "raw": "{\"title\":\"\u0639\u0646\u0648\u0627\u0646\u0650 \u062a\u0627\u0632\u0647\",\"description\":\"Eius et animi quos velit et.\",\"progress_percent\":50,\"board_column_id\":3,\"phase_id\":16,\"due_at\":\"architecto\",\"reminder_at\":\"2026-05-18T04:46:30\",\"weight\":4326.41688}"
                         },
                         "description": ""
                     },
@@ -1567,6 +4687,156 @@
                             "name": ""
                         }
                     ]
+                },
+                {
+                    "name": "\u0641\u0647\u0631\u0633\u062a\u0650 \u0631\u062f\u06cc\u0641\u200c\u0647\u0627\u06cc \u0686\u06a9\u200c\u0644\u06cc\u0633\u062a",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/tasks\/:task_id\/checklist",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/tasks\/:task_id\/checklist",
+                            "variable": [
+                                {
+                                    "id": "task_id",
+                                    "key": "task_id",
+                                    "value": "16",
+                                    "description": "The ID of the task."
+                                },
+                                {
+                                    "id": "task",
+                                    "key": "task",
+                                    "value": "1",
+                                    "description": "\u0634\u0646\u0627\u0633\u0647\u0654 \u0648\u0638\u06cc\u0641\u0647."
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"success\":true,\"message\":\"\u0686\u06a9\u200c\u0644\u06cc\u0633\u062a\u0650 \u0648\u0638\u06cc\u0641\u0647.\",\"data\":[{\"id\":1,\"text\":\"\u0646\u0633\u062e\u0647\u0654 \u0645\u0648\u0628\u0627\u06cc\u0644\",\"is_done\":false}]}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "\u0627\u0641\u0632\u0648\u062f\u0646\u0650 \u0631\u062f\u06cc\u0641\u0650 \u0686\u06a9\u200c\u0644\u06cc\u0633\u062a",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/tasks\/:task_id\/checklist",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/tasks\/:task_id\/checklist",
+                            "variable": [
+                                {
+                                    "id": "task_id",
+                                    "key": "task_id",
+                                    "value": "16",
+                                    "description": "The ID of the task."
+                                },
+                                {
+                                    "id": "task",
+                                    "key": "task",
+                                    "value": "1",
+                                    "description": "\u0634\u0646\u0627\u0633\u0647\u0654 \u0648\u0638\u06cc\u0641\u0647."
+                                }
+                            ]
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"text\":\"\u062a\u0633\u062a\u0650 \u0646\u0647\u0627\u06cc\u06cc\"}"
+                        },
+                        "description": ""
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 201,
+                            "body": "{\"success\":true,\"message\":\"\u0631\u062f\u06cc\u0641\u0650 \u0686\u06a9\u200c\u0644\u06cc\u0633\u062a \u0627\u0641\u0632\u0648\u062f\u0647 \u0634\u062f.\",\"data\":{\"id\":2,\"text\":\"\u062a\u0633\u062a\u0650 \u0646\u0647\u0627\u06cc\u06cc\",\"is_done\":false}}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "\u062a\u063a\u06cc\u06cc\u0631\u0650 \u0648\u0636\u0639\u06cc\u062a\u0650 \u0631\u062f\u06cc\u0641\u0650 \u0686\u06a9\u200c\u0644\u06cc\u0633\u062a",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/tasks\/:task_id\/checklist\/:item",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/tasks\/:task_id\/checklist\/:item",
+                            "variable": [
+                                {
+                                    "id": "task_id",
+                                    "key": "task_id",
+                                    "value": "16",
+                                    "description": "The ID of the task."
+                                },
+                                {
+                                    "id": "item",
+                                    "key": "item",
+                                    "value": "2",
+                                    "description": "\u0634\u0646\u0627\u0633\u0647\u0654 \u0631\u062f\u06cc\u0641\u0650 \u0686\u06a9\u200c\u0644\u06cc\u0633\u062a."
+                                },
+                                {
+                                    "id": "task",
+                                    "key": "task",
+                                    "value": "1",
+                                    "description": "\u0634\u0646\u0627\u0633\u0647\u0654 \u0648\u0638\u06cc\u0641\u0647."
+                                }
+                            ]
+                        },
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"is_done\":true}"
+                        },
+                        "description": "\u062a\u06cc\u06a9\u200c\u0632\u062f\u0646\/\u0628\u0631\u062f\u0627\u0634\u062a\u0646\u0650 \u062a\u06cc\u06a9\u0650 \u06cc\u06a9 \u0631\u062f\u06cc\u0641. \u062a\u06cc\u06a9\u200c\u062e\u0648\u0631\u062f\u0646\u0650 \u0647\u0645\u0647\u0654 \u0631\u062f\u06cc\u0641\u200c\u0647\u0627 \u0648\u0638\u06cc\u0641\u0647 \u0631\u0627 \u062a\u06a9\u0645\u06cc\u0644 \u0645\u06cc\u200c\u06a9\u0646\u062f."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"success\":true,\"message\":\"\u0631\u062f\u06cc\u0641\u0650 \u0686\u06a9\u200c\u0644\u06cc\u0633\u062a \u0628\u0647\u200c\u0631\u0648\u0632\u0631\u0633\u0627\u0646\u06cc \u0634\u062f.\"}",
+                            "name": ""
+                        }
+                    ]
                 }
             ]
         },
@@ -1810,6 +5080,189 @@
                             "header": [],
                             "code": 201,
                             "body": "{\"success\":true,\"message\":\"\u067e\u06cc\u0627\u0645 \u0627\u0631\u0633\u0627\u0644 \u0634\u062f.\",\"data\":{\"id\":11,\"type\":\"text\",\"body\":\"\u0633\u0644\u0627\u0645\u060c \u062c\u0644\u0633\u0647 \u0633\u0627\u0639\u062a \u06f1\u06f0.\"}}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "\u0648\u06cc\u0631\u0627\u06cc\u0634\u0650 \u067e\u06cc\u0627\u0645",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/conversations\/:conversation_id\/messages\/:message_id",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/conversations\/:conversation_id\/messages\/:message_id",
+                            "variable": [
+                                {
+                                    "id": "conversation_id",
+                                    "key": "conversation_id",
+                                    "value": "16",
+                                    "description": "The ID of the conversation."
+                                },
+                                {
+                                    "id": "message_id",
+                                    "key": "message_id",
+                                    "value": "16",
+                                    "description": "The ID of the message."
+                                },
+                                {
+                                    "id": "conversation",
+                                    "key": "conversation",
+                                    "value": "1",
+                                    "description": "\u0634\u0646\u0627\u0633\u0647\u0654 \u06af\u0641\u062a\u06af\u0648."
+                                },
+                                {
+                                    "id": "message",
+                                    "key": "message",
+                                    "value": "11",
+                                    "description": "\u0634\u0646\u0627\u0633\u0647\u0654 \u067e\u06cc\u0627\u0645."
+                                }
+                            ]
+                        },
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"body\":\"\u0645\u062a\u0646\u0650 \u0627\u0635\u0644\u0627\u062d\u200c\u0634\u062f\u0647\"}"
+                        },
+                        "description": "\u0641\u0642\u0637 \u0641\u0631\u0633\u062a\u0646\u062f\u0647 \u0648 \u0641\u0642\u0637 \u062a\u0627 \u067e\u06cc\u0634 \u0627\u0632 \u062f\u06cc\u062f\u0647\u200c\u0634\u062f\u0646\u0650 \u067e\u06cc\u0627\u0645 \u0645\u06cc\u200c\u062a\u0648\u0627\u0646\u062f \u0622\u0646 \u0631\u0627 \u0648\u06cc\u0631\u0627\u06cc\u0634 \u06a9\u0646\u062f."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"success\":true,\"message\":\"\u067e\u06cc\u0627\u0645 \u0648\u06cc\u0631\u0627\u06cc\u0634 \u0634\u062f.\"}",
+                            "name": ""
+                        },
+                        {
+                            "header": [],
+                            "code": 403,
+                            "body": "{\"success\":false,\"message\":\"\u067e\u06cc\u0627\u0645\u0650 \u062f\u06cc\u062f\u0647\u200c\u0634\u062f\u0647 \u0642\u0627\u0628\u0644\u0650 \u0648\u06cc\u0631\u0627\u06cc\u0634 \u0646\u06cc\u0633\u062a.\"}",
+                            "name": "\u062f\u06cc\u062f\u0647\u200c\u0634\u062f\u0647"
+                        }
+                    ]
+                },
+                {
+                    "name": "\u062d\u0630\u0641\u0650 \u067e\u06cc\u0627\u0645",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/conversations\/:conversation_id\/messages\/:message_id",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/conversations\/:conversation_id\/messages\/:message_id",
+                            "variable": [
+                                {
+                                    "id": "conversation_id",
+                                    "key": "conversation_id",
+                                    "value": "16",
+                                    "description": "The ID of the conversation."
+                                },
+                                {
+                                    "id": "message_id",
+                                    "key": "message_id",
+                                    "value": "16",
+                                    "description": "The ID of the message."
+                                },
+                                {
+                                    "id": "conversation",
+                                    "key": "conversation",
+                                    "value": "1",
+                                    "description": "\u0634\u0646\u0627\u0633\u0647\u0654 \u06af\u0641\u062a\u06af\u0648."
+                                },
+                                {
+                                    "id": "message",
+                                    "key": "message",
+                                    "value": "11",
+                                    "description": "\u0634\u0646\u0627\u0633\u0647\u0654 \u067e\u06cc\u0627\u0645."
+                                }
+                            ]
+                        },
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "\u0641\u0631\u0633\u062a\u0646\u062f\u0647 \u062a\u0627 \u067e\u06cc\u0634 \u0627\u0632 \u062f\u06cc\u062f\u0647\u200c\u0634\u062f\u0646\u060c \u06cc\u0627 \u0645\u062f\u06cc\u0631\u0650 \u0645\u06cc\u0632\u06a9\u0627\u0631 \u062f\u0631 \u0647\u0631 \u0632\u0645\u0627\u0646."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"success\":true,\"message\":\"\u067e\u06cc\u0627\u0645 \u062d\u0630\u0641 \u0634\u062f.\"}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "\u062b\u0628\u062a\u0650 \u0631\u0633\u06cc\u062f\u0650 \u062e\u0648\u0627\u0646\u062f\u0646",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/conversations\/:conversation_id\/messages\/:message_id\/read",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/conversations\/:conversation_id\/messages\/:message_id\/read",
+                            "variable": [
+                                {
+                                    "id": "conversation_id",
+                                    "key": "conversation_id",
+                                    "value": "16",
+                                    "description": "The ID of the conversation."
+                                },
+                                {
+                                    "id": "message_id",
+                                    "key": "message_id",
+                                    "value": "16",
+                                    "description": "The ID of the message."
+                                },
+                                {
+                                    "id": "conversation",
+                                    "key": "conversation",
+                                    "value": "1",
+                                    "description": "\u0634\u0646\u0627\u0633\u0647\u0654 \u06af\u0641\u062a\u06af\u0648."
+                                },
+                                {
+                                    "id": "message",
+                                    "key": "message",
+                                    "value": "11",
+                                    "description": "\u0634\u0646\u0627\u0633\u0647\u0654 \u067e\u06cc\u0627\u0645."
+                                }
+                            ]
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "\u067e\u06cc\u0627\u0645 \u0631\u0627 \u0628\u0631\u0627\u06cc \u06a9\u0627\u0631\u0628\u0631\u0650 \u062c\u0627\u0631\u06cc \u00ab\u062e\u0648\u0627\u0646\u062f\u0647\u200c\u0634\u062f\u0647\u00bb \u0639\u0644\u0627\u0645\u062a \u0645\u06cc\u200c\u0632\u0646\u062f."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"success\":true,\"message\":\"\u0631\u0633\u06cc\u062f\u0650 \u062e\u0648\u0627\u0646\u062f\u0646 \u062b\u0628\u062a \u0634\u062f.\"}",
                             "name": ""
                         }
                     ]

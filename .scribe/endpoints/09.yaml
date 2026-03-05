@@ -1,0 +1,340 @@
+name: '۲۲) گروه‌بندیِ پروژه‌ها'
+description: |-
+
+  سازماندهیِ پروژه‌ها در گروه‌های نام‌دار (یک پروژه می‌تواند در چند گروه باشد).
+endpoints:
+  -
+    custom: []
+    httpMethods:
+      - GET
+    uri: api/v1/project-groups
+    metadata:
+      custom: []
+      groupName: '۲۲) گروه‌بندیِ پروژه‌ها'
+      groupDescription: |-
+
+        سازماندهیِ پروژه‌ها در گروه‌های نام‌دار (یک پروژه می‌تواند در چند گروه باشد).
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'فهرستِ گروه‌های پروژه'
+      description: ''
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_AUTH_KEY}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: '{"success":true,"message":"گروه‌های پروژه.","data":[{"id":1,"title":"پروژه‌های بازاریابی","projects_count":3}]}'
+        headers: []
+        description: ''
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - POST
+    uri: api/v1/project-groups
+    metadata:
+      custom: []
+      groupName: '۲۲) گروه‌بندیِ پروژه‌ها'
+      groupDescription: |-
+
+        سازماندهیِ پروژه‌ها در گروه‌های نام‌دار (یک پروژه می‌تواند در چند گروه باشد).
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'ساختِ گروهِ پروژه'
+      description: ''
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_AUTH_KEY}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      title:
+        custom: []
+        name: title
+        description: 'عنوانِ گروه.'
+        required: true
+        example: 'پروژه‌های بازاریابی'
+        type: string
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+      color:
+        custom: []
+        name: color
+        description: 'رنگِ HEX.'
+        required: false
+        example: '#f59e0b'
+        type: string
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: true
+        deprecated: false
+    cleanBodyParameters:
+      title: 'پروژه‌های بازاریابی'
+      color: '#f59e0b'
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 201
+        content: '{"success":true,"message":"گروه ساخته شد.","data":{"id":1,"title":"پروژه‌های بازاریابی"}}'
+        headers: []
+        description: ''
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - DELETE
+    uri: 'api/v1/project-groups/{projectGroup_id}'
+    metadata:
+      custom: []
+      groupName: '۲۲) گروه‌بندیِ پروژه‌ها'
+      groupDescription: |-
+
+        سازماندهیِ پروژه‌ها در گروه‌های نام‌دار (یک پروژه می‌تواند در چند گروه باشد).
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'حذفِ گروهِ پروژه'
+      description: ''
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_AUTH_KEY}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      projectGroup_id:
+        custom: []
+        name: projectGroup_id
+        description: 'The ID of the projectGroup.'
+        required: true
+        example: 16
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      project_group:
+        custom: []
+        name: project_group
+        description: 'شناسهٔ گروه.'
+        required: true
+        example: 1
+        type: integer
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      projectGroup_id: 16
+      project_group: 1
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: '{"success":true,"message":"گروه حذف شد."}'
+        headers: []
+        description: ''
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - POST
+    uri: 'api/v1/project-groups/{projectGroup_id}/projects'
+    metadata:
+      custom: []
+      groupName: '۲۲) گروه‌بندیِ پروژه‌ها'
+      groupDescription: |-
+
+        سازماندهیِ پروژه‌ها در گروه‌های نام‌دار (یک پروژه می‌تواند در چند گروه باشد).
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'افزودنِ پروژه به گروه'
+      description: ''
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_AUTH_KEY}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      projectGroup_id:
+        custom: []
+        name: projectGroup_id
+        description: 'The ID of the projectGroup.'
+        required: true
+        example: 16
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      project_group:
+        custom: []
+        name: project_group
+        description: 'شناسهٔ گروه.'
+        required: true
+        example: 1
+        type: integer
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      projectGroup_id: 16
+      project_group: 1
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      project_id:
+        custom: []
+        name: project_id
+        description: 'شناسهٔ پروژه.'
+        required: true
+        example: 2
+        type: integer
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+    cleanBodyParameters:
+      project_id: 2
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: '{"success":true,"message":"پروژه به گروه افزوده شد."}'
+        headers: []
+        description: ''
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - DELETE
+    uri: 'api/v1/project-groups/{projectGroup_id}/projects/{project}'
+    metadata:
+      custom: []
+      groupName: '۲۲) گروه‌بندیِ پروژه‌ها'
+      groupDescription: |-
+
+        سازماندهیِ پروژه‌ها در گروه‌های نام‌دار (یک پروژه می‌تواند در چند گروه باشد).
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'برداشتنِ پروژه از گروه'
+      description: ''
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_AUTH_KEY}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      projectGroup_id:
+        custom: []
+        name: projectGroup_id
+        description: 'The ID of the projectGroup.'
+        required: true
+        example: 16
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      project:
+        custom: []
+        name: project
+        description: 'شناسهٔ پروژه.'
+        required: true
+        example: 2
+        type: integer
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+      project_group:
+        custom: []
+        name: project_group
+        description: 'شناسهٔ گروه.'
+        required: true
+        example: 1
+        type: integer
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      projectGroup_id: 16
+      project: 2
+      project_group: 1
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: '{"success":true,"message":"پروژه از گروه برداشته شد."}'
+        headers: []
+        description: ''
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null

@@ -3,12 +3,25 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\BoardController;
 use App\Http\Controllers\Api\V1\ConversationController;
+use App\Http\Controllers\Api\V1\CustomerFileController;
 use App\Http\Controllers\Api\V1\DashboardController;
+use App\Http\Controllers\Api\V1\GanttController;
+use App\Http\Controllers\Api\V1\ImportController;
+use App\Http\Controllers\Api\V1\LetterController;
+use App\Http\Controllers\Api\V1\MeetingController;
+use App\Http\Controllers\Api\V1\MemberController;
+use App\Http\Controllers\Api\V1\MentionController;
 use App\Http\Controllers\Api\V1\MessageController;
+use App\Http\Controllers\Api\V1\MonitoringController;
+use App\Http\Controllers\Api\V1\NoteController;
 use App\Http\Controllers\Api\V1\NotificationController;
+use App\Http\Controllers\Api\V1\PollController;
+use App\Http\Controllers\Api\V1\PositionController;
 use App\Http\Controllers\Api\V1\ProfileController;
 use App\Http\Controllers\Api\V1\ProjectController;
+use App\Http\Controllers\Api\V1\ProjectGroupController;
 use App\Http\Controllers\Api\V1\TaskController;
 use App\Http\Controllers\Api\V1\WorkspaceController;
 use Illuminate\Support\Facades\Route;
@@ -71,6 +84,23 @@ Route::prefix('api/v1')
                 Route::get('positions', [WorkspaceController::class, 'positions']);
             });
 
+            // مدیریتِ اعضا
+            Route::prefix('members')->group(function (): void {
+                Route::post('invite', [MemberController::class, 'invite']);
+                Route::get('removed', [MemberController::class, 'removed']);
+                Route::put('{user}/role', [MemberController::class, 'updateRole']);
+                Route::delete('{user}', [MemberController::class, 'remove']);
+                Route::post('{user}/restore', [MemberController::class, 'restore']);
+                Route::post('{user}/permissions', [MemberController::class, 'grantPermission']);
+                Route::delete('{user}/permissions', [MemberController::class, 'revokePermission']);
+            });
+
+            // سمت‌های سازمانی
+            Route::get('positions', [PositionController::class, 'index']);
+            Route::post('positions', [PositionController::class, 'store']);
+            Route::put('positions/{position}', [PositionController::class, 'update']);
+            Route::delete('positions/{position}', [PositionController::class, 'destroy']);
+
             // داشبورد
             Route::get('dashboard', [DashboardController::class, 'index']);
 
@@ -84,6 +114,25 @@ Route::prefix('api/v1')
             Route::post('projects/{project}/pin', [ProjectController::class, 'pin']);
             Route::delete('projects/{project}/pin', [ProjectController::class, 'unpin']);
 
+            // بُردِ پروژه
+            Route::get('projects/{project}/board', [BoardController::class, 'show']);
+            Route::post('projects/{project}/board/columns', [BoardController::class, 'storeColumn']);
+            Route::put('projects/{project}/board/columns/{column}', [BoardController::class, 'updateColumn']);
+            Route::delete('projects/{project}/board/columns/{column}', [BoardController::class, 'destroyColumn']);
+
+            // گانتِ پروژه
+            Route::get('projects/{project}/gantt', [GanttController::class, 'show']);
+            Route::post('projects/{project}/gantt/phases', [GanttController::class, 'storePhase']);
+            Route::post('projects/{project}/gantt/dependencies', [GanttController::class, 'storeDependency']);
+            Route::delete('projects/{project}/gantt/dependencies/{dependency}', [GanttController::class, 'destroyDependency']);
+
+            // گروه‌بندیِ پروژه‌ها
+            Route::get('project-groups', [ProjectGroupController::class, 'index']);
+            Route::post('project-groups', [ProjectGroupController::class, 'store']);
+            Route::delete('project-groups/{projectGroup}', [ProjectGroupController::class, 'destroy']);
+            Route::post('project-groups/{projectGroup}/projects', [ProjectGroupController::class, 'attach']);
+            Route::delete('project-groups/{projectGroup}/projects/{project}', [ProjectGroupController::class, 'detach']);
+
             // وظایف
             Route::get('tasks', [TaskController::class, 'index']);
             Route::post('tasks', [TaskController::class, 'store']);
@@ -94,6 +143,9 @@ Route::prefix('api/v1')
             Route::post('tasks/{task}/assignees', [TaskController::class, 'assign']);
             Route::get('tasks/{task}/reports', [TaskController::class, 'reports']);
             Route::post('tasks/{task}/reports', [TaskController::class, 'addReport']);
+            Route::get('tasks/{task}/checklist', [TaskController::class, 'checklist']);
+            Route::post('tasks/{task}/checklist', [TaskController::class, 'addChecklistItem']);
+            Route::put('tasks/{task}/checklist/{item}', [TaskController::class, 'toggleChecklistItem']);
 
             // گفتگوها و پیام‌ها
             Route::get('conversations', [ConversationController::class, 'index']);
@@ -101,6 +153,72 @@ Route::prefix('api/v1')
             Route::get('conversations/{conversation}', [ConversationController::class, 'show']);
             Route::get('conversations/{conversation}/messages', [MessageController::class, 'index']);
             Route::post('conversations/{conversation}/messages', [MessageController::class, 'store']);
+            Route::put('conversations/{conversation}/messages/{message}', [MessageController::class, 'update']);
+            Route::delete('conversations/{conversation}/messages/{message}', [MessageController::class, 'destroy']);
+            Route::post('conversations/{conversation}/messages/{message}/read', [MessageController::class, 'markRead']);
+
+            // نظرسنجی
+            Route::get('polls', [PollController::class, 'index']);
+            Route::post('polls', [PollController::class, 'store']);
+            Route::get('polls/{poll}', [PollController::class, 'show']);
+            Route::post('polls/{poll}/vote', [PollController::class, 'vote']);
+            Route::post('polls/{poll}/close', [PollController::class, 'close']);
+
+            // جلسات و صورتجلسه
+            Route::get('meetings', [MeetingController::class, 'index']);
+            Route::post('meetings', [MeetingController::class, 'store']);
+            Route::get('meetings/{meetingMinute}', [MeetingController::class, 'show']);
+            Route::put('meetings/{meetingMinute}', [MeetingController::class, 'update']);
+            Route::post('meetings/{meetingMinute}/resolutions', [MeetingController::class, 'addResolution']);
+            Route::post('online-meetings', [MeetingController::class, 'startOnline']);
+
+            // نامه‌ها و مکاتبات
+            Route::get('letters', [LetterController::class, 'index']);
+            Route::post('letters', [LetterController::class, 'store']);
+            Route::get('letters/{letter}', [LetterController::class, 'show']);
+            Route::post('letters/{letter}/reply', [LetterController::class, 'reply']);
+            Route::post('letters/{letter}/paraphs', [LetterController::class, 'addParaph']);
+            Route::post('letters/{letter}/archive', [LetterController::class, 'archive']);
+
+            // یادداشت‌ها
+            Route::get('notes', [NoteController::class, 'index']);
+            Route::post('notes', [NoteController::class, 'store']);
+            Route::get('notes/{note}', [NoteController::class, 'show']);
+            Route::put('notes/{note}', [NoteController::class, 'update']);
+            Route::delete('notes/{note}', [NoteController::class, 'destroy']);
+            Route::post('notes/{note}/archive', [NoteController::class, 'archive']);
+            Route::post('notes/{note}/restore', [NoteController::class, 'restore']);
+
+            // پروندهٔ مشتریان (CRM)
+            Route::get('customer-files', [CustomerFileController::class, 'index']);
+            Route::post('customer-files', [CustomerFileController::class, 'store']);
+            Route::get('customer-files/{customerFile}', [CustomerFileController::class, 'show']);
+            Route::put('customer-files/{customerFile}', [CustomerFileController::class, 'update']);
+            Route::delete('customer-files/{customerFile}', [CustomerFileController::class, 'destroy']);
+            Route::get('customer-files/{customerFile}/call-reports', [CustomerFileController::class, 'callReports']);
+            Route::post('customer-files/{customerFile}/call-reports', [CustomerFileController::class, 'storeCallReport']);
+            Route::get('customer-files/{customerFile}/opportunities', [CustomerFileController::class, 'opportunities']);
+            Route::post('customer-files/{customerFile}/opportunities', [CustomerFileController::class, 'storeOpportunity']);
+            Route::get('customer-files/{customerFile}/financial-documents', [CustomerFileController::class, 'financialDocuments']);
+            Route::post('customer-files/{customerFile}/financial-documents', [CustomerFileController::class, 'storeFinancialDocument']);
+
+            // ورود داده
+            Route::get('imports', [ImportController::class, 'index']);
+            Route::post('imports', [ImportController::class, 'store']);
+            Route::get('imports/{importJob}', [ImportController::class, 'show']);
+
+            // مانیتورینگ تیم
+            Route::prefix('monitoring')->group(function (): void {
+                Route::get('overview', [MonitoringController::class, 'overview']);
+                Route::get('members', [MonitoringController::class, 'members']);
+                Route::get('projects', [MonitoringController::class, 'projects']);
+            });
+
+            // دستیار و منشن‌ها
+            Route::get('mentions', [MentionController::class, 'index']);
+            Route::get('mentions/unseen-count', [MentionController::class, 'unseenCount']);
+            Route::post('mentions/{mention}/seen', [MentionController::class, 'markSeen']);
+            Route::post('mentions/{mention}/unseen', [MentionController::class, 'markUnseen']);
 
             // اعلان‌ها
             Route::get('notifications', [NotificationController::class, 'index']);
