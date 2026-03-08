@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<meta name="theme-color" content="#1a1726">
+<title>داشبورد — موبایل</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:oklch(0.992 0.003 85);--paper:oklch(0.998 0.002 85);--paper-2:oklch(0.985 0.004 85);
+  --paper-sunk:oklch(0.972 0.005 85);
+  --ink:oklch(0.19 0.008 60);--ink-2:oklch(0.37 0.008 60);--ink-3:oklch(0.55 0.008 60);--ink-4:oklch(0.72 0.006 70);
+  --rule:oklch(0.90 0.005 75);--rule-soft:oklch(0.945 0.004 75);
+  --accent:oklch(0.34 0.045 270);--accent-soft:oklch(0.935 0.016 270);--accent-ink:oklch(0.30 0.05 270);
+  --ok:oklch(0.57 0.10 152);--ok-soft:oklch(0.94 0.045 152);
+  --warn:oklch(0.60 0.15 28);--warn-soft:oklch(0.95 0.045 28);
+  --today:oklch(0.80 0.13 92);--info:oklch(0.55 0.075 232);--info-soft:oklch(0.94 0.035 232);
+  --mono:'JetBrains Mono',ui-monospace,monospace;--sans:'Vazirmatn',system-ui,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
+html,body{height:100%}
+body{background:oklch(0.93 0.005 75);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.6;
+  -webkit-font-smoothing:antialiased;font-feature-settings:"ss01";}
+svg{display:block}button{font-family:inherit;cursor:pointer;background:none;border:none;color:inherit}
+a{color:inherit;text-decoration:none}
+.num{font-family:var(--mono);font-feature-settings:"tnum"}
+
+.m-app{display:flex;flex-direction:column;height:100dvh;max-width:480px;margin:0 auto;
+  background:var(--bg);position:relative;overflow:hidden;box-shadow:0 0 50px -10px rgba(0,0,0,.18)}
+
+/* topbar */
+.m-topbar{flex:0 0 54px;display:flex;align-items:center;gap:6px;padding:0 8px 0 10px;
+  background:oklch(0.16 0.006 270);color:oklch(0.97 0.004 85)}
+.m-topbar .brand{display:flex;align-items:center;gap:9px;padding:0 4px}
+.m-topbar .logo{width:26px;height:26px;background:oklch(0.97 0.004 85);position:relative;border-radius:3px}
+.m-topbar .logo::after{content:"";position:absolute;inset:5px 5px 11px 11px;background:oklch(0.16 0.006 270)}
+.m-topbar .logo::before{content:"";position:absolute;inset:11px 11px 5px 5px;background:oklch(0.16 0.006 270);z-index:1}
+.m-topbar .ttl{display:flex;flex-direction:column;line-height:1.25;min-width:0}
+.m-topbar .ttl b{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m-topbar .ttl span{font-size:10.5px;color:oklch(0.66 0.01 270);font-family:var(--mono)}
+.m-topbar .sp{flex:1}
+.t-btn{width:38px;height:38px;display:grid;place-items:center;border-radius:9px;color:oklch(0.78 0.008 270);position:relative}
+.t-btn:active{background:oklch(0.26 0.01 270)}
+.t-btn svg{width:20px;height:20px}
+.t-dot{position:absolute;top:7px;inset-inline-start:8px;min-width:15px;height:15px;padding:0 3px;
+  background:var(--warn);color:#fff;font-size:9px;border-radius:8px;display:grid;place-items:center;
+  font-family:var(--mono);border:1.5px solid oklch(0.16 0.006 270)}
+
+/* screen */
+.m-screen{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.m-screen.flush{padding-bottom:18px}
+
+/* bottom nav */
+.m-nav{flex:0 0 auto;display:flex;background:var(--paper);border-top:1px solid var(--rule);
+  padding-bottom:env(safe-area-inset-bottom)}
+.m-nav a,.m-nav button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:3px;padding:8px 2px 9px;color:var(--ink-3);font-size:10px}
+.m-nav .ico{width:24px;height:24px;display:grid;place-items:center;position:relative}
+.m-nav .ico svg{width:22px;height:22px}
+.m-nav .lab{font-weight:500}
+.m-nav .on{color:var(--accent-ink)}
+.m-nav .on .ico::after{content:"";position:absolute;inset:-5px -9px;background:var(--accent-soft);
+  border-radius:999px;z-index:-1}
+.m-nav .nb{position:absolute;top:-3px;inset-inline-start:13px;min-width:15px;height:15px;padding:0 3px;
+  background:var(--warn);color:#fff;font-size:8.5px;border-radius:8px;display:grid;place-items:center;
+  font-family:var(--mono);border:1.5px solid var(--paper)}
+
+/* fab */
+.m-fab{position:absolute;bottom:74px;inset-inline-start:16px;width:52px;height:52px;border-radius:17px;
+  background:var(--accent);color:#fff;display:grid;place-items:center;z-index:30;
+  box-shadow:0 10px 24px -8px oklch(0.34 0.045 270/.65),0 2px 6px rgba(0,0,0,.2)}
+.m-fab svg{width:23px;height:23px;stroke-width:2.1}
+.m-fab:active{transform:scale(.94)}
+
+/* drawer */
+.m-drawer{position:absolute;inset:0;z-index:60;visibility:hidden}
+.m-drawer .scrim{position:absolute;inset:0;background:rgba(15,12,30,.5);opacity:0;transition:opacity .25s}
+.m-drawer .sheet{position:absolute;inset-inline:0;bottom:0;background:var(--paper);
+  border-radius:20px 20px 0 0;transform:translateY(101%);transition:transform .3s cubic-bezier(.32,.72,.3,1);
+  max-height:90dvh;overflow-y:auto;padding-bottom:calc(18px + env(safe-area-inset-bottom))}
+body.draweron .m-drawer{visibility:visible}
+body.draweron .m-drawer .scrim{opacity:1}
+body.draweron .m-drawer .sheet{transform:translateY(0)}
+.m-drawer .grab{width:38px;height:4px;background:var(--rule);border-radius:2px;margin:9px auto 4px}
+.m-drawer .dh{display:flex;align-items:center;justify-content:space-between;padding:8px 18px 12px}
+.m-drawer .dh b{font-size:15px;font-weight:600}
+.m-drawer .dh button{font-size:12px;color:var(--ink-3);font-family:var(--mono)}
+.d-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:0 12px}
+.d-item{display:flex;flex-direction:column;align-items:center;gap:9px;padding:15px 6px;
+  border-radius:14px;color:var(--ink-2)}
+.d-item:active{background:var(--paper-2)}
+.d-item .di{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;
+  background:var(--paper-2);border:1px solid var(--rule)}
+.d-item .di svg{width:22px;height:22px;color:var(--ink-2)}
+.d-item .dl{font-size:11.5px;font-weight:500}
+.d-item.on .di{background:var(--accent);border-color:var(--accent)}
+.d-item.on .di svg{color:#fff}
+.d-item.on .dl{color:var(--accent-ink);font-weight:600}
+.d-item .dn{position:absolute;margin-top:-6px;margin-inline-start:30px;min-width:17px;height:17px;
+  padding:0 4px;background:var(--warn);color:#fff;font-size:9px;border-radius:9px;display:grid;
+  place-items:center;font-family:var(--mono)}
+.d-sep{height:1px;background:var(--rule-soft);margin:10px 18px}
+.d-foot{display:flex;align-items:center;gap:11px;padding:6px 20px}
+.d-foot .av{width:40px;height:40px;border-radius:50%;background:var(--accent);color:#fff;
+  display:grid;place-items:center;font-weight:600;font-size:14px}
+.d-foot .fx{flex:1}
+.d-foot .fx b{font-size:13px;font-weight:600;display:block}
+.d-foot .fx span{font-size:11px;color:var(--ink-3);font-family:var(--mono)}
+
+/* sub-topbar back row */
+.subhead{display:flex;align-items:center;gap:6px}
+.subhead .sx{display:flex;flex-direction:column;line-height:1.25;min-width:0}
+.subhead .sx b{font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.subhead .sx span{font-size:10px;color:oklch(0.66 0.01 270);font-family:var(--mono)}
+
+/* generic ui */
+.greet{padding:18px 17px 8px}
+.greet h1{font-size:21px;font-weight:600;letter-spacing:-.01em}
+.greet p{font-size:12px;color:var(--ink-3);font-family:var(--mono);margin-top:4px}
+
+.sec{padding:16px 16px 0}
+.sec-h{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:11px}
+.sec-h h2{font-size:15px;font-weight:600}
+.sec-h .lk{font-size:11.5px;color:var(--ink-3);font-family:var(--mono)}
+
+.chips{display:flex;gap:7px;padding:12px 16px;overflow-x:auto;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;display:flex;align-items:center;gap:6px;padding:7px 13px;border-radius:999px;
+  border:1px solid var(--rule);background:var(--paper);color:var(--ink-2);font-size:12.5px;font-weight:500}
+.chip .cc{font-family:var(--mono);font-size:10.5px;color:var(--ink-4)}
+.chip.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.chip.on .cc{color:oklch(0.75 0.01 270)}
+
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:11px;padding:14px 16px 4px}
+.stat{background:var(--paper);border:1px solid var(--rule);border-radius:16px;padding:14px 15px}
+.stat .k{font-size:11px;color:var(--ink-3)}
+.stat .v{font-size:32px;font-weight:600;font-family:var(--mono);line-height:1;margin-top:8px}
+.stat .d{font-size:10.5px;color:var(--ink-4);font-family:var(--mono);margin-top:7px}
+.stat.warn{background:var(--warn-soft);border-color:transparent}
+.stat.warn .v,.stat.warn .k{color:var(--warn)}
+.stat.warn .d{color:oklch(0.55 0.10 28)}
+
+.card{background:var(--paper);border:1px solid var(--rule);border-radius:16px;margin:0 16px 12px}
+.list{background:var(--paper);border:1px solid var(--rule);border-radius:16px;margin:0 16px 12px;overflow:hidden}
+.li{display:flex;gap:12px;padding:13px 14px;border-bottom:1px solid var(--rule-soft);align-items:center}
+.li:last-child{border-bottom:none}
+.li:active{background:var(--paper-2)}
+.av{width:42px;height:42px;border-radius:13px;flex:0 0 auto;display:grid;place-items:center;
+  font-size:13px;font-weight:600;background:var(--accent-soft);color:var(--accent-ink)}
+.av.r{border-radius:50%}
+.tx{flex:1;min-width:0}
+.t1{font-weight:600;font-size:13.5px;display:flex;align-items:center;gap:6px}
+.t1 .name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t2{font-size:11.5px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.meta{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:6px;text-align:end}
+.when{font-size:10px;color:var(--ink-4);font-family:var(--mono)}
+
+.dot{width:8px;height:8px;border-radius:50%;flex:0 0 auto}
+.dot.ok{background:var(--ok)}.dot.warn{background:var(--warn)}.dot.prog{background:var(--accent)}
+.dot.info{background:var(--info)}.dot.idle{background:var(--ink-4)}
+.pill{font-family:var(--mono);font-size:9.5px;padding:3px 7px;border-radius:6px;font-weight:500;
+  background:var(--paper-2);border:1px solid var(--rule);color:var(--ink-2);white-space:nowrap}
+.pill.ok{background:var(--ok-soft);color:oklch(0.42 0.10 152);border-color:transparent}
+.pill.warn{background:var(--warn-soft);color:var(--warn);border-color:transparent}
+.pill.prog{background:var(--accent-soft);color:var(--accent-ink);border-color:transparent}
+.pill.info{background:var(--info-soft);color:oklch(0.42 0.075 232);border-color:transparent}
+.nb2{background:var(--warn);color:#fff;font-family:var(--mono);font-size:10px;min-width:19px;height:19px;
+  border-radius:10px;display:grid;place-items:center;padding:0 5px}
+.nb2.mut{background:var(--ink-4)}
+
+.bar{height:6px;background:var(--paper-sunk);border-radius:3px;overflow:hidden;flex:1}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:3px}
+.bar.ok i{background:var(--ok)}.bar.warn i{background:var(--warn)}
+
+.chk{width:21px;height:21px;border-radius:7px;border:2px solid var(--rule);flex:0 0 auto}
+.chk.done{background:var(--ok);border-color:var(--ok);display:grid;place-items:center}
+.chk.done::after{content:"";width:9px;height:5px;border:2px solid #fff;border-top:0;
+  border-inline-end:0;transform:rotate(-45deg) translateY(-1px)}
+
+.faces{display:flex}
+.faces span{width:24px;height:24px;border-radius:50%;border:2px solid var(--paper);
+  margin-inline-start:-8px;display:grid;place-items:center;font-size:9px;font-weight:600;
+  background:var(--accent-soft);color:var(--accent-ink)}
+.faces span:first-child{margin:0}
+
+.empty-pad{height:14px}
+
+</style>
+</head>
+<body>
+<div class="m-app">
+  <header class="m-topbar"><div class="brand"><div class="logo"></div><div class="ttl"><b>میزیتو</b><span>فضای کاری تجریش</span></div></div>
+  <div class="sp"></div>
+  <button class="t-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4.3-4.3"/></svg></button>
+  <button class="t-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 16v-5a6 6 0 1 0-12 0v5l-2 3h16Z"/><path d="M10 19a2 2 0 0 0 4 0"/></svg><span class="t-dot">۹</span></button></header>
+  <main class="m-screen">
+  <div class="greet"><h1>ظهر بخیر، نیما</h1><p>پنج‌شنبه ۲۶ اردیبهشت ۱۴۰۴ · ۱۲:۴۰</p></div>
+  <div class="stats">
+    <div class="stat"><div class="k">وظایف امروز</div><div class="v">۴</div><div class="d">۱ تکمیل‌شده</div></div>
+    <div class="stat warn"><div class="k">دارای تأخیر</div><div class="v">۲</div><div class="d">طولانی‌ترین ۵ روز</div></div>
+    <div class="stat"><div class="k">پیامِ نخوانده</div><div class="v">۱۷</div><div class="d">۵ منشن مستقیم</div></div>
+    <div class="stat"><div class="k">نامهٔ منتظر</div><div class="v">۳</div><div class="d">۱ مورد فوری</div></div>
+  </div>
+
+  <div class="sec"><div class="sec-h"><h2>وظایف امروز</h2><a class="lk" href="tasks.html">۴ مورد</a></div></div>
+  <div class="list">
+    <div class="li"><span class="chk done"></span><div class="tx"><div class="t1"><span class="name">نهایی‌سازی صفحهٔ فرود</span></div><div class="t2">بازطراحی سایت ملت</div></div><div class="meta"><span class="pill ok">انجام شد</span></div></div>
+    <div class="li"><span class="chk"></span><div class="tx"><div class="t1"><span class="name">بازبینی متن قرارداد</span></div><div class="t2">برندینگ هلدینگ پدیده</div></div><div class="meta"><span class="when">۱۴:۰۰</span><span class="dot prog"></span></div></div>
+    <div class="li"><span class="chk"></span><div class="tx"><div class="t1"><span class="name">ارسال فاکتور فروردین</span></div><div class="t2">امور مالی</div></div><div class="meta"><span class="pill warn">دیروز</span></div></div>
+    <div class="li"><span class="chk"></span><div class="tx"><div class="t1"><span class="name">جلسهٔ هماهنگی تیم</span></div><div class="t2">داخلی · اتاق جلسه ۲</div></div><div class="meta"><span class="when">۱۶:۳۰</span><span class="dot info"></span></div></div>
+  </div>
+
+  <div class="sec"><div class="sec-h"><h2>آخرین پیام‌ها</h2><a class="lk" href="chat.html">گفتگوها</a></div></div>
+  <div class="list">
+    <div class="li"><span class="av r">ت‌م</span><div class="tx"><div class="t1"><span class="name">تیم محصول</span></div><div class="t2">سارا: نسخهٔ جدید رو آپلود کردم ✅</div></div><div class="meta"><span class="when">۱۲:۲۲</span><span class="nb2">۳</span></div></div>
+    <div class="li"><span class="av r" style="background:var(--ok-soft);color:oklch(0.42 0.10 152)">م‌ر</span><div class="tx"><div class="t1"><span class="name">مریم رحیمی</span></div><div class="t2">شما را منشن کرد در «بازطراحی…»</div></div><div class="meta"><span class="when">۱۱:۰۵</span><span class="nb2">۱</span></div></div>
+    <div class="li"><span class="av r" style="background:var(--info-soft);color:oklch(0.42 0.075 232)">پ‌د</span><div class="tx"><div class="t1"><span class="name">پروژهٔ پدیده</span></div><div class="t2">شما: فایل‌ها رو فردا می‌فرستم</div></div><div class="meta"><span class="when">دیروز</span></div></div>
+  </div>
+
+  <div class="sec"><div class="sec-h"><h2>نوار همکاران</h2><span class="lk">۸ آنلاین</span></div></div>
+  <div class="list">
+    <div class="li"><span class="av r">س‌ک</span><div class="tx"><div class="t1"><span class="name">سارا کریمی</span><span class="dot ok"></span></div><div class="t2">در حال طراحی · صفحهٔ فرود</div></div><div class="meta"><span class="pill prog">فعال</span></div></div>
+    <div class="li"><span class="av r" style="background:var(--warn-soft);color:var(--warn)">ع‌ا</span><div class="tx"><div class="t1"><span class="name">علی احمدی</span><span class="dot warn"></span></div><div class="t2">جلسه تا ۱۳:۳۰</div></div><div class="meta"><span class="pill">مشغول</span></div></div>
+    <div class="li"><span class="av r" style="background:var(--paper-sunk);color:var(--ink-3)">ر‌ن</span><div class="tx"><div class="t1"><span class="name">رضا نوری</span><span class="dot idle"></span></div><div class="t2">آخرین فعالیت ۲ ساعت پیش</div></div><div class="meta"><span class="when">آفلاین</span></div></div>
+  </div>
+  <div class="empty-pad"></div></main>
+  <nav class="m-nav"><a class="on" href="index.html"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="5" rx="1.5"/><rect x="13" y="10" width="8" height="11" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/></svg></span><span class="lab">داشبورد</span></a><a class="" href="chat.html"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.5 7.2L4 21l1.8-5.5A8 8 0 1 1 21 12Z"/></svg><span class="nb">۵</span></span><span class="lab">چت</span></a><a class="" href="projects.html"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg></span><span class="lab">پروژه‌ها</span></a><a class="" href="tasks.html"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h9"/><path d="M3 6l.01 0M3 12l.01 0M3 18l.01 0"/></svg><span class="nb">۲</span></span><span class="lab">وظایف</span></a><button class="" data-open><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></span><span class="lab">بیشتر</span></button></nav>
+  <button class="m-fab" aria-label="افزودن"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button>
+  <div class="m-drawer">
+  <div class="scrim" data-close></div>
+  <div class="sheet">
+    <div class="grab"></div>
+    <div class="dh"><b>همهٔ بخش‌ها</b><button data-close>بستن</button></div>
+    <div class="d-grid"><a class="d-item on" href="index.html"><span class="di"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="5" rx="1.5"/><rect x="13" y="10" width="8" height="11" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/></svg></span><span class="dl">داشبورد</span></a><a class="d-item" href="chat.html"><span class="dn">۵</span><span class="di"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.5 7.2L4 21l1.8-5.5A8 8 0 1 1 21 12Z"/></svg></span><span class="dl">چت</span></a><a class="d-item" href="projects.html"><span class="di"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg></span><span class="dl">پروژه‌ها</span></a><a class="d-item" href="tasks.html"><span class="dn">۲</span><span class="di"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h9"/><path d="M3 6l.01 0M3 12l.01 0M3 18l.01 0"/></svg></span><span class="dl">وظایف من</span></a><a class="d-item" href="letters.html"><span class="dn">۳</span><span class="di"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/></svg></span><span class="dl">نامه‌ها</span></a><a class="d-item" href="#"><span class="di"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span><span class="dl">صورت‌جلسه‌ها</span></a><a class="d-item" href="#"><span class="di"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h9l5 5v13H5Z"/><path d="M14 3v5h5"/></svg></span><span class="dl">یادداشت‌ها</span></a><a class="d-item" href="#"><span class="di"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 20a5.5 5.5 0 0 1 11 0"/><path d="M16 8.5a3 3 0 0 1 0 5M17 20a5 5 0 0 0-3-4.6"/></svg></span><span class="dl">پروندهٔ مشتریان</span></a><a class="d-item" href="#"><span class="di"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-6 4 4 5-7 4 5"/><path d="M3 21h18"/></svg></span><span class="dl">مانیتورینگ</span></a></div>
+    <div class="d-sep"></div>
+    <div class="d-grid">
+      <a class="d-item" href="#"><span class="di"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></span><span class="dl">تنظیمات</span></a>
+      <a class="d-item" href="#"><span class="di"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4.3-4.3"/></svg></span><span class="dl">جست‌وجو</span></a>
+      <a class="d-item" href="#"><span class="di"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 16v-5a6 6 0 1 0-12 0v5l-2 3h16Z"/><path d="M10 19a2 2 0 0 0 4 0"/></svg></span><span class="dl">اعلان‌ها</span></a>
+    </div>
+    <div class="d-sep"></div>
+    <div class="d-foot">
+      <span class="av">ن&zwnj;ر</span>
+      <span class="fx"><b>نیما رستمی</b><span>مدیر پروژه · آژانس تجریش</span></span>
+      <button class="t-btn" style="color:var(--ink-3)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></button>
+    </div>
+  </div>
+</div>
+</div>
+<script>(function(){
+  var b=document.body;
+  function open(){b.classList.add('draweron')}
+  function close(){b.classList.remove('draweron')}
+  document.querySelectorAll('[data-open]').forEach(function(e){e.addEventListener('click',open)});
+  document.querySelectorAll('[data-close]').forEach(function(e){e.addEventListener('click',close)});
+  // checkbox toggle demo
+  document.querySelectorAll('.chk').forEach(function(c){
+    c.addEventListener('click',function(ev){ev.stopPropagation();c.classList.toggle('done')});
+  });
+  // chip selection demo
+  document.querySelectorAll('.chips').forEach(function(row){
+    row.addEventListener('click',function(ev){
+      var c=ev.target.closest('.chip'); if(!c)return;
+      row.querySelectorAll('.chip').forEach(function(x){x.classList.remove('on')});
+      c.classList.add('on');
+    });
+  });
+})();</script>
+</body>
+</html>
