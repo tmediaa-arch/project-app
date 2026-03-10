@@ -455,6 +455,8 @@ body{ background: var(--bg); color: var(--ink); font-family: var(--sans); font-s
   background: var(--paper);
   overflow-y: auto;
 }
+.row.detail-closed{ grid-template-columns: 220px 1fr; }
+.row.detail-closed .detail{ display: none; }
 .dt-h{ padding: 14px 18px 12px; border-bottom: 1px solid var(--rule); display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: start; }
 .dt-h .pre{ font-family: var(--mono); font-size: 10px; letter-spacing: 0.04em; color: var(--ink-3); text-transform: uppercase; margin-bottom: 4px; display: flex; gap: 8px; align-items: center; }
 .dt-h .pre .sp{ background: var(--paper-sunk); padding: 1px 5px; }
@@ -1328,13 +1330,20 @@ body{ background: var(--bg); color: var(--ink); font-family: var(--sans); font-s
   });
   try{ window.parent.postMessage({ type: '__edit_mode_available' }, '*'); }catch(e){}
 
-  // Click task row → select (visually only; would open detail panel)
+  // Click task row → select + reopen detail panel
   document.querySelectorAll('.tr').forEach(r => {
     r.addEventListener('click', (e) => {
       if (e.target.closest('.chk') || e.target.closest('.select') || e.target.closest('.row-actions')) return;
       document.querySelectorAll('.tr.active').forEach(x => x.classList.remove('active'));
       r.classList.add('active');
+      document.querySelector('.row').classList.remove('detail-closed');
     });
+  });
+
+  // Detail panel — close button
+  const detailClose = document.querySelector('.detail .close-btn');
+  if (detailClose) detailClose.addEventListener('click', () => {
+    document.querySelector('.row').classList.add('detail-closed');
   });
   // Checkbox toggles done
   document.querySelectorAll('.tr .chk').forEach(chk => {

@@ -559,6 +559,8 @@ body{
   background: var(--paper);
   overflow-y: auto;
 }
+.row.detail-closed{ grid-template-columns: 220px 1fr; }
+.row.detail-closed .detail{ display: none; }
 .dt-h{
   padding: 14px 18px 12px;
   border-bottom: 1px solid var(--rule);
@@ -1546,12 +1548,19 @@ body{
   });
   try{ window.parent.postMessage({ type: '__edit_mode_available' }, '*'); }catch(e){}
 
-  // Card selection — select on click, update detail header link
+  // Card selection — select on click, reopen detail panel
   document.querySelectorAll('.kcard').forEach(card => {
     card.addEventListener('click', () => {
       document.querySelectorAll('.kcard.selected').forEach(c => c.classList.remove('selected'));
       card.classList.add('selected');
+      document.querySelector('.row').classList.remove('detail-closed');
     });
+  });
+
+  // Detail panel — close button
+  const detailClose = document.querySelector('.detail .close-btn');
+  if (detailClose) detailClose.addEventListener('click', () => {
+    document.querySelector('.row').classList.add('detail-closed');
   });
 
   // Density toggle in toolbar
