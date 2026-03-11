@@ -471,6 +471,7 @@ function doc($id,$c){
 '.$BASE_CSS.'
 '.($c['css']??'').'
 </style>
+'.($c['head']??'').'
 </head>
 <body data-screen-label="'.$c['label'].'">
 <div class="app">
