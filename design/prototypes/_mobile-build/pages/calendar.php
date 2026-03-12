@@ -59,13 +59,13 @@ $P['calendar'] = [
   <div class="ptitle">
     <span class="tag-bar" style="background:oklch(0.55 0.10 240)"></span>
     <h1>بازطراحی سایت ملت</h1>
-    <div class="pacts"><button class="bicon sm">'.ic('print',13).'</button></div>
+    <div class="pacts"><button class="bicon sm" data-toggle>'.ic('print',13).'</button></div>
   </div>
   <div class="pmeta"><span>MELLAT-۲۴</span><span>·</span><span><b>بانک ملت</b></span><span>·</span><span>۱ فروردین ← ۳۰ خرداد</span><span>·</span><span><b>۶۸٪</b> تکمیل</span></div>
   <div class="pbar-row">
     <div class="stack"><span class="av r" style="background:var(--accent);color:#fff">ن.ک</span><span class="av r" style="background:oklch(0.92 0.04 60);color:oklch(0.36 0.10 60)">م.ا</span><span class="av r" style="background:oklch(0.93 0.03 200);color:oklch(0.38 0.10 200)">ر.ی</span><span class="av r">+۳</span></div>
     <span class="tb-sp" style="flex:1"></span>
-    <button class="btn primary sm">'.ic('plus',12).'وظیفهٔ جدید</button>
+    <button class="btn primary sm" data-open="dr-newtask">'.ic('plus',12).'وظیفهٔ جدید</button>
   </div>
 </div>
 <div class="proj-tabs" data-select>
@@ -85,9 +85,9 @@ $P['calendar'] = [
 <div class="toolbar" data-select>
   <span class="seg"><button>روز</button><button>هفته</button><button class="on">ماه</button><button>دستور کار</button></span>
   <span class="tdiv"></span>
-  <button class="chip">'.ic('target',11).'نوع · <b>همه</b></button>
-  <button class="chip">'.ic('person',11).'عضو</button>
-  <button class="chip">'.ic('filter',11).'فیلتر</button>
+  <button class="chip" data-open="dr-labels">'.ic('target',11).'نوع · <b>همه</b></button>
+  <button class="chip" data-open="dr-members">'.ic('person',11).'عضو</button>
+  <button class="chip" data-open="dr-filters">'.ic('filter',11).'فیلتر</button>
 </div>
 <div class="cal-dow"><span>ش</span><span>ی</span><span>د</span><span>س</span><span>چ</span><span>پ</span><span class="we">ج</span></div>
 <div class="cal-grid">

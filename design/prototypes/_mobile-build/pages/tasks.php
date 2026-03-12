@@ -66,9 +66,9 @@ $P['tasks'] = [
   <h1>کارتابل وظایف</h1>
   <div class="sub">کارهای محول‌شده به <b>نیما کاظمی</b> در همهٔ پروژه‌ها · امروز <b>۲۶ اردیبهشت ۱۴۰۴</b></div>
   <div class="pacts">
-    <button class="btn">'.ic('calendar',12).'نمای تقویم</button>
-    <button class="btn">'.ic('sort',12).'مرتب‌سازی: <b style="font-weight:600">سررسید</b></button>
-    <button class="btn primary">'.ic('plus',12).'وظیفهٔ جدید</button>
+    <button class="btn" data-href="calendar.html">'.ic('calendar',12).'نمای تقویم</button>
+    <button class="btn" data-open="dr-sort">'.ic('sort',12).'مرتب‌سازی: <b style="font-weight:600">سررسید</b></button>
+    <button class="btn primary" data-open="dr-newtask">'.ic('plus',12).'وظیفهٔ جدید</button>
   </div>
 </div>
 <div class="subtabs" data-select>
@@ -86,10 +86,10 @@ $P['tasks'] = [
 <div class="toolbar">
   <div class="tsearch">'.ic('search',12).'<input placeholder="جستجو در عنوان، توضیح، برچسب…"></div>
   <span class="tdiv"></span>
-  <button class="chip on">'.ic('sort',11).'پروژه: <b>همه</b></button>
-  <button class="chip">'.ic('target',11).'برچسب</button>
-  <button class="chip">'.ic('tri',11).'اولویت</button>
-  <button class="chip">'.ic('calendar',11).'بازه</button>
+  <button class="chip on" data-open="dr-filters">'.ic('sort',11).'پروژه: <b>همه</b></button>
+  <button class="chip" data-open="dr-labels">'.ic('target',11).'برچسب</button>
+  <button class="chip" data-open="dr-filters">'.ic('tri',11).'اولویت</button>
+  <button class="chip" data-open="dr-daterange">'.ic('calendar',11).'بازه</button>
 </div>
 <div class="toolbar" data-select style="background:var(--paper-2)">
   <span class="mono" style="font-size:9.5px;color:var(--ink-3)">گروه‌بندی</span>
@@ -117,7 +117,7 @@ $P['tasks'] = [
 </div>
 
 <div class="gh"><h2>امروز</h2><span class="gc">۴ وظیفه · ۱ تکمیل</span><span class="gm">پنج‌شنبه ۲۶ اردیبهشت</span></div>
-<div class="quick-add">'.ic('plus',13).'<span>افزودن وظیفهٔ سریع برای امروز…</span><span class="qk">⌘ N</span></div>
+<div class="quick-add" data-open="dr-newtask">'.ic('plus',13).'<span>افزودن وظیفهٔ سریع برای امروز…</span><span class="qk">⌘ N</span></div>
 <div class="tr p-mid" data-open="dr-detail">
   <div class="pri"></div>
   <div class="trin"><span class="sel"></span><span class="cbox"></span>

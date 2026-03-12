@@ -22,13 +22,13 @@ $P['gantt'] = [
   <div class="ptitle">
     <span class="tag-bar" style="background:oklch(0.55 0.10 240)"></span>
     <h1>بازطراحی سایت ملت</h1>
-    <div class="pacts"><button class="bicon sm">'.ic('print',13).'</button><button class="bicon sm" data-open="dr-projmenu">'.ic('more',13).'</button></div>
+    <div class="pacts"><button class="bicon sm" data-toggle>'.ic('print',13).'</button><button class="bicon sm" data-open="dr-projmenu">'.ic('more',13).'</button></div>
   </div>
   <div class="pmeta"><span>MELLAT-۲۴</span><span>·</span><span><b>بانک ملت</b></span><span>·</span><span>۱ فروردین ← ۳۰ خرداد</span><span>·</span><span><b>۶۸٪</b> تکمیل</span><span>·</span><span class="adv">پلن پیشرفته</span></div>
   <div class="pbar-row">
     <div class="stack"><span class="av r" style="background:var(--accent);color:#fff">ن.ک</span><span class="av r" style="background:oklch(0.92 0.04 60);color:oklch(0.36 0.10 60)">م.ا</span><span class="av r" style="background:oklch(0.93 0.03 200);color:oklch(0.38 0.10 200)">ر.ی</span><span class="av r">+۳</span></div>
     <span class="tb-sp" style="flex:1"></span>
-    <button class="btn primary sm">'.ic('plus',12).'فاز جدید</button>
+    <button class="btn primary sm" data-open="dr-newphase">'.ic('plus',12).'فاز جدید</button>
   </div>
 </div>
 <div class="proj-tabs" data-select>
@@ -43,10 +43,10 @@ $P['gantt'] = [
   <span class="seg"><button data-gz="month">ماه</button><button data-gz="week" class="on">هفته</button><button data-gz="day">روز</button></span>
   <button class="chip" data-gz-today>'.ic('today',11).'امروز · ۲۶ اردی</button>
   <span class="tdiv"></span>
-  <button class="chip">'.ic('filter',11).'فیلتر · <b>همه</b></button>
-  <button class="chip on">'.ic('dep',11).'وابستگی</button>
-  <button class="chip on">'.ic('flag',11).'مایل‌استون</button>
-  <button class="chip">'.ic('crit',11).'مسیر بحرانی</button>
+  <button class="chip" data-open="dr-filters">'.ic('filter',11).'فیلتر · <b>همه</b></button>
+  <button class="chip on" data-toggle>'.ic('dep',11).'وابستگی</button>
+  <button class="chip on" data-toggle>'.ic('flag',11).'مایل‌استون</button>
+  <button class="chip" data-toggle>'.ic('crit',11).'مسیر بحرانی</button>
 </div>
 <div class="glegend">
   <span><i style="background:var(--ok)"></i>تکمیل</span>
@@ -69,6 +69,16 @@ $P['gantt'] = [
     <a class="arow"><span class="i">'.ic('print',17).'</span><div class="ax"><b>چاپ گانت</b></div></a>
     <a class="arow"><span class="i">'.ic('settings',17).'</span><div class="ax"><b>تنظیمات پروژه</b></div></a>
   </div>
+</div></div>
+<div class="drawer" id="dr-newphase"><div class="dscrim" data-close></div><div class="dpanel sheet">
+  <div class="dgrab"></div><div class="dhead"><h3>فاز جدید</h3><button class="dclose" data-close>'.ic('close',13).'</button></div>
+  <div class="dbody">
+    <div class="fld"><label>نام فاز</label><input placeholder="مثلاً: فاز ۵ — نگه‌داری"></div>
+    <div class="fld"><label>تاریخ شروع</label><a data-open="dr-daterange"><input value="انتخاب تاریخ…" readonly style="cursor:pointer"></a></div>
+    <div class="fld"><label>مدت (روز)</label><input placeholder="۱۴"></div>
+    <div class="fld" style="border-bottom:none"><label>رنگ فاز</label><div class="swrow"><span class="sw-btn on" style="background:oklch(0.55 0.10 240)"></span><span class="sw-btn" style="background:oklch(0.58 0.10 150)"></span><span class="sw-btn" style="background:oklch(0.62 0.13 28)"></span><span class="sw-btn" style="background:oklch(0.50 0.10 280)"></span></div></div>
+  </div>
+  <div class="dfoot"><button class="btn" data-close>انصراف</button><button class="btn primary" data-close>افزودن فاز</button></div>
 </div></div>
 ',
 ];

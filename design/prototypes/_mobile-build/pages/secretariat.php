@@ -66,9 +66,9 @@ $P['secretariat'] = [
   <h1>دبیرخانه <span class="flag">پلن پیشرفته</span></h1>
   <div class="sub">ثبت و شماره‌گذاری مکاتبات رسمی · سال جاری <b>۱۴۰۴</b> · مرحلهٔ ثبت <b>سری ۲</b></div>
   <div class="pacts">
-    <button class="btn">'.ic('excel',12).'خروجی Excel</button>
-    <button class="btn">'.ic('print',12).'چاپ دفتر</button>
-    <button class="btn primary">'.ic('plus',12).'ثبت نامهٔ جدید</button>
+    <button class="btn" data-toggle>'.ic('excel',12).'خروجی Excel</button>
+    <button class="btn" data-toggle>'.ic('print',12).'چاپ دفتر</button>
+    <button class="btn primary" data-open="dr-register">'.ic('plus',12).'ثبت نامهٔ جدید</button>
   </div>
 </div>
 <div class="stats scroll">
@@ -84,10 +84,10 @@ $P['secretariat'] = [
 </div>
 <div class="toolbar">
   <div class="tsearch">'.ic('search',12).'<input placeholder="جستجو با شمارهٔ ثبت…"><span class="kbd">/</span></div>
-  <button class="chip">'.ic('calendar',11).'بازه · <b>این ماه</b></button>
-  <button class="chip">'.ic('target',11).'نوع</button>
-  <button class="chip">'.ic('filter',11).'فیلتر</button>
-  <button class="chip">'.ic('sort',11).'مرتب: <b>شمارهٔ ثبت ↓</b></button>
+  <button class="chip" data-open="dr-daterange">'.ic('calendar',11).'بازه · <b>این ماه</b></button>
+  <button class="chip" data-open="dr-filters">'.ic('target',11).'نوع</button>
+  <button class="chip" data-open="dr-filters">'.ic('filter',11).'فیلتر</button>
+  <button class="chip" data-open="dr-sort">'.ic('sort',11).'مرتب: <b>شمارهٔ ثبت ↓</b></button>
 </div>
 
 <div class="sl">آخرین ثبت‌ها · ۲۶ اردیبهشت</div>
@@ -124,7 +124,7 @@ $P['secretariat'] = [
   <div class="rsub">دستورالعمل ادامهٔ همکاری فاز ۲ — منتظر امضا</div>
   <div class="rparties"><span class="pp">گیرنده: بانک پاسارگاد</span></div>
   <div class="rfoot"><span class="pill late"><span class="d"></span>منتظر ثبت رسمی</span>
-    <span class="ra"><button class="btn primary sm" style="height:26px">'.ic('plus',11).'ثبت رسمی</button><button>'.ic('edit',12).'</button><button>'.ic('more',12).'</button></span></div>
+    <span class="ra"><button class="btn primary sm" style="height:26px" data-open="dr-register">'.ic('plus',11).'ثبت رسمی</button><button>'.ic('edit',12).'</button><button>'.ic('more',12).'</button></span></div>
 </div>
 <a class="reg" href="letters.html">
   <div class="rh"><span class="rn"><span class="pre">۱۴۰۴/</span>۲۲۵</span><span class="kind in"><span class="kd"></span>وارده</span><span class="rdate">۲۴ ارد · ۹:۳۰</span></div>
@@ -163,6 +163,19 @@ $P['secretariat'] = [
       <div class="audit"><span class="i">'.ic('edit',13).'</span><div><b>دبیرخانه</b> پیش‌نویس صادره برای بانک پاسارگاد ساخت. <span class="t">— دیروز ۱۴:۲۰</span></div></div>
     </div>
   </div>
+</div></div>
+<div class="drawer" id="dr-register"><div class="dscrim" data-close></div><div class="dpanel sheet">
+  <div class="dgrab"></div><div class="dhead"><h3>ثبت نامهٔ جدید</h3><button class="dclose" data-close>'.ic('close',13).'</button></div>
+  <div class="dbody">
+    <div class="fld"><label>شمارهٔ ثبت (خودکار)</label><input value="۱۴۰۴/۲۳۲" readonly></div>
+    <div class="fld"><label>نوع</label><span class="seg" data-select><button class="on">وارده</button><button>صادره</button><button>داخلی</button></span></div>
+    <div class="fld"><label>فرستنده</label><input placeholder="نام فرستنده…"></div>
+    <div class="fld"><label>گیرنده</label><input placeholder="نام گیرنده…"></div>
+    <div class="fld"><label>موضوع</label><input placeholder="موضوع نامه…"></div>
+    <div class="fld"><label>سطح</label><span class="seg" data-select><button class="on">عادی</button><button>فوری</button><button>محرمانه</button></span></div>
+    <div class="fld" style="border-bottom:none"><label>پیوست</label><div class="swrow"><span class="chip add" data-toggle>'.ic('attach',11).' افزودن سند</span></div></div>
+  </div>
+  <div class="dfoot"><button class="btn" data-close>انصراف</button><button class="btn primary" data-close>ثبت رسمی</button></div>
 </div></div>
 ',
 ];

@@ -58,8 +58,8 @@ $P['projects'] = [
   <h1>پروژه‌ها</h1>
   <div class="sub"><b>۷</b> پروژهٔ فعال · <b>۲</b> آرشیو · <b>۱۸۲</b> وظیفهٔ باز در کل میزکار</div>
   <div class="pacts">
-    <button class="btn">'.ic('letters',12).'Import از ترلو</button>
-    <button class="btn primary">'.ic('plus',12).'پروژهٔ جدید</button>
+    <button class="btn" data-open="dr-import">'.ic('letters',12).'Import از ترلو</button>
+    <button class="btn primary" data-open="dr-newproject">'.ic('plus',12).'پروژهٔ جدید</button>
   </div>
 </div>
 
@@ -76,16 +76,16 @@ $P['projects'] = [
 </div>
 <div class="toolbar">
   <div class="tsearch">'.ic('search',12).'<input placeholder="جستجو در پروژه‌ها، کارفرما، عضو…"></div>
-  <button class="chip">'.ic('sort',11).' مرتب‌سازی: <b>سررسید نزدیک‌تر</b>'.ic('caret',11).'</button>
+  <button class="chip" data-open="dr-sort">'.ic('sort',11).' مرتب‌سازی: <b>سررسید نزدیک‌تر</b>'.ic('caret',11).'</button>
   <button class="chip" data-open="dr-filter">'.ic('filter',11).' فیلتر <b>· ۳</b></button>
-  <span class="seg"><button class="on">'.ic('grid',12).'</button><button>'.ic('rows',12).'</button></span>
+  <span class="seg" data-select><button class="on">'.ic('grid',12).'</button><button>'.ic('rows',12).'</button></span>
 </div>
 <div class="fchips">
   <span class="fl">فیلترها:</span>
   <span class="fc">جاری<span class="x">×</span></span>
   <span class="fc">عضو: من<span class="x">×</span></span>
   <span class="fc">سررسید: تا ۳۰ خرداد<span class="x">×</span></span>
-  <span class="fc" style="border-style:dashed;color:var(--ink-3)">'.ic('plus',10).' افزودن فیلتر</span>
+  <span class="fc" style="border-style:dashed;color:var(--ink-3)" data-open="dr-filter">'.ic('plus',10).' افزودن فیلتر</span>
   <span class="clr">پاک‌کردن همه</span>
 </div>
 
@@ -99,7 +99,7 @@ $P['projects'] = [
   <div class="pc-foot"><div class="stack"><span class="av r s24" style="background:var(--accent);color:#fff;border-color:var(--paper)">ن.ک</span><span class="av r s24" style="background:oklch(0.92 0.04 60);color:oklch(0.36 0.10 60);border-color:var(--paper)">م.ا</span><span class="av r s24" style="background:oklch(0.93 0.03 200);color:oklch(0.38 0.10 200);border-color:var(--paper)">ر.ی</span><span class="av r s24" style="border-color:var(--paper)">+۲</span></div><span class="due">۱۴ خرداد · ۱۸ روز</span></div>
 </a>
 
-<div class="pcard late">
+<div class="pcard late" data-href="kanban.html">
   <div class="tagbar" style="background:oklch(0.62 0.13 28)"></div>
   <div class="pc-head"><div><div class="pcn">اپ بانکی پاسارگاد</div><div class="pcm">PASAR-۱۸ · بانک پاسارگاد · پیشرفته</div></div><span class="pc-new">۳ نو</span></div>
   <div class="pc-status"><span class="pill late"><span class="d"></span>۲ وظیفهٔ معوق</span><span class="pct" style="color:var(--warn)">۵۱٪ <span>تکمیل</span></span></div>
@@ -109,7 +109,7 @@ $P['projects'] = [
   <div class="pc-foot"><div class="stack"><span class="av r s24" style="background:oklch(0.93 0.03 30);color:oklch(0.38 0.10 30);border-color:var(--paper)">ع.ر</span><span class="av r s24" style="background:var(--accent);color:#fff;border-color:var(--paper)">ن.ک</span></div><span class="due urgent">۸ خرداد · ۱۲ روز</span></div>
 </div>
 
-<div class="pcard">
+<div class="pcard" data-href="kanban.html">
   <div class="tagbar" style="background:oklch(0.60 0.10 130)"></div>
   <div class="pc-head"><div><div class="pcn">کمپین تابستان ایرانسل</div><div class="pcm">ICELL-SUMMER · ایرانسل</div></div></div>
   <div class="pc-status"><span class="pill prog"><span class="d"></span>درحال انجام</span><span class="pct">۳۴٪ <span>تکمیل</span></span></div>
@@ -119,7 +119,7 @@ $P['projects'] = [
   <div class="pc-foot"><div class="stack"><span class="av r s24" style="background:oklch(0.92 0.04 130);color:oklch(0.36 0.10 130);border-color:var(--paper)">ن.م</span><span class="av r s24" style="background:oklch(0.92 0.04 280);color:oklch(0.38 0.10 280);border-color:var(--paper)">س.ف</span><span class="av r s24" style="border-color:var(--paper)">+۳</span></div><span class="due">۲۲ خرداد · ۲۶ روز</span></div>
 </div>
 
-<div class="pcard">
+<div class="pcard" data-href="kanban.html">
   <div class="tagbar" style="background:oklch(0.55 0.07 230)"></div>
   <div class="pc-head"><div><div class="pcn">گزارش سالانه نوین</div><div class="pcm">NOVIN-AR۲۴ · بانک خاورمیانه</div></div><span class="pc-new">۲ نو</span></div>
   <div class="pc-status"><span class="pill wait"><span class="d"></span>منتظر تأیید کارفرما</span><span class="pct">۸۹٪ <span>تکمیل</span></span></div>
@@ -129,7 +129,7 @@ $P['projects'] = [
   <div class="pc-foot"><div class="stack"><span class="av r s24" style="background:oklch(0.93 0.03 30);color:oklch(0.38 0.10 30);border-color:var(--paper)">ع.ر</span><span class="av r s24" style="background:var(--accent);color:#fff;border-color:var(--paper)">ن.ک</span></div><span class="due">۳۰ خرداد · ۳۴ روز</span></div>
 </div>
 
-<div class="pcard">
+<div class="pcard" data-href="kanban.html">
   <div class="tagbar" style="background:oklch(0.55 0.12 30)"></div>
   <div class="pc-head"><div><div class="pcn">هویت بصری دیجی‌کالا — فاز ۲</div><div class="pcm">DKBRAND-۰۲ · دیجی‌کالا</div></div></div>
   <div class="pc-status"><span class="pill prog"><span class="d"></span>تازه آغاز شده</span><span class="pct">۲۲٪ <span>تکمیل</span></span></div>
@@ -139,7 +139,7 @@ $P['projects'] = [
   <div class="pc-foot"><div class="stack"><span class="av r s24" style="background:oklch(0.92 0.04 280);color:oklch(0.38 0.10 280);border-color:var(--paper)">س.ف</span></div><span class="due">۵ تیر · ۴۹ روز</span></div>
 </div>
 
-<div class="pcard">
+<div class="pcard" data-href="kanban.html">
   <div class="tagbar" style="background:oklch(0.55 0.07 230)"></div>
   <div class="pc-head"><div><div class="pcn">اپ مدیریت سفارش پاکارفود</div><div class="pcm">PAKAR-OPS · پاکارفود</div></div><span class="pc-new" style="background:var(--info);color:#fff">شروع</span></div>
   <div class="pc-status"><span class="pill"><span class="d" style="background:var(--info)"></span>کشف و تعریف</span><span class="pct">۱۲٪ <span>تکمیل</span></span></div>
@@ -149,7 +149,7 @@ $P['projects'] = [
   <div class="pc-foot"><div class="stack"><span class="av r s24" style="background:oklch(0.93 0.03 200);color:oklch(0.38 0.10 200);border-color:var(--paper)">ر.ی</span><span class="av r s24" style="border-color:var(--paper)">+۴</span></div><span class="due">۱۲ تیر · ۵۶ روز</span></div>
 </div>
 
-<div class="pcard done">
+<div class="pcard done" data-href="kanban.html">
   <div class="tagbar" style="background:oklch(0.58 0.10 150)"></div>
   <div class="pc-head"><div><div class="pcn">وب‌سایت کانون پرورش فکری</div><div class="pcm">KANUN-WEB · کانون پرورش</div></div></div>
   <div class="pc-status"><span class="pill done"><span class="d"></span>تکمیل · ۲ روز پیش</span><span class="pct">۱۰۰٪</span></div>
@@ -157,7 +157,7 @@ $P['projects'] = [
   <div class="pc-foot"><div class="stack"><span class="av r s24" style="background:oklch(0.92 0.04 60);color:oklch(0.36 0.10 60);border-color:var(--paper)">م.ا</span><span class="av r s24" style="background:var(--accent);color:#fff;border-color:var(--paper)">ن.ک</span></div><span class="due">تحویل شد ۲۴ اردیبهشت</span></div>
 </div>
 
-<div class="new-tile">'.ic('plus',20).'<b>پروژهٔ جدید</b><span>از صفر، از یک الگو، یا با ورود از ترلو/اکسل</span></div>
+<div class="new-tile" data-open="dr-newproject">'.ic('plus',20).'<b>پروژهٔ جدید</b><span>از صفر، از یک الگو، یا با ورود از ترلو/اکسل</span></div>
 <div class="epad"></div>
 ',
 'drawers'=>'
@@ -199,6 +199,27 @@ $P['projects'] = [
     </div>
     <div style="padding:12px 14px"><button class="btn primary block" data-close>اعمال فیلتر</button></div>
   </div>
+</div></div>
+<div class="drawer" id="dr-newproject"><div class="dscrim" data-close></div><div class="dpanel sheet">
+  <div class="dgrab"></div><div class="dhead"><h3>پروژهٔ جدید</h3><button class="dclose" data-close>'.ic('close',13).'</button></div>
+  <div class="dbody">
+    <div class="fld"><label>نام پروژه</label><input placeholder="مثلاً: بازطراحی سایت ملت"></div>
+    <div class="fld"><label>کارفرما</label><input placeholder="نام کارفرما…"></div>
+    <div class="fld"><label>شناسهٔ پروژه</label><input placeholder="MELLAT-۲۴"></div>
+    <div class="fld"><label>رنگ پروژه</label><div class="swrow"><span class="sw-btn on" style="background:oklch(0.55 0.10 240)"></span><span class="sw-btn" style="background:oklch(0.58 0.10 150)"></span><span class="sw-btn" style="background:oklch(0.62 0.13 28)"></span><span class="sw-btn" style="background:oklch(0.60 0.10 130)"></span><span class="sw-btn" style="background:oklch(0.55 0.07 230)"></span></div></div>
+    <div class="fld"><label>پلن</label><span class="seg" data-select><button>پایه</button><button>تجاری</button><button class="on">پیشرفته</button></span></div>
+    <div class="fld" style="border-bottom:none"><label>شیوهٔ ساخت</label><div class="swrow"><span class="chip on" data-toggle>از صفر</span><span class="chip" data-toggle>از الگو</span><span class="chip" data-open="dr-import">ورود از ترلو/اکسل</span></div></div>
+  </div>
+  <div class="dfoot"><button class="btn" data-close>انصراف</button><button class="btn primary" data-close>ساخت پروژه</button></div>
+</div></div>
+<div class="drawer" id="dr-import"><div class="dscrim" data-close></div><div class="dpanel sheet">
+  <div class="dgrab"></div><div class="dhead"><h3>ورود داده از منبع خارجی</h3><button class="dclose" data-close>'.ic('close',13).'</button></div>
+  <div class="dbody" data-select>
+    <div class="opt-row on"><span class="ock"></span>'.ic('board',15).'<span class="ox"><b style="font-weight:500">ترلو</b> — برد و کارت‌ها</span></div>
+    <div class="opt-row"><span class="ock"></span>'.ic('excel',15).'<span class="ox"><b style="font-weight:500">اکسل / CSV</b> — فایل ستونی</span></div>
+    <div class="opt-row"><span class="ock"></span>'.ic('tasks',15).'<span class="ox"><b style="font-weight:500">آسانا</b> — پروژه و وظایف</span></div>
+  </div>
+  <div class="dfoot"><button class="btn" data-close>انصراف</button><button class="btn primary" data-close>ادامهٔ ورود</button></div>
 </div></div>
 ',
 ];

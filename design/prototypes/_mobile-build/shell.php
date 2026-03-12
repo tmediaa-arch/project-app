@@ -295,6 +295,33 @@ a{color:inherit;text-decoration:none}
 .actlog{font-size:11px;color:var(--ink-2);line-height:1.95}
 .actlog b{font-weight:600}
 .actlog .t{font-family:var(--mono);color:var(--ink-3)}
+
+/* drawer content — filters / pickers / forms */
+.ctx-sec{padding:11px 14px;border-bottom:1px solid var(--rule-soft)}
+.ctx-sec h5{font-family:var(--mono);font-size:9.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-3);margin-bottom:9px}
+.ctx-row{display:flex;align-items:center;gap:9px;padding:7px 0;font-size:12.5px}
+.ctx-row .ck{width:16px;height:16px;border:1.5px solid var(--rule-strong);background:var(--paper);flex:0 0 auto;position:relative}
+.ctx-row.on .ck,.ctx-row .ck.on{background:var(--ink);border-color:var(--ink)}
+.ctx-row.on .ck::after,.ctx-row .ck.on::after{content:"";position:absolute;inset-inline-start:4.5px;top:1px;width:4px;height:8px;border:solid var(--paper);border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+.ctx-row .cl{flex:1;display:flex;align-items:center;gap:7px}
+.ctx-row .cc{font-family:var(--mono);font-size:10px;color:var(--ink-3)}
+.range-row{display:flex;gap:7px;align-items:center}
+.range-row .di{flex:1;border:1px solid var(--rule);background:var(--paper-2);padding:7px 8px;font-family:var(--mono);font-size:10.5px;text-align:center}
+.opt-row{display:flex;align-items:center;gap:11px;padding:12px 14px;border-bottom:1px solid var(--rule-soft);font-size:12.5px}
+.opt-row .ock{width:17px;height:17px;border-radius:50%;border:1.5px solid var(--rule-strong);flex:0 0 auto;position:relative}
+.opt-row.on .ock{border-color:var(--accent)}
+.opt-row.on .ock::after{content:"";position:absolute;inset:3.5px;border-radius:50%;background:var(--accent)}
+.opt-row .i{color:var(--ink-3)}
+.opt-row .ox{flex:1}
+.fld{padding:10px 14px;border-bottom:1px solid var(--rule-soft)}
+.fld>label{font-family:var(--mono);font-size:9px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-3);display:block;margin-bottom:6px}
+.fld input,.fld textarea{width:100%;border:1px solid var(--rule);background:var(--paper-2);padding:8px 10px;font-size:12.5px;outline:none;font-family:var(--sans)}
+.fld textarea{resize:none;min-height:62px;line-height:1.6}
+.swrow{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.sw-btn{width:26px;height:26px;border:1px solid var(--rule);flex:0 0 auto}
+.sw-btn.on{outline:1.5px solid var(--ink);outline-offset:1px}
+.dfoot{display:flex;gap:8px;padding:12px 14px;border-top:1px solid var(--rule)}
+.dfoot .btn{flex:1;justify-content:center;height:36px}
 CSS;
 
 $JS = <<<'JS'
@@ -311,14 +338,18 @@ $JS = <<<'JS'
     if(e.target.closest('[data-close]') || e.target.classList.contains('dscrim')){
       var dr=e.target.closest('.drawer'); if(dr)close(dr); return;
     }
+    var hh=e.target.closest('[data-href]');
+    if(hh){ location.href=hh.getAttribute('data-href'); return; }
+    var t=e.target.closest('[data-toggle]');
+    if(t){ t.classList.toggle('on'); }
   });
   document.addEventListener('keydown',function(e){ if(e.key==='Escape') document.querySelectorAll('.drawer.open').forEach(close); });
   // single-select groups
   document.querySelectorAll('[data-select]').forEach(function(g){
     g.addEventListener('click',function(e){
-      var it=e.target.closest('.chip,.seg button,.ptab,.ctx-tab,.cl-tab,.subtab,.fold,.tab');
+      var it=e.target.closest('.chip,.seg button,.ptab,.ctx-tab,.cl-tab,.subtab,.fold,.tab,.opt-row');
       if(!it||!g.contains(it))return;
-      g.querySelectorAll('.chip,.seg button,.ptab,.ctx-tab,.cl-tab,.subtab,.fold,.tab').forEach(function(x){x.classList.remove('on')});
+      g.querySelectorAll('.chip,.seg button,.ptab,.ctx-tab,.cl-tab,.subtab,.fold,.tab,.opt-row').forEach(function(x){x.classList.remove('on')});
       it.classList.add('on');
     });
   });
@@ -452,7 +483,89 @@ function sharedDrawers($active){
     .'<div class="lrow">'.ic('clock',14).'<div class="lx"><div class="l1">مریم احمدی</div></div></div>'
     .'<div class="epad"></div></div></div></div>';
 
-  return $more.$acc.$notif.$search;
+  /* generic filter (side) */
+  if(!function_exists('cx')){function cx($lab,$on,$cnt,$dot){
+    $d=$dot?'<span class="dot '.$dot.'"></span>':'';
+    $c=$cnt!==''?'<span class="cc">'.$cnt.'</span>':'';
+    return '<div class="ctx-row'.($on?' on':'').'" data-toggle><span class="ck"></span><span class="cl">'.$d.$lab.'</span>'.$c.'</div>';
+  }}
+  $filter='<div class="drawer" id="dr-filters"><div class="dscrim" data-close></div><div class="dpanel side">'
+    .'<div class="dhead"><button class="dclose" data-close>'.ic('close',13).'</button><h3>فیلترها</h3><button class="btn sm" data-close>بازنشانی</button></div>'
+    .'<div class="dbody">'
+    .'<div class="ctx-sec"><h5>وضعیت</h5>'.cx('درحال انجام',true,'۴','prog').cx('دارای تأخیر',true,'۲','warn').cx('منتظر تأیید',false,'۱','info').cx('تکمیل‌شده',false,'۳','ok').'</div>'
+    .'<div class="ctx-sec"><h5>عضو</h5>'.cx('من (نیما کاظمی)',true,'۸','').cx('مریم احمدی',false,'۵','').cx('علی رحمانی',false,'۴','').cx('سارا فروزان',false,'۳','').'</div>'
+    .'<div class="ctx-sec"><h5>برچسب</h5>'.cx('طراحی',false,'','').cx('برند',false,'','').cx('دولاپ',false,'','').cx('QA',false,'','').cx('فوری',true,'','').'</div>'
+    .'<div class="ctx-sec"><h5>بازهٔ تاریخ</h5><div class="range-row"><span class="di">۲۶ اردی ۱۴۰۴</span>'.ic('back',12).'<span class="di">۳۰ خرداد ۱۴۰۴</span></div></div>'
+    .'<div class="ctx-sec"><h5>گزینه‌ها</h5>'.cx('فقط موارد پین‌شده',false,'','').cx('نمایش آرشیوشده‌ها',false,'','').'</div>'
+    .'</div><div class="dfoot"><button class="btn" data-close>انصراف</button><button class="btn primary" data-close>اعمال فیلتر</button></div></div></div>';
+
+  /* sort (sheet) */
+  if(!function_exists('opt')){function opt($lab,$ic,$on){ return '<div class="opt-row'.($on?' on':'').'"><span class="ock"></span>'.($ic?ic($ic,15):'').'<span class="ox">'.$lab.'</span></div>'; }}
+  $sort='<div class="drawer" id="dr-sort"><div class="dscrim" data-close></div><div class="dpanel sheet">'
+    .'<div class="dgrab"></div><div class="dhead"><h3>مرتب‌سازی</h3><button class="dclose" data-close>'.ic('close',13).'</button></div>'
+    .'<div class="dbody" data-select>'.opt('سررسید نزدیک‌تر','clock',true).opt('تازه‌ترین','calendar',false)
+    .opt('اولویت','tri',false).opt('الفبایی','sort',false).opt('آخرین به‌روزرسانی','edit',false).'</div></div></div>';
+
+  /* group-by (sheet) */
+  $groupby='<div class="drawer" id="dr-groupby"><div class="dscrim" data-close></div><div class="dpanel sheet">'
+    .'<div class="dgrab"></div><div class="dhead"><h3>گروه‌بندی</h3><button class="dclose" data-close>'.ic('close',13).'</button></div>'
+    .'<div class="dbody" data-select>'.opt('تاریخ سررسید','calendar',true).opt('پروژه','projects',false)
+    .opt('وضعیت','board',false).opt('مسئول','person',false).opt('اولویت','flag',false).opt('بدون گروه‌بندی','close',false).'</div></div></div>';
+
+  /* date range (sheet) */
+  $range='<div class="drawer" id="dr-daterange"><div class="dscrim" data-close></div><div class="dpanel sheet">'
+    .'<div class="dgrab"></div><div class="dhead"><h3>بازهٔ تاریخ</h3><button class="dclose" data-close>'.ic('close',13).'</button></div>'
+    .'<div class="dbody"><div class="toolbar wrap" data-select style="border-bottom:1px solid var(--rule-soft)">'
+    .'<span class="chip">امروز</span><span class="chip">این هفته</span><span class="chip on">این ماه</span><span class="chip">این فصل</span><span class="chip">امسال</span><span class="chip">سفارشی</span></div>'
+    .'<div class="fld"><label>از تاریخ</label><input value="۱ اردیبهشت ۱۴۰۴"></div>'
+    .'<div class="fld"><label>تا تاریخ</label><input value="۳۱ اردیبهشت ۱۴۰۴"></div>'
+    .'</div><div class="dfoot"><button class="btn" data-close>انصراف</button><button class="btn primary" data-close>اعمال</button></div></div></div>';
+
+  /* label picker (sheet) */
+  $tags=['طراحی','برند','دولاپ','QA','کپی','فوری','مالی','رسمی','عملیات','تحقیق','حقوقی','آموزش'];
+  $tg=''; foreach($tags as $i=>$t){ $tg.='<span class="chip'.($i<2?' on':'').'" data-toggle>'.$t.'</span>'; }
+  $labels='<div class="drawer" id="dr-labels"><div class="dscrim" data-close></div><div class="dpanel sheet">'
+    .'<div class="dgrab"></div><div class="dhead"><h3>برچسب‌ها</h3><button class="dclose" data-close>'.ic('close',13).'</button></div>'
+    .'<div class="dbody"><div class="toolbar wrap" style="border-bottom:1px solid var(--rule-soft)">'.$tg.'</div>'
+    .'<div class="fld"><label>ساخت برچسب جدید</label><input placeholder="نام برچسب…">'
+    .'<div class="swrow" style="margin-top:8px"><span class="sw-btn on" style="background:oklch(0.55 0.10 240)"></span>'
+    .'<span class="sw-btn" style="background:oklch(0.58 0.10 150)"></span><span class="sw-btn" style="background:oklch(0.62 0.13 28)"></span>'
+    .'<span class="sw-btn" style="background:oklch(0.78 0.13 95)"></span><span class="sw-btn" style="background:oklch(0.50 0.10 280)"></span>'
+    .'<span class="sw-btn" style="background:oklch(0.55 0.07 230)"></span></div></div>'
+    .'</div><div class="dfoot"><button class="btn" data-close>انصراف</button><button class="btn primary" data-close>اعمال</button></div></div></div>';
+
+  /* member picker (sheet) */
+  if(!function_exists('mrow')){function mrow($ini,$nm,$role,$bg,$col,$on){
+    return '<div class="ctx-row'.($on?' on':'').'" data-toggle><span class="ck"></span><span class="cl">'
+      .'<span class="av r s24" style="background:'.$bg.';color:'.$col.';border-color:transparent">'.$ini.'</span>'
+      .'<span><b style="font-weight:500">'.$nm.'</b> <span class="cc">'.$role.'</span></span></span></div>';
+  }}
+  $members='<div class="drawer" id="dr-members"><div class="dscrim" data-close></div><div class="dpanel sheet">'
+    .'<div class="dgrab"></div><div class="dhead"><h3>اعضا</h3><button class="dclose" data-close>'.ic('close',13).'</button></div>'
+    .'<div class="dbody"><div class="fld" style="border-bottom:1px solid var(--rule)"><input placeholder="جستجوی عضو…"></div>'
+    .mrow('ن.ک','نیما کاظمی','شما','var(--accent)','#fff',true)
+    .mrow('م.ا','مریم احمدی','سرپرست پروژه','oklch(0.92 0.04 60)','oklch(0.36 0.10 60)',true)
+    .mrow('ع.ر','علی رحمانی','توسعهٔ بک‌اند','oklch(0.93 0.03 30)','oklch(0.38 0.10 30)',false)
+    .mrow('س.ف','سارا فروزان','سرپرست برند','oklch(0.92 0.04 280)','oklch(0.38 0.10 280)',false)
+    .mrow('ر.ی','رضا یاوری','توسعهٔ فرانت','oklch(0.93 0.03 200)','oklch(0.38 0.10 200)',false)
+    .mrow('ن.م','نگار میرزایی','موشن دیزاینر','oklch(0.92 0.04 130)','oklch(0.36 0.10 130)',false)
+    .'</div><div class="dfoot"><button class="btn" data-close>انصراف</button><button class="btn primary" data-close>اعمال</button></div></div></div>';
+
+  /* new task (sheet) */
+  $newtask='<div class="drawer" id="dr-newtask"><div class="dscrim" data-close></div><div class="dpanel sheet">'
+    .'<div class="dgrab"></div><div class="dhead"><h3>وظیفهٔ جدید</h3><button class="dclose" data-close>'.ic('close',13).'</button></div>'
+    .'<div class="dbody">'
+    .'<div class="fld"><label>عنوان وظیفه</label><input placeholder="مثلاً: بازبینی صفحهٔ فرود"></div>'
+    .'<div class="fld"><label>پروژه</label><input value="بازطراحی سایت ملت" readonly></div>'
+    .'<div class="fld"><label>مسئول</label><a data-open="dr-members"><input value="انتخاب مسئول…" readonly style="cursor:pointer"></a></div>'
+    .'<div class="fld"><label>سررسید</label><a data-open="dr-daterange"><input value="انتخاب تاریخ…" readonly style="cursor:pointer"></a></div>'
+    .'<div class="fld"><label>اولویت</label><span class="seg" data-select><button>بالا</button><button class="on">متوسط</button><button>پایین</button></span></div>'
+    .'<div class="fld"><label>برچسب</label><div class="swrow"><span class="chip add" data-open="dr-labels">'.ic('plus',11).' افزودن برچسب</span></div></div>'
+    .'<div class="fld"><label>وزن</label><span class="seg" data-select><button class="on">★</button><button>★★</button><button>★★★</button><button>★★★★</button></span></div>'
+    .'<div class="fld" style="border-bottom:none"><label>توضیحات</label><textarea placeholder="توضیح کوتاه…"></textarea></div>'
+    .'</div><div class="dfoot"><button class="btn" data-close>انصراف</button><button class="btn primary" data-close>ثبت وظیفه</button></div></div></div>';
+
+  return $more.$acc.$notif.$search.$filter.$sort.$groupby.$range.$labels.$members.$newtask;
 }
 
 function doc($id,$c){

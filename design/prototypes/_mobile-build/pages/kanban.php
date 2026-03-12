@@ -66,7 +66,7 @@ $P['kanban'] = [
     <span class="tag-bar" style="background:oklch(0.55 0.10 240)"></span>
     <h1>بازطراحی سایت ملت</h1>
     <div class="pacts">
-      <button class="bicon sm">'.ic('pin',13).'</button>
+      <button class="bicon sm" data-toggle>'.ic('pin',13).'</button>
       <button class="bicon sm" data-open="dr-projmenu">'.ic('more',13).'</button>
     </div>
   </div>
@@ -74,7 +74,7 @@ $P['kanban'] = [
   <div class="pbar-row">
     <div class="stack"><span class="av r" style="background:var(--accent);color:#fff">ن.ک</span><span class="av r" style="background:oklch(0.92 0.04 60);color:oklch(0.36 0.10 60)">م.ا</span><span class="av r" style="background:oklch(0.93 0.03 200);color:oklch(0.38 0.10 200)">ر.ی</span><span class="av r" style="background:oklch(0.92 0.04 280);color:oklch(0.38 0.10 280)">س.ف</span><span class="av r">+۲</span></div>
     <span class="tb-sp" style="flex:1"></span>
-    <button class="btn primary sm">'.ic('plus',12).'وظیفهٔ جدید</button>
+    <button class="btn primary sm" data-open="dr-newtask">'.ic('plus',12).'وظیفهٔ جدید</button>
   </div>
 </div>
 <div class="proj-tabs" data-select>
@@ -88,7 +88,7 @@ $P['kanban'] = [
 <div class="toolbar">
   <div class="tsearch">'.ic('search',12).'<input placeholder="جستجوی کارت…"></div>
   <span class="tdiv"></span>
-  <div class="ppl-filter">
+  <div class="ppl-filter" data-open="dr-members">
     <span class="av r on" style="background:var(--accent);color:#fff">ن.ک</span>
     <span class="av r" style="background:oklch(0.92 0.04 60);color:oklch(0.36 0.10 60)">م.ا</span>
     <span class="av r" style="background:oklch(0.93 0.03 200);color:oklch(0.38 0.10 200)">ر.ی</span>
@@ -97,17 +97,17 @@ $P['kanban'] = [
     <span class="av r muted" style="background:oklch(0.92 0.04 130);color:oklch(0.36 0.10 130)">ن.م</span>
   </div>
   <span class="tdiv"></span>
-  <button class="chip">'.ic('target',11).'برچسب · <b>همه</b></button>
-  <button class="chip">'.ic('calendar',11).'بازه · <b>این اسپرینت</b></button>
-  <button class="chip">'.ic('sort',11).'گروه‌بندی: <b>وضعیت</b></button>
+  <button class="chip" data-open="dr-labels">'.ic('target',11).'برچسب · <b>همه</b></button>
+  <button class="chip" data-open="dr-daterange">'.ic('calendar',11).'بازه · <b>این اسپرینت</b></button>
+  <button class="chip" data-open="dr-groupby">'.ic('sort',11).'گروه‌بندی: <b>وضعیت</b></button>
   <span class="tdiv"></span>
-  <button class="chip on">'.ic('rows',11).'کارت <b>غنی</b></button>
-  <button class="chip">'.ic('grid',11).'</button>
+  <button class="chip on" data-toggle>'.ic('rows',11).'کارت <b>غنی</b></button>
+  <button class="chip" data-toggle>'.ic('grid',11).'</button>
 </div>
 
 <div class="board">
   <div class="kcol kbacklog" data-k="backlog">
-    <div class="kcol-h"><span class="kd"></span><h3>بازنشده</h3><span class="kc">۵</span><div style="display:flex"><button class="ka">'.ic('plus',12).'</button><button class="ka" data-open="dr-colmenu">'.ic('more',12).'</button></div></div>
+    <div class="kcol-h"><span class="kd"></span><h3>بازنشده</h3><span class="kc">۵</span><div style="display:flex"><button class="ka" data-open="dr-newtask">'.ic('plus',12).'</button><button class="ka" data-open="dr-colmenu">'.ic('more',12).'</button></div></div>
     <div class="kwip"><div class="gauge"><i style="width:33%"></i></div><span class="lim">۵ از سقف ۱۵</span></div>
     <div class="kcards">
       <div class="kcard p-mid" data-open="dr-detail"><div class="prib"></div><span class="kid">#۲۰۸۲</span>
@@ -125,12 +125,12 @@ $P['kanban'] = [
           <div class="ktitle">پیاده‌سازی fallback fonts فارسی برای مرورگرهای قدیمی</div></div>
         <div class="kfoot"><div class="km"><span class="due">'.ic('calendar',11).' ۱۰ خرداد</span></div>
           <div class="stack"><span class="av r s20" style="background:oklch(0.93 0.03 30);color:oklch(0.38 0.10 30)">ع.ر</span></div></div></div>
-      <button class="add-card">'.ic('plus',11).' افزودن کارت</button>
+      <button class="add-card" data-open="dr-newtask">'.ic('plus',11).' افزودن کارت</button>
     </div>
   </div>
 
   <div class="kcol kprogress" data-k="progress">
-    <div class="kcol-h"><span class="kd"></span><h3>درحال انجام</h3><span class="kc">۴</span><div style="display:flex"><button class="ka">'.ic('plus',12).'</button><button class="ka" data-open="dr-colmenu">'.ic('more',12).'</button></div></div>
+    <div class="kcol-h"><span class="kd"></span><h3>درحال انجام</h3><span class="kc">۴</span><div style="display:flex"><button class="ka" data-open="dr-newtask">'.ic('plus',12).'</button><button class="ka" data-open="dr-colmenu">'.ic('more',12).'</button></div></div>
     <div class="kwip"><div class="gauge warn"><i style="width:80%"></i></div><span class="lim over">۴ از سقف ۵</span></div>
     <div class="kcards">
       <div class="kcard p-high selected" data-open="dr-detail"><div class="prib"></div><span class="kid">#۲۰۵۸</span>
@@ -152,12 +152,12 @@ $P['kanban'] = [
           <div class="ktitle">ریویوی لایه‌بندی فیگمای کمپین تابستان</div></div>
         <div class="kfoot"><div class="km"><span class="due">امروز ۱۶:۳۰</span><span>'.ic('chat',11).' ۳</span></div>
           <div class="stack"><span class="av r s20" style="background:oklch(0.92 0.04 130);color:oklch(0.36 0.10 130)">ن.م</span><span class="av r s20">+۲</span></div></div></div>
-      <button class="add-card">'.ic('plus',11).' افزودن کارت</button>
+      <button class="add-card" data-open="dr-newtask">'.ic('plus',11).' افزودن کارت</button>
     </div>
   </div>
 
   <div class="kcol kreview" data-k="review">
-    <div class="kcol-h"><span class="kd"></span><h3>منتظر بازبینی</h3><span class="kc">۳</span><div style="display:flex"><button class="ka">'.ic('plus',12).'</button><button class="ka" data-open="dr-colmenu">'.ic('more',12).'</button></div></div>
+    <div class="kcol-h"><span class="kd"></span><h3>منتظر بازبینی</h3><span class="kc">۳</span><div style="display:flex"><button class="ka" data-open="dr-newtask">'.ic('plus',12).'</button><button class="ka" data-open="dr-colmenu">'.ic('more',12).'</button></div></div>
     <div class="kwip"><div class="gauge"><i style="width:60%"></i></div><span class="lim">۳ از سقف ۵</span></div>
     <div class="kcards">
       <div class="kcard p-mid" data-open="dr-detail"><div class="prib"></div><span class="kid">#۲۰۵۱</span>
@@ -173,12 +173,12 @@ $P['kanban'] = [
           <div class="kchk"><div class="cb"><i style="width:100%"></i></div><div class="cl"><span>۲ تست عبور</span><span>منتظر review</span></div></div></div>
         <div class="kfoot"><div class="km"><span class="due">۲ روز پیش</span><span>'.ic('chat',11).' ۸</span></div>
           <div class="stack"><span class="av r s20" style="background:oklch(0.93 0.03 200);color:oklch(0.38 0.10 200)">ر.ی</span></div></div></div>
-      <button class="add-card">'.ic('plus',11).' افزودن کارت</button>
+      <button class="add-card" data-open="dr-newtask">'.ic('plus',11).' افزودن کارت</button>
     </div>
   </div>
 
   <div class="kcol kapproval" data-k="approval">
-    <div class="kcol-h"><span class="kd"></span><h3>تأیید کارفرما</h3><span class="kc">۲</span><div style="display:flex"><button class="ka">'.ic('plus',12).'</button><button class="ka" data-open="dr-colmenu">'.ic('more',12).'</button></div></div>
+    <div class="kcol-h"><span class="kd"></span><h3>تأیید کارفرما</h3><span class="kc">۲</span><div style="display:flex"><button class="ka" data-open="dr-newtask">'.ic('plus',12).'</button><button class="ka" data-open="dr-colmenu">'.ic('more',12).'</button></div></div>
     <div class="kwip"><div class="gauge"><i style="width:40%"></i></div><span class="lim">۲ از سقف ۵</span></div>
     <div class="kcards">
       <div class="kcard p-mid" data-open="dr-detail"><div class="prib"></div><span class="kid">#۲۰۳۲</span>
@@ -192,7 +192,7 @@ $P['kanban'] = [
           <div class="ktitle">صفحهٔ login و فرایند احراز هویت — تأیید UX</div></div>
         <div class="kfoot"><div class="km"><span class="due">ارسال ۱۸ اردی</span></div>
           <div class="stack"><span class="av r s20" style="background:oklch(0.92 0.04 60);color:oklch(0.36 0.10 60)">م.ا</span></div></div></div>
-      <button class="add-card">'.ic('plus',11).' افزودن کارت</button>
+      <button class="add-card" data-open="dr-newtask">'.ic('plus',11).' افزودن کارت</button>
     </div>
   </div>
 

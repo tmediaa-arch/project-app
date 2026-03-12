@@ -87,9 +87,9 @@ $P['chat-conversation'] = [
 ',
 'screen'=>'
 <div class="cv-bar">
-  <button class="btn primary sm">'.ic('video',12).'شروع جلسه</button>
-  <button class="bicon sm">'.ic('search',14).'</button>
-  <button class="bicon sm">'.ic('filter',14).'</button>
+  <button class="btn primary sm" data-open="dr-meeting">'.ic('video',12).'شروع جلسه</button>
+  <button class="bicon sm" data-open="dr-search">'.ic('search',14).'</button>
+  <button class="bicon sm" data-open="dr-filters">'.ic('filter',14).'</button>
   <button class="bicon sm" data-open="dr-jump">'.ic('jump',14).'</button>
   <button class="btn sm" data-open="dr-cvdetails">'.ic('users',12).'جزئیات گفتگو</button>
 </div>
@@ -298,6 +298,15 @@ $P['chat-conversation'] = [
     <a class="arow"><span class="i">'.ic('pin',17).'</span><div class="ax"><b>پین پیام</b></div></a>
     <a class="arow"><span class="i">'.ic('more',17).'</span><div class="ax"><b>جزئیات پیام</b></div></a>
   </div>
+</div></div>
+<div class="drawer" id="dr-meeting"><div class="dscrim" data-close></div><div class="dpanel sheet">
+  <div class="dgrab"></div><div class="dhead"><h3>شروع جلسه</h3><button class="dclose" data-close>'.ic('close',13).'</button></div>
+  <div class="dbody" data-select>
+    <div class="opt-row on"><span class="ock"></span>'.ic('video',15).'<span class="ox"><b style="font-weight:500">جلسهٔ تصویری</b> — با دوربین</span></div>
+    <div class="opt-row"><span class="ock"></span>'.ic('mic',15).'<span class="ox"><b style="font-weight:500">تماس صوتی</b> — فقط صدا</span></div>
+    <div class="opt-row"><span class="ock"></span>'.ic('board',15).'<span class="ox"><b style="font-weight:500">اشتراک صفحه</b> — نمایش صفحه</span></div>
+  </div>
+  <div class="dfoot"><button class="btn" data-close>انصراف</button><button class="btn primary" data-close>شروع جلسه</button></div>
 </div></div>
 ',
 ];

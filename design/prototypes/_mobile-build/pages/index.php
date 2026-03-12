@@ -68,37 +68,37 @@ $P['index'] = [
   <div class="card-h"><h3>کارهای من</h3><span class="mono" style="font-size:10px;color:var(--ink-3)">۸ مورد · ۴ تکمیل</span></div>
   <div class="toolbar" data-select style="padding:8px 12px"><span class="chip on">امروز</span><span class="chip">این هفته</span><span class="chip">همه</span>
     <span class="tb-sp" style="flex:1"></span><a class="btn sm primary" href="tasks.html">'.ic('plus',11).'وظیفه</a></div>
-  <div class="task p1 urgent">
+  <div data-href="tasks.html" class="task p1 urgent">
     <div class="pri"></div>
     <div class="tin"><span class="cbox"></span><div class="tb"><div class="tt">بازنگری wireframe جریان onboarding اپ پاسارگاد</div>
       <div class="tm"><span>#TASK-۲۰۴۱</span><span class="pj">· اپ بانکی پاسارگاد</span></div></div>
       <div class="tr2"><span class="pill late"><span class="d"></span>۵ روز تأخیر</span><div class="stack"><span class="av s20 r" style="background:var(--accent);color:#fff">ن.ک</span><span class="av s20 r" style="background:oklch(0.92 0.04 60);color:oklch(0.36 0.10 60)">م.ا</span></div></div></div>
   </div>
-  <div class="task p2">
+  <div data-href="tasks.html" class="task p2">
     <div class="pri"></div>
     <div class="tin"><span class="cbox"></span><div class="tb"><div class="tt">ارائهٔ نسخهٔ نهایی هویت بصری به تیم بازاریابی ملت</div>
       <div class="tm"><span>#TASK-۲۰۵۸</span><span class="pj">· بازطراحی سایت ملت</span><span>· امروز ۱۴:۰۰</span></div></div>
       <div class="tr2"><button class="tmore" data-open="dr-taskmenu">'.ic('more',13).'</button><div class="stack"><span class="av s20 r" style="background:oklch(0.92 0.04 280);color:oklch(0.38 0.10 280)">س.ف</span></div></div></div>
   </div>
-  <div class="task p3">
+  <div data-href="tasks.html" class="task p3">
     <div class="pri"></div>
     <div class="tin"><span class="cbox"></span><div class="tb"><div class="tt">ریویوی لایه‌بندی فیگمای کمپین تابستان</div>
       <div class="tm"><span>#TASK-۲۰۶۲</span><span class="pj">· کمپین ایرانسل</span><span>· امروز ۱۶:۳۰</span></div></div>
       <div class="tr2"><button class="tmore" data-open="dr-taskmenu">'.ic('more',13).'</button><div class="stack"><span class="av s20 r" style="background:oklch(0.92 0.04 130);color:oklch(0.36 0.10 130)">ن.م</span><span class="av s20 r" style="background:oklch(0.93 0.03 30);color:oklch(0.38 0.10 30)">ع.ر</span><span class="av s20 r">+۲</span></div></div></div>
   </div>
-  <div class="task p3">
+  <div data-href="tasks.html" class="task p3">
     <div class="pri"></div>
     <div class="tin"><span class="cbox"></span><div class="tb"><div class="tt">تأیید چک‌لیست دسترس‌پذیری WCAG AA</div>
       <div class="tm"><span>#TASK-۲۰۸۲</span><span class="pj">· بازطراحی سایت ملت</span><span>· امروز</span></div></div>
       <div class="tr2"><button class="tmore" data-open="dr-taskmenu">'.ic('more',13).'</button></div></div>
   </div>
-  <div class="task done">
+  <div data-href="tasks.html" class="task done">
     <div class="pri"></div>
     <div class="tin"><span class="cbox done"></span><div class="tb"><div class="tt">آپلود نسخهٔ ۲.۳ موکاپ‌ها در بُرد پروژه</div>
       <div class="tm"><span>#TASK-۲۰۲۹</span><span class="pj">· بازطراحی سایت ملت</span></div></div>
       <div class="tr2"><span class="pill done"><span class="d"></span>تکمیل ۹:۲۰</span></div></div>
   </div>
-  <div class="task done">
+  <div data-href="tasks.html" class="task done">
     <div class="pri"></div>
     <div class="tin"><span class="cbox done"></span><div class="tb"><div class="tt">تنظیم repo و کنترل دسترسی تیم</div>
       <div class="tm"><span>#TASK-۲۰۲۲</span><span class="pj">· توسعهٔ فرانت</span></div></div>
@@ -108,32 +108,32 @@ $P['index'] = [
 
 <div class="card" style="margin:0;border-inline:none;border-top:none">
   <div class="card-h"><h3>آخرین نامه‌ها</h3><a class="lk mono" href="letters.html" style="font-size:10.5px;color:var(--ink-3)">مشاهدهٔ همه ←</a></div>
-  <div class="lt-row unread"><span class="av s28">م.ع</span><div class="lb"><div class="lf"><span>مهندس عابدی · مدیرعامل</span><span class="num">۱۴۰۴/۲۳۱</span></div><div class="ls">درخواست بازبینی بودجهٔ فصلی Q۳</div></div><div class="lt2">۹:۱۰</div></div>
-  <div class="lt-row unread"><span class="av s28" style="background:var(--ink);color:var(--paper);border-color:transparent">دب</span><div class="lb"><div class="lf"><span>دبیرخانه · صادره</span><span class="num">۱۴۰۴/۲۳۰</span></div><div class="ls">ابلاغ صورت‌جلسهٔ کمیتهٔ کیفیت</div></div><div class="lt2">دیروز</div></div>
-  <div class="lt-row unread"><span class="av s28" style="background:oklch(0.92 0.04 280);color:oklch(0.38 0.10 280)">س.ف</span><div class="lb"><div class="lf"><span>سارا فروزان · سرپرست برند</span><span class="num">۱۴۰۴/۲۲۷</span></div><div class="ls">تحویل assetهای نهایی هویت بصری</div></div><div class="lt2">دیروز</div></div>
-  <div class="lt-row read"><span class="av s28" style="background:oklch(0.93 0.03 200);color:oklch(0.38 0.10 200)">ر.ی</span><div class="lb"><div class="lf"><span>رضا یاوری · توسعهٔ فرانت</span><span class="num">۱۴۰۴/۲۲۲</span></div><div class="ls">گزارش بررسی API انتقال داده</div></div><div class="lt2">۲۴ ارد</div></div>
-  <div class="lt-row read"><span class="av s28" style="background:oklch(0.92 0.04 60);color:oklch(0.36 0.10 60)">م.ا</span><div class="lb"><div class="lf"><span>مریم احمدی · سرپرست پروژه</span><span class="num">۱۴۰۴/۲۱۹</span></div><div class="ls">جمع‌بندی مصوبات جلسهٔ هفتگی</div></div><div class="lt2">۲۲ ارد</div></div>
+  <div data-href="letters.html" class="lt-row unread"><span class="av s28">م.ع</span><div class="lb"><div class="lf"><span>مهندس عابدی · مدیرعامل</span><span class="num">۱۴۰۴/۲۳۱</span></div><div class="ls">درخواست بازبینی بودجهٔ فصلی Q۳</div></div><div class="lt2">۹:۱۰</div></div>
+  <div data-href="letters.html" class="lt-row unread"><span class="av s28" style="background:var(--ink);color:var(--paper);border-color:transparent">دب</span><div class="lb"><div class="lf"><span>دبیرخانه · صادره</span><span class="num">۱۴۰۴/۲۳۰</span></div><div class="ls">ابلاغ صورت‌جلسهٔ کمیتهٔ کیفیت</div></div><div class="lt2">دیروز</div></div>
+  <div data-href="letters.html" class="lt-row unread"><span class="av s28" style="background:oklch(0.92 0.04 280);color:oklch(0.38 0.10 280)">س.ف</span><div class="lb"><div class="lf"><span>سارا فروزان · سرپرست برند</span><span class="num">۱۴۰۴/۲۲۷</span></div><div class="ls">تحویل assetهای نهایی هویت بصری</div></div><div class="lt2">دیروز</div></div>
+  <div data-href="letters.html" class="lt-row read"><span class="av s28" style="background:oklch(0.93 0.03 200);color:oklch(0.38 0.10 200)">ر.ی</span><div class="lb"><div class="lf"><span>رضا یاوری · توسعهٔ فرانت</span><span class="num">۱۴۰۴/۲۲۲</span></div><div class="ls">گزارش بررسی API انتقال داده</div></div><div class="lt2">۲۴ ارد</div></div>
+  <div data-href="letters.html" class="lt-row read"><span class="av s28" style="background:oklch(0.92 0.04 60);color:oklch(0.36 0.10 60)">م.ا</span><div class="lb"><div class="lf"><span>مریم احمدی · سرپرست پروژه</span><span class="num">۱۴۰۴/۲۱۹</span></div><div class="ls">جمع‌بندی مصوبات جلسهٔ هفتگی</div></div><div class="lt2">۲۲ ارد</div></div>
 </div>
 
 <div class="card" style="margin:0;border-inline:none;border-top:none">
   <div class="card-h"><h3>وضعیت پروژه‌های فعال</h3><span class="mono" style="font-size:10px;color:var(--ink-3)">۴ پروژه · مدیر</span></div>
   <div class="toolbar" data-select style="padding:8px 12px"><span class="chip on">پروژه‌های من</span><span class="chip">کل میزکار</span></div>
-  <div class="pr-row">
+  <div class="pr-row" data-href="projects.html">
     <div class="pr-top"><span class="ptag" style="background:oklch(0.55 0.10 240)"></span><span class="pn">بازطراحی سایت ملت</span><span class="pill prog"><span class="d"></span>درحال انجام</span></div>
     <div class="pr-meta"><span>کارفرما · بانک ملت</span><span>سررسید · ۱۴ خرداد</span><span>۱۸ وظیفه</span></div>
     <div class="pb-row"><div class="bar" style="flex:1"><i style="width:68%"></i><span class="today-mark" style="inset-inline-start:72%"></span></div><span class="pct">۶۸٪</span></div>
   </div>
-  <div class="pr-row">
+  <div class="pr-row" data-href="projects.html">
     <div class="pr-top"><span class="ptag" style="background:oklch(0.62 0.13 28)"></span><span class="pn">اپ بانکی پاسارگاد</span><span class="pill late"><span class="d"></span>۲ معوق</span></div>
     <div class="pr-meta"><span>کارفرما · بانک پاسارگاد</span><span>سررسید · ۸ خرداد</span><span>۱۴ وظیفه</span></div>
     <div class="pb-row"><div class="bar" style="flex:1"><i class="warn" style="width:51%"></i><span class="today-mark" style="inset-inline-start:62%"></span></div><span class="pct" style="color:var(--warn)">۵۱٪</span></div>
   </div>
-  <div class="pr-row">
+  <div class="pr-row" data-href="projects.html">
     <div class="pr-top"><span class="ptag" style="background:oklch(0.60 0.10 130)"></span><span class="pn">کمپین تابستان ایرانسل</span><span class="pill prog"><span class="d"></span>درحال انجام</span></div>
     <div class="pr-meta"><span>کارفرما · ایرانسل</span><span>سررسید · ۲۲ خرداد</span><span>۲۲ وظیفه</span></div>
     <div class="pb-row"><div class="bar" style="flex:1"><i style="width:34%"></i><span class="today-mark" style="inset-inline-start:28%"></span></div><span class="pct">۳۴٪</span></div>
   </div>
-  <div class="pr-row">
+  <div class="pr-row" data-href="projects.html">
     <div class="pr-top"><span class="ptag" style="background:oklch(0.55 0.07 230)"></span><span class="pn">گزارش سالانه نوین</span><span class="pill wait"><span class="d"></span>منتظر تأیید</span></div>
     <div class="pr-meta"><span>کارفرما · بانک خاورمیانه</span><span>سررسید · ۳۰ خرداد</span><span>۹ وظیفه</span></div>
     <div class="pb-row"><div class="bar" style="flex:1"><i class="info" style="width:89%"></i><span class="today-mark" style="inset-inline-start:78%"></span></div><span class="pct">۸۹٪</span></div>
