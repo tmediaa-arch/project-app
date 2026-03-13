@@ -48,6 +48,7 @@ function ic($n, $w = 16){
     'download'=>'<path d="M8 2v9M5 8l3 3 3-3M3 14h10"/>',
     'print'=>'<path d="M4 6V2h8v4M4 11H2V6h12v5h-2M4 9h8v5H4z"/>',
     'archive'=>'<rect x="3" y="5" width="10" height="9"/><path d="M2 5h12M6 5V3h4v2"/>',
+    'trash'=>'<path d="M3 5h10M6 5V3h4v2M5 5l1 9h4l1-9"/>',
     'eye'=>'<path d="M1 8s2.5-5 7-5 7 5 7 5-2.5 5-7 5-7-5-7-5z"/><circle cx="8" cy="8" r="2"/>',
     'edit'=>'<path d="M11 2l3 3-8 8-3.5.5L3 10z"/>',
     'reply'=>'<path d="M9 4l-5 4 5 4M4 8h7a3 3 0 010 6"/>',
@@ -80,7 +81,7 @@ require __DIR__ . '/shell.php';
 
 /* ───────────────────────── load pages ───────────────────────── */
 $P = [];
-foreach (['index','chat','chat-conversation','projects','kanban','calendar','gantt','tasks','letters','secretariat'] as $name){
+foreach (['index','chat','chat-conversation','projects','kanban','calendar','gantt','tasks','letters','secretariat','notes'] as $name){
   require __DIR__ . '/pages/' . $name . '.php';
 }
 

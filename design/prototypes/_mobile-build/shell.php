@@ -387,7 +387,7 @@ function bnav($active){
     $b=$bdg?'<span class="bn-badge">'.$bdg.'</span>':'';
     $h.='<a class="'.trim($on).'" href="'.$href.'"><span class="bic">'.ic($k,21).$b.'</span><span class="blab">'.$lab.'</span></a>';
   }
-  $on=in_array($active,['more','letters'])?' on':'';
+  $on=in_array($active,['more','letters','notes','meetings','crm','monitor','settings'])?' on':'';
   $h.='<button class="'.trim($on).'" data-open="dr-more"><span class="bic">'.ic('grid',21).'</span><span class="blab">بیشتر</span></button>';
   return $h.'</nav>';
 }
@@ -415,7 +415,7 @@ function sharedDrawers($active){
     ['رسمی',[
       ['letters','نامه‌ها','letters.html',$active==='letters','cnt','۳'],
       ['meetings','صورتجلسه‌ها','#',false,'',''],
-      ['notes','یادداشت‌ها','#',false,'',''],
+      ['notes','یادداشت‌ها','notes.html',$active==='notes','',''],
     ]],
     ['فروش و مدیریت',[
       ['crm','پروندهٔ مشتریان','#',false,'',''],
