@@ -55,7 +55,7 @@ function ic($n, $w = 16){
 require __DIR__ . '/shell.php';
 
 $P = [];
-foreach (['notes'] as $name){
+foreach (['notes','meetings'] as $name){
   require __DIR__ . '/pages/' . $name . '.php';
 }
 

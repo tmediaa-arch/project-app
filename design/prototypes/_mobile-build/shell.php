@@ -322,6 +322,8 @@ a{color:inherit;text-decoration:none}
 .sw-btn.on{outline:1.5px solid var(--ink);outline-offset:1px}
 .dfoot{display:flex;gap:8px;padding:12px 14px;border-top:1px solid var(--rule)}
 .dfoot .btn{flex:1;justify-content:center;height:36px}
+[data-panel]{display:none}
+[data-panel].on{display:block}
 CSS;
 
 $JS = <<<'JS'
@@ -358,6 +360,16 @@ $JS = <<<'JS'
     c.addEventListener('click',function(e){
       e.stopPropagation();
       (c.classList.contains('b')?c.parentElement:c).classList.toggle('done');
+    });
+  });
+  // tabset: [data-tab] toggles matching [data-panel]
+  document.querySelectorAll('[data-tabset]').forEach(function(set){
+    set.addEventListener('click',function(e){
+      var t=e.target.closest('[data-tab]'); if(!t||!set.contains(t))return;
+      var k=t.getAttribute('data-tab');
+      set.querySelectorAll('[data-tab]').forEach(function(x){x.classList.toggle('on',x===t)});
+      var scope=set.closest('[data-tabscope]')||document;
+      scope.querySelectorAll('[data-panel]').forEach(function(p){p.classList.toggle('on',p.getAttribute('data-panel')===k)});
     });
   });
 })();
@@ -414,7 +426,7 @@ function sharedDrawers($active){
     ]],
     ['رسمی',[
       ['letters','نامه‌ها','letters.html',$active==='letters','cnt','۳'],
-      ['meetings','صورتجلسه‌ها','#',false,'',''],
+      ['meetings','صورتجلسه‌ها','meetings.html',$active==='meetings','',''],
       ['notes','یادداشت‌ها','notes.html',$active==='notes','',''],
     ]],
     ['فروش و مدیریت',[

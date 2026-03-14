@@ -128,6 +128,8 @@ a{color:inherit;text-decoration:none}
 .ov-x:hover{border-color:var(--rule);color:var(--ink)}
 .ov-body{overflow-y:auto;padding:0;flex:1;min-height:0}
 .ov-foot{display:flex;gap:8px;justify-content:flex-end;padding:13px 18px;border-top:1px solid var(--rule);flex:0 0 auto;background:var(--paper-2)}
+[data-panel]{display:none}
+[data-panel].on{display:block}
 CSS;
 
 $DESK_JS = <<<'JS'
@@ -183,6 +185,16 @@ $DESK_JS = <<<'JS'
       if (!it || !g.contains(it)) return;
       g.querySelectorAll('.seg-btn,.fbar-btn,.chip,.tab,.opt').forEach(function(x){ x.classList.remove('on'); });
       it.classList.add('on');
+    });
+  });
+  // tabset: [data-tab] toggles matching [data-panel]
+  document.querySelectorAll('[data-tabset]').forEach(function(set){
+    set.addEventListener('click', function(e){
+      var t = e.target.closest('[data-tab]'); if (!t || !set.contains(t)) return;
+      var k = t.getAttribute('data-tab');
+      set.querySelectorAll('[data-tab]').forEach(function(x){ x.classList.toggle('on', x === t); });
+      var scope = set.closest('[data-tabscope]') || document;
+      scope.querySelectorAll('[data-panel]').forEach(function(p){ p.classList.toggle('on', p.getAttribute('data-panel') === k); });
     });
   });
 })();
