@@ -81,7 +81,7 @@ require __DIR__ . '/shell.php';
 
 /* ───────────────────────── load pages ───────────────────────── */
 $P = [];
-foreach (['index','chat','chat-conversation','projects','kanban','calendar','gantt','tasks','letters','secretariat','notes','meetings'] as $name){
+foreach (['index','chat','chat-conversation','projects','kanban','calendar','gantt','tasks','letters','secretariat','notes','meetings','crm','crm-customer'] as $name){
   require __DIR__ . '/pages/' . $name . '.php';
 }
 

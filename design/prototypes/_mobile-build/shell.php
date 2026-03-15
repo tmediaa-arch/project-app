@@ -430,7 +430,7 @@ function sharedDrawers($active){
       ['notes','یادداشت‌ها','notes.html',$active==='notes','',''],
     ]],
     ['فروش و مدیریت',[
-      ['crm','پروندهٔ مشتریان','#',false,'',''],
+      ['crm','پروندهٔ مشتریان','crm.html',$active==='crm','',''],
       ['monitor','مانیتورینگ','#',false,'',''],
     ]],
     ['حساب',[

@@ -47,6 +47,13 @@ function ic($n, $w = 16){
     'eye'=>'<path d="M1 8s2.5-5 7-5 7 5 7 5-2.5 5-7 5-7-5-7-5z"/><circle cx="8" cy="8" r="2"/>',
     'caret'=>'<path d="M4 6l4 4 4-4"/>',
     'back'=>'<path d="M10 3L5 8l5 5"/>',
+    'fwd'=>'<path d="M6 3l5 5-5 5"/>',
+    'emoji'=>'<circle cx="8" cy="8" r="6"/><circle cx="6" cy="6.5" r=".6" fill="currentColor"/><circle cx="10" cy="6.5" r=".6" fill="currentColor"/><path d="M5.5 9.5c1 1.5 4 1.5 5 0"/>',
+    'attach'=>'<path d="M11 4l-6 6a2 2 0 003 3l7-7a3 3 0 00-4-4L4 9a4 4 0 005 5"/>',
+    'send'=>'<path d="M14 8L2 2l3 6-3 6z"/>',
+    'pin'=>'<path d="M8 1v6l3 3v2H5v-2l3-3M8 10v5"/>',
+    'star'=>'<path d="M8 2l1.8 3.8L14 6.3l-3 3 .7 4.2L8 11.6 4.3 13.5 5 9.3 2 6.3l4.2-.5z"/>',
+    'logout'=>'<path d="M6 2H2v12h4M10 11l3-3-3-3M13 8H6"/>',
   ];
   $d = $p[$n] ?? '';
   return '<svg width="'.$w.'" height="'.$w.'" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">'.$d.'</svg>';
@@ -55,7 +62,7 @@ function ic($n, $w = 16){
 require __DIR__ . '/shell.php';
 
 $P = [];
-foreach (['notes','meetings'] as $name){
+foreach (['notes','meetings','crm','crm-customer'] as $name){
   require __DIR__ . '/pages/' . $name . '.php';
 }
 
