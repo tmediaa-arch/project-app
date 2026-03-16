@@ -26,7 +26,7 @@ $P['index'] = [
 .task .tm{display:flex;gap:7px;margin-top:5px;font-family:var(--mono);font-size:9px;color:var(--ink-3);flex-wrap:wrap;align-items:center}
 .task .tm .pj{color:var(--ink-2)}
 .task .tr2{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:0 0 auto}
-.task .tmore{width:24px;height:24px;display:grid;place-items:center;border:1px solid var(--rule);color:var(--ink-3)}
+.task .tmore{width:32px;height:32px;display:grid;place-items:center;border:1px solid var(--rule);color:var(--ink-3)}
 .lt-row{display:flex;gap:10px;padding:10px 12px;border-bottom:1px solid var(--rule-soft);align-items:flex-start}
 .lt-row:last-child{border-bottom:none}
 .lt-row .lb{flex:1;min-width:0}

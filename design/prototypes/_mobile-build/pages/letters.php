@@ -24,7 +24,7 @@ $P['letters'] = [
 .lv-toolbar{display:flex;gap:6px;padding:9px 12px;border-bottom:1px solid var(--rule);background:var(--paper);overflow-x:auto}
 .lv-pages{font-family:var(--mono);font-size:9.5px;color:var(--ink-3);padding:7px 14px;border-bottom:1px solid var(--rule-soft);display:flex;align-items:center;gap:8px}
 .lv-pages .pg{display:flex;gap:4px;margin-inline-start:auto}
-.lv-pages .pg button{width:24px;height:24px;border:1px solid var(--rule);display:grid;place-items:center;color:var(--ink-3)}
+.lv-pages .pg button{width:32px;height:32px;border:1px solid var(--rule);display:grid;place-items:center;color:var(--ink-3)}
 .lv-paper{padding:14px;background:var(--paper)}
 .letterhead{display:flex;justify-content:space-between;gap:12px;border-bottom:2px solid var(--ink);padding-bottom:11px}
 .letterhead .org{display:flex;gap:9px;align-items:flex-start}

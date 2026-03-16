@@ -38,7 +38,7 @@ $P['secretariat'] = [
 .reg .rparties .pp{display:flex;align-items:center;gap:5px}
 .reg .rfoot{display:flex;gap:7px;margin-top:8px;align-items:center}
 .reg .rfoot .ra{margin-inline-start:auto;display:flex;gap:3px}
-.reg .rfoot .ra button{width:26px;height:26px;border:1px solid var(--rule);display:grid;place-items:center;color:var(--ink-3)}
+.reg .rfoot .ra button{width:32px;height:32px;border:1px solid var(--rule);display:grid;place-items:center;color:var(--ink-3)}
 .serial-card{background:var(--ink);color:var(--paper);padding:14px;margin:13px 14px}
 .serial-card .sl2{font-family:var(--mono);font-size:9px;text-transform:uppercase;color:oklch(0.72 0.01 270)}
 .serial-card .sn{font-family:var(--mono);font-size:30px;font-weight:500;margin:6px 0 4px}

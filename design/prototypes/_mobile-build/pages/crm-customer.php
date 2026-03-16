@@ -14,7 +14,7 @@ $P['crm-customer'] = [
 .cc-scope [data-panel="chat"].on{display:flex;flex-direction:column}
 .ipanel{overflow-y:auto;height:100%}
 .ci-head{padding:16px 14px 13px;border-bottom:1px solid var(--rule);text-align:center;position:relative}
-.ci-head .edit{position:absolute;top:11px;inset-inline-start:11px;width:30px;height:30px;border:1px solid var(--rule);background:var(--paper-2);display:grid;place-items:center;color:var(--ink-3)}
+.ci-head .edit{position:absolute;top:11px;inset-inline-start:11px;width:36px;height:36px;border:1px solid var(--rule);background:var(--paper-2);display:grid;place-items:center;color:var(--ink-3)}
 .ci-av{width:56px;height:56px;background:var(--accent-soft);color:var(--accent-ink);display:grid;place-items:center;font-size:19px;font-weight:600;margin:0 auto 8px}
 .ci-nm{font-size:15px;font-weight:600}
 .ci-brand{font-family:var(--mono);font-size:9.5px;color:var(--ink-3);margin-top:3px}

@@ -7,7 +7,7 @@ $P['calendar'] = [
 .cal-nav .ml{flex:1}
 .cal-nav .ml b{font-size:15px;font-weight:600}
 .cal-nav .ml span{font-family:var(--mono);font-size:9.5px;color:var(--ink-3);margin-inline-start:6px}
-.cal-nav .nm{width:30px;height:30px;border:1px solid var(--rule);display:grid;place-items:center;color:var(--ink-2)}
+.cal-nav .nm{width:36px;height:36px;border:1px solid var(--rule);display:grid;place-items:center;color:var(--ink-2)}
 .cal-dow{display:grid;grid-template-columns:repeat(7,1fr);background:var(--paper-2);border-bottom:1px solid var(--rule)}
 .cal-dow span{text-align:center;padding:6px 0;font-family:var(--mono);font-size:9px;color:var(--ink-3);text-transform:uppercase}
 .cal-dow span.we{color:var(--warn)}

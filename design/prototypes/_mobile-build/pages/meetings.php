@@ -57,7 +57,7 @@ $P['meetings'] = [
 .attr:last-child{border-bottom:none}
 .attr .nm{flex:1;font-size:12px;font-weight:500}
 .attg{display:flex;border:1px solid var(--rule)}
-.attg button{padding:3px 9px;font-size:10px;background:var(--paper);border:none;border-inline-start:1px solid var(--rule);color:var(--ink-3)}
+.attg button{min-height:30px;padding:5px 11px;font-size:10px;background:var(--paper);border:none;border-inline-start:1px solid var(--rule);color:var(--ink-3)}
 .attg button:first-child{border-inline-start:none}
 .attg button.on-p{background:var(--ok);color:#fff}
 .attg button.on-a{background:var(--warn);color:#fff}

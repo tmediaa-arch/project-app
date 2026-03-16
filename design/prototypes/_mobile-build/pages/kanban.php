@@ -18,7 +18,7 @@ $P['kanban'] = [
 .kcol-h[data-k] .kd{background:var(--rule-strong)}
 .kcol-h h3{font-size:12.5px;font-weight:600}
 .kcol-h .kc{font-family:var(--mono);font-size:10px;color:var(--ink-3);background:var(--paper);border:1px solid var(--rule);padding:1px 6px}
-.kcol-h .ka{width:22px;height:22px;display:grid;place-items:center;color:var(--ink-3)}
+.kcol-h .ka{width:30px;height:30px;display:grid;place-items:center;color:var(--ink-3)}
 .kbacklog .kd{background:var(--ink-4)}.kprogress .kd{background:var(--accent)}
 .kreview .kd{background:var(--today)}.kapproval .kd{background:var(--info)}.kdone .kd{background:var(--ok)}
 .kwip{display:grid;grid-template-columns:1fr auto;gap:9px;align-items:center;padding:6px 10px 7px}
@@ -56,7 +56,7 @@ $P['kanban'] = [
 .kcard .kfoot .km .due.urg{color:var(--warn);font-weight:500}
 .kcard .cmark{position:absolute;top:6px;inset-inline-start:8px;width:15px;height:15px;background:var(--ok);display:grid;place-items:center;border-radius:50%}
 .kcard .cmark::after{content:"";width:4px;height:7px;border:solid #fff;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin-top:-1px}
-.add-card{margin-top:2px;border:1px dashed var(--rule);background:transparent;color:var(--ink-3);padding:7px;
+.add-card{margin-top:2px;border:1px dashed var(--rule);background:transparent;color:var(--ink-3);padding:10px;
   font-size:11px;display:flex;gap:5px;align-items:center;justify-content:center}
 ',
 'screen'=>'

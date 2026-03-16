@@ -13,7 +13,7 @@ $P['crm'] = [
 .modtab .adv{font-family:var(--mono);font-size:8px;background:var(--accent-soft);color:var(--accent-ink);padding:1px 3px}
 .modtab.on{color:var(--ink);font-weight:600;border-bottom-color:var(--ink)}
 .lchips{display:flex;gap:6px;overflow-x:auto;padding:10px 14px;background:var(--paper-2);border-bottom:1px solid var(--rule)}
-.lchip{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border:1px solid var(--rule);background:var(--paper);font-size:11.5px}
+.lchip{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;min-height:32px;padding:6px 11px;border:1px solid var(--rule);background:var(--paper);font-size:11.5px}
 .lchip .d{width:7px;height:7px;border-radius:50%}
 .lchip.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .ccard{display:block;border-bottom:1px solid var(--rule-soft);background:var(--paper);padding:12px 14px}

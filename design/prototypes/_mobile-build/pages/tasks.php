@@ -43,7 +43,7 @@ $P['tasks'] = [
 .tr.urgent{background:linear-gradient(90deg,var(--warn-soft),transparent 65%)}
 .tr.active{background:var(--accent-soft)}
 .tr .trin{flex:1;display:flex;gap:9px;padding:10px 11px;align-items:flex-start;min-width:0}
-.tr .sel{width:13px;height:13px;border:1.5px solid var(--rule-strong);background:var(--paper);flex:0 0 auto;margin-top:2px}
+.tr .sel{width:20px;height:20px;border:1.5px solid var(--rule-strong);background:var(--paper);flex:0 0 auto;margin-top:2px}
 .tr .sel.on{background:var(--ink);border-color:var(--ink)}
 .tr .tbody{flex:1;min-width:0}
 .tr .tt{font-size:12.5px;font-weight:500;line-height:1.5}
@@ -55,7 +55,7 @@ $P['tasks'] = [
 .tr .tdue{display:flex;align-items:center;gap:5px;margin-top:6px;font-family:var(--mono);font-size:9.5px;color:var(--ink-3)}
 .tr .tdue.late{color:var(--warn);font-weight:500}
 .tr .tright{display:flex;flex-direction:column;align-items:flex-end;gap:7px;flex:0 0 auto;padding-top:1px}
-.tr .tmore{width:24px;height:24px;border:1px solid var(--rule);display:grid;place-items:center;color:var(--ink-3)}
+.tr .tmore{width:32px;height:32px;border:1px solid var(--rule);display:grid;place-items:center;color:var(--ink-3)}
 .quick-add{display:flex;align-items:center;gap:9px;padding:9px 14px;border-bottom:1px solid var(--rule-soft);
   color:var(--ink-3);font-size:12px;background:var(--paper)}
 .quick-add .qk{font-family:var(--mono);font-size:9px;color:var(--ink-4);border:1px solid var(--rule);padding:0 4px;margin-inline-start:auto}

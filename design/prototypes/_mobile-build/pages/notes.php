@@ -10,12 +10,12 @@ $P['notes'] = [
   border:1px solid var(--rule);box-shadow:0 2px 8px -6px rgba(0,0,0,.15);color:var(--ink-3);font-size:13px}
 .nt-filter{display:flex;gap:6px;overflow-x:auto;padding:10px 14px;margin-top:12px;
   background:oklch(0.96 0.055 95);border-block:1px solid oklch(0.86 0.06 95)}
-.nt-fb{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border:1px solid transparent;
+.nt-fb{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;min-height:34px;padding:7px 11px;border:1px solid transparent;
   background:transparent;font-size:12px;color:oklch(0.42 0.06 95)}
 .nt-fb .i{width:12px;height:12px}
 .nt-fb.on{background:oklch(0.30 0.05 95);color:oklch(0.97 0.03 95)}
 .nt-fdiv{width:1px;height:18px;background:oklch(0.84 0.06 95);flex:0 0 auto;align-self:center}
-.nt-lc{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border:1px solid oklch(0.84 0.06 95);
+.nt-lc{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:7px 11px;border:1px solid oklch(0.84 0.06 95);
   background:oklch(0.97 0.04 95);font-size:11.5px;color:oklch(0.40 0.05 95)}
 .nt-lc .ld{width:8px;height:8px;border-radius:50%}
 .nt-lc.on{background:oklch(0.30 0.05 95);color:#fff;border-color:transparent}
@@ -28,7 +28,7 @@ $P['notes'] = [
 .nt-card.c-pink{background:oklch(0.95 0.04 10);border-color:oklch(0.88 0.045 10)}
 .nt-card.c-purple{background:oklch(0.95 0.035 300);border-color:oklch(0.88 0.04 300)}
 .nt-img{height:78px;border-bottom:1px solid var(--rule);background:linear-gradient(135deg,oklch(0.84 0.07 240),oklch(0.78 0.06 200))}
-.nt-menu{position:absolute;top:4px;inset-inline-start:4px;width:24px;height:24px;display:grid;place-items:center;
+.nt-menu{position:absolute;top:4px;inset-inline-start:4px;width:32px;height:32px;display:grid;place-items:center;
   color:var(--ink-3);background:color-mix(in oklch,var(--paper),transparent 25%)}
 .nt-b{padding:10px 10px 8px}
 .nt-t{font-size:12.5px;font-weight:600;line-height:1.5}
