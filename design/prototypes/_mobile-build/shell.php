@@ -431,7 +431,7 @@ function sharedDrawers($active){
     ]],
     ['فروش و مدیریت',[
       ['crm','پروندهٔ مشتریان','crm.html',$active==='crm','',''],
-      ['monitor','مانیتورینگ','#',false,'',''],
+      ['monitor','مانیتورینگ','monitoring.html',$active==='monitor','',''],
     ]],
     ['حساب',[
       ['settings','تنظیمات','#',false,'',''],

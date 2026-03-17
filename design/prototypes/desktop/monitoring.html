@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mizito — مانیتورینگ تیم</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script>
+  window.__TWEAKS = /*EDITMODE-BEGIN*/{ "theme":"light", "accent":"ink", "density":"compact" }/*EDITMODE-END*/;
+</script>
+<style>
+:root{
+  --bg:oklch(0.99 0.003 80);--paper:oklch(0.997 0.002 80);--paper-2:oklch(0.985 0.003 80);--paper-sunk:oklch(0.975 0.004 80);
+  --ink:oklch(0.18 0.008 60);--ink-2:oklch(0.36 0.008 60);--ink-3:oklch(0.55 0.008 60);--ink-4:oklch(0.72 0.006 70);
+  --rule:oklch(0.90 0.005 70);--rule-soft:oklch(0.94 0.004 70);--rule-strong:oklch(0.80 0.007 70);
+  --accent:oklch(0.50 0.08 245);--accent-soft:oklch(0.94 0.022 245);--accent-ink:oklch(0.35 0.10 245);
+  --ok:oklch(0.58 0.10 150);--ok-soft:oklch(0.94 0.04 150);
+  --warn:oklch(0.62 0.13 28);--warn-soft:oklch(0.95 0.04 28);
+  --today:oklch(0.78 0.13 95);--info:oklch(0.55 0.07 230);
+  --mono:'JetBrains Mono',ui-monospace,'SFMono-Regular',Menlo,monospace;
+  --sans:'Vazirmatn',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --row-h:36px;--pad-card:18px;--gap-card:16px;--font-base:14px;
+}
+[data-density="compact"]{--row-h:30px;--pad-card:14px;--gap-card:12px;--font-base:13px;}
+[data-density="loose"]{--row-h:44px;--pad-card:24px;--gap-card:20px;--font-base:15px;}
+[data-accent="emerald"]{--accent:oklch(0.45 0.10 165);--accent-soft:oklch(0.94 0.03 165);--accent-ink:oklch(0.32 0.10 165);}
+[data-accent="terracotta"]{--accent:oklch(0.48 0.12 30);--accent-soft:oklch(0.95 0.03 30);--accent-ink:oklch(0.34 0.12 30);}
+[data-accent="ink"]{--accent:oklch(0.30 0.04 270);--accent-soft:oklch(0.93 0.012 270);--accent-ink:oklch(0.20 0.04 270);}
+[data-accent="amber"]{--accent:oklch(0.55 0.14 60);--accent-soft:oklch(0.95 0.04 60);--accent-ink:oklch(0.40 0.14 60);}
+[data-theme="dark"]{
+  --bg:oklch(0.16 0.008 250);--paper:oklch(0.20 0.009 250);--paper-2:oklch(0.22 0.009 250);--paper-sunk:oklch(0.18 0.008 250);
+  --ink:oklch(0.96 0.005 80);--ink-2:oklch(0.78 0.008 70);--ink-3:oklch(0.60 0.008 70);--ink-4:oklch(0.42 0.008 70);
+  --rule:oklch(0.30 0.010 250);--rule-soft:oklch(0.25 0.009 250);--rule-strong:oklch(0.38 0.012 250);
+  --accent-soft:oklch(0.28 0.05 245);--accent-ink:oklch(0.85 0.10 245);
+  --ok-soft:oklch(0.28 0.05 150);--warn-soft:oklch(0.30 0.06 28);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:var(--font-base);line-height:1.55;
+  font-feature-settings:"ss01","ss02";-webkit-font-smoothing:antialiased;overflow:hidden}
+svg{display:block}
+a{color:inherit;text-decoration:none}
+
+.app{display:grid;grid-template-rows:52px 1fr;height:100vh}
+.topbar{--tb-bg:#000;--tb-fg:oklch(0.98 0.005 80);--tb-fg-dim:oklch(0.72 0.008 80);--tb-fg-mute:oklch(0.55 0.010 80);
+  --tb-rule:oklch(0.30 0.012 250);--tb-paper-2:oklch(0.18 0.010 250);
+  display:grid;grid-template-columns:280px 1fr 280px;align-items:center;border-bottom:1px solid #000;
+  background:var(--tb-bg);color:var(--tb-fg);padding-inline:16px;gap:16px;z-index:30}
+.brand{display:flex;align-items:center;gap:10px}
+.brand .logo{width:22px;height:22px;background:var(--tb-fg);position:relative}
+.brand .logo::after{content:"";position:absolute;inset:4px;background:var(--tb-bg)}
+.brand .name{font-weight:600;font-size:15px;letter-spacing:-0.005em;color:var(--tb-fg)}
+.brand .name .lt{color:var(--tb-fg-mute);font-weight:400;font-size:12px;margin-inline-start:6px;font-family:var(--mono);letter-spacing:0.04em}
+.workspace{display:flex;align-items:center;gap:8px;padding:4px 10px;border:1px solid var(--tb-rule);
+  background:var(--tb-paper-2);color:var(--tb-fg);margin-inline-start:auto;cursor:pointer;font-size:12.5px}
+.workspace:hover{border-color:var(--tb-fg-mute)}
+.workspace .ws-dot{width:14px;height:14px;background:var(--accent);border-radius:2px}
+.workspace .ws-name{font-weight:500}
+.workspace .ws-caret{color:var(--tb-fg-dim);font-size:10px;font-family:var(--mono)}
+.search{display:flex;align-items:center;gap:10px;border:1px solid var(--tb-rule);background:var(--tb-paper-2);
+  padding:6px 12px;max-width:580px;margin:0 auto;width:100%;cursor:text}
+.search:focus-within{border-color:var(--tb-fg-mute)}
+.search input{border:none;background:transparent;outline:none;font-family:var(--sans);font-size:13px;color:var(--tb-fg);flex:1;padding:0}
+.search input::placeholder{color:var(--tb-fg-mute)}
+.search .kbd{font-family:var(--mono);font-size:10.5px;color:var(--tb-fg-dim);border:1px solid var(--tb-rule);padding:1px 5px}
+.search .icn{width:14px;height:14px;opacity:.7;color:var(--tb-fg-dim)}
+.top-actions{display:flex;align-items:center;gap:6px;justify-content:flex-end}
+.tb-btn{width:32px;height:32px;display:inline-grid;place-items:center;border:1px solid transparent;background:transparent;
+  cursor:pointer;position:relative;color:var(--tb-fg-dim)}
+.tb-btn:hover{background:var(--tb-paper-2);color:var(--tb-fg);border-color:var(--tb-rule)}
+.tb-btn .badge{position:absolute;top:4px;left:4px;min-width:14px;height:14px;padding:0 3px;background:var(--warn);
+  color:#fff;font-family:var(--mono);font-size:9px;display:grid;place-items:center;font-weight:500}
+.invite-btn{height:32px;padding:0 12px;background:var(--tb-fg);color:var(--tb-bg);border:none;font-family:var(--sans);
+  font-size:12.5px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.invite-btn:hover{background:var(--accent);color:var(--tb-fg)}
+.avatar{width:30px;height:30px;background:var(--accent);color:var(--tb-fg);display:inline-grid;place-items:center;
+  font-weight:600;font-size:11px;cursor:pointer;border:1px solid var(--tb-rule)}
+
+.row{display:grid;height:100%;min-height:0}
+.nav{border-inline-end:1px solid var(--rule);background:var(--paper);padding:14px 0;overflow-y:auto}
+.nav-section{padding:0 12px 14px}
+.nav-section + .nav-section{border-top:1px solid var(--rule-soft);padding-top:14px}
+.nav-label{font-family:var(--mono);font-size:10px;letter-spacing:0.08em;color:var(--ink-4);text-transform:uppercase;padding:0 8px 8px}
+.nav-item{display:grid;grid-template-columns:18px 1fr auto;align-items:center;gap:12px;padding:7px 10px;cursor:pointer;
+  color:var(--ink-2);font-size:13px;border:1px solid transparent;position:relative;text-decoration:none}
+.nav-item:hover{background:var(--paper-2);color:var(--ink)}
+.nav-item.active{background:var(--paper-2);color:var(--ink);border-color:var(--rule)}
+.nav-item.active::before{content:"";position:absolute;inset-inline-end:-1px;top:6px;bottom:6px;width:2px;background:var(--accent)}
+.nav-item .ic svg{width:16px;height:16px;display:block;color:currentColor}
+.nav-item .cnt{font-family:var(--mono);font-size:10.5px;color:var(--ink-3);background:var(--paper-2);border:1px solid var(--rule);padding:0 5px;min-width:20px;text-align:center}
+.nav-item.active .cnt{background:var(--paper)}
+.nav-item .new{width:6px;height:6px;border-radius:50%;background:var(--accent)}
+
+.btn{height:30px;padding:0 11px;border:1px solid var(--rule);background:var(--paper);font-family:var(--sans);font-size:12px;
+  color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{background:var(--paper-2);border-color:var(--ink-3)}
+.btn.primary{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.btn.primary:hover{background:var(--accent);border-color:var(--accent)}
+.btn svg{width:12px;height:12px}
+.btn-icon{width:30px;height:30px;border:1px solid var(--rule);background:var(--paper);display:grid;place-items:center;cursor:pointer;color:var(--ink-2)}
+.btn-icon:hover{color:var(--ink);border-color:var(--ink)}
+
+.tweaks{position:fixed;inset-block-end:20px;inset-inline-end:20px;width:280px;background:var(--paper);border:1px solid var(--ink);
+  box-shadow:0 10px 40px -10px rgba(0,0,0,.15);z-index:100;display:none;font-size:12px}
+.tweaks.open{display:block}
+.tweaks-h{padding:12px 14px;border-bottom:1px solid var(--rule);display:flex;justify-content:space-between;align-items:center;background:var(--paper-2)}
+.tweaks-h h4{margin:0;font-size:13px;font-weight:600;letter-spacing:0.04em;text-transform:uppercase;font-family:var(--mono)}
+.tweaks-h button{background:transparent;border:none;cursor:pointer;padding:0;font-family:var(--mono);font-size:14px;color:var(--ink-3)}
+.tweaks-body{padding:14px;display:grid;gap:16px}
+.tw-row label{display:block;font-size:11px;color:var(--ink-3);font-family:var(--mono);letter-spacing:0.04em;text-transform:uppercase;margin-bottom:8px}
+.tw-seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1px solid var(--rule)}
+.tw-seg button{padding:6px;background:var(--paper);border:none;border-inline-start:1px solid var(--rule);font-family:var(--sans);font-size:12px;color:var(--ink-2);cursor:pointer}
+.tw-seg button:first-child{border-inline-start:none}
+.tw-seg button.on{background:var(--ink);color:var(--paper)}
+.tw-swatches{display:flex;gap:8px}
+.tw-swatches button{width:28px;height:28px;border:1px solid var(--rule);cursor:pointer;padding:0}
+.tw-swatches button.on{outline:1px solid var(--ink);outline-offset:2px}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-thumb{background:var(--rule)}
+::-webkit-scrollbar-track{background:transparent}
+
+/* shared overlay / modal system */
+.overlay{position:fixed;inset:0;z-index:90;visibility:hidden}
+.overlay.open{visibility:visible}
+.ov-scrim{position:absolute;inset:0;background:rgba(16,13,32,.46)}
+.ov-card{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:var(--paper);
+  border:1px solid var(--ink);box-shadow:0 24px 70px -18px rgba(0,0,0,.34);width:540px;max-width:92vw;
+  max-height:88vh;display:flex;flex-direction:column}
+.ov-card.wide{width:760px}
+.ov-card.side{top:0;left:auto;inset-inline-start:0;transform:none;height:100vh;width:380px;max-height:none}
+.ov-h{display:flex;align-items:center;gap:10px;padding:13px 18px;border-bottom:1px solid var(--rule);flex:0 0 auto}
+.ov-h h3{margin:0;font-size:15px;font-weight:600;flex:1}
+.ov-h .ov-pre{font-family:var(--mono);font-size:10px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.06em}
+.ov-x{width:28px;height:28px;border:1px solid transparent;background:transparent;cursor:pointer;color:var(--ink-3);display:grid;place-items:center}
+.ov-x:hover{border-color:var(--rule);color:var(--ink)}
+.ov-body{overflow-y:auto;padding:0;flex:1;min-height:0}
+.ov-foot{display:flex;gap:8px;justify-content:flex-end;padding:13px 18px;border-top:1px solid var(--rule);flex:0 0 auto;background:var(--paper-2)}
+[data-panel]{display:none}
+[data-panel].on{display:block}
+
+.main{overflow:hidden;background:var(--bg);min-width:0;display:grid;grid-template-rows:auto auto 1fr}
+.page-h{background:var(--paper);border-bottom:1px solid var(--rule);padding:13px 24px 0}
+.page-h .crumb{font-family:var(--mono);font-size:10px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.05em;display:flex;gap:7px;margin-bottom:7px}
+.page-h .crumb .sep{color:var(--ink-4)}
+.page-h .h1row{display:flex;align-items:flex-end;gap:14px;padding-bottom:11px}
+.page-h h1{margin:0;font-size:23px;font-weight:600;letter-spacing:-.01em}
+.page-h .sub{font-family:var(--mono);font-size:11px;color:var(--ink-3)}
+.modtabs{display:flex;background:var(--paper);border-bottom:1px solid var(--rule);padding:0 24px;overflow-x:auto}
+.modtab{padding:11px 14px;font-size:12.5px;color:var(--ink-2);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;display:flex;align-items:center;gap:7px;white-space:nowrap}
+.modtab:hover{color:var(--ink)}
+.modtab.on{color:var(--ink);font-weight:600;border-bottom-color:var(--ink)}
+.modtab svg{width:14px;height:14px}
+.cbody{overflow-y:auto;padding:0}
+.mon-note{display:flex;gap:9px;padding:9px 24px;background:var(--accent-soft);font-size:11.5px;color:var(--accent-ink);align-items:center}
+.kpi-strip{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--rule);background:var(--paper)}
+.kpi{padding:14px 18px;border-inline-start:1px solid var(--rule)}
+.kpi:first-child{border-inline-start:none}
+.kpi .k{font-family:var(--mono);font-size:10px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.04em}
+.kpi .v{font-family:var(--mono);font-size:28px;font-weight:600;line-height:1;margin-top:8px}
+.kpi .d{font-family:var(--mono);font-size:9.5px;color:var(--ink-4);margin-top:7px}
+.kpi .d.up{color:oklch(0.45 0.10 150)}
+.mon-grid{padding:18px 24px 50px;display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:1080px}
+.chartc{border:1px solid var(--rule);background:var(--paper)}
+.chartc.wide{grid-column:1/-1}
+.chartc h3{margin:0;font-size:13px;font-weight:600;padding:11px 15px;border-bottom:1px solid var(--rule-soft);display:flex;justify-content:space-between;align-items:baseline}
+.chartc h3 .rng{font-family:var(--mono);font-size:9.5px;color:var(--ink-3)}
+.chartc .ch-in{padding:14px 15px}
+.bars{display:flex;align-items:flex-end;gap:3px;height:96px}
+.bars .b{flex:1;background:var(--accent);min-height:3px}
+.bars .b.alt{background:var(--accent-soft)}
+.bars .b.ok{background:var(--ok)}
+.bars-x{display:flex;justify-content:space-between;font-family:var(--mono);font-size:9px;color:var(--ink-4);margin-top:7px}
+.donut-row{display:flex;align-items:center;gap:22px}
+.donut{width:120px;height:120px;border-radius:50%;flex:0 0 auto;position:relative;
+  background:conic-gradient(var(--ok) 0 68%,var(--accent) 68% 84%,var(--warn) 84% 92%,var(--paper-sunk) 92% 100%)}
+.donut::after{content:"";position:absolute;inset:24px;background:var(--paper);border-radius:50%}
+.donut .dc{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--mono);font-weight:600;font-size:20px;z-index:1}
+.legend{display:flex;flex-direction:column;gap:8px}
+.legend .li{display:flex;align-items:center;gap:8px;font-size:12px}
+.legend .li .sw{width:11px;height:11px;flex:0 0 auto}
+.legend .li .lv{margin-inline-start:auto;font-family:var(--mono);font-size:11px;color:var(--ink-2)}
+.pbar-list{display:flex;flex-direction:column;gap:11px}
+.pbl{display:grid;grid-template-columns:140px 1fr 42px;gap:11px;align-items:center;font-size:12px}
+.pbl .pn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pbl .pt{height:8px;background:var(--paper-sunk);border:1px solid var(--rule);position:relative}
+.pbl .pt i{position:absolute;inset-block:0;inset-inline-start:0;background:var(--accent)}
+.pbl .pt i.late{background:var(--warn)}.pbl .pt i.ok{background:var(--ok)}
+.pbl .pp{font-family:var(--mono);font-size:11px;text-align:end}
+/* member list */
+.mlist{padding:0}
+.mrow{display:grid;grid-template-columns:38px 1fr repeat(4,90px) 30px;gap:12px;padding:12px 24px;border-bottom:1px solid var(--rule-soft);align-items:center;cursor:pointer;font-size:12.5px}
+.mrow:hover{background:var(--paper-2)}
+.mrow.head{background:var(--paper-2);font-family:var(--mono);font-size:9.5px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.04em;cursor:default;border-bottom:1px solid var(--rule)}
+.mrow .av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:12px}
+.mrow .mn{font-weight:600}
+.mrow .mr2{font-family:var(--mono);font-size:9.5px;color:var(--ink-3)}
+.mrow .mc{font-family:var(--mono);font-size:13px;text-align:center}
+.pres{width:8px;height:8px;border-radius:50%;display:inline-block;margin-inline-end:4px}
+.pres.on{background:var(--ok)}.pres.off{background:var(--ink-4)}
+/* filter bar + result table */
+.fbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 24px;background:var(--paper);border-bottom:1px solid var(--rule)}
+.fsel{display:flex;align-items:center;gap:7px;border:1px solid var(--rule);background:var(--paper);padding:6px 10px;font-size:12px;cursor:pointer}
+.fsel .fk{font-family:var(--mono);font-size:9.5px;color:var(--ink-3)}
+.fsel b{font-weight:500}
+.fcount{margin-inline-start:auto;font-family:var(--mono);font-size:10.5px;color:var(--ink-3)}
+.dtable{margin:18px 24px;border:1px solid var(--rule);background:var(--paper)}
+.dth,.dtr{display:grid;align-items:center}
+.dth{padding:9px 14px;border-bottom:1px solid var(--rule);background:var(--paper-2);font-family:var(--mono);font-size:9.5px;color:var(--ink-3);text-transform:uppercase}
+.dtr{padding:11px 14px;border-bottom:1px solid var(--rule-soft);font-size:12.5px;cursor:pointer}
+.dtr:last-child{border-bottom:none}
+.dtr:hover{background:var(--paper-2)}
+.task-cols{grid-template-columns:1fr 130px 110px 90px 90px}
+.min-cols{grid-template-columns:1fr 120px 110px 100px}
+.cust-cols{grid-template-columns:1fr 130px 130px 90px}
+.spill{font-family:var(--mono);font-size:9.5px;padding:1px 7px;display:inline-flex;align-items:center;gap:5px}
+.spill .d{width:6px;height:6px}
+.spill.done{background:var(--ok-soft);color:oklch(0.42 0.10 150)}.spill.done .d{background:var(--ok)}
+.spill.prog{background:var(--accent-soft);color:var(--accent-ink)}.spill.prog .d{background:var(--accent)}
+.spill.late{background:var(--warn-soft);color:var(--warn)}.spill.late .d{background:var(--warn)}
+/* user monitoring overlay */
+.um-head{display:flex;align-items:center;gap:12px;padding:16px 18px;border-bottom:1px solid var(--rule)}
+.um-head .av{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:15px}
+.um-head .un{font-size:15px;font-weight:600}
+.um-head .ur{font-family:var(--mono);font-size:10px;color:var(--ink-3)}
+.um-acts{display:flex;gap:6px;padding:11px 18px;border-bottom:1px solid var(--rule-soft)}
+.um-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--rule);border:1px solid var(--rule);margin:14px 18px}
+.um-cell{background:var(--paper);padding:11px 13px}
+.um-cell .k{font-family:var(--mono);font-size:9.5px;color:var(--ink-3);text-transform:uppercase}
+.um-cell .v{font-family:var(--mono);font-size:19px;font-weight:600;margin-top:5px}
+.um-sec{padding:13px 18px;border-top:1px solid var(--rule-soft)}
+.um-sec h4{margin:0 0 10px;font-family:var(--mono);font-size:10px;text-transform:uppercase;color:var(--ink-3)}
+.online-grid{display:grid;grid-template-columns:repeat(14,1fr);gap:3px}
+.online-grid .od{aspect-ratio:1;background:var(--paper-sunk);border:1px solid var(--rule)}
+.online-grid .od.o1{background:var(--ok-soft)}.online-grid .od.o2{background:oklch(0.78 0.10 150)}.online-grid .od.o3{background:var(--ok)}
+
+</style>
+</head>
+<body data-screen-label="K.01 Team monitoring">
+<div class="app">
+<header class="topbar">
+  <div class="brand">
+    <div class="logo"></div>
+    <div class="name">میزیتو<span class="lt">MZ</span></div>
+    <div class="workspace"><span class="ws-dot"></span><span class="ws-name">آژانس تجریش</span><span class="ws-caret">▾</span></div>
+  </div>
+  <div class="search"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="7" r="5"/><path d="M11 11l3 3"/></svg><input placeholder="جستجو در مانیتورینگ…" /><span class="kbd">⌘ K</span></div>
+  <div class="top-actions">
+    <button class="tb-btn" title="راهنما"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6"/><path d="M6.5 6.5a1.5 1.5 0 113 0c0 1-1.5 1-1.5 2.5"/><circle cx="8" cy="12" r=".5" fill="currentColor"/></svg></button>
+    <button class="tb-btn" title="اعلان‌ها"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10V7a4 4 0 018 0v3l1 2H3z"/><path d="M6.5 13.5a1.5 1.5 0 003 0"/></svg><span class="badge">۳</span></button>
+    <button class="invite-btn"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="6" r="3"/><path d="M2 14c0-3 3-5 6-5s6 2 6 5"/><path d="M12 3v4M14 5h-4"/></svg>دعوت عضو</button>
+    <div class="avatar" title="نیما کاظمی">ن.ک</div>
+  </div>
+</header>
+<div class="row" style="grid-template-columns:220px 1fr">
+<nav class="nav"><div class="nav-section"><div class="nav-label">میزکار</div><a class="nav-item" href="index.html"><span class="ic"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="5" height="5"/><rect x="9" y="2" width="5" height="5"/><rect x="2" y="9" width="5" height="5"/><rect x="9" y="9" width="5" height="5"/></svg></span><span>داشبورد</span><span></span></a><a class="nav-item" href="chat.html"><span class="ic"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h12v7H6l-3 3v-3H2z"/></svg></span><span>چت</span><span class="cnt">۱۲</span></a><a class="nav-item" href="projects.html"><span class="ic"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="12" height="3"/><rect x="2" y="7" width="12" height="3"/><rect x="2" y="11" width="12" height="3"/></svg></span><span>پروژه‌ها</span><span class="new"></span></a><a class="nav-item" href="tasks.html"><span class="ic"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="12" height="12"/><path d="M5 8l2 2 4-4" stroke-width="1.5"/></svg></span><span>وظایف من</span><span class="cnt">۸</span></a></div><div class="nav-section"><div class="nav-label">رسمی</div><a class="nav-item" href="letters.html"><span class="ic"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="12" height="10"/><path d="M2 4l6 4 6-4"/></svg></span><span>نامه‌ها</span><span class="cnt">۳</span></a><a class="nav-item" href="meetings.html"><span class="ic"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="2" width="10" height="12"/><path d="M5 5h6M5 8h6M5 11h4"/></svg></span><span>صورتجلسه‌ها</span><span></span></a><a class="nav-item" href="notes.html"><span class="ic"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="12" height="12"/><path d="M5 6h6M5 9h4"/></svg></span><span>یادداشت‌ها</span><span></span></a></div><div class="nav-section"><div class="nav-label">فروش و مدیریت</div><a class="nav-item" href="crm.html"><span class="ic"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="6" r="3"/><path d="M2 14c0-3 3-5 6-5s6 2 6 5"/></svg></span><span>پروندهٔ مشتریان</span><span></span></a><a class="nav-item active" href="monitoring.html"><span class="ic"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="10" width="3" height="4"/><rect x="6.5" y="6" width="3" height="8"/><rect x="11" y="3" width="3" height="11"/></svg></span><span>مانیتورینگ</span><span></span></a></div><div class="nav-section"><div class="nav-label">حساب</div><a class="nav-item" href="settings.html"><span class="ic"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="2"/><path d="M8 2v2M8 12v2M14 8h-2M4 8H2M12.5 3.5l-1.5 1.5M5 11l-1.5 1.5M12.5 12.5L11 11M5 5L3.5 3.5"/></svg></span><span>تنظیمات</span><span></span></a></div></nav>
+
+<header class="page-h">
+  <div class="crumb"><span>میزکار</span><span class="sep">/</span><span>مانیتورینگ تیم</span></div>
+  <div class="h1row"><h1>مانیتورینگ تیم</h1><span class="sub">گزارش مدیریتی · ۳۰ روز گذشته · میزکار آژانس تجریش</span></div>
+</header>
+<nav class="modtabs" data-tabset>
+  <div class="modtab on" data-tab="overview"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="10" width="3" height="4"/><rect x="6.5" y="6" width="3" height="8"/><rect x="11" y="3" width="3" height="11"/></svg>نمای کلی</div>
+  <div class="modtab" data-tab="members"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.6"/><path d="M2 13a4 4 0 018 0"/><path d="M10.5 4.2A2.6 2.6 0 0113 7M11 13a4 4 0 00-2-3.4"/></svg>اعضا</div>
+  <div class="modtab" data-tab="projects"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="12" height="3"/><rect x="2" y="7" width="12" height="3"/><rect x="2" y="11" width="12" height="3"/></svg>پروژه‌ها</div>
+  <div class="modtab" data-tab="tasks"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="12" height="12"/><path d="M5 8l2 2 4-4" stroke-width="1.5"/></svg>وظایف</div>
+  <div class="modtab" data-tab="customers"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="6" r="3"/><path d="M2 14c0-3 3-5 6-5s6 2 6 5"/></svg>پرونده مشتریان</div>
+  <div class="modtab" data-tab="minutes"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="2" width="10" height="12"/><path d="M5 5h6M5 8h6M5 11h4"/></svg>صورتجلسات</div>
+</nav>
+<div class="cbody" data-tabscope>
+
+  <div data-panel="overview" class="on">
+    <div class="mon-note"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="10" width="3" height="4"/><rect x="6.5" y="6" width="3" height="8"/><rect x="11" y="3" width="3" height="11"/></svg><span>مانیتورینگ فقط‌خواندنی است — داده‌ای را که جای دیگر ساخته شده رصد می‌کند. دسترسی نیازمند مجوز مانیتورینگ است.</span></div>
+    <div class="kpi-strip">
+      <div class="kpi"><div class="k">کل وظایف ایجادشده</div><div class="v">۴۸۲</div><div class="d up">▲ ۶۴ در ۳۰ روز</div></div>
+      <div class="kpi"><div class="k">کل وظایف انجام‌شده</div><div class="v">۳۹۱</div><div class="d up">۸۱٪ نرخ تکمیل</div></div>
+      <div class="kpi"><div class="k">پرونده‌های ایجادشده</div><div class="v">۹</div><div class="d">در ۳۰ روز</div></div>
+      <div class="kpi"><div class="k">یادداشت‌های ایجادشده</div><div class="v">۳۷</div><div class="d">در ۳۰ روز</div></div>
+    </div>
+    <div class="mon-grid">
+      <div class="chartc"><h3>گفتگوها<span class="rng">۳۰ روز گذشته</span></h3><div class="ch-in">
+        <div class="bars">
+          <div class="b" style="height:40%"></div><div class="b" style="height:55%"></div><div class="b" style="height:48%"></div><div class="b" style="height:62%"></div><div class="b" style="height:58%"></div><div class="b" style="height:71%"></div><div class="b" style="height:44%"></div><div class="b" style="height:66%"></div><div class="b" style="height:78%"></div><div class="b" style="height:60%"></div><div class="b" style="height:84%"></div><div class="b" style="height:72%"></div><div class="b" style="height:90%"></div><div class="b" style="height:68%"></div><div class="b" style="height:82%"></div><div class="b" style="height:95%"></div><div class="b" style="height:74%"></div><div class="b" style="height:88%"></div>
+        </div><div class="bars-x"><span>۴ هفته پیش</span><span>این هفته</span></div></div></div>
+      <div class="chartc"><h3>نامه‌ها<span class="rng">۳۰ روز گذشته</span></h3><div class="ch-in">
+        <div class="bars">
+          <div class="b alt" style="height:30%"></div><div class="b alt" style="height:42%"></div><div class="b alt" style="height:38%"></div><div class="b alt" style="height:50%"></div><div class="b alt" style="height:36%"></div><div class="b alt" style="height:58%"></div><div class="b alt" style="height:46%"></div><div class="b alt" style="height:40%"></div><div class="b alt" style="height:62%"></div><div class="b alt" style="height:54%"></div><div class="b alt" style="height:48%"></div><div class="b alt" style="height:66%"></div><div class="b alt" style="height:52%"></div><div class="b alt" style="height:70%"></div><div class="b alt" style="height:60%"></div><div class="b alt" style="height:74%"></div><div class="b alt" style="height:56%"></div><div class="b alt" style="height:64%"></div>
+        </div><div class="bars-x"><span>۴ هفته پیش</span><span>این هفته</span></div></div></div>
+      <div class="chartc"><h3>میزان انجام کارها<span class="rng">۳۰ روز گذشته</span></h3><div class="ch-in">
+        <div class="donut-row">
+          <div class="donut"><div class="dc">۸۱٪</div></div>
+          <div class="legend">
+            <div class="li"><span class="sw" style="background:var(--ok)"></span>تکمیل‌شده<span class="lv">۶۸٪</span></div>
+            <div class="li"><span class="sw" style="background:var(--accent)"></span>درجریان<span class="lv">۱۶٪</span></div>
+            <div class="li"><span class="sw" style="background:var(--warn)"></span>دارای تأخیر<span class="lv">۸٪</span></div>
+            <div class="li"><span class="sw" style="background:var(--paper-sunk)"></span>بازنشده<span class="lv">۸٪</span></div>
+          </div>
+        </div></div></div>
+      <div class="chartc"><h3>وضعیت پروژه‌ها<span class="rng">۶ پروژهٔ فعال</span></h3><div class="ch-in">
+        <div class="pbar-list">
+          <div class="pbl"><span class="pn">بازطراحی سایت ملت</span><span class="pt"><i style="width:68%"></i></span><span class="pp">۶۸٪</span></div>
+          <div class="pbl"><span class="pn">اپ بانکی پاسارگاد</span><span class="pt"><i class="late" style="width:51%"></i></span><span class="pp">۵۱٪</span></div>
+          <div class="pbl"><span class="pn">کمپین ایرانسل</span><span class="pt"><i style="width:34%"></i></span><span class="pp">۳۴٪</span></div>
+          <div class="pbl"><span class="pn">گزارش سالانه نوین</span><span class="pt"><i class="ok" style="width:89%"></i></span><span class="pp">۸۹٪</span></div>
+        </div></div></div>
+    </div>
+  </div>
+
+  <div data-panel="members">
+    <div class="mlist">
+      <div class="mrow head"><span></span><span>عضو</span><span class="mc">گفتگو</span><span class="mc">وظایف من</span><span class="mc">انجام‌شده</span><span class="mc">پرونده</span><span></span></div>
+      <div class="mrow" data-open="dr-usermon"><span class="av" style="background:var(--accent);color:#fff">ن.ک</span><div><div class="mn"><span class="pres on"></span>نیما کاظمی</div><div class="mr2">مدیر پروژه</div></div><span class="mc">۸۴</span><span class="mc">۱۲</span><span class="mc">۹</span><span class="mc">۳</span><span><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg></span></div>
+      <div class="mrow" data-open="dr-usermon"><span class="av" style="background:oklch(0.92 0.04 60);color:oklch(0.36 0.10 60)">م.ا</span><div><div class="mn"><span class="pres on"></span>مریم احمدی</div><div class="mr2">سرپرست پروژه</div></div><span class="mc">۱۱۲</span><span class="mc">۱۵</span><span class="mc">۱۴</span><span class="mc">۲</span><span><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg></span></div>
+      <div class="mrow" data-open="dr-usermon"><span class="av" style="background:oklch(0.93 0.03 30);color:oklch(0.38 0.10 30)">ع.ر</span><div><div class="mn"><span class="pres on"></span>علی رحمانی</div><div class="mr2">توسعهٔ بک‌اند</div></div><span class="mc">۶۷</span><span class="mc">۹</span><span class="mc">۱۱</span><span class="mc">۱</span><span><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg></span></div>
+      <div class="mrow" data-open="dr-usermon"><span class="av" style="background:oklch(0.92 0.04 280);color:oklch(0.38 0.10 280)">س.ف</span><div><div class="mn"><span class="pres on"></span>سارا فروزان</div><div class="mr2">سرپرست برند</div></div><span class="mc">۹۳</span><span class="mc">۸</span><span class="mc">۷</span><span class="mc">۲</span><span><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg></span></div>
+      <div class="mrow" data-open="dr-usermon"><span class="av" style="background:oklch(0.93 0.03 200);color:oklch(0.38 0.10 200)">ر.ی</span><div><div class="mn"><span class="pres off"></span>رضا یاوری</div><div class="mr2">توسعهٔ فرانت</div></div><span class="mc">۵۸</span><span class="mc">۱۰</span><span class="mc">۸</span><span class="mc">۱</span><span><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg></span></div>
+      <div class="mrow" data-open="dr-usermon"><span class="av" style="background:oklch(0.92 0.04 130);color:oklch(0.36 0.10 130)">ن.م</span><div><div class="mn"><span class="pres off"></span>نگار میرزایی</div><div class="mr2">موشن دیزاینر</div></div><span class="mc">۴۱</span><span class="mc">۶</span><span class="mc">۵</span><span class="mc">۰</span><span><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg></span></div>
+    </div>
+  </div>
+
+  <div data-panel="projects">
+    <div class="mon-grid">
+      <div class="chartc"><h3>وضعیت کلی پروژه‌ها</h3><div class="ch-in"><div class="donut-row">
+        <div class="donut" style="background:conic-gradient(var(--ok) 0 33%,var(--accent) 33% 83%,var(--warn) 83% 100%)"><div class="dc">۶</div></div>
+        <div class="legend">
+          <div class="li"><span class="sw" style="background:var(--ok)"></span>روی روال<span class="lv">۲ پروژه</span></div>
+          <div class="li"><span class="sw" style="background:var(--accent)"></span>درجریان<span class="lv">۳ پروژه</span></div>
+          <div class="li"><span class="sw" style="background:var(--warn)"></span>دارای تأخیر<span class="lv">۱ پروژه</span></div>
+        </div></div></div></div>
+      <div class="chartc"><h3>نرخ تکمیل وظایف هر پروژه</h3><div class="ch-in"><div class="pbar-list">
+        <div class="pbl"><span class="pn">بازطراحی ملت</span><span class="pt"><i style="width:61%"></i></span><span class="pp">۱۱/۱۸</span></div>
+        <div class="pbl"><span class="pn">اپ پاسارگاد</span><span class="pt"><i class="late" style="width:36%"></i></span><span class="pp">۵/۱۴</span></div>
+        <div class="pbl"><span class="pn">کمپین ایرانسل</span><span class="pt"><i style="width:32%"></i></span><span class="pp">۷/۲۲</span></div>
+        <div class="pbl"><span class="pn">گزارش نوین</span><span class="pt"><i class="ok" style="width:90%"></i></span><span class="pp">۲۰/۲۲</span></div>
+      </div></div></div>
+      <div class="chartc wide"><h3>روند پیشرفت پروژه‌ها<span class="rng">مقایسهٔ ۳۰ روزه</span></h3><div class="ch-in">
+        <div class="bars" style="height:120px">
+          <div class="b ok" style="height:40%"></div><div class="b ok" style="height:48%"></div><div class="b ok" style="height:55%"></div><div class="b ok" style="height:61%"></div><div class="b ok" style="height:68%"></div>
+          <div class="b" style="height:20%"></div><div class="b" style="height:26%"></div><div class="b" style="height:30%"></div><div class="b" style="height:33%"></div><div class="b" style="height:34%"></div>
+          <div class="b alt" style="height:30%"></div><div class="b alt" style="height:38%"></div><div class="b alt" style="height:42%"></div><div class="b alt" style="height:47%"></div><div class="b alt" style="height:51%"></div>
+        </div>
+        <div class="bars-x"><span>بازطراحی ملت</span><span>کمپین ایرانسل</span><span>اپ پاسارگاد</span></div></div></div>
+    </div>
+  </div>
+
+  <div data-panel="tasks">
+    <div class="fbar">
+      <span style="font-family:var(--mono);font-size:10px;color:var(--ink-3)">فیلتر:</span>
+      <span class="fsel" data-open="dr-members"><span class="fk">ایجادکننده</span><b>همه</b><svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg></span>
+      <span class="fsel" data-open="dr-members"><span class="fk">مسئول</span><b>همه</b><svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg></span>
+      <span class="fsel"><span class="fk">وضعیت</span><b>همه</b><svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg></span>
+      <span class="fsel"><span class="fk">دسته‌بندی</span><b>همه</b><svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg></span>
+      <span class="fsel"><span class="fk">برچسب</span><b>همه</b><svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg></span>
+      <span class="fcount">۴۸۲ وظیفه</span>
+    </div>
+    <div class="dtable">
+      <div class="dth task-cols"><span>عنوان وظیفه</span><span>پروژه</span><span>مسئول</span><span>وضعیت</span><span>سررسید</span></div>
+      <div class="dtr task-cols"><span><b style="font-weight:600">بازنگری wireframe جریان onboarding</b></span><span style="color:var(--ink-3)">اپ پاسارگاد</span><span style="color:var(--ink-3)">نیما کاظمی</span><span><span class="spill late"><span class="d"></span>تأخیر</span></span><span style="font-family:var(--mono);font-size:10.5px;color:var(--ink-3)">۲۱ اردی</span></div>
+      <div class="dtr task-cols"><span><b style="font-weight:600">ارائهٔ نسخهٔ نهایی هویت بصری</b></span><span style="color:var(--ink-3)">بازطراحی ملت</span><span style="color:var(--ink-3)">سارا فروزان</span><span><span class="spill prog"><span class="d"></span>درجریان</span></span><span style="font-family:var(--mono);font-size:10.5px;color:var(--ink-3)">امروز</span></div>
+      <div class="dtr task-cols"><span><b style="font-weight:600">تنظیم repo و کنترل دسترسی تیم</b></span><span style="color:var(--ink-3)">بازطراحی ملت</span><span style="color:var(--ink-3)">علی رحمانی</span><span><span class="spill done"><span class="d"></span>انجام‌شده</span></span><span style="font-family:var(--mono);font-size:10.5px;color:var(--ink-3)">۲۲ اردی</span></div>
+      <div class="dtr task-cols"><span><b style="font-weight:600">جمع‌بندی بازخورد کاربران فاز اول</b></span><span style="color:var(--ink-3)">کمپین ایرانسل</span><span style="color:var(--ink-3)">مریم احمدی</span><span><span class="spill prog"><span class="d"></span>درجریان</span></span><span style="font-family:var(--mono);font-size:10.5px;color:var(--ink-3)">۲۹ اردی</span></div>
+    </div>
+  </div>
+
+  <div data-panel="customers">
+    <div class="fbar">
+      <span style="font-family:var(--mono);font-size:10px;color:var(--ink-3)">فیلتر:</span>
+      <span class="fsel"><span class="fk">برچسب</span><b>همه</b><svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg></span>
+      <span class="fsel"><span class="fk">قابل مشاهده برای</span><b>همه</b><svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg></span>
+      <span class="fsel" data-open="dr-members"><span class="fk">ایجادکننده</span><b>همه</b><svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg></span>
+      <span class="fsel"><span class="fk">بازهٔ ایجاد</span><b>۳۰ روز</b><svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg></span>
+      <span class="fcount">۲۴ پرونده</span>
+      <button class="btn" style="margin-inline-start:8px"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6V2h8v4M4 11H2V6h12v5h-2M4 9h8v5H4z"/></svg>چاپ / خروجی جدولی</button>
+    </div>
+    <div class="dtable">
+      <div class="dth cust-cols"><span>نام مشتری</span><span>ایجادکننده</span><span>تاریخ ایجاد</span><span>برچسب</span></div>
+      <div class="dtr cust-cols"><span><b style="font-weight:600">بانک ملت</b></span><span style="color:var(--ink-3)">نیما کاظمی</span><span style="font-family:var(--mono);font-size:10.5px;color:var(--ink-3)">۱۰ اردی ۱۴۰۴</span><span style="color:var(--ink-3)">مشتری کلیدی</span></div>
+      <div class="dtr cust-cols"><span><b style="font-weight:600">ایرانسل</b></span><span style="color:var(--ink-3)">سارا فروزان</span><span style="font-family:var(--mono);font-size:10.5px;color:var(--ink-3)">۱۴ اردی ۱۴۰۴</span><span style="color:var(--ink-3)">پیگیری فروش</span></div>
+      <div class="dtr cust-cols"><span><b style="font-weight:600">دیجی‌کالا</b></span><span style="color:var(--ink-3)">مریم احمدی</span><span style="font-family:var(--mono);font-size:10.5px;color:var(--ink-3)">۲ اردی ۱۴۰۴</span><span style="color:var(--ink-3)">قرارداد فعال</span></div>
+    </div>
+  </div>
+
+  <div data-panel="minutes">
+    <div class="fbar">
+      <span style="font-family:var(--mono);font-size:10px;color:var(--ink-3)">فیلتر:</span>
+      <span class="fsel"><span class="fk">کارشناس</span><b>همه</b><svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg></span>
+      <span class="fsel"><span class="fk">رئیس جلسه</span><b>همه</b><svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg></span>
+      <span class="fsel"><span class="fk">عضو جلسه</span><b>همه</b><svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg></span>
+      <span class="fsel"><span class="fk">وضعیت</span><b>همه</b><svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg></span>
+      <span class="fcount">۹ صورتجلسه</span>
+    </div>
+    <div class="dtable">
+      <div class="dth min-cols"><span>موضوع جلسه</span><span>رئیس جلسه</span><span>تاریخ</span><span>وضعیت</span></div>
+      <div class="dtr min-cols"><span><b style="font-weight:600">جلسهٔ هماهنگی فاز طراحی</b></span><span style="color:var(--ink-3)">مریم احمدی</span><span style="font-family:var(--mono);font-size:10.5px;color:var(--ink-3)">۲۴ اردی</span><span><span class="spill prog"><span class="d"></span>در حال تشکیل</span></span></div>
+      <div class="dtr min-cols"><span><b style="font-weight:600">بازبینی بودجهٔ فصلی Q۳</b></span><span style="color:var(--ink-3)">نیما کاظمی</span><span style="font-family:var(--mono);font-size:10.5px;color:var(--ink-3)">۲۲ اردی</span><span><span class="spill late"><span class="d"></span>منتظر امضا</span></span></div>
+      <div class="dtr min-cols"><span><b style="font-weight:600">کیک‌آف پروژهٔ گزارش نوین</b></span><span style="color:var(--ink-3)">سارا فروزان</span><span style="font-family:var(--mono);font-size:10.5px;color:var(--ink-3)">۱۸ اردی</span><span><span class="spill done"><span class="d"></span>عملیاتی</span></span></div>
+    </div>
+  </div>
+
+</div>
+</div>
+</div>
+<div class="tweaks" id="tweaks">
+  <div class="tweaks-h"><h4>Tweaks</h4><button id="tweaks-close" aria-label="close">×</button></div>
+  <div class="tweaks-body">
+    <div class="tw-row"><label>تم</label><div class="tw-seg" data-key="theme"><button data-v="light">روشن</button><button data-v="dark">تاریک</button></div></div>
+    <div class="tw-row"><label>رنگ تأکیدی</label><div class="tw-swatches" data-key="accent">
+      <button data-v="slate" style="background:oklch(0.50 0.08 245)"></button>
+      <button data-v="emerald" style="background:oklch(0.45 0.10 165)"></button>
+      <button data-v="terracotta" style="background:oklch(0.48 0.12 30)"></button>
+      <button data-v="ink" style="background:oklch(0.30 0.04 270)"></button>
+      <button data-v="amber" style="background:oklch(0.55 0.14 60)"></button></div></div>
+    <div class="tw-row"><label>چگالی</label><div class="tw-seg" data-key="density"><button data-v="compact">فشرده</button><button data-v="balanced">متعادل</button><button data-v="loose">آزاد</button></div></div>
+  </div>
+</div>
+
+<div class="overlay" id="dr-usermon"><div class="ov-scrim" data-close></div><div class="ov-card side">
+  <div class="ov-h"><h3>مانیتورینگ کاربر</h3><button class="ov-x" data-close><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l10 10M13 3L3 13"/></svg></button></div>
+  <div class="ov-body">
+    <div class="um-head"><span class="av" style="background:oklch(0.92 0.04 60);color:oklch(0.36 0.10 60)">م.ا</span>
+      <div><div class="un">مریم احمدی</div><div class="ur">سرپرست پروژه · عضو از فروردین ۱۴۰۳</div></div></div>
+    <div class="um-acts">
+      <button class="btn"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="12" height="12"/><path d="M5 8l2 2 4-4" stroke-width="1.5"/></svg>مشاهدهٔ کارتابل وظایف</button>
+      <button class="btn"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6"/><path d="M8 4.5V8l2.5 1.5"/></svg>سابقهٔ آنلاین</button>
+    </div>
+    <div class="um-grid">
+      <div class="um-cell"><div class="k">عملکرد در گفتگوها</div><div class="v">۱۱۲</div></div>
+      <div class="um-cell"><div class="k">عملکرد در نامه‌ها</div><div class="v">۲۸</div></div>
+      <div class="um-cell"><div class="k">وظایف مربوط به کاربر</div><div class="v">۱۵</div></div>
+      <div class="um-cell"><div class="k">محول‌شده از دیگران</div><div class="v">۹</div></div>
+      <div class="um-cell"><div class="k">وظایف انجام‌شده</div><div class="v">۱۴</div></div>
+      <div class="um-cell"><div class="k">پرونده‌های ایجادشده</div><div class="v">۲</div></div>
+    </div>
+    <div class="um-sec"><h4>یادداشت‌های ایجادشده</h4>
+      <div style="font-family:var(--mono);font-size:13px">۷ یادداشت در ۳۰ روز گذشته</div></div>
+    <div class="um-sec"><h4>سابقهٔ آنلاین — ۱۴ روز کاری اخیر</h4>
+      <div class="online-grid">
+        <div class="od o3"></div><div class="od o2"></div><div class="od o3"></div><div class="od o1"></div><div class="od o3"></div><div class="od o2"></div><div class="od"></div>
+        <div class="od o3"></div><div class="od o3"></div><div class="od o2"></div><div class="od o3"></div><div class="od o1"></div><div class="od o2"></div><div class="od"></div>
+      </div>
+      <div style="display:flex;gap:12px;margin-top:9px;font-family:var(--mono);font-size:9px;color:var(--ink-3)">
+        <span><span class="sw" style="display:inline-block;width:9px;height:9px;background:var(--ok);vertical-align:-1px"></span> پرحضور</span>
+        <span><span class="sw" style="display:inline-block;width:9px;height:9px;background:var(--ok-soft);vertical-align:-1px"></span> کم‌حضور</span>
+        <span><span class="sw" style="display:inline-block;width:9px;height:9px;background:var(--paper-sunk);border:1px solid var(--rule);vertical-align:-1px"></span> غایب</span>
+        <a style="color:var(--accent-ink);margin-inline-start:auto;cursor:pointer">نمایش جدولی</a>
+      </div></div>
+  </div>
+</div></div>
+
+<script>(function(){
+  const root = document.documentElement;
+  const tweaks = window.__TWEAKS || { theme:"light", accent:"ink", density:"compact" };
+  function apply(){
+    root.setAttribute('data-theme', tweaks.theme);
+    root.setAttribute('data-accent', tweaks.accent);
+    root.setAttribute('data-density', tweaks.density);
+    document.querySelectorAll('.tw-seg, .tw-swatches').forEach(group => {
+      const key = group.dataset.key;
+      group.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === tweaks[key]));
+    });
+  }
+  apply();
+  function setTweak(key, value){
+    tweaks[key] = value; apply();
+    try{ window.parent.postMessage({ type:'__edit_mode_set_keys', edits:{ [key]: value } }, '*'); }catch(e){}
+  }
+  document.querySelectorAll('.tw-seg button, .tw-swatches button').forEach(btn => {
+    btn.addEventListener('click', () => setTweak(btn.parentElement.dataset.key, btn.dataset.v));
+  });
+  const panel = document.getElementById('tweaks');
+  window.addEventListener('message', (e) => {
+    const d = e.data || {};
+    if (d.type === '__activate_edit_mode') panel.classList.add('open');
+    if (d.type === '__deactivate_edit_mode') panel.classList.remove('open');
+  });
+  const tc = document.getElementById('tweaks-close');
+  if (tc) tc.addEventListener('click', () => {
+    panel.classList.remove('open');
+    try{ window.parent.postMessage({ type:'__edit_mode_dismissed' }, '*'); }catch(e){}
+  });
+  try{ window.parent.postMessage({ type:'__edit_mode_available' }, '*'); }catch(e){}
+
+  // overlay / modal open-close + generic toggles
+  function closeAll(){ document.querySelectorAll('.overlay.open').forEach(o => o.classList.remove('open')); }
+  document.addEventListener('click', function(e){
+    var o = e.target.closest('[data-open]');
+    if (o){ var t = document.getElementById(o.getAttribute('data-open')); if(t){ closeAll(); t.classList.add('open'); } return; }
+    if (e.target.closest('[data-close]') || e.target.classList.contains('ov-scrim')){
+      var ov = e.target.closest('.overlay'); if (ov) ov.classList.remove('open'); return;
+    }
+    var tg = e.target.closest('[data-toggle]');
+    if (tg){ tg.classList.toggle('on'); }
+  });
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeAll(); });
+  // single-select groups
+  document.querySelectorAll('[data-select]').forEach(function(g){
+    g.addEventListener('click', function(e){
+      var it = e.target.closest('.seg-btn,.fbar-btn,.chip,.tab,.opt');
+      if (!it || !g.contains(it)) return;
+      g.querySelectorAll('.seg-btn,.fbar-btn,.chip,.tab,.opt').forEach(function(x){ x.classList.remove('on'); });
+      it.classList.add('on');
+    });
+  });
+  // tabset: [data-tab] toggles matching [data-panel]
+  document.querySelectorAll('[data-tabset]').forEach(function(set){
+    set.addEventListener('click', function(e){
+      var t = e.target.closest('[data-tab]'); if (!t || !set.contains(t)) return;
+      var k = t.getAttribute('data-tab');
+      set.querySelectorAll('[data-tab]').forEach(function(x){ x.classList.toggle('on', x === t); });
+      var scope = set.closest('[data-tabscope]') || document;
+      scope.querySelectorAll('[data-panel]').forEach(function(p){ p.classList.toggle('on', p.getAttribute('data-panel') === k); });
+    });
+  });
+})();</script>
+</body>
+</html>
