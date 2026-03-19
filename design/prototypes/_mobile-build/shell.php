@@ -434,7 +434,7 @@ function sharedDrawers($active){
       ['monitor','مانیتورینگ','monitoring.html',$active==='monitor','',''],
     ]],
     ['حساب',[
-      ['settings','تنظیمات','#',false,'',''],
+      ['settings','تنظیمات','settings.html',$active==='settings','',''],
     ]],
   ];
   $nl='';
@@ -461,7 +461,7 @@ function sharedDrawers($active){
     .'<div class="arow"><span class="av s40">ن.ک</span><div class="ax"><b>نیما کاظمی</b><span>Senior Product Designer · nima@tajrish.co</span></div></div>'
     .'<a class="arow"><span class="i">'.ic('invite',17).'</span><div class="ax"><b>دعوت عضو</b><span>افزودن همکار به میزکار</span></div></a>'
     .'<a class="arow"><span class="i">'.ic('help',17).'</span><div class="ax"><b>راهنما و پشتیبانی</b></div></a>'
-    .'<a class="arow"><span class="i">'.ic('settings',17).'</span><div class="ax"><b>تنظیمات پروفایل</b></div></a>'
+    .'<a class="arow" href="profile.html"><span class="i">'.ic('settings',17).'</span><div class="ax"><b>تنظیمات پروفایل</b></div></a>'
     .'<a class="arow danger"><span class="i">'.ic('logout',17).'</span><div class="ax"><b>خروج از حساب</b></div></a>'
     .'</div></div></div>';
 
