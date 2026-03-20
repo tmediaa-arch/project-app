@@ -171,9 +171,25 @@ $DESK_JS = <<<'JS'
   document.addEventListener('click', function(e){
     var o = e.target.closest('[data-open]');
     if (o){ var t = document.getElementById(o.getAttribute('data-open')); if(t){ closeAll(); t.classList.add('open'); } return; }
+    var go = e.target.closest('[data-goto]');
+    if (go){ var tb = document.querySelector('[data-tab="'+go.getAttribute('data-goto')+'"]'); if (tb) tb.click(); return; }
     if (e.target.closest('[data-close]') || e.target.classList.contains('ov-scrim')){
       var ov = e.target.closest('.overlay'); if (ov) ov.classList.remove('open'); return;
     }
+    var addr = e.target.closest('[data-addrow]');
+    if (addr){
+      var box = document.getElementById(addr.getAttribute('data-addrow'));
+      if (box){ var rs = box.querySelectorAll('.repeat'); var lr = rs[rs.length-1];
+        if (lr){ var cl = lr.cloneNode(true);
+          cl.querySelectorAll('input,textarea').forEach(function(i){ i.value=''; });
+          lr.parentNode.insertBefore(cl, lr.nextSibling); } }
+      return;
+    }
+    var rmr = e.target.closest('[data-rmrow]');
+    if (rmr){ var rr = rmr.closest('.repeat'); var ct = rr && rr.parentNode;
+      if (ct && ct.querySelectorAll('.repeat').length > 1) rr.remove(); return; }
+    var hh = e.target.closest('[data-href]');
+    if (hh){ location.href = hh.getAttribute('data-href'); return; }
     var tg = e.target.closest('[data-toggle]');
     if (tg){ tg.classList.toggle('on'); }
   });
@@ -271,6 +287,15 @@ function deskTweaks(){
 function deskdoc($id,$c){
   global $DESK_CSS,$DESK_JS;
   $cols = $c['cols'] ?? '220px 1fr';
+  $body = !empty($c['bare'])
+    ? $c['main']
+    : '<div class="app">
+'.deskTopbar($c['search'] ?? 'جستجوی سراسری در میزکار…').'
+<div class="row" style="grid-template-columns:'.$cols.'">
+'.deskNav($c['active']??'').'
+'.$c['main'].'
+</div>
+</div>';
   return '<!doctype html>
 <html lang="fa" dir="rtl">
 <head>
@@ -289,13 +314,7 @@ function deskdoc($id,$c){
 </style>
 </head>
 <body data-screen-label="'.$c['label'].'">
-<div class="app">
-'.deskTopbar($c['search'] ?? 'جستجوی سراسری در میزکار…').'
-<div class="row" style="grid-template-columns:'.$cols.'">
-'.deskNav($c['active']??'').'
-'.$c['main'].'
-</div>
-</div>
+'.$body.'
 '.deskTweaks().'
 '.($c['drawers']??'').'
 <script>'.$DESK_JS.'</script>

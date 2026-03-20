@@ -54,6 +54,11 @@ function ic($n, $w = 16){
     'pin'=>'<path d="M8 1v6l3 3v2H5v-2l3-3M8 10v5"/>',
     'star'=>'<path d="M8 2l1.8 3.8L14 6.3l-3 3 .7 4.2L8 11.6 4.3 13.5 5 9.3 2 6.3l4.2-.5z"/>',
     'logout'=>'<path d="M6 2H2v12h4M10 11l3-3-3-3M13 8H6"/>',
+    'workspace'=>'<rect x="2" y="3" width="12" height="10"/><path d="M2 6h12"/>',
+    'person'=>'<circle cx="8" cy="5.5" r="2.8"/><path d="M3 14a5 5 0 0110 0"/>',
+    'shield'=>'<path d="M8 1l5 2v5c0 4-3 6-5 7-2-1-5-3-5-7V3z"/><path d="M5.5 8l2 2 3-4"/>',
+    'mail'=>'<rect x="2" y="3" width="12" height="10"/><path d="M2 4l6 4 6-4"/>',
+    'sparkle'=>'<path d="M8 2l1.4 3.6L13 7l-3.6 1.4L8 12l-1.4-3.6L3 7l3.6-1.4z"/>',
   ];
   $d = $p[$n] ?? '';
   return '<svg width="'.$w.'" height="'.$w.'" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">'.$d.'</svg>';
@@ -62,7 +67,7 @@ function ic($n, $w = 16){
 require __DIR__ . '/shell.php';
 
 $P = [];
-foreach (['notes','meetings','crm','crm-customer','monitoring','settings','profile'] as $name){
+foreach (['notes','meetings','crm','crm-customer','monitoring','settings','profile','auth','onboarding'] as $name){
   require __DIR__ . '/pages/' . $name . '.php';
 }
 

@@ -337,9 +337,23 @@ $JS = <<<'JS'
   document.addEventListener('click',function(e){
     var o=e.target.closest('[data-open]');
     if(o){ open(o.getAttribute('data-open')); return; }
+    var go=e.target.closest('[data-goto]');
+    if(go){ var tb=document.querySelector('[data-tab="'+go.getAttribute('data-goto')+'"]'); if(tb) tb.click(); return; }
     if(e.target.closest('[data-close]') || e.target.classList.contains('dscrim')){
       var dr=e.target.closest('.drawer'); if(dr)close(dr); return;
     }
+    var addr=e.target.closest('[data-addrow]');
+    if(addr){
+      var box=document.getElementById(addr.getAttribute('data-addrow'));
+      if(box){ var rs=box.querySelectorAll('.repeat'); var lr=rs[rs.length-1];
+        if(lr){ var cl=lr.cloneNode(true);
+          cl.querySelectorAll('input,textarea').forEach(function(i){i.value='';});
+          lr.parentNode.insertBefore(cl,lr.nextSibling); } }
+      return;
+    }
+    var rmr=e.target.closest('[data-rmrow]');
+    if(rmr){ var rr=rmr.closest('.repeat'); var ct=rr&&rr.parentNode;
+      if(ct&&ct.querySelectorAll('.repeat').length>1) rr.remove(); return; }
     var hh=e.target.closest('[data-href]');
     if(hh){ location.href=hh.getAttribute('data-href'); return; }
     var t=e.target.closest('[data-toggle]');
@@ -582,6 +596,14 @@ function sharedDrawers($active){
 
 function doc($id,$c){
   global $BASE_CSS,$JS;
+  $inner = !empty($c['bare'])
+    ? '<main class="screen">'.$c['screen'].'</main>
+'.($c['drawers']??'')
+    : topbar($c).'
+<main class="screen">'.$c['screen'].'</main>
+'.bnav($c['active']??'').'
+'.sharedDrawers($c['active']??'').'
+'.($c['drawers']??'');
   return '<!doctype html>
 <html lang="fa" dir="rtl">
 <head>
@@ -600,11 +622,7 @@ function doc($id,$c){
 </head>
 <body data-screen-label="'.$c['label'].'">
 <div class="app">
-'.topbar($c).'
-<main class="screen">'.$c['screen'].'</main>
-'.bnav($c['active']??'').'
-'.sharedDrawers($c['active']??'').'
-'.($c['drawers']??'').'
+'.$inner.'
 </div>
 <script>'.$JS.'</script>
 </body>
