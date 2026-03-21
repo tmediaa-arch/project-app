@@ -59,6 +59,13 @@ function ic($n, $w = 16){
     'shield'=>'<path d="M8 1l5 2v5c0 4-3 6-5 7-2-1-5-3-5-7V3z"/><path d="M5.5 8l2 2 3-4"/>',
     'mail'=>'<rect x="2" y="3" width="12" height="10"/><path d="M2 4l6 4 6-4"/>',
     'sparkle'=>'<path d="M8 2l1.4 3.6L13 7l-3.6 1.4L8 12l-1.4-3.6L3 7l3.6-1.4z"/>',
+    'download'=>'<path d="M8 2v9M5 8l3 3 3-3M3 14h10"/>',
+    'upload'=>'<path d="M8 13V4M5 7l3-3 3 3M3 14h10"/>',
+    'board'=>'<rect x="2" y="2" width="3" height="12"/><rect x="6" y="2" width="3" height="9"/><rect x="10" y="2" width="3" height="6"/>',
+    'gantt'=>'<path d="M2 4h6v3H2zM5 8h7v3H5zM3 12h4v2H3z"/>',
+    'ticket'=>'<path d="M2 5a1 1 0 011-1h10a1 1 0 011 1 1.5 1.5 0 000 3 1 1 0 01-1 1H3a1 1 0 01-1-1 1.5 1.5 0 000-3z"/>',
+    'building'=>'<rect x="3" y="2" width="10" height="12"/><path d="M6 5h1M9 5h1M6 8h1M9 8h1M6 11h4"/>',
+    'reports'=>'<rect x="2" y="2" width="12" height="12"/><path d="M5 11V7M8 11V4M11 11V9"/>',
   ];
   $d = $p[$n] ?? '';
   return '<svg width="'.$w.'" height="'.$w.'" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">'.$d.'</svg>';
@@ -67,7 +74,7 @@ function ic($n, $w = 16){
 require __DIR__ . '/shell.php';
 
 $P = [];
-foreach (['notes','meetings','crm','crm-customer','monitoring','settings','profile','auth','onboarding'] as $name){
+foreach (['notes','meetings','crm','crm-customer','monitoring','settings','profile','auth','onboarding','import'] as $name){
   require __DIR__ . '/pages/' . $name . '.php';
 }
 

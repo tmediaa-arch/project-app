@@ -72,6 +72,12 @@ function ic($n, $w = 16){
     'copy'=>'<rect x="5" y="5" width="9" height="9"/><path d="M11 5V2H2v9h3"/>',
     'reassign'=>'<circle cx="6" cy="5.5" r="2.5"/><path d="M2 13a4 4 0 018 0"/><path d="M10 6l2 2 2-2"/>',
     'jump'=>'<rect x="2" y="3" width="12" height="11"/><path d="M2 6h12M5 2v3M11 2v3M8 9l2 2-2 2M6 11h4"/>',
+    'upload'=>'<path d="M8 13V4M5 7l3-3 3 3M3 14h10"/>',
+    'tag'=>'<path d="M2 8V3h5l7 7-5 5z"/><circle cx="5" cy="6" r="1" fill="currentColor"/>',
+    'shield'=>'<path d="M8 1l5 2v5c0 4-3 6-5 7-2-1-5-3-5-7V3z"/><path d="M5.5 8l2 2 3-4"/>',
+    'mail'=>'<rect x="2" y="3" width="12" height="10"/><path d="M2 4l6 4 6-4"/>',
+    'money'=>'<rect x="2" y="4" width="12" height="8"/><circle cx="8" cy="8" r="2"/>',
+    'ticket'=>'<path d="M2 5a1 1 0 011-1h10a1 1 0 011 1 1.5 1.5 0 000 3 1 1 0 01-1 1H3a1 1 0 01-1-1 1.5 1.5 0 000-3z"/>',
   ];
   $d = $p[$n] ?? '';
   return '<svg class="i" width="'.$w.'" height="'.$w.'" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">'.$d.'</svg>';
@@ -81,7 +87,7 @@ require __DIR__ . '/shell.php';
 
 /* ───────────────────────── load pages ───────────────────────── */
 $P = [];
-foreach (['index','chat','chat-conversation','projects','kanban','calendar','gantt','tasks','letters','secretariat','notes','meetings','crm','crm-customer','monitoring','settings','profile','auth','onboarding'] as $name){
+foreach (['index','chat','chat-conversation','projects','kanban','calendar','gantt','tasks','letters','secretariat','notes','meetings','crm','crm-customer','monitoring','settings','profile','auth','onboarding','import'] as $name){
   require __DIR__ . '/pages/' . $name . '.php';
 }
 
