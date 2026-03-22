@@ -78,6 +78,7 @@ function ic($n, $w = 16){
     'mail'=>'<rect x="2" y="3" width="12" height="10"/><path d="M2 4l6 4 6-4"/>',
     'money'=>'<rect x="2" y="4" width="12" height="8"/><circle cx="8" cy="8" r="2"/>',
     'ticket'=>'<path d="M2 5a1 1 0 011-1h10a1 1 0 011 1 1.5 1.5 0 000 3 1 1 0 01-1 1H3a1 1 0 01-1-1 1.5 1.5 0 000-3z"/>',
+    'building'=>'<rect x="3" y="2" width="10" height="12"/><path d="M6 5h1M9 5h1M6 8h1M9 8h1M6 11h4"/>',
   ];
   $d = $p[$n] ?? '';
   return '<svg class="i" width="'.$w.'" height="'.$w.'" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">'.$d.'</svg>';
@@ -87,7 +88,7 @@ require __DIR__ . '/shell.php';
 
 /* ───────────────────────── load pages ───────────────────────── */
 $P = [];
-foreach (['index','chat','chat-conversation','projects','kanban','calendar','gantt','tasks','letters','secretariat','notes','meetings','crm','crm-customer','monitoring','settings','profile','auth','onboarding','import'] as $name){
+foreach (['index','chat','chat-conversation','projects','kanban','calendar','gantt','tasks','letters','secretariat','notes','meetings','crm','crm-customer','monitoring','settings','profile','auth','onboarding','import','admin'] as $name){
   require __DIR__ . '/pages/' . $name . '.php';
 }
 

@@ -1,0 +1,937 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<meta name="theme-color" content="#000000">
+<title>پنل مدیر سامانه — موبایل</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:oklch(0.99 0.003 80);--paper:oklch(0.997 0.002 80);--paper-2:oklch(0.985 0.003 80);--paper-sunk:oklch(0.975 0.004 80);
+  --ink:oklch(0.18 0.008 60);--ink-2:oklch(0.36 0.008 60);--ink-3:oklch(0.55 0.008 60);--ink-4:oklch(0.72 0.006 70);
+  --rule:oklch(0.90 0.005 70);--rule-soft:oklch(0.94 0.004 70);--rule-strong:oklch(0.80 0.007 70);
+  --accent:oklch(0.30 0.04 270);--accent-soft:oklch(0.93 0.012 270);--accent-ink:oklch(0.20 0.04 270);
+  --ok:oklch(0.58 0.10 150);--ok-soft:oklch(0.94 0.04 150);
+  --warn:oklch(0.62 0.13 28);--warn-soft:oklch(0.95 0.04 28);
+  --today:oklch(0.78 0.13 95);--info:oklch(0.55 0.07 230);
+  --tb-bg:#000;--tb-fg:oklch(0.98 0.005 80);--tb-dim:oklch(0.72 0.008 80);--tb-mute:oklch(0.55 0.010 80);--tb-rule:oklch(0.30 0.012 250);--tb-p2:oklch(0.18 0.010 250);
+  --mono:'JetBrains Mono',ui-monospace,'SFMono-Regular',Menlo,monospace;
+  --sans:'Vazirmatn',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{background:oklch(0.90 0.006 70);color:var(--ink);font-family:var(--sans);font-size:13px;line-height:1.55;
+  font-feature-settings:"ss01","ss02";-webkit-font-smoothing:antialiased}
+svg.i{display:block;flex:0 0 auto}
+button,input,textarea{font-family:inherit;color:inherit}
+button{background:none;border:none;cursor:pointer}
+a{color:inherit;text-decoration:none}
+.mono{font-family:var(--mono)}
+::-webkit-scrollbar{width:0;height:0}
+
+.app{display:flex;flex-direction:column;height:100dvh;max-width:480px;margin:0 auto;
+  background:var(--bg);position:relative;overflow:hidden;box-shadow:0 0 0 1px oklch(0.82 0.006 70)}
+
+/* ─── topbar ─── */
+.topbar{flex:0 0 52px;display:flex;align-items:center;gap:4px;padding:0 6px;
+  background:var(--tb-bg);color:var(--tb-fg);border-bottom:1px solid #000}
+.tb-brand{display:flex;align-items:center;gap:8px;padding:0 6px;height:38px}
+.tb-logo{width:21px;height:21px;background:var(--tb-fg);position:relative;flex:0 0 auto}
+.tb-logo::after{content:"";position:absolute;inset:4px;background:var(--tb-bg)}
+.tb-name{font-weight:600;font-size:14.5px;letter-spacing:-.005em;white-space:nowrap}
+.tb-name .lt{color:var(--tb-mute);font-weight:400;font-size:10px;margin-inline-start:5px;font-family:var(--mono)}
+.tb-back{width:38px;height:38px;display:grid;place-items:center;color:var(--tb-dim)}
+.tb-ttl{display:flex;flex-direction:column;line-height:1.25;min-width:0;flex:1}
+.tb-ttl b{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb-ttl span{font-size:9.5px;color:var(--tb-mute);font-family:var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb-sp{flex:1}
+.tb-btn{width:40px;height:40px;display:grid;place-items:center;color:var(--tb-dim);position:relative;border:1px solid transparent}
+.tb-btn:active{background:var(--tb-p2);color:var(--tb-fg)}
+.tb-badge{position:absolute;top:5px;inset-inline-start:6px;min-width:14px;height:14px;padding:0 3px;
+  background:var(--warn);color:#fff;font-family:var(--mono);font-size:8.5px;display:grid;place-items:center;border:1.5px solid #000}
+.tb-av{width:34px;height:34px;background:var(--accent);color:var(--tb-fg);display:grid;place-items:center;
+  font-weight:600;font-size:10px;border:1px solid var(--tb-rule);margin-inline-start:2px}
+
+/* ─── screen ─── */
+.screen{flex:1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+
+/* ─── bottom nav ─── */
+.bnav{flex:0 0 auto;display:flex;background:var(--paper);border-top:1px solid var(--rule);
+  padding-bottom:env(safe-area-inset-bottom)}
+.bnav a,.bnav button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  padding:7px 2px 8px;color:var(--ink-3);font-size:10px;border-top:2px solid transparent}
+.bnav .bic{width:23px;height:23px;display:grid;place-items:center;position:relative}
+.bnav .bic .i{width:21px;height:21px}
+.bnav .blab{font-weight:500}
+.bnav .on{color:var(--accent-ink);border-top-color:var(--accent);background:var(--accent-soft)}
+.bnav .bn-badge{position:absolute;top:-3px;inset-inline-start:12px;min-width:14px;height:14px;padding:0 3px;
+  background:var(--warn);color:#fff;font-family:var(--mono);font-size:8px;display:grid;place-items:center;border:1.5px solid var(--paper)}
+
+/* ─── drawers ─── */
+.drawer{position:absolute;inset:0;z-index:60;visibility:hidden}
+.drawer.open{visibility:visible}
+.dscrim{position:absolute;inset:0;background:oklch(0.12 0.01 270/.55);opacity:0;transition:opacity .22s}
+.drawer.open .dscrim{opacity:1}
+.dpanel{position:absolute;background:var(--paper);display:flex;flex-direction:column;
+  transition:transform .26s cubic-bezier(.32,.72,.3,1)}
+.dpanel.sheet{inset-inline:0;bottom:0;max-height:90dvh;border-top:1px solid var(--ink);transform:translateY(101%)}
+.dpanel.side{top:0;bottom:0;left:0;width:92%;max-width:432px;border-right:1px solid var(--ink);transform:translateX(-101%)}
+.drawer.open .dpanel{transform:none}
+.dgrab{width:34px;height:4px;background:var(--rule-strong);margin:8px auto 2px;flex:0 0 auto}
+.dhead{display:flex;align-items:center;gap:10px;padding:11px 14px;border-bottom:1px solid var(--rule);flex:0 0 auto}
+.dhead h3{font-size:14.5px;font-weight:600;flex:1}
+.dhead .dh-pre{font-family:var(--mono);font-size:10px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.06em}
+.dclose{width:36px;height:36px;border:1px solid var(--rule);display:grid;place-items:center;color:var(--ink-3)}
+.dbody{overflow-y:auto;flex:1;min-height:0}
+
+/* ─── buttons / chips ─── */
+.btn{height:36px;padding:0 12px;border:1px solid var(--rule);background:var(--paper);font-size:12px;color:var(--ink);
+  display:inline-flex;align-items:center;gap:5px;white-space:nowrap;flex:0 0 auto}
+.btn .i{width:12px;height:12px}
+.btn:active{background:var(--paper-2)}
+.btn.primary{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.btn.sm{height:32px;padding:0 11px;font-size:11.5px}
+.btn.block{width:100%;justify-content:center;height:38px;font-size:13px}
+.bicon{width:36px;height:36px;border:1px solid var(--rule);background:var(--paper);display:grid;place-items:center;
+  color:var(--ink-2);flex:0 0 auto}
+.bicon.sm{width:32px;height:32px}
+.bicon .i{width:14px;height:14px}
+.chip{display:inline-flex;align-items:center;gap:5px;min-height:34px;padding:6px 11px;font-family:var(--mono);font-size:10.5px;
+  border:1px solid var(--rule);background:var(--paper);color:var(--ink-2);white-space:nowrap;flex:0 0 auto}
+.chip .i{width:11px;height:11px}
+.chip b{font-family:var(--sans);font-size:12px;font-weight:500;color:var(--ink)}
+.chip.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.chip.on b{color:var(--paper)}
+.chip.add{border-style:dashed;color:var(--ink-3)}
+.seg{display:inline-flex;border:1px solid var(--rule);flex:0 0 auto;background:var(--paper)}
+.seg button{min-height:34px;padding:6px 12px;font-size:11.5px;color:var(--ink-2);border-inline-start:1px solid var(--rule);white-space:nowrap}
+.seg button:first-child{border-inline-start:none}
+.seg button.on{background:var(--ink);color:var(--paper)}
+
+/* horizontal toolbar (scrolls — keeps every control) */
+.toolbar{display:flex;align-items:center;gap:7px;padding:9px 12px;border-bottom:1px solid var(--rule);
+  background:var(--paper);overflow-x:auto;flex:0 0 auto}
+.toolbar.wrap{flex-wrap:wrap;overflow:visible}
+.tdiv{width:1px;height:20px;background:var(--rule);flex:0 0 auto}
+.tsearch{display:flex;align-items:center;gap:6px;border:1px solid var(--rule);background:var(--paper-2);
+  padding:5px 9px;flex:0 0 auto;min-width:170px}
+.tsearch .i{width:12px;height:12px;color:var(--ink-3);flex:0 0 auto}
+.tsearch input{border:none;background:transparent;outline:none;font-size:12px;flex:1;min-width:0}
+.tsearch .kbd{font-family:var(--mono);font-size:10px;color:var(--ink-4);border:1px solid var(--rule);padding:0 4px}
+
+/* avatars */
+.av{display:grid;place-items:center;font-weight:600;font-size:11px;background:var(--paper-sunk);
+  color:var(--ink-2);border:1px solid var(--rule);width:30px;height:30px;flex:0 0 auto;position:relative}
+.av.r{border-radius:50%}
+.av.g{background:var(--accent-soft);color:var(--accent-ink);border-color:transparent}
+.av.s20{width:20px;height:20px;font-size:8.5px}.av.s22{width:22px;height:22px;font-size:9px}
+.av.s24{width:24px;height:24px;font-size:9.5px}.av.s26{width:26px;height:26px;font-size:10px}
+.av.s28{width:28px;height:28px;font-size:10.5px}.av.s36{width:36px;height:36px;font-size:12px}
+.av.s40{width:40px;height:40px;font-size:13px}.av.s48{width:48px;height:48px;font-size:15px}
+.av .pres{position:absolute;bottom:-2px;inset-inline-end:-2px;width:9px;height:9px;border-radius:50%;
+  background:var(--ok);border:1.5px solid var(--paper)}
+.av .pres.away{background:var(--today)}
+.stack{display:flex}
+.stack .av{margin-inline-start:-7px}
+.stack .av:first-child{margin-inline-start:0}
+
+/* pills / tags / dots */
+.pill{display:inline-flex;align-items:center;gap:5px;font-family:var(--mono);font-size:10px;padding:2px 7px;
+  border:1px solid var(--rule);background:var(--paper-2);color:var(--ink-2);white-space:nowrap}
+.pill .d{width:7px;height:7px;flex:0 0 auto}
+.pill.prog{background:var(--accent-soft);border-color:transparent;color:var(--accent-ink)}
+.pill.prog .d{background:var(--accent)}
+.pill.late{background:var(--warn-soft);border-color:transparent;color:var(--warn)}
+.pill.late .d{background:var(--warn)}
+.pill.done{background:var(--ok-soft);border-color:transparent;color:oklch(0.42 0.10 150)}
+.pill.done .d{background:var(--ok)}
+.pill.wait{background:oklch(0.94 0.03 230);border-color:transparent;color:var(--info)}
+.pill.wait .d{background:var(--info)}
+.tag{font-family:var(--mono);font-size:9.5px;padding:1px 6px;border:1px solid var(--rule);
+  background:var(--paper-2);color:var(--ink-2);white-space:nowrap}
+.tag.dz{background:oklch(0.93 0.04 240);border-color:oklch(0.85 0.04 240);color:oklch(0.30 0.10 240)}
+.tag.dev{background:oklch(0.93 0.04 165);border-color:oklch(0.85 0.04 165);color:oklch(0.30 0.10 165)}
+.tag.brand{background:oklch(0.94 0.04 30);border-color:oklch(0.85 0.04 30);color:oklch(0.36 0.12 30)}
+.tag.qa{background:oklch(0.93 0.04 280);border-color:oklch(0.85 0.04 280);color:oklch(0.30 0.10 280)}
+.tag.copy{background:oklch(0.94 0.04 95);border-color:oklch(0.85 0.04 95);color:oklch(0.36 0.10 95)}
+.tag.urgent{background:var(--warn-soft);border-color:color-mix(in oklch,var(--warn),transparent 60%);color:var(--warn)}
+.tag.in{background:oklch(0.93 0.04 240);border-color:oklch(0.85 0.04 240);color:oklch(0.30 0.10 240)}
+.tag.out{background:oklch(0.94 0.04 95);border-color:oklch(0.85 0.04 95);color:oklch(0.36 0.10 95)}
+.dot{width:8px;height:8px;flex:0 0 auto}
+.dot.ok{background:var(--ok)}.dot.warn{background:var(--warn)}.dot.prog{background:var(--accent)}
+.dot.info{background:var(--info)}.dot.idle{background:var(--ink-4)}.dot.today{background:var(--today)}
+
+/* progress bar */
+.bar{height:5px;background:var(--paper-sunk);border:1px solid var(--rule);position:relative;overflow:hidden}
+.bar i{position:absolute;inset-block:0;inset-inline-start:0;background:var(--accent)}
+.bar i.ok{background:var(--ok)}.bar i.warn{background:var(--warn)}.bar i.info{background:var(--info)}
+.bar .today-mark{position:absolute;inset-block:-1px;width:1px;background:var(--today)}
+
+/* generic content blocks */
+.crumb{font-family:var(--mono);font-size:9.5px;color:var(--ink-3);letter-spacing:.05em;text-transform:uppercase;
+  display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.crumb .sep{color:var(--ink-4)}
+.sec{padding:14px 14px 0}
+.sec-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:14px 14px 8px;
+  border-bottom:1px solid var(--rule)}
+.sec-h h2{font-size:14px;font-weight:600}
+.sec-h .lk{font-family:var(--mono);font-size:10.5px;color:var(--ink-3)}
+.sl{font-family:var(--mono);font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-3);
+  padding:13px 14px 6px;display:flex;gap:8px;align-items:center;justify-content:space-between}
+.sl .c{color:var(--ink-4)}
+.card{background:var(--paper);border:1px solid var(--rule);margin:12px 14px}
+.card-h{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 12px;border-bottom:1px solid var(--rule)}
+.card-h h3{font-size:13.5px;font-weight:600}
+.epad{height:14px}
+
+/* project sub-page header */
+.proj-h{background:var(--paper);border-bottom:1px solid var(--rule);padding:10px 14px 0}
+.proj-h .crumb{margin-bottom:7px}
+.proj-h .ptitle{display:flex;align-items:flex-start;gap:9px}
+.proj-h .tag-bar{width:4px;align-self:stretch;min-height:38px;background:oklch(0.55 0.10 240);flex:0 0 auto}
+.proj-h h1{font-size:18px;font-weight:600;letter-spacing:-.01em;line-height:1.25;flex:1}
+.proj-h .pacts{display:flex;gap:5px;flex:0 0 auto}
+.proj-h .pmeta{display:flex;gap:10px;flex-wrap:wrap;font-family:var(--mono);font-size:10px;color:var(--ink-3);
+  margin:8px 0 0;padding-inline-start:13px}
+.proj-h .pmeta b{color:var(--ink-2);font-weight:500}
+.proj-h .pmeta .adv{color:var(--accent-ink)}
+.proj-h .pbar-row{display:flex;align-items:center;gap:9px;padding:9px 0 10px 0;margin-inline-start:13px}
+.proj-h .pbar-row .stack .av{width:22px;height:22px;font-size:9px;border-width:1.5px;border-color:var(--paper)}
+.proj-tabs{display:flex;gap:0;overflow-x:auto;background:var(--paper);border-bottom:1px solid var(--rule)}
+.ptab{padding:9px 13px;font-size:12.5px;color:var(--ink-2);border-bottom:2px solid transparent;
+  display:flex;align-items:center;gap:6px;white-space:nowrap;flex:0 0 auto}
+.ptab .i{width:13px;height:13px}
+.ptab .cnt{font-family:var(--mono);font-size:10px;color:var(--ink-3)}
+.ptab .nd{width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.ptab.on{color:var(--ink);font-weight:600;border-bottom-color:var(--ink)}
+.ptab .adv{font-family:var(--mono);font-size:8.5px;background:var(--accent-soft);color:var(--accent-ink);padding:1px 4px}
+
+/* stats strip */
+.stats{display:grid;background:var(--paper);border-bottom:1px solid var(--rule)}
+.stats .st{padding:11px 12px;border-inline-start:1px solid var(--rule)}
+.stats .st:first-child{border-inline-start:none}
+.stats .st .k{font-family:var(--mono);font-size:9.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-3)}
+.stats .st .v{font-family:var(--mono);font-size:23px;font-weight:500;line-height:1;margin-top:6px}
+.stats .st .dl{font-family:var(--mono);font-size:9px;color:var(--ink-4);margin-top:6px}
+.stats .st.warn .v{color:var(--warn)}.stats .st.ok .v{color:oklch(0.45 0.10 150)}.stats .st.accent .v{color:var(--accent-ink)}
+
+/* simple list rows */
+.lrow{display:flex;gap:10px;padding:11px 12px;border-bottom:1px solid var(--rule-soft);align-items:center}
+.lrow:last-child{border-bottom:none}
+.lrow:active{background:var(--paper-2)}
+.lrow .lx{flex:1;min-width:0}
+.lrow .l1{font-size:13px;font-weight:500;display:flex;gap:6px;align-items:center}
+.lrow .l1 .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lrow .l2{font-size:11px;color:var(--ink-3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lrow .lr{display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex:0 0 auto}
+.lrow .when{font-family:var(--mono);font-size:9.5px;color:var(--ink-4)}
+.cbox{width:22px;height:22px;border:1.5px solid var(--rule-strong);background:var(--paper);flex:0 0 auto;position:relative}
+.cbox.done{background:var(--ok);border-color:var(--ok)}
+.cbox.done::after{content:"";position:absolute;inset-inline-start:7px;top:2px;width:5px;height:9px;
+  border:solid #fff;border-width:0 1.6px 1.6px 0;transform:rotate(45deg)}
+.nbadge{background:var(--accent);color:var(--paper);font-family:var(--mono);font-size:10px;padding:1px 6px;
+  min-width:18px;text-align:center;font-weight:500}
+.nbadge.warn{background:var(--warn)}
+
+/* drawer: nav list (more sheet) */
+.navlist{padding:4px 0 8px}
+.navsec{padding:8px 10px}
+.navsec+.navsec{border-top:1px solid var(--rule-soft)}
+.navsec .nl{font-family:var(--mono);font-size:9.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-4);padding:2px 8px 7px}
+.nitem{display:flex;align-items:center;gap:12px;padding:9px 10px;color:var(--ink-2);border:1px solid transparent}
+.nitem .i{width:17px;height:17px;flex:0 0 auto}
+.nitem .nlab{flex:1;font-size:13.5px}
+.nitem .cnt{font-family:var(--mono);font-size:10px;color:var(--ink-3);background:var(--paper-2);border:1px solid var(--rule);padding:0 5px;min-width:20px;text-align:center}
+.nitem .nd{width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.nitem.on{background:var(--accent-soft);color:var(--accent-ink);border-color:transparent}
+.nitem:active{background:var(--paper-2)}
+
+/* drawer: account / generic action rows */
+.arow{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--rule-soft);color:var(--ink-2)}
+.arow:active{background:var(--paper-2)}
+.arow .i{width:17px;height:17px;color:var(--ink-3)}
+.arow .ax{flex:1}
+.arow .ax b{font-size:13px;font-weight:500;color:var(--ink);display:block}
+.arow .ax span{font-size:10.5px;color:var(--ink-3);font-family:var(--mono)}
+.arow.danger .ax b,.arow.danger .i{color:var(--warn)}
+
+/* drawer: notifications */
+.ctx-tabs{display:flex;border-bottom:1px solid var(--rule);background:var(--paper-2)}
+.ctx-tab{flex:1;text-align:center;padding:9px 4px;font-size:11.5px;color:var(--ink-3);border-inline-start:1px solid var(--rule-soft);position:relative}
+.ctx-tab:first-child{border-inline-start:none}
+.ctx-tab.on{background:var(--paper);color:var(--ink);font-weight:500}
+.ctx-tab.on::after{content:"";position:absolute;inset-inline:0;bottom:-1px;height:2px;background:var(--accent)}
+.ctx-tab .cnt{font-family:var(--mono);font-size:9.5px;color:var(--ink-4);margin-inline-start:3px}
+.notif{display:grid;grid-template-columns:24px 1fr auto;gap:10px;padding:10px 14px;border-bottom:1px solid var(--rule-soft);align-items:start}
+.notif .nic{width:24px;height:24px;display:grid;place-items:center;border:1px solid var(--rule)}
+.notif .nic .i{width:13px;height:13px}
+.notif .nic.task{background:var(--accent-soft);color:var(--accent-ink);border-color:transparent}
+.notif .nic.letter{background:var(--ok-soft);color:oklch(0.42 0.10 150);border-color:transparent}
+.notif .nic.mention{background:var(--warn-soft);color:var(--warn);border-color:transparent}
+.notif .nt{font-size:12px;line-height:1.6}.notif .nt b{font-weight:600}
+.notif .nm{font-family:var(--mono);font-size:9.5px;color:var(--ink-3);margin-top:2px}
+.notif .nw{font-family:var(--mono);font-size:9px;color:var(--ink-4);white-space:nowrap}
+.notif.unread .nw::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--accent);margin-inline-start:4px;vertical-align:1px}
+
+/* field rows (detail drawers) */
+.frow{display:grid;grid-template-columns:78px 1fr;gap:10px;padding:9px 14px;border-bottom:1px solid var(--rule-soft);align-items:center;font-size:12px}
+.frow .fk{font-family:var(--mono);font-size:9.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-3)}
+.frow .fv{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.dsec{padding:13px 14px;border-bottom:1px solid var(--rule-soft)}
+.dsec h5{font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);
+  margin-bottom:9px;display:flex;justify-content:space-between;align-items:baseline}
+.dsec p{font-size:12px;color:var(--ink-2);line-height:1.75}
+.dchk{display:grid;grid-template-columns:20px 1fr auto;gap:10px;padding:9px 0;align-items:center;font-size:12px}
+.dchk .b{width:19px;height:19px;border:1.5px solid var(--rule-strong);background:var(--paper);position:relative;flex:0 0 auto}
+.dchk.done .b{background:var(--ok);border-color:var(--ok)}
+.dchk.done .b::after{content:"";position:absolute;inset-inline-start:6px;top:2px;width:4px;height:8px;border:solid #fff;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+.dchk.done .cl{color:var(--ink-3);text-decoration:line-through}
+.dchk .who{font-family:var(--mono);font-size:9px;color:var(--ink-3)}
+.addsub{display:flex;gap:6px;align-items:center;padding:6px 0;font-size:11.5px;color:var(--ink-3)}
+.cmt{display:grid;grid-template-columns:24px 1fr;gap:9px;padding:7px 0}
+.cmt .cb .r1{font-size:11.5px}
+.cmt .cb .r1 b{font-weight:600}
+.cmt .cb .r1 .w{font-family:var(--mono);font-size:9px;color:var(--ink-3);margin-inline-start:5px}
+.cmt .cb .tx{font-size:12px;color:var(--ink-2);margin-top:2px;line-height:1.65}
+.dinput{display:flex;gap:7px;align-items:center;border:1px solid var(--rule);background:var(--paper-2);padding:6px 8px;margin-top:8px}
+.dinput input{flex:1;border:none;background:transparent;outline:none;font-size:12px;min-width:0}
+.dinput button{background:var(--ink);color:var(--paper);padding:5px 9px;font-size:11px;flex:0 0 auto}
+.actlog{font-size:11px;color:var(--ink-2);line-height:1.95}
+.actlog b{font-weight:600}
+.actlog .t{font-family:var(--mono);color:var(--ink-3)}
+
+/* drawer content — filters / pickers / forms */
+.ctx-sec{padding:11px 14px;border-bottom:1px solid var(--rule-soft)}
+.ctx-sec h5{font-family:var(--mono);font-size:9.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-3);margin-bottom:9px}
+.ctx-row{display:flex;align-items:center;gap:9px;min-height:40px;padding:8px 0;font-size:12.5px}
+.ctx-row .ck{width:16px;height:16px;border:1.5px solid var(--rule-strong);background:var(--paper);flex:0 0 auto;position:relative}
+.ctx-row.on .ck,.ctx-row .ck.on{background:var(--ink);border-color:var(--ink)}
+.ctx-row.on .ck::after,.ctx-row .ck.on::after{content:"";position:absolute;inset-inline-start:4.5px;top:1px;width:4px;height:8px;border:solid var(--paper);border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+.ctx-row .cl{flex:1;display:flex;align-items:center;gap:7px}
+.ctx-row .cc{font-family:var(--mono);font-size:10px;color:var(--ink-3)}
+.range-row{display:flex;gap:7px;align-items:center}
+.range-row .di{flex:1;border:1px solid var(--rule);background:var(--paper-2);padding:7px 8px;font-family:var(--mono);font-size:10.5px;text-align:center}
+.opt-row{display:flex;align-items:center;gap:11px;padding:12px 14px;border-bottom:1px solid var(--rule-soft);font-size:12.5px}
+.opt-row .ock{width:17px;height:17px;border-radius:50%;border:1.5px solid var(--rule-strong);flex:0 0 auto;position:relative}
+.opt-row.on .ock{border-color:var(--accent)}
+.opt-row.on .ock::after{content:"";position:absolute;inset:3.5px;border-radius:50%;background:var(--accent)}
+.opt-row .i{color:var(--ink-3)}
+.opt-row .ox{flex:1}
+.fld{padding:10px 14px;border-bottom:1px solid var(--rule-soft)}
+.fld>label{font-family:var(--mono);font-size:9px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-3);display:block;margin-bottom:6px}
+.fld input,.fld textarea{width:100%;border:1px solid var(--rule);background:var(--paper-2);padding:8px 10px;font-size:12.5px;outline:none;font-family:var(--sans)}
+.fld textarea{resize:none;min-height:62px;line-height:1.6}
+.swrow{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.sw-btn{width:26px;height:26px;border:1px solid var(--rule);flex:0 0 auto}
+.sw-btn.on{outline:1.5px solid var(--ink);outline-offset:1px}
+.dfoot{display:flex;gap:8px;padding:12px 14px;border-top:1px solid var(--rule)}
+.dfoot .btn{flex:1;justify-content:center;height:36px}
+[data-panel]{display:none}
+[data-panel].on{display:block}
+
+.bo-root{--ac:oklch(0.55 0.16 292);--ac-soft:oklch(0.95 0.035 292);--ac-ink:oklch(0.44 0.15 292);
+  --bo-side:oklch(0.27 0.024 285)}
+.screen{display:flex;flex-direction:column}
+.proto-m{position:sticky;top:0;z-index:5;display:flex;align-items:center;background:oklch(0.18 0.02 285);
+  color:oklch(0.98 0.005 285);height:42px;overflow-x:auto;white-space:nowrap;padding:0 8px;flex:0 0 auto}
+.proto-m::-webkit-scrollbar{height:0}
+.pm-lab{font-family:var(--mono);font-size:9px;letter-spacing:.05em;text-transform:uppercase;
+  color:oklch(0.62 0.02 285);display:flex;align-items:center;gap:6px;padding-inline-end:8px;flex:0 0 auto}
+.pm-lab .dt{width:6px;height:6px;background:var(--ac);flex:0 0 auto}
+.pm-tab{padding:0 10px;height:42px;display:flex;align-items:center;font-size:11.5px;flex:0 0 auto;
+  color:oklch(0.70 0.015 285);border-bottom:2px solid transparent}
+.pm-tab.on{color:#fff;border-bottom-color:var(--ac);font-weight:500}
+[data-tabscope]>[data-panel]{display:none}
+[data-tabscope]>[data-panel].on{display:block}
+
+/* login */
+.mbo-login{min-height:calc(100dvh - 42px);display:grid;place-items:center;padding:24px 18px;
+  background:oklch(0.21 0.022 285);
+  background-image:linear-gradient(oklch(0.24 0.022 285) 1px,transparent 1px),linear-gradient(90deg,oklch(0.24 0.022 285) 1px,transparent 1px);
+  background-size:28px 28px}
+.ml-box{width:100%;background:var(--paper);border:1px solid oklch(0.12 0.02 285);
+  box-shadow:0 30px 70px -25px rgba(0,0,0,.7)}
+.ml-brand{display:flex;align-items:center;gap:11px;padding:16px 18px;background:var(--bo-side);color:#fff}
+.bo-logo{width:34px;height:34px;background:var(--ac);color:#fff;display:grid;place-items:center;flex:0 0 auto}
+.ml-brand b{font-size:15px;font-weight:600;display:block}
+.ml-brand span{font-family:var(--mono);font-size:8.5px;letter-spacing:.12em;color:oklch(0.68 0.014 285)}
+.ml-body{padding:18px}
+.ml-body h2{font-size:17px;font-weight:600}
+.ml-body>p{font-size:12px;color:var(--ink-3);margin:6px 0 15px}
+.ml-fld{margin-bottom:12px}
+.ml-fld label{display:block;font-family:var(--mono);font-size:9px;text-transform:uppercase;
+  letter-spacing:.05em;color:var(--ink-3);margin-bottom:6px}
+.ml-fld input{width:100%;border:1px solid var(--rule);background:var(--paper-2);padding:11px 10px;
+  font-size:13.5px;outline:none;font-family:var(--sans);color:var(--ink)}
+.ml-pass{display:flex;border:1px solid var(--rule);background:var(--paper-2)}
+.ml-pass input{flex:1;border:none;background:transparent;padding:11px 10px;font-size:13.5px;outline:none}
+.ml-eye{width:42px;display:grid;place-items:center;color:var(--ink-3);border-inline-start:1px solid var(--rule)}
+.ml-eye.on{color:var(--ac);background:var(--paper-sunk)}
+.ml-note{display:flex;gap:8px;padding:10px 11px;background:var(--ac-soft);
+  border:1px solid color-mix(in oklch,var(--ac),transparent 75%);font-size:11.5px;color:var(--ac-ink);
+  line-height:1.7;margin:13px 0}
+.ml-note .i{flex:0 0 auto;margin-top:1px}
+.ml-foot{font-family:var(--mono);font-size:9px;color:var(--ink-4);text-align:center;margin-top:12px}
+
+/* buttons */
+.mbo-btn{height:38px;padding:0 13px;border:1px solid var(--rule);background:var(--paper);
+  font-family:var(--sans);font-size:12.5px;color:var(--ink);display:inline-flex;align-items:center;
+  gap:6px;white-space:nowrap;flex:0 0 auto}
+.mbo-btn .i{width:13px;height:13px}
+.mbo-btn:active{background:var(--paper-2)}
+.mbo-btn.primary{background:var(--ac);color:#fff;border-color:var(--ac)}
+.mbo-btn.warn{color:var(--warn);border-color:color-mix(in oklch,var(--warn),transparent 55%)}
+.mbo-btn.sm{height:32px;padding:0 10px;font-size:11.5px}
+.mbo-btn.xs{height:28px;padding:0 9px;font-size:11px}
+.mbo-btn.block{width:100%;justify-content:center;height:46px;font-size:13.5px}
+
+/* shell */
+.mbo{display:flex;flex-direction:column;min-height:calc(100dvh - 42px)}
+.mbo-head{background:var(--bo-side);color:#fff;padding:12px 14px;flex:0 0 auto}
+.mbh-x{display:flex;flex-direction:column;gap:2px}
+.mbo-badge{font-family:var(--mono);font-size:8px;letter-spacing:.08em;color:oklch(0.70 0.02 285)}
+.mbo-head b{font-size:16px;font-weight:600}
+.mbh-s{font-family:var(--mono);font-size:9.5px;color:oklch(0.70 0.02 285)}
+.mbh-a{display:flex;gap:7px;margin-top:10px;flex-wrap:wrap}
+.mbh-a .mbo-btn{background:oklch(0.32 0.026 285);border-color:oklch(0.38 0.022 285);color:#fff}
+.mbh-a .mbo-btn.primary{background:var(--ac);border-color:var(--ac)}
+.mbo-body{flex:1;padding:14px;background:var(--bg)}
+
+/* kpi */
+.mkpi-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:12px}
+.mkpi{border:1px solid var(--rule);background:var(--paper);padding:11px 12px}
+.mk-k{font-family:var(--mono);font-size:9px;text-transform:uppercase;color:var(--ink-3);display:block}
+.mk-v{font-family:var(--mono);font-size:21px;font-weight:600;display:block;margin:6px 0 4px}
+.mk-d{font-family:var(--mono);font-size:9px;color:var(--ink-3)}
+.mk-d.up{color:oklch(0.50 0.10 150)}.mk-d.warn{color:var(--warn)}
+
+.mbo-card{border:1px solid var(--rule);background:var(--paper);margin-bottom:12px}
+.mbo-card:last-child{margin-bottom:0}
+.mbc-h{font-size:12.5px;font-weight:600;padding:10px 12px;border-bottom:1px solid var(--rule-soft);
+  display:flex;align-items:center;gap:8px}
+.mbc-h .mbc-c{margin-inline-start:auto;font-family:var(--mono);font-size:9.5px;color:var(--ink-3);font-weight:400}
+.mbc-h .mbo-btn{margin-inline-start:auto}
+.mbc-in{padding:13px 12px}
+
+.m-growth{display:flex;gap:9px;align-items:flex-end;height:104px}
+.mg-col{flex:1;display:flex;align-items:flex-end;justify-content:center;gap:3px;height:100%}
+.mg-b{width:42%;background:oklch(0.62 0.10 200)}
+.mg-b.ac{background:var(--ac)}
+.mg-leg{display:flex;gap:14px;margin-top:10px}
+.mg-leg span{display:flex;align-items:center;gap:5px;font-size:10.5px;color:var(--ink-2)}
+.mg-leg i{width:9px;height:9px;background:oklch(0.62 0.10 200)}
+.mg-leg i.ac{background:var(--ac)}
+.m-donut-wrap{display:flex;align-items:center;gap:16px}
+.m-donut{width:96px;height:96px;border-radius:50%;flex:0 0 auto;display:grid;place-items:center}
+.m-donut span{width:54px;height:54px;background:var(--paper);border-radius:50%;display:grid;place-items:center}
+.m-donut b{font-family:var(--mono);font-size:17px;font-weight:600}
+.m-dleg{flex:1;display:grid;gap:8px}
+.m-dleg div{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--ink-2)}
+.m-dleg .dd{width:10px;height:10px;flex:0 0 auto}
+.m-dleg b{margin-inline-start:auto;font-family:var(--mono);color:var(--ink)}
+
+.m-alert{display:flex;align-items:center;gap:10px;padding:10px 12px;border-top:1px solid var(--rule-soft)}
+.m-alert .ma-ic{width:26px;height:26px;display:grid;place-items:center;border:1px solid var(--rule);
+  background:var(--paper-2);color:var(--ink-3);flex:0 0 auto}
+.m-alert .ma-ic.warn{background:var(--warn-soft);color:var(--warn);border-color:transparent}
+.m-alert b{font-size:12px;font-weight:600;display:block}
+.m-alert span{font-family:var(--mono);font-size:9px;color:var(--ink-3)}
+
+/* toolbar / chips / list */
+.m-toolbar{display:flex;gap:8px;margin-bottom:10px}
+.m-search{flex:1;display:flex;align-items:center;gap:7px;border:1px solid var(--rule);background:var(--paper);padding:9px 10px}
+.m-search .i{color:var(--ink-3);flex:0 0 auto}
+.m-search input{flex:1;min-width:0;border:none;background:transparent;outline:none;font-size:12.5px;font-family:var(--sans)}
+.m-sel{border:1px solid var(--rule);background:var(--paper);padding:9px 8px;font-family:var(--sans);
+  font-size:12px;color:var(--ink);outline:none}
+.m-sel.sm{padding:7px 6px;font-size:11.5px}
+.m-chips{display:flex;gap:7px;overflow-x:auto;margin-bottom:11px}
+.m-chips::-webkit-scrollbar{height:0}
+.m-chip{font-family:var(--mono);font-size:11px;border:1px solid var(--rule);background:var(--paper);
+  padding:7px 11px;white-space:nowrap;flex:0 0 auto;min-height:32px;display:flex;align-items:center}
+.m-chip.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.m-list{border:1px solid var(--rule);background:var(--paper)}
+.m-row{display:flex;align-items:center;gap:9px;padding:11px 12px;border-bottom:1px solid var(--rule-soft)}
+.m-row:last-child{border-bottom:none}
+.m-row:active{background:var(--paper-2)}
+.m-row.overdue{background:var(--warn-soft)}
+.m-row-x{flex:1;min-width:0}
+.m-r1{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.m-r1 b{font-size:13px;font-weight:600}
+.m-r2{font-family:var(--mono);font-size:9.5px;color:var(--ink-3);margin-top:4px}
+.m-row>.i{color:var(--ink-4);flex:0 0 auto}
+.m-pager{font-family:var(--mono);font-size:10px;color:var(--ink-3);text-align:center;margin-top:10px}
+.bo-st{font-family:var(--mono);font-size:9px;padding:2px 7px;white-space:nowrap;
+  background:var(--paper-2);border:1px solid var(--rule);color:var(--ink-2)}
+.bo-st.ok{background:var(--ok-soft);color:oklch(0.42 0.10 150);border-color:transparent}
+.bo-st.warn{background:var(--warn-soft);color:var(--warn);border-color:transparent}
+.bo-st.idle{background:var(--paper-sunk);color:var(--ink-3)}
+.bo-st.ac{background:var(--ac-soft);color:var(--ac-ink);border-color:transparent}
+.plan-pill{font-family:var(--mono);font-size:9.5px;background:var(--ac-soft);color:var(--ac-ink);padding:1px 6px}
+.cap.near{color:var(--warn);font-weight:600}
+
+/* customer detail */
+.m-cdhead{display:flex;align-items:center;gap:11px;margin-bottom:12px}
+.m-cdav{width:44px;height:44px;background:var(--ac);color:#fff;display:grid;place-items:center;
+  font-size:14px;font-weight:600;flex:0 0 auto}
+.m-cdname{font-size:16px;font-weight:600;display:flex;align-items:center;gap:8px}
+.m-cdacts{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--rule)}
+.modtabs{display:flex;overflow-x:auto;border-bottom:1px solid var(--rule);margin-bottom:12px}
+.modtabs::-webkit-scrollbar{height:0}
+.modtab{padding:9px 13px;font-size:12px;color:var(--ink-2);border-bottom:2px solid transparent;
+  white-space:nowrap;flex:0 0 auto}
+.modtab.on{color:var(--ink);font-weight:600;border-bottom-color:var(--ac)}
+.cd-body>[data-panel]{display:none}
+.cd-body>[data-panel].on{display:block}
+.cd-fact{border:1px solid var(--rule);background:var(--paper);padding:11px 12px;margin-bottom:8px}
+.cd-fact .k{font-family:var(--mono);font-size:9px;text-transform:uppercase;color:var(--ink-3);display:block}
+.cd-fact .v{font-size:12.5px;color:var(--ink);margin-top:5px;display:flex;align-items:center;gap:6px}
+.cd-fact .v.mono{font-family:var(--mono);font-size:11px}
+.ff-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border-top:1px solid var(--rule-soft);font-size:12.5px}
+.ff-row b{flex:1;font-weight:500}
+.bo-tgl{width:38px;height:22px;background:var(--rule-strong);border-radius:11px;position:relative;flex:0 0 auto}
+.bo-tgl::after{content:"";position:absolute;width:16px;height:16px;background:#fff;border-radius:50%;top:3px;inset-inline-end:3px}
+.bo-tgl.on{background:var(--ac)}
+.bo-tgl.on::after{inset-inline-end:auto;inset-inline-start:3px}
+.cd-meter{border:1px solid var(--rule);background:var(--paper);padding:11px 12px;margin-bottom:8px}
+.cm-h{display:flex;justify-content:space-between;font-size:12px;color:var(--ink-2);margin-bottom:7px}
+.cm-h .mono{font-family:var(--mono);font-size:11px}
+.cm-bar{height:8px;background:var(--paper-sunk);border:1px solid var(--rule);position:relative}
+.cm-bar i{position:absolute;inset-block:0;inset-inline-start:0;background:var(--ac)}
+.cd-note{display:flex;align-items:center;gap:7px;font-family:var(--mono);font-size:9.5px;color:var(--ink-3);
+  margin-top:10px;line-height:1.6}
+.m-tl{border:1px solid var(--rule);background:var(--paper)}
+.tl-row{display:flex;gap:10px;padding:10px 12px;border-bottom:1px solid var(--rule-soft)}
+.tl-row:last-child{border-bottom:none}
+.tl-d{width:8px;height:8px;background:var(--ac);margin-top:4px;flex:0 0 auto}
+.tl-row b{font-size:12px;font-weight:600;display:block}
+.tl-row span{font-size:9.5px;color:var(--ink-3)}
+
+/* wizard */
+.m-ncsteps{display:flex;border:1px solid var(--rule);background:var(--paper);margin-bottom:12px}
+.m-ncstep{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:9px 3px;
+  font-size:10px;color:var(--ink-3);border-inline-start:1px solid var(--rule)}
+.m-ncstep:first-child{border-inline-start:none}
+.m-ncstep .ns-n{width:19px;height:19px;display:grid;place-items:center;border:1px solid var(--rule-strong);
+  font-family:var(--mono);font-size:9.5px}
+.m-ncstep.on{color:var(--ink);font-weight:600;background:var(--paper-2)}
+.m-ncstep.on .ns-n{background:var(--ac);color:#fff;border-color:var(--ac)}
+.m-ncwrap>[data-panel]{display:none}
+.m-ncwrap>[data-panel].on{display:block}
+.m-fld{margin-bottom:11px}
+.m-fld label{display:block;font-family:var(--mono);font-size:9px;text-transform:uppercase;
+  letter-spacing:.05em;color:var(--ink-3);margin-bottom:6px}
+.m-fld input,.m-fld .m-sel{width:100%;border:1px solid var(--rule);background:var(--paper-2);padding:11px 10px;
+  font-family:var(--sans);font-size:13px;outline:none;color:var(--ink)}
+.m-planpick{display:grid;gap:7px}
+.m-pp{display:flex;align-items:center;gap:9px;border:1px solid var(--rule);background:var(--paper);padding:10px 11px}
+.m-pp.on{border-color:var(--ac);background:var(--ac-soft)}
+.m-pp .pp-r{width:16px;height:16px;border-radius:50%;border:1.5px solid var(--rule-strong);flex:0 0 auto;position:relative}
+.m-pp.on .pp-r{border-color:var(--ac)}
+.m-pp.on .pp-r::after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--ac)}
+.m-pp b{font-size:12.5px;font-weight:600}
+.m-pp span{font-family:var(--mono);font-size:9.5px;color:var(--ink-3);margin-inline-start:auto}
+.m-ffchips{display:flex;gap:6px;flex-wrap:wrap}
+.ff-chip{font-family:var(--mono);font-size:10.5px;border:1px solid var(--rule);background:var(--paper);
+  padding:7px 10px;color:var(--ink-3);min-height:32px;display:flex;align-items:center}
+.ff-chip.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.m-ncfoot{display:flex;gap:9px;margin-top:12px}
+.m-ncfoot .mbo-btn{flex:1;justify-content:center;height:44px}
+.rev-row{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--rule-soft);font-size:12.5px}
+.rev-row:last-of-type{border-bottom:none}
+.rv-k{font-family:var(--mono);font-size:9.5px;text-transform:uppercase;color:var(--ink-3);width:64px;flex:0 0 auto}
+.rv-v{color:var(--ink);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.rv-v.mono{font-family:var(--mono);font-size:11px}
+
+/* plans */
+.m-plancard{display:flex;align-items:center;gap:10px;border:1px solid var(--rule);background:var(--paper);
+  padding:12px;margin-bottom:9px}
+.m-plancard.cur{border-color:var(--ac);border-width:2px}
+.m-plancard .mpc-x{flex:1}
+.m-plancard b{font-size:13.5px;font-weight:600;display:block}
+.m-plancard .mono{font-size:9.5px;color:var(--ink-3)}
+.mpc-s{font-size:9.5px;color:var(--ink-3)}
+.mtbl-wrap{overflow-x:auto;border:1px solid var(--rule)}
+.mtbl{border-collapse:collapse;font-size:11.5px;width:100%}
+.mtbl th{background:var(--paper-2);border-bottom:1px solid var(--rule);padding:8px 9px;text-align:start;
+  font-family:var(--mono);font-size:9px;text-transform:uppercase;color:var(--ink-3);font-weight:500;white-space:nowrap}
+.mtbl td{border-bottom:1px solid var(--rule-soft);padding:8px 9px;color:var(--ink-2);text-align:center}
+.mtbl td:first-child{text-align:start}
+.mtbl tr:last-child td{border-bottom:none}
+.mtbl td.y{color:oklch(0.45 0.10 150);font-weight:600}
+.mtbl td.n{color:var(--ink-4)}
+
+/* support */
+.m-tklist{border:1px solid var(--rule);background:var(--paper);margin-bottom:12px}
+.m-tk{display:flex;align-items:center;gap:9px;padding:11px 12px;border-bottom:1px solid var(--rule-soft)}
+.m-tk:last-child{border-bottom:none}
+.m-tk.on{background:var(--ac-soft);border-inline-start:2px solid var(--ac)}
+.m-tk-x{flex:1;min-width:0}
+.m-tk-x b{font-size:12.5px;font-weight:600;display:block}
+.m-tk-x span{font-family:var(--mono);font-size:9px;color:var(--ink-3)}
+.m-thread{padding:13px 12px;display:flex;flex-direction:column;gap:11px}
+.m-msg{display:flex;gap:8px;max-width:88%}
+.m-msg.op{flex-direction:row-reverse;margin-inline-start:auto}
+.m-av{width:28px;height:28px;background:var(--paper-sunk);border:1px solid var(--rule);
+  display:grid;place-items:center;font-size:9.5px;font-weight:600;flex:0 0 auto}
+.m-av.op{background:var(--ac);color:#fff;border-color:var(--ac)}
+.m-mb{border:1px solid var(--rule);background:var(--paper-2);padding:8px 10px}
+.m-msg.op .m-mb{background:var(--ac-soft);border-color:transparent}
+.m-meta{font-family:var(--mono);font-size:8.5px;color:var(--ink-3);margin-bottom:3px}
+.m-mb p{font-size:12px;color:var(--ink-2);line-height:1.7}
+.m-reply{border-top:1px solid var(--rule-soft);padding:11px 12px}
+.m-reply textarea{width:100%;border:1px solid var(--rule);background:var(--paper-2);padding:9px 10px;
+  font-family:var(--sans);font-size:12.5px;outline:none;resize:none;min-height:52px;color:var(--ink)}
+.m-reply-b{display:flex;align-items:center;gap:7px;margin-top:8px}
+.m-reply-b .m-sel{flex:1}
+
+/* audit */
+.m-au{padding:11px 12px;border-bottom:1px solid var(--rule-soft)}
+.m-au:last-child{border-bottom:none}
+.m-au.imp{background:var(--ac-soft)}
+.m-au-h{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.m-au-h b{font-size:12px;font-weight:600}
+.imp-tag{font-family:var(--mono);font-size:8.5px;background:var(--ac);color:#fff;padding:2px 6px;
+  display:inline-flex;align-items:center;gap:3px}
+.m-au-m{font-family:var(--mono);font-size:9px;color:var(--ink-3);margin-top:4px}
+
+/* impersonation */
+.m-impview{min-height:calc(100dvh - 42px);display:flex;flex-direction:column;background:var(--paper-sunk)}
+.m-impban{display:flex;align-items:center;gap:10px;padding:10px 13px;background:var(--warn);color:#fff;flex:0 0 auto}
+.mib-ic{width:28px;height:28px;display:grid;place-items:center;background:rgba(255,255,255,.18);flex:0 0 auto}
+.mib-x{flex:1;min-width:0}
+.mib-x b{font-size:12px;font-weight:600;display:block}
+.mib-x span{font-family:var(--mono);font-size:8.5px;opacity:.92;display:block}
+.mib-exit{height:30px;padding:0 10px;background:#fff;color:var(--warn);border:none;font-family:var(--sans);
+  font-size:11px;font-weight:600;display:inline-flex;align-items:center;gap:5px;flex:0 0 auto}
+.m-impmock{flex:1;margin:14px;border:1px solid var(--rule);background:var(--paper);overflow:hidden;opacity:.6}
+.mim-top{display:flex;align-items:center;gap:8px;height:38px;background:#000;padding:0 12px}
+.mim-lg{width:16px;height:16px;background:#fff}
+.mim-nm{color:#fff;font-size:11px;font-weight:600}
+.mim-body{padding:14px}
+.mim-ph{height:20px;width:140px;background:var(--rule);margin-bottom:13px}
+.mim-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:13px}
+.mim-cd{height:60px;border:1px solid var(--rule);background:var(--paper-2)}
+.mim-lines{display:grid;gap:8px}
+.mim-lines span{height:11px;background:var(--rule-soft)}
+.mim-lines span:nth-child(2){width:78%}
+.mim-lines span:nth-child(3){width:55%}
+.mim-nav{display:flex;gap:0;border-top:1px solid var(--rule)}
+.mim-nav span{flex:1;height:34px;border-inline-start:1px solid var(--rule)}
+.mim-nav span:first-child{border-inline-start:none}
+.mim-nav span.on{background:var(--accent-soft)}
+.m-impcap{display:flex;align-items:center;gap:6px;padding:0 14px 14px;font-size:9px;color:var(--ink-3);line-height:1.6}
+
+.m-drfoot{display:flex;gap:8px;padding:12px 14px;border-top:1px solid var(--rule);flex:0 0 auto}
+.m-drfoot .mbo-btn{flex:1;justify-content:center;height:42px}
+
+</style>
+
+</head>
+<body data-screen-label="B.01 Super-Admin / Back-office">
+<div class="app">
+<main class="screen"><div class="proto-m" data-tabset><span class="pm-lab"><span class="dt"></span>پنل مدیر سامانه</span><div class="pm-tab on" data-tab="login">ورود اپراتور</div><div class="pm-tab" data-tab="dashboard">داشبورد</div><div class="pm-tab" data-tab="customers">مشتریان</div><div class="pm-tab" data-tab="customer">جزئیات مشتری</div><div class="pm-tab" data-tab="new-customer">اکانت جدید</div><div class="pm-tab" data-tab="plans">پلن‌ها</div><div class="pm-tab" data-tab="billing">صورت‌حساب</div><div class="pm-tab" data-tab="support">پشتیبانی</div><div class="pm-tab" data-tab="operators">اپراتورها</div><div class="pm-tab" data-tab="audit">لاگ ممیزی</div><div class="pm-tab" data-tab="impersonation">بنر Impersonation</div></div><div data-tabscope><div data-panel="login" class="on"><div class="mbo-login">
+  <div class="ml-box">
+    <div class="ml-brand"><span class="bo-logo"><svg class="i" width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 1l5 2v5c0 4-3 6-5 7-2-1-5-3-5-7V3z"/><path d="M5.5 8l2 2 3-4"/></svg></span>
+      <div><b>Mizito</b><span>PLATFORM CONSOLE</span></div></div>
+    <div class="ml-body">
+      <h2>ورود اپراتور سامانه</h2>
+      <p>این پنل از اپلیکیشن مشتری جداست.</p>
+      <div class="ml-fld"><label>ایمیل یا نام کاربری</label><input value="reza.m@mizito.platform"></div>
+      <div class="ml-fld"><label>رمز عبور</label>
+        <div class="ml-pass"><input type="password" value="••••••••••"><span class="ml-eye" data-toggle><svg class="i" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1 8s2.5-5 7-5 7 5 7 5-2.5 5-7 5-7-5-7-5z"/><circle cx="8" cy="8" r="2"/></svg></span></div></div>
+      <div class="ml-note"><svg class="i" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 1l5 2v5c0 4-3 6-5 7-2-1-5-3-5-7V3z"/><path d="M5.5 8l2 2 3-4"/></svg><span>احراز هویت دومرحله‌ای برای پنل اپراتور <b>الزامی</b> است.</span></div>
+      <button class="mbo-btn primary block" data-goto="dashboard"><svg class="i" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2H2v12h4M10 11l3-3-3-3M13 8H6"/></svg>ورود به کنسول</button>
+      <div class="ml-foot">guard جدا از اپلیکیشن مشتری · IP محدودشده</div>
+    </div>
+  </div>
+</div></div><div data-panel="dashboard"><div class="mbo"><div class="mbo-head"><div class="mbh-x"><span class="mbo-badge">BACK-OFFICE</span><b>داشبورد پلتفرم</b><span class="mbh-s">نمای کلان سلامت کسب‌وکار</span></div><div class="mbh-a"><button class="mbo-btn primary sm" data-goto="new-customer"><svg class="i" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v10M3 8h10"/></svg>اکانت جدید</button></div></div><div class="mbo-body">
+  <div class="mkpi-grid"><div class="mkpi"><span class="mk-k">مشتریان فعال</span><span class="mk-v">۲۱</span><span class="mk-d up">+۳ این ماه</span></div><div class="mkpi"><span class="mk-k">کاربران کل</span><span class="mk-v">۳۴۸</span><span class="mk-d up">+۲۹</span></div><div class="mkpi"><span class="mk-k">تعلیق‌شده</span><span class="mk-v">۲</span><span class="mk-d warn">نیازمند پیگیری</span></div><div class="mkpi"><span class="mk-k">درآمد ماهانه</span><span class="mk-v">۴۸٫۵M</span><span class="mk-d up">+۱۲٪</span></div></div>
+  <div class="mbo-card"><div class="mbc-h">روند رشد مشتری و درآمد</div>
+    <div class="mbc-in"><div class="m-growth">
+      <div class="mg-col"><span class="mg-b" style="height:38%"></span><span class="mg-b ac" style="height:30%"></span></div>
+      <div class="mg-col"><span class="mg-b" style="height:48%"></span><span class="mg-b ac" style="height:42%"></span></div>
+      <div class="mg-col"><span class="mg-b" style="height:58%"></span><span class="mg-b ac" style="height:52%"></span></div>
+      <div class="mg-col"><span class="mg-b" style="height:70%"></span><span class="mg-b ac" style="height:64%"></span></div>
+      <div class="mg-col"><span class="mg-b" style="height:84%"></span><span class="mg-b ac" style="height:78%"></span></div>
+      <div class="mg-col"><span class="mg-b" style="height:96%"></span><span class="mg-b ac" style="height:90%"></span></div>
+    </div><div class="mg-leg"><span><i></i>مشتریان</span><span><i class="ac"></i>درآمد</span></div></div></div>
+  <div class="mbo-card"><div class="mbc-h">توزیع پلن‌ها</div>
+    <div class="mbc-in"><div class="m-donut-wrap">
+      <div class="m-donut" style="background:conic-gradient(var(--ac) 0 52%,oklch(0.62 0.10 200) 52% 81%,oklch(0.80 0.04 80) 81% 100%)"><span><b>۲۱</b></span></div>
+      <div class="m-dleg"><div><span class="dd" style="background:var(--ac)"></span>پیشرفته<b>۱۱</b></div>
+        <div><span class="dd" style="background:oklch(0.62 0.10 200)"></span>تجاری<b>۶</b></div>
+        <div><span class="dd" style="background:oklch(0.80 0.04 80)"></span>پایه<b>۴</b></div></div>
+    </div></div></div>
+  <div class="mbo-card"><div class="mbc-h">هشدارها<span class="mbc-c">۵ مورد</span></div>
+    <div class="m-alert" data-goto="customer"><span class="ma-ic warn"><svg class="i" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14V2M4 2h8l-2 3 2 3H4"/></svg></span><div><b>آژانس تجریش به سقف کاربر نزدیک است</b><span>۹ از ۱۵ کاربر</span></div></div>
+    <div class="m-alert" data-goto="customer"><span class="ma-ic warn"><svg class="i" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6"/><path d="M8 4.5V8l2.5 1.5"/></svg></span><div><b>اشتراک «استودیو نقش» رو به انقضا</b><span>۶ روز مانده</span></div></div>
+    <div class="m-alert" data-goto="support"><span class="ma-ic"><svg class="i" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5a1 1 0 011-1h10a1 1 0 011 1 1.5 1.5 0 000 3 1 1 0 01-1 1H3a1 1 0 01-1-1 1.5 1.5 0 000-3z"/></svg></span><div><b>۸ تیکت پشتیبانی باز</b><span>۲ مورد اولویت بالا</span></div></div>
+  </div>
+  </div></div></div><div data-panel="customers"><div class="mbo"><div class="mbo-head"><div class="mbh-x"><span class="mbo-badge">BACK-OFFICE</span><b>مشتریان / میزکارها</b><span class="mbh-s">۲۴ اکانت</span></div><div class="mbh-a"><button class="mbo-btn primary sm" data-goto="new-customer"><svg class="i" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v10M3 8h10"/></svg>جدید</button></div></div><div class="mbo-body">
+  <div class="m-toolbar"><div class="m-search"><svg class="i" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="7" r="5"/><path d="M11 11l3 3"/></svg><input placeholder="جستجوی مشتری…"></div></div>
+  <div class="m-chips" data-select><span class="m-chip on">همه</span><span class="m-chip">فعال</span><span class="m-chip">تعلیق</span><span class="m-chip">منقضی</span></div>
+  <div class="m-list"><div class="m-row" data-goto="customer"><div class="m-row-x"><div class="m-r1"><b>آژانس تجریش</b><span class="bo-st ok">فعال</span></div><div class="m-r2 mono">نیما کاظمی · <span class="plan-pill">پیشرفته</span> · <span class="cap">9/15 کاربر</span></div></div><svg class="i" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg></div><div class="m-row" data-goto="customer"><div class="m-row-x"><div class="m-r1"><b>استودیو نقش</b><span class="bo-st ok">فعال</span></div><div class="m-r2 mono">مهسا رستمی · <span class="plan-pill">تجاری</span> · <span class="cap">7/10 کاربر</span></div></div><svg class="i" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg></div><div class="m-row" data-goto="customer"><div class="m-row-x"><div class="m-r1"><b>داده‌پرداز پویا</b><span class="bo-st warn">تعلیق</span></div><div class="m-r2 mono">کاوه صبوری · <span class="plan-pill">پایه</span> · <span class="cap">3/5 کاربر</span></div></div><svg class="i" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg></div><div class="m-row" data-goto="customer"><div class="m-row-x"><div class="m-r1"><b>شتاب‌دهندهٔ آوا</b><span class="bo-st ok">فعال</span></div><div class="m-r2 mono">لیلا فرهی · <span class="plan-pill">پیشرفته</span> · <span class="cap near">14/15 کاربر</span></div></div><svg class="i" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg></div><div class="m-row" data-goto="customer"><div class="m-row-x"><div class="m-r1"><b>گروه معماری بهار</b><span class="bo-st ok">فعال</span></div><div class="m-r2 mono">سعید نیک‌خواه · <span class="plan-pill">تجاری</span> · <span class="cap">5/10 کاربر</span></div></div><svg class="i" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg></div><div class="m-row" data-goto="customer"><div class="m-row-x"><div class="m-r1"><b>چاپ و نشر مهر</b><span class="bo-st idle">منقضی</span></div><div class="m-r2 mono">حسین عابدی · <span class="plan-pill">پایه</span> · <span class="cap near">5/5 کاربر</span></div></div><svg class="i" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg></div></div>
+  <div class="m-pager mono">نمایش ۱–۶ از ۲۴ · صفحهٔ ۱</div>
+  </div></div></div><div data-panel="customer"><div class="mbo"><div class="mbo-head"><div class="mbh-x"><span class="mbo-badge">BACK-OFFICE</span><b>جزئیات مشتری</b><span class="mbh-s">مدیریت اکانت و چرخهٔ عمر</span></div><div class="mbh-a"><button class="mbo-btn sm" data-goto="customers"><svg class="i" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3L5 8l5 5"/></svg>فهرست</button></div></div><div class="mbo-body">
+  <div class="m-cdhead"><span class="m-cdav">آ.ت</span>
+    <div><div class="m-cdname">آژانس تجریش <span class="bo-st ok">فعال</span></div>
+    <div class="mono" style="font-size:9.5px;color:var(--ink-3)">WS-1042 · tajrish.mizito.ir</div></div></div>
+  <div class="m-cdacts">
+    <button class="mbo-btn sm" data-open="dr-plan"><svg class="i" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2l1.8 3.8L14 6.3l-3 3 .7 4.2L8 11.6 4.3 13.5 5 9.3 2 6.3l4.2-.5z"/></svg>تغییر پلن</button>
+    <button class="mbo-btn sm"><svg class="i" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6"/><path d="M8 4.5V8l2.5 1.5"/></svg>تمدید</button>
+    <button class="mbo-btn sm warn" data-open="dr-suspend"><svg class="i" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="10" height="9"/><path d="M2 5h12M6 5V3h4v2"/></svg>تعلیق</button>
+    <button class="mbo-btn sm warn" data-open="dr-impersonate"><svg class="i" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1 8s2.5-5 7-5 7 5 7 5-2.5 5-7 5-7-5-7-5z"/><circle cx="8" cy="8" r="2"/></svg>Impersonation</button>
+  </div>
+  <div data-tabscope>
+  <div class="modtabs" data-tabset>
+    <div class="modtab on" data-tab="cd-overview">نمای کلی</div>
+    <div class="modtab" data-tab="cd-members">اعضا</div>
+    <div class="modtab" data-tab="cd-usage">مصرف</div>
+    <div class="modtab" data-tab="cd-activity">فعالیت</div>
+  </div>
+  <div class="cd-body"><div data-panel="cd-overview" class="on">
+  <div class="cd-fact"><span class="k">پلن جاری</span><span class="v"><span class="plan-pill">پیشرفته</span> سالانه</span></div>
+  <div class="cd-fact"><span class="k">تاریخ انقضا</span><span class="v mono">۱۲ اسفند ۱۴۰۴ · ۲۸۷ روز</span></div>
+  <div class="cd-fact"><span class="k">مالک</span><span class="v">نیما کاظمی · ۰۹۱۲۱۱۱۲۲۳۳</span></div>
+  <div class="cd-fact"><span class="k">تاریخ ساخت</span><span class="v mono">۵ فروردین ۱۴۰۳</span></div>
+  <div class="mbo-card" style="margin-top:10px"><div class="mbc-h">feature flagها</div>
+    <div class="ff-row"><b>گانت و وابستگی</b><span class="bo-tgl on" data-toggle></span></div>
+    <div class="ff-row"><b>دبیرخانه</b><span class="bo-tgl on" data-toggle></span></div>
+    <div class="ff-row"><b>CRM پیشرفته</b><span class="bo-tgl on" data-toggle></span></div>
+    <div class="ff-row"><b>مانیتورینگ تیم</b><span class="bo-tgl on" data-toggle></span></div>
+    <div class="ff-row"><b>تماس تصویری</b><span class="bo-tgl" data-toggle></span></div>
+  </div></div><div data-panel="cd-members">
+  <div class="m-row"><div class="m-row-x"><div class="m-r1"><b>نیما کاظمی</b><span class="bo-st ac">مالک</span></div><div class="m-r2 mono">مدیر محصول · ۱۲ دقیقه پیش</div></div></div>
+  <div class="m-row"><div class="m-row-x"><div class="m-r1"><b>مریم احمدی</b><span class="bo-st">مدیر</span></div><div class="m-r2 mono">سرپرست پروژه · ۱ ساعت پیش</div></div></div>
+  <div class="m-row"><div class="m-row-x"><div class="m-r1"><b>علی رحمانی</b><span class="bo-st">عضو</span></div><div class="m-r2 mono">توسعهٔ بک‌اند · دیروز</div></div></div>
+  <div class="m-row"><div class="m-row-x"><div class="m-r1"><b>رضا یاوری</b><span class="bo-st idle">مهمان</span></div><div class="m-r2 mono">— · ۳ روز پیش</div></div></div>
+  <div class="cd-note"><svg class="i" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1 8s2.5-5 7-5 7 5 7 5-2.5 5-7 5-7-5-7-5z"/><circle cx="8" cy="8" r="2"/></svg>این فهرست برای اپراتور فقط‌خواندنی است.</div></div><div data-panel="cd-usage">
+  <div class="cd-meter"><div class="cm-h"><span>کاربر</span><span class="mono">۹ / ۱۵</span></div><div class="cm-bar"><i style="width:60%"></i></div></div>
+  <div class="cd-meter"><div class="cm-h"><span>فضای فایل</span><span class="mono">۲۱ / ۵۰ گیگابایت</span></div><div class="cm-bar"><i style="width:42%"></i></div></div>
+  <div class="cd-meter"><div class="cm-h"><span>پروژهٔ فعال</span><span class="mono">۱۲</span></div><div class="cm-bar"><i style="width:24%"></i></div></div>
+  <div class="cd-meter"><div class="cm-h"><span>تماس API ماه</span><span class="mono">۳۸٪ سهمیه</span></div><div class="cm-bar"><i style="width:38%"></i></div></div></div><div data-panel="cd-activity"><div class="m-tl">
+  <div class="tl-row"><span class="tl-d"></span><div><b>ارتقا به پلن پیشرفته</b><span class="mono">۵ فروردین ۱۴۰۴ · reza.m</span></div></div>
+  <div class="tl-row"><span class="tl-d"></span><div><b>سقف کاربر ۱۰ ← ۱۵</b><span class="mono">۵ فروردین ۱۴۰۴ · reza.m</span></div></div>
+  <div class="tl-row"><span class="tl-d"></span><div><b>Impersonation برای تیکت #۲۳۱</b><span class="mono">۲۰ اردیبهشت ۱۴۰۴ · sara.k</span></div></div>
+  <div class="tl-row"><span class="tl-d"></span><div><b>فاکتور تمدید صادر شد</b><span class="mono">۲ اسفند ۱۴۰۳ · سیستم</span></div></div>
+</div></div></div>
+  </div>
+  </div></div></div><div data-panel="new-customer"><div class="mbo"><div class="mbo-head"><div class="mbh-x"><span class="mbo-badge">BACK-OFFICE</span><b>ساخت اکانت مشتری</b><span class="mbh-s">میزکار + مالک + پلن</span></div></div><div class="mbo-body"><div class="m-ncwrap" data-tabset data-tabscope><div class="m-ncsteps"><div class="m-ncstep on" data-tab="nc-1"><span class="ns-n">1</span>میزکار</div><div class="m-ncstep" data-tab="nc-2"><span class="ns-n">2</span>مالک</div><div class="m-ncstep" data-tab="nc-3"><span class="ns-n">3</span>پلن</div><div class="m-ncstep" data-tab="nc-4"><span class="ns-n">4</span>مرور</div></div><div data-panel="nc-1" class="on">
+  <div class="mbo-card"><div class="mbc-h">گام ۱ — اطلاعات میزکار</div><div class="mbc-in">
+    <div class="m-fld"><label>نام میزکار / سازمان</label><input placeholder="مثلاً: آژانس تجریش"></div>
+    <div class="m-fld"><label>شناسهٔ فرعی</label><input placeholder="tajrish"></div>
+    <div class="m-fld" style="margin-bottom:0"><label>منطقهٔ داده</label>
+      <select class="m-sel"><option>ایران — تهران</option><option>اروپا — فرانکفورت</option></select></div>
+  </div></div>
+  <div class="m-ncfoot"><button class="mbo-btn" data-goto="customers">انصراف</button>
+    <button class="mbo-btn primary" data-goto="nc-2">گام بعد</button></div></div><div data-panel="nc-2">
+  <div class="mbo-card"><div class="mbc-h">گام ۲ — اطلاعات مالک</div><div class="mbc-in">
+    <div class="m-fld"><label>نام</label><input placeholder="نام"></div>
+    <div class="m-fld"><label>نام خانوادگی</label><input placeholder="نام خانوادگی"></div>
+    <div class="m-fld"><label>ایمیل مالک</label><input placeholder="owner@example.com"></div>
+    <div class="m-fld" style="margin-bottom:0"><label>روش تنظیم رمز</label>
+      <select class="m-sel"><option>ارسال لینک فعال‌سازی به ایمیل</option><option>رمز موقت توسط اپراتور</option></select></div>
+  </div></div>
+  <div class="m-ncfoot"><button class="mbo-btn" data-goto="nc-1">گام قبل</button>
+    <button class="mbo-btn primary" data-goto="nc-3">گام بعد</button></div></div><div data-panel="nc-3">
+  <div class="mbo-card"><div class="mbc-h">گام ۳ — پلن و سهمیه</div><div class="mbc-in">
+    <div class="m-fld"><label>پلن اشتراک</label>
+      <div class="m-planpick" data-select>
+        <div class="m-pp"><span class="pp-r"></span><b>پایه</b><span>۵ کاربر</span></div>
+        <div class="m-pp"><span class="pp-r"></span><b>تجاری</b><span>۱۰ کاربر</span></div>
+        <div class="m-pp on"><span class="pp-r"></span><b>پیشرفته</b><span>۱۵ کاربر</span></div>
+      </div></div>
+    <div class="m-fld"><label>سقف کاربر</label><input value="۱۵"></div>
+    <div class="m-fld" style="margin-bottom:0"><label>feature flagها</label>
+      <div class="m-ffchips"><span class="ff-chip on" data-toggle>گانت</span><span class="ff-chip on" data-toggle>دبیرخانه</span>
+        <span class="ff-chip on" data-toggle>CRM</span><span class="ff-chip on" data-toggle>مانیتورینگ</span>
+        <span class="ff-chip" data-toggle>تماس تصویری</span></div></div>
+  </div></div>
+  <div class="m-ncfoot"><button class="mbo-btn" data-goto="nc-2">گام قبل</button>
+    <button class="mbo-btn primary" data-goto="nc-4">گام بعد</button></div></div><div data-panel="nc-4">
+  <div class="mbo-card"><div class="mbc-h">گام ۴ — مرور و تأیید</div><div class="mbc-in">
+    <div class="rev-row"><span class="rv-k">میزکار</span><span class="rv-v">آژانس تجریش</span></div>
+    <div class="rev-row"><span class="rv-k">مالک</span><span class="rv-v">نیما کاظمی · owner@example.com</span></div>
+    <div class="rev-row"><span class="rv-k">پلن</span><span class="rv-v"><span class="plan-pill">پیشرفته</span> · ۱۵ کاربر</span></div>
+    <div class="rev-row"><span class="rv-k">قابلیت‌ها</span><span class="rv-v">گانت، دبیرخانه، CRM، مانیتورینگ</span></div>
+    <div class="ml-note" style="margin-top:10px"><svg class="i" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="12" height="10"/><path d="M2 4l6 4 6-4"/></svg><span>لینک فعال‌سازی به ایمیل مالک ارسال می‌شود.</span></div>
+  </div></div>
+  <div class="m-ncfoot"><button class="mbo-btn" data-goto="nc-3">گام قبل</button>
+    <button class="mbo-btn primary" data-goto="customers"><svg class="i" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8.5l4 4 8-9"/></svg>ساخت اکانت</button></div></div></div></div></div></div><div data-panel="plans"><div class="mbo"><div class="mbo-head"><div class="mbh-x"><span class="mbo-badge">BACK-OFFICE</span><b>مدیریت پلن‌ها</b><span class="mbh-s">پلن‌های اشتراک و feature flagها</span></div><div class="mbh-a"><button class="mbo-btn primary sm" data-open="dr-plan"><svg class="i" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v10M3 8h10"/></svg>پلن</button></div></div><div class="mbo-body">
+  <div class="m-plancard"><div class="mpc-x"><b>پایه</b><span class="mono">۰ تومان · ۵ کاربر</span></div><span class="mono mpc-s">۴ مشترک</span></div>
+  <div class="m-plancard"><div class="mpc-x"><b>تجاری</b><span class="mono">۱٫۲M تومان/سال · ۱۰ کاربر</span></div><span class="mono mpc-s">۶ مشترک</span></div>
+  <div class="m-plancard cur"><div class="mpc-x"><b>پیشرفته</b><span class="mono">۲٫۴M تومان/سال · ۱۵ کاربر</span></div><span class="mono mpc-s">۱۱ مشترک</span></div>
+  <div class="mbo-card"><div class="mbc-h">ماتریس feature flag</div>
+    <div class="mtbl-wrap"><table class="mtbl">
+      <thead><tr><th>قابلیت</th><th>پایه</th><th>تجاری</th><th>پیشرفته</th></tr></thead><tbody>
+      <tr><td>ماژول‌های اصلی</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td></tr>
+      <tr><td>گانت و وابستگی</td><td class="n">—</td><td class="y">✓</td><td class="y">✓</td></tr>
+      <tr><td>دبیرخانه</td><td class="n">—</td><td class="y">✓</td><td class="y">✓</td></tr>
+      <tr><td>CRM پیشرفته</td><td class="n">—</td><td class="n">—</td><td class="y">✓</td></tr>
+      <tr><td>مانیتورینگ تیم</td><td class="n">—</td><td class="n">—</td><td class="y">✓</td></tr>
+    </tbody></table></div></div>
+  </div></div></div><div data-panel="billing"><div class="mbo"><div class="mbo-head"><div class="mbh-x"><span class="mbo-badge">BACK-OFFICE</span><b>صورت‌حساب‌ها</b><span class="mbh-s">۵ فاکتور معوق · ۳۲M تومان</span></div><div class="mbh-a"><button class="mbo-btn primary sm" data-open="dr-invoice"><svg class="i" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v10M3 8h10"/></svg>فاکتور</button></div></div><div class="mbo-body">
+  <div class="m-chips" data-select><span class="m-chip on">همه</span><span class="m-chip">پرداخت‌شده</span><span class="m-chip">معوق</span><span class="m-chip">پیش‌نویس</span></div>
+  <div class="m-list"><div class="m-row" data-open="dr-invoice"><div class="m-row-x"><div class="m-r1"><b>آژانس تجریش</b><span class="bo-st ok">پرداخت‌شده</span></div><div class="m-r2 mono">۲٬۴۰۰٬۰۰۰ تومان · سررسید ۱۲ اسفند</div></div><svg class="i" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg></div><div class="m-row overdue" data-open="dr-invoice"><div class="m-row-x"><div class="m-r1"><b>داده‌پرداز پویا</b><span class="bo-st warn">معوق</span></div><div class="m-r2 mono">۱٬۲۰۰٬۰۰۰ تومان · سررسید ۸ اردیبهشت</div></div><svg class="i" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg></div><div class="m-row" data-open="dr-invoice"><div class="m-row-x"><div class="m-r1"><b>استودیو نقش</b><span class="bo-st ok">پرداخت‌شده</span></div><div class="m-r2 mono">۱٬۲۰۰٬۰۰۰ تومان · سررسید ۲۴ اردیبهشت</div></div><svg class="i" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg></div><div class="m-row" data-open="dr-invoice"><div class="m-row-x"><div class="m-r1"><b>چاپ و نشر مهر</b><span class="bo-st idle">پیش‌نویس</span></div><div class="m-r2 mono">۰ تومان · سررسید —</div></div><svg class="i" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg></div><div class="m-row overdue" data-open="dr-invoice"><div class="m-row-x"><div class="m-r1"><b>شتاب‌دهندهٔ آوا</b><span class="bo-st warn">معوق</span></div><div class="m-r2 mono">۲٬۴۰۰٬۰۰۰ تومان · سررسید ۱۷ اردیبهشت</div></div><svg class="i" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg></div></div></div></div></div><div data-panel="support"><div class="mbo"><div class="mbo-head"><div class="mbh-x"><span class="mbo-badge">BACK-OFFICE</span><b>صف پشتیبانی</b><span class="mbh-s">۸ تیکت باز</span></div></div><div class="mbo-body">
+  <div class="m-toolbar"><div class="m-search"><svg class="i" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="7" r="5"/><path d="M11 11l3 3"/></svg><input placeholder="جستجوی تیکت…"></div>
+    <select class="m-sel sm"><option>باز</option><option>همه</option><option>بسته</option></select></div>
+  <div class="m-tklist" data-select>
+    <div class="m-tk on"><div class="m-tk-x"><b>گزارش خطا در خروجی گانت</b><span class="mono">آژانس تجریش · #۲۳۱</span></div><span class="bo-st warn">بالا</span></div>
+    <div class="m-tk"><div class="m-tk-x"><b>درخواست افزایش سقف کاربر</b><span class="mono">استودیو نقش · #۲۳۰</span></div><span class="bo-st ac">متوسط</span></div>
+    <div class="m-tk"><div class="m-tk-x"><b>سؤال دربارهٔ صورت‌حساب</b><span class="mono">شتاب‌دهندهٔ آوا · #۲۲۹</span></div><span class="bo-st idle">پایین</span></div>
+  </div>
+  <div class="mbo-card"><div class="mbc-h">تیکت #۲۳۱ — آژانس تجریش
+    <button class="mbo-btn xs" data-goto="customer"><svg class="i" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="2" width="10" height="12"/><path d="M6 5h1M9 5h1M6 8h1M9 8h1M6 11h4"/></svg>پرونده</button></div>
+    <div class="m-thread">
+      <div class="m-msg cust"><div class="m-av">ن.ک</div><div class="m-mb"><div class="m-meta mono">نیما کاظمی · ۹:۲۰</div>
+        <p>هنگام خروجی‌گرفتن گانت، فایل خالی دانلود می‌شود.</p></div></div>
+      <div class="m-msg op"><div class="m-av op">س.ک</div><div class="m-mb"><div class="m-meta mono">پشتیبانی — سارا · ۹:۴۵</div>
+        <p>در حال بررسی هستیم. آیا برای همهٔ پروژه‌ها رخ می‌دهد؟</p></div></div>
+    </div>
+    <div class="m-reply"><textarea placeholder="نوشتن پاسخ…"></textarea>
+      <div class="m-reply-b"><button class="mbo-btn xs"><svg class="i" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4l-6 6a2 2 0 003 3l7-7a3 3 0 00-4-4L4 9a4 4 0 005 5"/></svg>ضمیمه</button>
+        <select class="m-sel sm"><option>تغییر وضعیت</option><option>در حال بررسی</option><option>بستن تیکت</option></select>
+        <button class="mbo-btn primary xs"><svg class="i" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 8L2 2l3 6-3 6z"/></svg>ارسال</button></div></div>
+  </div>
+  </div></div></div><div data-panel="operators"><div class="mbo"><div class="mbo-head"><div class="mbh-x"><span class="mbo-badge">BACK-OFFICE</span><b>اپراتورهای پلتفرم</b><span class="mbh-s">نقش‌های داخلی سامانه</span></div><div class="mbh-a"><button class="mbo-btn primary sm" data-open="dr-operator"><svg class="i" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v10M3 8h10"/></svg>اپراتور</button></div></div><div class="mbo-body"><div class="m-list"><div class="m-row" data-open="dr-operator"><div class="m-row-x"><div class="m-r1"><b>رضا مهدوی</b><span class="bo-st ac">super-admin</span><span class="bo-st ok">فعال</span></div><div class="m-r2 mono">reza.m@mizito.platform</div></div><svg class="i" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M11 2l3 3-8 8-3.5.5L3 10z"/></svg></div><div class="m-row" data-open="dr-operator"><div class="m-row-x"><div class="m-r1"><b>سارا کریمی</b><span class="bo-st ac">support</span><span class="bo-st ok">فعال</span></div><div class="m-r2 mono">sara.k@mizito.platform</div></div><svg class="i" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M11 2l3 3-8 8-3.5.5L3 10z"/></svg></div><div class="m-row" data-open="dr-operator"><div class="m-row-x"><div class="m-r1"><b>بهنام اسدی</b><span class="bo-st ac">billing</span><span class="bo-st ok">فعال</span></div><div class="m-r2 mono">behnam.a@mizito.platform</div></div><svg class="i" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M11 2l3 3-8 8-3.5.5L3 10z"/></svg></div><div class="m-row" data-open="dr-operator"><div class="m-row-x"><div class="m-r1"><b>نگار توکلی</b><span class="bo-st ac">read-only</span><span class="bo-st idle">غیرفعال</span></div><div class="m-r2 mono">negar.t@mizito.platform</div></div><svg class="i" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M11 2l3 3-8 8-3.5.5L3 10z"/></svg></div></div><div class="cd-note"><svg class="i" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 1l5 2v5c0 4-3 6-5 7-2-1-5-3-5-7V3z"/><path d="M5.5 8l2 2 3-4"/></svg>مدیریت اپراتورها فقط برای super-admin.</div></div></div></div><div data-panel="audit"><div class="mbo"><div class="mbo-head"><div class="mbh-x"><span class="mbo-badge">BACK-OFFICE</span><b>لاگ ممیزی</b><span class="mbh-s">append-only · تغییرناپذیر</span></div><div class="mbh-a"><button class="mbo-btn sm" ><svg class="i" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v9M5 8l3 3 3-3M3 14h10"/></svg>خروجی</button></div></div><div class="mbo-body">
+  <div class="m-chips" data-select><span class="m-chip on">همه</span><span class="m-chip">Impersonation</span><span class="m-chip">تغییر پلن</span><span class="m-chip">تعلیق</span></div>
+  <div class="m-list"><div class="m-au"><div class="m-au-h"><b>تغییر پلن (تجاری ← پیشرفته)</b></div><div class="m-au-m mono">۲۶ اردی ۹:۵۲ · رضا مهدوی → استودیو نقش</div></div><div class="m-au imp"><div class="m-au-h"><span class="imp-tag"><svg class="i" width="9" height="9" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1 8s2.5-5 7-5 7 5 7 5-2.5 5-7 5-7-5-7-5z"/><circle cx="8" cy="8" r="2"/></svg>Impersonation</span><b>ورود به اکانت مشتری</b></div><div class="m-au-m mono">۲۶ اردی ۹:۳۰ · سارا کریمی → آژانس تجریش</div></div><div class="m-au"><div class="m-au-h"><b>تعلیق اکانت</b></div><div class="m-au-m mono">۲۵ اردی ۱۸:۰۴ · رضا مهدوی → داده‌پرداز پویا</div></div><div class="m-au"><div class="m-au-h"><b>ثبت پرداخت فاکتور</b></div><div class="m-au-m mono">۲۵ اردی ۱۴:۱۲ · بهنام اسدی → استودیو نقش</div></div><div class="m-au imp"><div class="m-au-h"><span class="imp-tag"><svg class="i" width="9" height="9" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1 8s2.5-5 7-5 7 5 7 5-2.5 5-7 5-7-5-7-5z"/><circle cx="8" cy="8" r="2"/></svg>Impersonation</span><b>ورود به اکانت مشتری</b></div><div class="m-au-m mono">۲۴ اردی ۱۱:۰۰ · سارا کریمی → شتاب‌دهندهٔ آوا</div></div></div><div class="cd-note"><svg class="i" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 1l5 2v5c0 4-3 6-5 7-2-1-5-3-5-7V3z"/><path d="M5.5 8l2 2 3-4"/></svg>هیچ ویرایش یا حذفی روی این لاگ ممکن نیست.</div></div></div></div><div data-panel="impersonation"><div class="m-impview">
+  <div class="m-impban">
+    <span class="mib-ic"><svg class="i" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1 8s2.5-5 7-5 7 5 7 5-2.5 5-7 5-7-5-7-5z"/><circle cx="8" cy="8" r="2"/></svg></span>
+    <div class="mib-x"><b>ورود به‌عنوان مدیر سامانه</b><span>میزکار: آژانس تجریش · ثبت در لاگ ممیزی</span></div>
+    <button class="mib-exit" data-goto="customer"><svg class="i" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2H2v12h4M10 11l3-3-3-3M13 8H6"/></svg>خروج</button>
+  </div>
+  <div class="m-impmock">
+    <div class="mim-top"><span class="mim-lg"></span><span class="mim-nm">میزیتو — آژانس تجریش</span></div>
+    <div class="mim-body">
+      <div class="mim-ph"></div>
+      <div class="mim-cards"><div class="mim-cd"></div><div class="mim-cd"></div></div>
+      <div class="mim-lines"><span></span><span></span><span></span></div>
+    </div>
+    <div class="mim-nav"><span class="on"></span><span></span><span></span><span></span></div>
+  </div>
+  <div class="m-impcap mono"><svg class="i" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 1l5 2v5c0 4-3 6-5 7-2-1-5-3-5-7V3z"/><path d="M5.5 8l2 2 3-4"/></svg> بنر همواره و غیرقابل‌بستن است — اپلیکیشن مشتری فقط برای نمایش شبیه‌سازی شده.</div>
+</div></div></div></main>
+
+<div class="drawer" id="dr-impersonate"><div class="dscrim" data-close></div><div class="dpanel sheet">
+  <div class="dgrab"></div><div class="dhead"><h3 style="color:var(--warn)">ورود به اکانت مشتری</h3><button class="dclose" data-close><svg class="i" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l10 10M13 3L3 13"/></svg></button></div>
+  <div class="dbody"><div style="padding:14px;font-size:12.5px;color:var(--ink-2);line-height:1.9">
+    شما به‌عنوان اپراتور وارد میزکار <b>«آژانس تجریش»</b> می‌شوید و دادهٔ واقعی مشتری را می‌بینید. این نشست در لاگ ممیزی ثبت و بنر هشدار همواره نمایش داده می‌شود.</div></div>
+  <div class="m-drfoot"><button class="mbo-btn" data-close>انصراف</button>
+    <button class="mbo-btn" data-close style="background:var(--warn);color:#fff;border-color:var(--warn)">تأیید و ورود</button></div>
+</div></div>
+<div class="drawer" id="dr-suspend"><div class="dscrim" data-close></div><div class="dpanel sheet">
+  <div class="dgrab"></div><div class="dhead"><h3>تعلیق اکانت مشتری</h3><button class="dclose" data-close><svg class="i" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l10 10M13 3L3 13"/></svg></button></div>
+  <div class="dbody"><div style="padding:14px;font-size:12.5px;color:var(--ink-2);line-height:1.9">
+    با تعلیق میزکار «آژانس تجریش» دسترسی همهٔ اعضا قطع می‌شود اما داده‌ها حفظ می‌مانند. این اقدام قابل بازگشت است.</div></div>
+  <div class="m-drfoot"><button class="mbo-btn" data-close>انصراف</button>
+    <button class="mbo-btn warn" data-close>تعلیق اکانت</button></div>
+</div></div>
+<div class="drawer" id="dr-plan"><div class="dscrim" data-close></div><div class="dpanel sheet">
+  <div class="dgrab"></div><div class="dhead"><h3>تغییر پلن و سهمیه</h3><button class="dclose" data-close><svg class="i" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l10 10M13 3L3 13"/></svg></button></div>
+  <div class="dbody"><div style="padding:14px">
+    <div class="m-fld"><label>پلن</label><select class="m-sel"><option>پایه</option><option>تجاری</option><option selected>پیشرفته</option></select></div>
+    <div class="m-fld"><label>سقف کاربر</label><input value="۱۵"></div>
+    <div class="m-fld" style="margin-bottom:0"><label>تاریخ انقضا</label><input value="۱۲ اسفند ۱۴۰۴"></div>
+    <div class="ml-note" style="margin-top:10px"><svg class="i" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14V2M4 2h8l-2 3 2 3H4"/></svg><span>کاهش سقف به زیر تعداد فعلی اعضا (۹) مسدود است.</span></div>
+  </div></div>
+  <div class="m-drfoot"><button class="mbo-btn" data-close>انصراف</button><button class="mbo-btn primary" data-close>ذخیره</button></div>
+</div></div>
+<div class="drawer" id="dr-invoice"><div class="dscrim" data-close></div><div class="dpanel sheet">
+  <div class="dgrab"></div><div class="dhead"><h3>جزئیات فاکتور</h3><button class="dclose" data-close><svg class="i" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l10 10M13 3L3 13"/></svg></button></div>
+  <div class="dbody"><div style="padding:6px 14px 14px">
+    <div class="rev-row"><span class="rv-k">مشتری</span><span class="rv-v">داده‌پرداز پویا</span></div>
+    <div class="rev-row"><span class="rv-k">مبلغ</span><span class="rv-v mono">۱٬۲۰۰٬۰۰۰ تومان</span></div>
+    <div class="rev-row"><span class="rv-k">صدور</span><span class="rv-v mono">۱ اردیبهشت ۱۴۰۴</span></div>
+    <div class="rev-row"><span class="rv-k">سررسید</span><span class="rv-v mono">۸ اردیبهشت ۱۴۰۴</span></div>
+    <div class="rev-row"><span class="rv-k">وضعیت</span><span class="rv-v"><span class="bo-st warn">معوق</span></span></div>
+  </div></div>
+  <div class="m-drfoot"><button class="mbo-btn" data-close><svg class="i" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6V2h8v4M4 11H2V6h12v5h-2M4 9h8v5H4z"/></svg>چاپ</button><button class="mbo-btn primary" data-close><svg class="i" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8.5l4 4 8-9"/></svg>ثبت پرداخت</button></div>
+</div></div>
+<div class="drawer" id="dr-operator"><div class="dscrim" data-close></div><div class="dpanel sheet">
+  <div class="dgrab"></div><div class="dhead"><h3>اپراتور</h3><button class="dclose" data-close><svg class="i" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l10 10M13 3L3 13"/></svg></button></div>
+  <div class="dbody"><div style="padding:14px">
+    <div class="m-fld"><label>نام و نام خانوادگی</label><input placeholder="نام اپراتور"></div>
+    <div class="m-fld"><label>ایمیل</label><input placeholder="operator@mizito.platform"></div>
+    <div class="m-fld" style="margin-bottom:0"><label>نقش داخلی</label>
+      <select class="m-sel"><option>super-admin</option><option>support</option><option>billing</option><option>read-only</option></select></div>
+  </div></div>
+  <div class="m-drfoot"><button class="mbo-btn" data-close>انصراف</button><button class="mbo-btn primary" data-close>ذخیره</button></div>
+</div></div>
+
+</div>
+<script>(function(){
+  function close(d){ d.classList.remove('open'); }
+  function open(id){
+    var d=document.getElementById(id); if(!d)return;
+    document.querySelectorAll('.drawer.open').forEach(close);
+    d.classList.add('open');
+  }
+  document.addEventListener('click',function(e){
+    var o=e.target.closest('[data-open]');
+    if(o){ open(o.getAttribute('data-open')); return; }
+    var go=e.target.closest('[data-goto]');
+    if(go){ var tb=document.querySelector('[data-tab="'+go.getAttribute('data-goto')+'"]'); if(tb) tb.click(); return; }
+    if(e.target.closest('[data-close]') || e.target.classList.contains('dscrim')){
+      var dr=e.target.closest('.drawer'); if(dr)close(dr); return;
+    }
+    var addr=e.target.closest('[data-addrow]');
+    if(addr){
+      var box=document.getElementById(addr.getAttribute('data-addrow'));
+      if(box){ var rs=box.querySelectorAll('.repeat'); var lr=rs[rs.length-1];
+        if(lr){ var cl=lr.cloneNode(true);
+          cl.querySelectorAll('input,textarea').forEach(function(i){i.value='';});
+          lr.parentNode.insertBefore(cl,lr.nextSibling); } }
+      return;
+    }
+    var rmr=e.target.closest('[data-rmrow]');
+    if(rmr){ var rr=rmr.closest('.repeat'); var ct=rr&&rr.parentNode;
+      if(ct&&ct.querySelectorAll('.repeat').length>1) rr.remove(); return; }
+    var hh=e.target.closest('[data-href]');
+    if(hh){ location.href=hh.getAttribute('data-href'); return; }
+    var t=e.target.closest('[data-toggle]');
+    if(t){ t.classList.toggle('on'); }
+  });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape') document.querySelectorAll('.drawer.open').forEach(close); });
+  // single-select groups
+  document.querySelectorAll('[data-select]').forEach(function(g){
+    g.addEventListener('click',function(e){
+      var it=e.target.closest('.chip,.seg button,.ptab,.ctx-tab,.cl-tab,.subtab,.fold,.tab,.opt-row');
+      if(!it||!g.contains(it))return;
+      g.querySelectorAll('.chip,.seg button,.ptab,.ctx-tab,.cl-tab,.subtab,.fold,.tab,.opt-row').forEach(function(x){x.classList.remove('on')});
+      it.classList.add('on');
+    });
+  });
+  // checkboxes
+  document.querySelectorAll('.cbox,.dchk .b,.cbox-row').forEach(function(c){
+    c.addEventListener('click',function(e){
+      e.stopPropagation();
+      (c.classList.contains('b')?c.parentElement:c).classList.toggle('done');
+    });
+  });
+  // tabset: [data-tab] toggles matching [data-panel]
+  document.querySelectorAll('[data-tabset]').forEach(function(set){
+    set.addEventListener('click',function(e){
+      var t=e.target.closest('[data-tab]'); if(!t||!set.contains(t))return;
+      var k=t.getAttribute('data-tab');
+      set.querySelectorAll('[data-tab]').forEach(function(x){
+        if(x.closest('[data-tabset]')!==set)return;
+        x.classList.toggle('on',x===t);
+      });
+      var scope=set.closest('[data-tabscope]');
+      if(!scope){ var a=set.parentElement;
+        while(a){ var ts=a.querySelector('[data-tabscope]'); if(ts){scope=ts;break;} a=a.parentElement; } }
+      scope=scope||document;
+      scope.querySelectorAll('[data-panel]').forEach(function(p){
+        if(p.closest('[data-tabscope]')!==scope)return;
+        p.classList.toggle('on',p.getAttribute('data-panel')===k);
+      });
+    });
+  });
+})();</script>
+</body>
+</html>

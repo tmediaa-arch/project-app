@@ -1,0 +1,884 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mizito — پنل مدیر سامانه</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script>
+  window.__TWEAKS = /*EDITMODE-BEGIN*/{ "theme":"light", "accent":"ink", "density":"compact" }/*EDITMODE-END*/;
+</script>
+<style>
+:root{
+  --bg:oklch(0.99 0.003 80);--paper:oklch(0.997 0.002 80);--paper-2:oklch(0.985 0.003 80);--paper-sunk:oklch(0.975 0.004 80);
+  --ink:oklch(0.18 0.008 60);--ink-2:oklch(0.36 0.008 60);--ink-3:oklch(0.55 0.008 60);--ink-4:oklch(0.72 0.006 70);
+  --rule:oklch(0.90 0.005 70);--rule-soft:oklch(0.94 0.004 70);--rule-strong:oklch(0.80 0.007 70);
+  --accent:oklch(0.50 0.08 245);--accent-soft:oklch(0.94 0.022 245);--accent-ink:oklch(0.35 0.10 245);
+  --ok:oklch(0.58 0.10 150);--ok-soft:oklch(0.94 0.04 150);
+  --warn:oklch(0.62 0.13 28);--warn-soft:oklch(0.95 0.04 28);
+  --today:oklch(0.78 0.13 95);--info:oklch(0.55 0.07 230);
+  --mono:'JetBrains Mono',ui-monospace,'SFMono-Regular',Menlo,monospace;
+  --sans:'Vazirmatn',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --row-h:36px;--pad-card:18px;--gap-card:16px;--font-base:14px;
+}
+[data-density="compact"]{--row-h:30px;--pad-card:14px;--gap-card:12px;--font-base:13px;}
+[data-density="loose"]{--row-h:44px;--pad-card:24px;--gap-card:20px;--font-base:15px;}
+[data-accent="emerald"]{--accent:oklch(0.45 0.10 165);--accent-soft:oklch(0.94 0.03 165);--accent-ink:oklch(0.32 0.10 165);}
+[data-accent="terracotta"]{--accent:oklch(0.48 0.12 30);--accent-soft:oklch(0.95 0.03 30);--accent-ink:oklch(0.34 0.12 30);}
+[data-accent="ink"]{--accent:oklch(0.30 0.04 270);--accent-soft:oklch(0.93 0.012 270);--accent-ink:oklch(0.20 0.04 270);}
+[data-accent="amber"]{--accent:oklch(0.55 0.14 60);--accent-soft:oklch(0.95 0.04 60);--accent-ink:oklch(0.40 0.14 60);}
+[data-theme="dark"]{
+  --bg:oklch(0.16 0.008 250);--paper:oklch(0.20 0.009 250);--paper-2:oklch(0.22 0.009 250);--paper-sunk:oklch(0.18 0.008 250);
+  --ink:oklch(0.96 0.005 80);--ink-2:oklch(0.78 0.008 70);--ink-3:oklch(0.60 0.008 70);--ink-4:oklch(0.42 0.008 70);
+  --rule:oklch(0.30 0.010 250);--rule-soft:oklch(0.25 0.009 250);--rule-strong:oklch(0.38 0.012 250);
+  --accent-soft:oklch(0.28 0.05 245);--accent-ink:oklch(0.85 0.10 245);
+  --ok-soft:oklch(0.28 0.05 150);--warn-soft:oklch(0.30 0.06 28);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:var(--font-base);line-height:1.55;
+  font-feature-settings:"ss01","ss02";-webkit-font-smoothing:antialiased;overflow:hidden}
+svg{display:block}
+a{color:inherit;text-decoration:none}
+
+.app{display:grid;grid-template-rows:52px 1fr;height:100vh}
+.topbar{--tb-bg:#000;--tb-fg:oklch(0.98 0.005 80);--tb-fg-dim:oklch(0.72 0.008 80);--tb-fg-mute:oklch(0.55 0.010 80);
+  --tb-rule:oklch(0.30 0.012 250);--tb-paper-2:oklch(0.18 0.010 250);
+  display:grid;grid-template-columns:280px 1fr 280px;align-items:center;border-bottom:1px solid #000;
+  background:var(--tb-bg);color:var(--tb-fg);padding-inline:16px;gap:16px;z-index:30}
+.brand{display:flex;align-items:center;gap:10px}
+.brand .logo{width:22px;height:22px;background:var(--tb-fg);position:relative}
+.brand .logo::after{content:"";position:absolute;inset:4px;background:var(--tb-bg)}
+.brand .name{font-weight:600;font-size:15px;letter-spacing:-0.005em;color:var(--tb-fg)}
+.brand .name .lt{color:var(--tb-fg-mute);font-weight:400;font-size:12px;margin-inline-start:6px;font-family:var(--mono);letter-spacing:0.04em}
+.workspace{display:flex;align-items:center;gap:8px;padding:4px 10px;border:1px solid var(--tb-rule);
+  background:var(--tb-paper-2);color:var(--tb-fg);margin-inline-start:auto;cursor:pointer;font-size:12.5px}
+.workspace:hover{border-color:var(--tb-fg-mute)}
+.workspace .ws-dot{width:14px;height:14px;background:var(--accent);border-radius:2px}
+.workspace .ws-name{font-weight:500}
+.workspace .ws-caret{color:var(--tb-fg-dim);font-size:10px;font-family:var(--mono)}
+.search{display:flex;align-items:center;gap:10px;border:1px solid var(--tb-rule);background:var(--tb-paper-2);
+  padding:6px 12px;max-width:580px;margin:0 auto;width:100%;cursor:text}
+.search:focus-within{border-color:var(--tb-fg-mute)}
+.search input{border:none;background:transparent;outline:none;font-family:var(--sans);font-size:13px;color:var(--tb-fg);flex:1;padding:0}
+.search input::placeholder{color:var(--tb-fg-mute)}
+.search .kbd{font-family:var(--mono);font-size:10.5px;color:var(--tb-fg-dim);border:1px solid var(--tb-rule);padding:1px 5px}
+.search .icn{width:14px;height:14px;opacity:.7;color:var(--tb-fg-dim)}
+.top-actions{display:flex;align-items:center;gap:6px;justify-content:flex-end}
+.tb-btn{width:32px;height:32px;display:inline-grid;place-items:center;border:1px solid transparent;background:transparent;
+  cursor:pointer;position:relative;color:var(--tb-fg-dim)}
+.tb-btn:hover{background:var(--tb-paper-2);color:var(--tb-fg);border-color:var(--tb-rule)}
+.tb-btn .badge{position:absolute;top:4px;left:4px;min-width:14px;height:14px;padding:0 3px;background:var(--warn);
+  color:#fff;font-family:var(--mono);font-size:9px;display:grid;place-items:center;font-weight:500}
+.invite-btn{height:32px;padding:0 12px;background:var(--tb-fg);color:var(--tb-bg);border:none;font-family:var(--sans);
+  font-size:12.5px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.invite-btn:hover{background:var(--accent);color:var(--tb-fg)}
+.avatar{width:30px;height:30px;background:var(--accent);color:var(--tb-fg);display:inline-grid;place-items:center;
+  font-weight:600;font-size:11px;cursor:pointer;border:1px solid var(--tb-rule)}
+
+.row{display:grid;height:100%;min-height:0}
+.nav{border-inline-end:1px solid var(--rule);background:var(--paper);padding:14px 0;overflow-y:auto}
+.nav-section{padding:0 12px 14px}
+.nav-section + .nav-section{border-top:1px solid var(--rule-soft);padding-top:14px}
+.nav-label{font-family:var(--mono);font-size:10px;letter-spacing:0.08em;color:var(--ink-4);text-transform:uppercase;padding:0 8px 8px}
+.nav-item{display:grid;grid-template-columns:18px 1fr auto;align-items:center;gap:12px;padding:7px 10px;cursor:pointer;
+  color:var(--ink-2);font-size:13px;border:1px solid transparent;position:relative;text-decoration:none}
+.nav-item:hover{background:var(--paper-2);color:var(--ink)}
+.nav-item.active{background:var(--paper-2);color:var(--ink);border-color:var(--rule)}
+.nav-item.active::before{content:"";position:absolute;inset-inline-end:-1px;top:6px;bottom:6px;width:2px;background:var(--accent)}
+.nav-item .ic svg{width:16px;height:16px;display:block;color:currentColor}
+.nav-item .cnt{font-family:var(--mono);font-size:10.5px;color:var(--ink-3);background:var(--paper-2);border:1px solid var(--rule);padding:0 5px;min-width:20px;text-align:center}
+.nav-item.active .cnt{background:var(--paper)}
+.nav-item .new{width:6px;height:6px;border-radius:50%;background:var(--accent)}
+
+.btn{height:30px;padding:0 11px;border:1px solid var(--rule);background:var(--paper);font-family:var(--sans);font-size:12px;
+  color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{background:var(--paper-2);border-color:var(--ink-3)}
+.btn.primary{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.btn.primary:hover{background:var(--accent);border-color:var(--accent)}
+.btn svg{width:12px;height:12px}
+.btn-icon{width:30px;height:30px;border:1px solid var(--rule);background:var(--paper);display:grid;place-items:center;cursor:pointer;color:var(--ink-2)}
+.btn-icon:hover{color:var(--ink);border-color:var(--ink)}
+
+.tweaks{position:fixed;inset-block-end:20px;inset-inline-end:20px;width:280px;background:var(--paper);border:1px solid var(--ink);
+  box-shadow:0 10px 40px -10px rgba(0,0,0,.15);z-index:100;display:none;font-size:12px}
+.tweaks.open{display:block}
+.tweaks-h{padding:12px 14px;border-bottom:1px solid var(--rule);display:flex;justify-content:space-between;align-items:center;background:var(--paper-2)}
+.tweaks-h h4{margin:0;font-size:13px;font-weight:600;letter-spacing:0.04em;text-transform:uppercase;font-family:var(--mono)}
+.tweaks-h button{background:transparent;border:none;cursor:pointer;padding:0;font-family:var(--mono);font-size:14px;color:var(--ink-3)}
+.tweaks-body{padding:14px;display:grid;gap:16px}
+.tw-row label{display:block;font-size:11px;color:var(--ink-3);font-family:var(--mono);letter-spacing:0.04em;text-transform:uppercase;margin-bottom:8px}
+.tw-seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1px solid var(--rule)}
+.tw-seg button{padding:6px;background:var(--paper);border:none;border-inline-start:1px solid var(--rule);font-family:var(--sans);font-size:12px;color:var(--ink-2);cursor:pointer}
+.tw-seg button:first-child{border-inline-start:none}
+.tw-seg button.on{background:var(--ink);color:var(--paper)}
+.tw-swatches{display:flex;gap:8px}
+.tw-swatches button{width:28px;height:28px;border:1px solid var(--rule);cursor:pointer;padding:0}
+.tw-swatches button.on{outline:1px solid var(--ink);outline-offset:2px}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-thumb{background:var(--rule)}
+::-webkit-scrollbar-track{background:transparent}
+
+/* shared overlay / modal system */
+.overlay{position:fixed;inset:0;z-index:90;visibility:hidden}
+.overlay.open{visibility:visible}
+.ov-scrim{position:absolute;inset:0;background:rgba(16,13,32,.46)}
+.ov-card{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:var(--paper);
+  border:1px solid var(--ink);box-shadow:0 24px 70px -18px rgba(0,0,0,.34);width:540px;max-width:92vw;
+  max-height:88vh;display:flex;flex-direction:column}
+.ov-card.wide{width:760px}
+.ov-card.side{top:0;left:auto;inset-inline-start:0;transform:none;height:100vh;width:380px;max-height:none}
+.ov-h{display:flex;align-items:center;gap:10px;padding:13px 18px;border-bottom:1px solid var(--rule);flex:0 0 auto}
+.ov-h h3{margin:0;font-size:15px;font-weight:600;flex:1}
+.ov-h .ov-pre{font-family:var(--mono);font-size:10px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.06em}
+.ov-x{width:28px;height:28px;border:1px solid transparent;background:transparent;cursor:pointer;color:var(--ink-3);display:grid;place-items:center}
+.ov-x:hover{border-color:var(--rule);color:var(--ink)}
+.ov-body{overflow-y:auto;padding:0;flex:1;min-height:0}
+.ov-foot{display:flex;gap:8px;justify-content:flex-end;padding:13px 18px;border-top:1px solid var(--rule);flex:0 0 auto;background:var(--paper-2)}
+[data-panel]{display:none}
+[data-panel].on{display:block}
+
+.bo-root{height:100vh;display:flex;flex-direction:column;
+  --bo-side:oklch(0.27 0.024 285);--bo-side-2:oklch(0.32 0.026 285);
+  --bo-side-ink:oklch(0.97 0.005 285);--bo-side-dim:oklch(0.68 0.014 285);--bo-side-rule:oklch(0.38 0.022 285);
+  --ac:oklch(0.55 0.16 292);--ac-soft:oklch(0.95 0.035 292);--ac-ink:oklch(0.44 0.15 292)}
+.proto-bar{flex:0 0 auto;display:flex;align-items:center;background:oklch(0.18 0.02 285);
+  color:oklch(0.98 0.005 285);padding:0 14px;height:44px;overflow-x:auto;white-space:nowrap}
+.proto-bar::-webkit-scrollbar{height:0}
+.pb-lab{font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;
+  color:oklch(0.62 0.02 285);padding-inline-end:16px;display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.pb-lab .dt{width:7px;height:7px;background:var(--ac);flex:0 0 auto}
+.pb-tab{padding:0 12px;height:44px;display:flex;align-items:center;font-size:12px;flex:0 0 auto;
+  color:oklch(0.70 0.015 285);border-bottom:2px solid transparent;cursor:pointer}
+.pb-tab:hover{color:#fff}
+.pb-tab.on{color:#fff;border-bottom-color:var(--ac);font-weight:500}
+
+.bo-stage{flex:1;min-height:0}
+[data-panel]{display:none}
+[data-panel].on{display:block;height:100%}
+
+/* login */
+.bo-login{height:100%;display:grid;place-items:center;background:oklch(0.21 0.022 285);
+  background-image:linear-gradient(oklch(0.24 0.022 285) 1px,transparent 1px),linear-gradient(90deg,oklch(0.24 0.022 285) 1px,transparent 1px);
+  background-size:30px 30px}
+.bo-loginbox{width:392px;background:var(--paper);border:1px solid oklch(0.12 0.02 285);
+  box-shadow:0 40px 100px -30px rgba(0,0,0,.7)}
+.bl-brand{display:flex;align-items:center;gap:11px;padding:18px 22px;background:var(--bo-side);color:var(--bo-side-ink)}
+.bl-brand b{font-size:16px;font-weight:600;display:block}
+.bl-brand span{font-family:var(--mono);font-size:9px;letter-spacing:.12em;color:var(--bo-side-dim)}
+.bo-logo{width:30px;height:30px;background:var(--ac);color:#fff;display:grid;place-items:center;flex:0 0 auto}
+.bo-logo.lg{width:42px;height:42px}
+.bl-body{padding:20px 22px}
+.bl-body h2{font-size:18px;font-weight:600}
+.bl-body>p{font-size:12px;color:var(--ink-3);line-height:1.7;margin-top:6px;margin-bottom:16px}
+.bl-fld{margin-bottom:13px}
+.bl-fld label,.bo-fld label{display:block;font-family:var(--mono);font-size:9.5px;text-transform:uppercase;
+  letter-spacing:.05em;color:var(--ink-3);margin-bottom:6px}
+.bl-fld input{width:100%;border:1px solid var(--rule);background:var(--paper-2);padding:10px 11px;
+  font-size:13px;outline:none;font-family:var(--sans);color:var(--ink)}
+.bl-fld input:focus{border-color:var(--ac)}
+.bl-pass{display:flex;border:1px solid var(--rule);background:var(--paper-2)}
+.bl-pass:focus-within{border-color:var(--ac)}
+.bl-pass input{flex:1;border:none;background:transparent;padding:10px 11px;font-size:13px;outline:none}
+.bl-eye{width:38px;display:grid;place-items:center;color:var(--ink-3);cursor:pointer;border-inline-start:1px solid var(--rule)}
+.bl-eye.on{color:var(--ac);background:var(--paper-sunk)}
+.bl-note{display:flex;gap:8px;padding:10px 11px;background:var(--ac-soft);
+  border:1px solid color-mix(in oklch,var(--ac),transparent 75%);font-size:11.5px;color:var(--ac-ink);
+  line-height:1.7;margin:14px 0}
+.bl-note svg{flex:0 0 auto;margin-top:2px}
+.bl-foot{padding:12px 22px;border-top:1px solid var(--rule);background:var(--paper-2);
+  font-family:var(--mono);font-size:9.5px;color:var(--ink-4);text-align:center}
+
+/* buttons */
+.bo-btn{height:32px;padding:0 12px;border:1px solid var(--rule);background:var(--paper);
+  font-family:var(--sans);font-size:12px;color:var(--ink);cursor:pointer;
+  display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.bo-btn:hover{border-color:var(--ink-3);background:var(--paper-2)}
+.bo-btn.primary{background:var(--ac);color:#fff;border-color:var(--ac)}
+.bo-btn.primary:hover{background:var(--ac-ink);border-color:var(--ac-ink)}
+.bo-btn.warn{color:var(--warn);border-color:color-mix(in oklch,var(--warn),transparent 60%)}
+.bo-btn.warn:hover{background:var(--warn-soft)}
+.bo-btn.sm{height:28px;padding:0 10px;font-size:11.5px}
+.bo-btn.xs{height:25px;padding:0 8px;font-size:11px}
+.bo-btn.block{width:100%;justify-content:center}
+.bo-btn.sm.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+
+/* app shell */
+.bo-app{display:grid;grid-template-columns:214px 1fr;height:100%}
+.bo-side{background:var(--bo-side);color:var(--bo-side-ink);display:flex;flex-direction:column;overflow-y:auto}
+.bo-brand{display:flex;align-items:center;gap:10px;padding:15px 16px;border-bottom:1px solid var(--bo-side-rule)}
+.bo-bx b{font-size:14px;font-weight:600;display:block}
+.bo-bx span{font-family:var(--mono);font-size:8px;letter-spacing:.13em;color:var(--bo-side-dim)}
+.bo-nav{flex:1;padding:8px 0}
+.bo-navsec{padding:8px 10px}
+.bo-navsec+.bo-navsec{border-top:1px solid var(--bo-side-rule)}
+.bo-nl{font-family:var(--mono);font-size:8.5px;letter-spacing:.09em;text-transform:uppercase;
+  color:var(--bo-side-dim);padding:4px 8px 8px}
+.bo-item{display:flex;align-items:center;gap:10px;padding:8px 9px;color:var(--bo-side-dim);
+  cursor:pointer;font-size:12.5px;border:1px solid transparent}
+.bo-item:hover{color:var(--bo-side-ink);background:var(--bo-side-2)}
+.bo-item .bi-ic{display:grid;place-items:center}
+.bo-item .bi-l{flex:1}
+.bo-item .bi-badge{font-family:var(--mono);font-size:9px;background:var(--bo-side-2);
+  border:1px solid var(--bo-side-rule);padding:0 5px;color:var(--bo-side-dim)}
+.bo-item.on{color:#fff;background:var(--bo-side-2);border-color:var(--bo-side-rule)}
+.bo-item.on .bi-ic{color:var(--ac)}
+.bo-item.on .bi-badge{background:var(--ac);color:#fff;border-color:var(--ac)}
+.bo-side-foot{display:flex;align-items:center;gap:9px;padding:12px 14px;border-top:1px solid var(--bo-side-rule);
+  color:var(--bo-side-dim)}
+.bo-op-av{width:30px;height:30px;background:var(--ac);color:#fff;display:grid;place-items:center;
+  font-size:11px;font-weight:600;flex:0 0 auto}
+.bo-op-x{flex:1}
+.bo-op-x b{font-size:12px;color:var(--bo-side-ink);display:block;font-weight:600}
+.bo-op-x span{font-family:var(--mono);font-size:9px;color:var(--bo-side-dim)}
+
+.bo-main{display:flex;flex-direction:column;min-width:0;background:var(--bg)}
+.bo-head{display:flex;align-items:center;gap:14px;padding:13px 22px;background:var(--paper);
+  border-bottom:1px solid var(--rule);flex:0 0 auto}
+.bo-ht{flex:1;display:flex;align-items:baseline;gap:9px;flex-wrap:wrap}
+.bo-badge{font-family:var(--mono);font-size:8.5px;letter-spacing:.08em;background:var(--bo-side);
+  color:var(--bo-side-ink);padding:3px 7px}
+.bo-ht h1{font-size:18px;font-weight:600;letter-spacing:-.01em}
+.bo-hsub{font-family:var(--mono);font-size:10px;color:var(--ink-3)}
+.bo-hacts{display:flex;gap:8px}
+.bo-content{flex:1;overflow-y:auto;padding:20px 22px 48px}
+
+/* kpi */
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.kpi{border:1px solid var(--rule);background:var(--paper);padding:13px 15px}
+.kpi-k{font-family:var(--mono);font-size:9.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-3)}
+.kpi-v{font-family:var(--mono);font-size:26px;font-weight:600;line-height:1;margin:9px 0 7px}
+.kpi-d{font-family:var(--mono);font-size:9.5px;color:var(--ink-3)}
+.kpi-d.up{color:oklch(0.50 0.10 150)}
+.kpi-d.warn{color:var(--warn)}
+
+.dash-grid{display:grid;grid-template-columns:1.7fr 1fr;gap:14px;margin-bottom:16px}
+.bo-card{border:1px solid var(--rule);background:var(--paper)}
+.bo-card-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;
+  padding:11px 15px;border-bottom:1px solid var(--rule-soft)}
+.bo-card-h h3{font-size:13px;font-weight:600}
+.bo-card-m{font-family:var(--mono);font-size:9.5px;color:var(--ink-3)}
+.bo-card-in{padding:15px}
+
+.growth .g-bars{display:flex;gap:14px;align-items:flex-end;height:138px}
+.g-col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:0;height:100%;position:relative}
+.g-bar{width:46%;background:oklch(0.62 0.10 200);align-self:flex-end}
+.g-col{flex-direction:row;align-items:flex-end;gap:3px}
+.g-bar.ac{background:var(--ac)}
+.g-x{position:absolute;bottom:-18px;font-family:var(--mono);font-size:8.5px;color:var(--ink-3);left:0;right:0;text-align:center}
+.growth{padding-bottom:22px}
+.g-leg{display:flex;gap:16px;margin-top:30px}
+.g-lk{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--ink-2)}
+.g-lk i{width:10px;height:10px;background:oklch(0.62 0.10 200)}
+.g-lk i.ac{background:var(--ac)}
+
+.donut-wrap{display:flex;align-items:center;gap:18px}
+.donut{width:118px;height:118px;border-radius:50%;flex:0 0 auto;display:grid;place-items:center}
+.donut-h{width:66px;height:66px;background:var(--paper);border-radius:50%;display:grid;place-items:center;
+  font-family:var(--mono);font-size:9px;color:var(--ink-3);line-height:1.3;text-align:center}
+.donut-h b{font-size:19px;color:var(--ink);font-weight:600;display:block}
+.donut-leg{flex:1;display:grid;gap:9px}
+.dl-row{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink-2)}
+.dl-d{width:11px;height:11px;flex:0 0 auto}
+.dl-v{margin-inline-start:auto;font-family:var(--mono);font-weight:600;color:var(--ink)}
+
+.alert-row{display:flex;align-items:center;gap:11px;padding:11px 15px;border-bottom:1px solid var(--rule-soft);cursor:pointer}
+.alert-row:last-child{border-bottom:none}
+.alert-row:hover{background:var(--paper-2)}
+.al-ic{width:28px;height:28px;display:grid;place-items:center;border:1px solid var(--rule);
+  background:var(--paper-2);color:var(--ink-3);flex:0 0 auto}
+.al-ic.warn{background:var(--warn-soft);color:var(--warn);border-color:transparent}
+.al-x{flex:1}
+.al-x b{font-size:12.5px;font-weight:600;display:block}
+.al-x span{font-family:var(--mono);font-size:9.5px;color:var(--ink-3)}
+.alert-row svg:last-child{color:var(--ink-4)}
+
+/* toolbar / table */
+.bo-toolbar{display:flex;align-items:center;gap:9px;margin-bottom:14px;flex-wrap:wrap}
+.bo-search{display:flex;align-items:center;gap:8px;border:1px solid var(--rule);background:var(--paper);
+  padding:7px 11px;min-width:240px}
+.bo-search.sm{min-width:0;flex:1;padding:6px 9px}
+.bo-search svg{color:var(--ink-3);flex:0 0 auto}
+.bo-search input{border:none;background:transparent;outline:none;font-size:12.5px;font-family:var(--sans);flex:1;min-width:0}
+.bo-sel{border:1px solid var(--rule);background:var(--paper);padding:7px 9px;font-family:var(--sans);
+  font-size:12px;color:var(--ink);outline:none;cursor:pointer}
+.bo-sel.w{width:100%}
+.bo-sel.sm{padding:6px 7px;font-size:11.5px}
+.bo-tb-c{margin-inline-start:auto;font-family:var(--mono);font-size:10px;color:var(--ink-3)}
+
+.bo-table-wrap{border:1px solid var(--rule);overflow-x:auto;background:var(--paper)}
+.bo-table{width:100%;border-collapse:collapse;font-size:12.5px}
+.bo-table thead th{background:var(--paper-2);border-bottom:1px solid var(--rule);padding:9px 12px;
+  text-align:start;font-family:var(--mono);font-size:9.5px;text-transform:uppercase;
+  letter-spacing:.03em;color:var(--ink-3);white-space:nowrap;font-weight:500}
+.bo-table tbody td{border-bottom:1px solid var(--rule-soft);padding:10px 12px;color:var(--ink-2)}
+.bo-table tbody tr:last-child td{border-bottom:none}
+.bo-table tbody tr[data-goto]{cursor:pointer}
+.bo-table tbody tr[data-goto]:hover{background:var(--paper-2)}
+.bo-table b{font-weight:600;color:var(--ink)}
+.bo-table .mono{font-family:var(--mono);font-size:11px}
+.bo-table .dim{color:var(--ink-3)}
+.row-go{color:var(--ink-4)}
+.row-overdue td{background:var(--warn-soft)}
+.row-imp td{background:var(--ac-soft)}
+.bo-st{font-family:var(--mono);font-size:9.5px;padding:2px 8px;white-space:nowrap;
+  background:var(--paper-2);border:1px solid var(--rule);color:var(--ink-2)}
+.bo-st.ok{background:var(--ok-soft);color:oklch(0.42 0.10 150);border-color:transparent}
+.bo-st.warn{background:var(--warn-soft);color:var(--warn);border-color:transparent}
+.bo-st.idle{background:var(--paper-sunk);color:var(--ink-3)}
+.bo-st.ac{background:var(--ac-soft);color:var(--ac-ink);border-color:transparent}
+.plan-pill{font-family:var(--mono);font-size:10px;background:var(--ac-soft);color:var(--ac-ink);padding:2px 8px}
+.cap{font-family:var(--mono);font-size:11px}
+.cap.near{color:var(--warn);font-weight:600}
+.bo-pager{display:flex;align-items:center;justify-content:space-between;margin-top:13px}
+.bo-pager .mono{font-family:var(--mono);font-size:10px;color:var(--ink-3)}
+.bo-pg{display:flex;gap:5px}
+
+/* customer detail */
+.cd-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.cd-hx{display:flex;align-items:center;gap:13px}
+.cd-av{width:48px;height:48px;background:var(--ac);color:#fff;display:grid;place-items:center;
+  font-size:15px;font-weight:600;flex:0 0 auto}
+.cd-name{font-size:18px;font-weight:600;display:flex;align-items:center;gap:9px}
+.cd-meta{font-size:10px;color:var(--ink-3);margin-top:3px}
+.cd-actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;
+  padding-bottom:16px;border-bottom:1px solid var(--rule)}
+.cd-tabs{display:flex;gap:0;border-bottom:1px solid var(--rule);margin-bottom:16px}
+.cd-tab{padding:9px 14px;font-size:12.5px;color:var(--ink-2);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+.cd-tab:hover{color:var(--ink)}
+.cd-tab.on{color:var(--ink);font-weight:600;border-bottom-color:var(--ac)}
+.cd-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cd-fact{border:1px solid var(--rule);background:var(--paper);padding:12px 14px}
+.cd-fact .k{font-family:var(--mono);font-size:9px;text-transform:uppercase;color:var(--ink-3);display:block}
+.cd-fact .v{font-size:13px;color:var(--ink);margin-top:6px;display:flex;align-items:center;gap:6px}
+.cd-fact .v.mono,.cd-fact .v .mono{font-family:var(--mono);font-size:11.5px}
+.cd-meter{border:1px solid var(--rule);background:var(--paper);padding:12px 14px}
+.cm-h{display:flex;justify-content:space-between;font-size:12px;color:var(--ink-2);margin-bottom:8px}
+.cm-h .mono{font-family:var(--mono);font-size:11px}
+.cm-bar{height:8px;background:var(--paper-sunk);border:1px solid var(--rule);position:relative}
+.cm-bar i{position:absolute;inset-block:0;inset-inline-start:0;background:var(--ac)}
+.ff-row{display:flex;align-items:center;gap:12px;padding:10px 15px;border-bottom:1px solid var(--rule-soft);font-size:12.5px}
+.ff-row:last-child{border-bottom:none}
+.ff-x{flex:1}
+.ff-x b{font-weight:500}
+.bo-tgl{width:38px;height:22px;background:var(--rule-strong);border-radius:11px;position:relative;cursor:pointer;flex:0 0 auto}
+.bo-tgl::after{content:"";position:absolute;width:16px;height:16px;background:#fff;border-radius:50%;top:3px;inset-inline-end:3px}
+.bo-tgl.on{background:var(--ac)}
+.bo-tgl.on::after{inset-inline-end:auto;inset-inline-start:3px}
+.cd-note{display:flex;align-items:center;gap:7px;font-family:var(--mono);font-size:10px;color:var(--ink-3);margin-top:11px}
+.bo-tl{border:1px solid var(--rule);background:var(--paper)}
+.tl-row{display:flex;gap:11px;padding:11px 15px;border-bottom:1px solid var(--rule-soft)}
+.tl-row:last-child{border-bottom:none}
+.tl-dot{width:9px;height:9px;background:var(--ac);margin-top:4px;flex:0 0 auto}
+.tl-x b{font-size:12.5px;font-weight:600;display:block}
+.tl-x span{font-size:10px;color:var(--ink-3)}
+
+/* new customer wizard */
+.nc-wrap{max-width:620px}
+.nc-steps{display:flex;border:1px solid var(--rule);background:var(--paper);margin-bottom:16px}
+.nc-step{flex:1;display:flex;align-items:center;gap:7px;padding:10px 11px;font-size:11.5px;
+  color:var(--ink-3);border-inline-start:1px solid var(--rule)}
+.nc-step:first-child{border-inline-start:none}
+.nc-step .ns-n{width:19px;height:19px;display:grid;place-items:center;border:1px solid var(--rule-strong);
+  font-family:var(--mono);font-size:9.5px;flex:0 0 auto}
+.nc-step.on{color:var(--ink);font-weight:600;background:var(--paper-2)}
+.nc-step.on .ns-n{background:var(--ac);color:#fff;border-color:var(--ac)}
+.nc-step.done .ns-n{background:var(--ok);color:#fff;border-color:var(--ok)}
+.bo-fld{margin-bottom:13px}
+.bo-fld input,.bo-in{width:100%;border:1px solid var(--rule);background:var(--paper-2);padding:9px 11px;
+  font-family:var(--sans);font-size:13px;outline:none;color:var(--ink)}
+.bo-fld input:focus{border-color:var(--ac)}
+.bo-pre-in{display:flex;border:1px solid var(--rule);background:var(--paper-2)}
+.bo-pre-in input{border:none;flex:1}
+.bo-pre{display:flex;align-items:center;padding:0 10px;font-family:var(--mono);font-size:11px;
+  color:var(--ink-3);background:var(--paper-sunk);border-inline-start:1px solid var(--rule)}
+.nc-2col{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.plan-pick{display:grid;gap:8px}
+.pp-opt{display:flex;align-items:center;gap:10px;border:1px solid var(--rule);background:var(--paper);
+  padding:10px 12px;cursor:pointer}
+.pp-opt.on{border-color:var(--ac);background:var(--ac-soft)}
+.pp-r{width:16px;height:16px;border-radius:50%;border:1.5px solid var(--rule-strong);flex:0 0 auto;position:relative}
+.pp-opt.on .pp-r{border-color:var(--ac)}
+.pp-opt.on .pp-r::after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--ac)}
+.pp-opt b{font-size:12.5px;font-weight:600}
+.pp-opt span{font-family:var(--mono);font-size:9.5px;color:var(--ink-3);margin-inline-start:6px}
+.ff-mini{display:flex;gap:7px;flex-wrap:wrap}
+.ff-chip{font-family:var(--mono);font-size:10.5px;border:1px solid var(--rule);background:var(--paper);
+  padding:5px 10px;cursor:pointer;color:var(--ink-3)}
+.ff-chip.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.nc-foot{display:flex;justify-content:space-between;gap:10px;margin-top:16px}
+.rev-row{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--rule-soft);font-size:12.5px}
+.rev-row:last-of-type{border-bottom:none}
+.rv-k{font-family:var(--mono);font-size:10px;text-transform:uppercase;color:var(--ink-3);width:90px;flex:0 0 auto}
+.rv-v{color:var(--ink);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.rv-v.mono{font-family:var(--mono);font-size:11.5px}
+
+/* plans */
+.plan-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+.plan-card-bo{border:1px solid var(--rule);background:var(--paper);padding:15px}
+.plan-card-bo.cur{border-color:var(--ac);border-width:2px}
+.pc-nm{font-size:14px;font-weight:600}
+.pc-pr{font-family:var(--mono);font-size:21px;font-weight:600;margin:7px 0}
+.pc-pr small{font-size:10px;color:var(--ink-3);margin-inline-start:3px}
+.pc-cap{font-size:11.5px;color:var(--ink-2)}
+.pc-sub{font-size:10px;color:var(--ink-3);margin:7px 0 11px}
+.ff-table .ff-c{text-align:center}
+.ff-y{display:inline-grid;place-items:center;width:20px;height:20px;background:var(--ok-soft);color:oklch(0.42 0.10 150)}
+.ff-n{color:var(--ink-4)}
+
+/* support */
+.sup-grid{display:grid;grid-template-columns:300px 1fr;gap:14px;height:calc(100vh - 200px);min-height:420px}
+.sup-list{border:1px solid var(--rule);background:var(--paper);display:flex;flex-direction:column;overflow:hidden}
+.sup-list-h{display:flex;gap:7px;padding:9px;border-bottom:1px solid var(--rule)}
+.tk-row{display:flex;align-items:center;gap:9px;padding:11px 13px;border-bottom:1px solid var(--rule-soft);cursor:pointer}
+.tk-row:hover{background:var(--paper-2)}
+.tk-row.on{background:var(--ac-soft);border-inline-start:2px solid var(--ac)}
+.tk-x{flex:1;min-width:0}
+.tk-x b{font-size:12.5px;font-weight:600;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tk-m{font-size:9.5px;color:var(--ink-3);display:block;margin-top:3px}
+.sup-thread{border:1px solid var(--rule);background:var(--paper);display:flex;flex-direction:column;overflow:hidden}
+.th-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 15px;
+  border-bottom:1px solid var(--rule)}
+.th-head b{font-size:13px;font-weight:600;display:block}
+.th-head .mono{font-family:var(--mono);font-size:9.5px;color:var(--ink-3)}
+.th-body{flex:1;overflow-y:auto;padding:15px;display:flex;flex-direction:column;gap:13px}
+.th-msg{display:flex;gap:9px;max-width:78%}
+.th-msg.op{align-self:flex-start;flex-direction:row-reverse;margin-inline-start:auto}
+.th-av{width:30px;height:30px;background:var(--paper-sunk);color:var(--ink-2);display:grid;place-items:center;
+  font-size:10px;font-weight:600;flex:0 0 auto;border:1px solid var(--rule)}
+.th-av.op{background:var(--ac);color:#fff;border-color:var(--ac)}
+.th-b{border:1px solid var(--rule);background:var(--paper-2);padding:9px 11px}
+.th-msg.op .th-b{background:var(--ac-soft);border-color:transparent}
+.th-meta{font-family:var(--mono);font-size:9px;color:var(--ink-3);margin-bottom:4px}
+.th-b p{font-size:12.5px;color:var(--ink-2);line-height:1.7}
+.th-reply{border-top:1px solid var(--rule);padding:11px 13px}
+.th-reply textarea{width:100%;border:1px solid var(--rule);background:var(--paper-2);padding:9px 10px;
+  font-family:var(--sans);font-size:12.5px;outline:none;resize:none;min-height:54px;color:var(--ink)}
+.th-reply textarea:focus{border-color:var(--ac)}
+.th-reply-b{display:flex;align-items:center;gap:7px;margin-top:8px}
+
+/* impersonation */
+.imp-view{height:100%;display:flex;flex-direction:column;background:var(--paper-sunk)}
+.imp-banner{display:flex;align-items:center;gap:12px;padding:11px 18px;background:var(--warn);color:#fff;flex:0 0 auto}
+.ib-ic{width:30px;height:30px;display:grid;place-items:center;background:rgba(255,255,255,.18);flex:0 0 auto}
+.ib-x{flex:1}
+.ib-x b{font-size:13px;font-weight:600;display:block}
+.ib-x span{font-family:var(--mono);font-size:9.5px;opacity:.92}
+.ib-exit{height:32px;padding:0 13px;background:#fff;color:var(--warn);border:none;font-family:var(--sans);
+  font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;flex:0 0 auto}
+.imp-mock{flex:1;margin:18px;border:1px solid var(--rule);background:var(--paper);overflow:hidden;opacity:.62}
+.im-top{display:flex;align-items:center;gap:9px;height:42px;background:#000;padding:0 14px}
+.im-logo{width:18px;height:18px;background:#fff}
+.im-nm{color:#fff;font-size:12px;font-weight:600}
+.im-av{width:24px;height:24px;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:9px}
+.im-body{display:grid;grid-template-columns:150px 1fr}
+.im-nav{border-inline-end:1px solid var(--rule);background:var(--paper-2);padding:14px 12px;display:grid;gap:9px;align-content:start}
+.im-ni{height:11px;background:var(--rule)}
+.im-ni.on{background:var(--accent)}
+.im-main{padding:18px}
+.im-ph{height:22px;width:200px;background:var(--rule);margin-bottom:16px}
+.im-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+.im-cd{height:74px;border:1px solid var(--rule);background:var(--paper-2)}
+.im-lines{display:grid;gap:9px}
+.im-lines span{height:13px;background:var(--rule-soft)}
+.im-lines span:nth-child(2){width:80%}
+.im-lines span:nth-child(3){width:60%}
+.imp-cap{display:flex;align-items:center;gap:7px;padding:0 18px 16px;font-size:9.5px;color:var(--ink-3)}
+
+</style>
+</head>
+<body data-screen-label="B.01 Super-Admin / Back-office">
+<div class="bo-root"><div class="proto-bar" data-tabset><span class="pb-lab"><span class="dt"></span>پروتوتایپ · پنل مدیر سامانه</span><div class="pb-tab on" data-tab="login">ورود اپراتور</div><div class="pb-tab" data-tab="dashboard">داشبورد پلتفرم</div><div class="pb-tab" data-tab="customers">فهرست مشتریان</div><div class="pb-tab" data-tab="customer">جزئیات مشتری</div><div class="pb-tab" data-tab="new-customer">اکانت جدید</div><div class="pb-tab" data-tab="plans">مدیریت پلن‌ها</div><div class="pb-tab" data-tab="billing">صورت‌حساب‌ها</div><div class="pb-tab" data-tab="support">صف پشتیبانی</div><div class="pb-tab" data-tab="operators">اپراتورها</div><div class="pb-tab" data-tab="audit">لاگ ممیزی</div><div class="pb-tab" data-tab="impersonation">بنر Impersonation</div></div><div class="bo-stage" data-tabscope><div data-panel="login" class="on"><div class="bo-login">
+  <div class="bo-loginbox">
+    <div class="bl-brand"><span class="bo-logo lg"><svg width="22" height="22" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 1l5 2v5c0 4-3 6-5 7-2-1-5-3-5-7V3z"/><path d="M5.5 8l2 2 3-4"/></svg></span>
+      <div><b>Mizito</b><span>PLATFORM CONSOLE</span></div></div>
+    <div class="bl-body">
+      <h2>ورود اپراتور سامانه</h2>
+      <p>این پنل از اپلیکیشن مشتری جداست. ورود فقط برای اپراتورهای پلتفرم.</p>
+      <div class="bl-fld"><label>ایمیل یا نام کاربری</label><input value="reza.m@mizito.platform"></div>
+      <div class="bl-fld"><label>رمز عبور</label>
+        <div class="bl-pass"><input type="password" value="••••••••••"><span class="bl-eye" data-toggle><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M1 8s2.5-5 7-5 7 5 7 5-2.5 5-7 5-7-5-7-5z"/><circle cx="8" cy="8" r="2"/></svg></span></div></div>
+      <div class="bl-note"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 1l5 2v5c0 4-3 6-5 7-2-1-5-3-5-7V3z"/><path d="M5.5 8l2 2 3-4"/></svg><span>احراز هویت دومرحله‌ای برای پنل اپراتور <b>الزامی</b> است؛ پس از ورود، کد یک‌بارمصرف درخواست می‌شود.</span></div>
+      <button class="bo-btn primary block" data-goto="dashboard"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2H2v12h4M10 11l3-3-3-3M13 8H6"/></svg>ورود به کنسول</button>
+    </div>
+    <div class="bl-foot">guard جدا از اپلیکیشن مشتری · IP محدودشده</div>
+  </div>
+</div></div><div data-panel="dashboard"><div class="bo-app"><aside class="bo-side"><div class="bo-brand"><span class="bo-logo"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 1l5 2v5c0 4-3 6-5 7-2-1-5-3-5-7V3z"/><path d="M5.5 8l2 2 3-4"/></svg></span><div class="bo-bx"><b>Mizito</b><span>PLATFORM CONSOLE</span></div></div><nav class="bo-nav"><div class="bo-navsec"><div class="bo-nl">نمای کلی</div><a class="bo-item on" data-goto="dashboard"><span class="bi-ic"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="5" height="5"/><rect x="9" y="2" width="5" height="5"/><rect x="2" y="9" width="5" height="5"/><rect x="9" y="9" width="5" height="5"/></svg></span><span class="bi-l">داشبورد پلتفرم</span></a></div><div class="bo-navsec"><div class="bo-nl">مدیریت مشتری</div><a class="bo-item" data-goto="customers"><span class="bi-ic"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="2" width="10" height="12"/><path d="M6 5h1M9 5h1M6 8h1M9 8h1M6 11h4"/></svg></span><span class="bi-l">مشتریان / میزکارها</span><span class="bi-badge">۲۴</span></a><a class="bo-item" data-goto="plans"><span class="bi-ic"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2l1.8 3.8L14 6.3l-3 3 .7 4.2L8 11.6 4.3 13.5 5 9.3 2 6.3l4.2-.5z"/></svg></span><span class="bi-l">پلن‌ها</span></a></div><div class="bo-navsec"><div class="bo-nl">مالی و پشتیبانی</div><a class="bo-item" data-goto="billing"><span class="bi-ic"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="12" height="8"/><circle cx="8" cy="8" r="2"/></svg></span><span class="bi-l">صورت‌حساب‌ها</span><span class="bi-badge">۵</span></a><a class="bo-item" data-goto="support"><span class="bi-ic"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5a1 1 0 011-1h10a1 1 0 011 1 1.5 1.5 0 000 3 1 1 0 01-1 1H3a1 1 0 01-1-1 1.5 1.5 0 000-3z"/></svg></span><span class="bi-l">صف پشتیبانی</span><span class="bi-badge">۸</span></a></div><div class="bo-navsec"><div class="bo-nl">سامانه</div><a class="bo-item" data-goto="operators"><span class="bi-ic"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.6"/><path d="M2 13a4 4 0 018 0"/><path d="M10.5 4.2A2.6 2.6 0 0113 7M11 13a4 4 0 00-2-3.4"/></svg></span><span class="bi-l">اپراتورها</span></a><a class="bo-item" data-goto="audit"><span class="bi-ic"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="12" height="12"/><path d="M5 11V7M8 11V4M11 11V9"/></svg></span><span class="bi-l">لاگ ممیزی</span></a></div><div class="bo-side-foot"><span class="bo-op-av">ر.م</span><div class="bo-op-x"><b>رضا مهدوی</b><span>super-admin</span></div><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2H2v12h4M10 11l3-3-3-3M13 8H6"/></svg></div></aside><div class="bo-main"><header class="bo-head"><div class="bo-ht"><span class="bo-badge">BACK-OFFICE</span><h1>داشبورد پلتفرم</h1><span class="bo-hsub">نمای کلان سلامت کسب‌وکار</span></div><div class="bo-hacts"><button class="bo-btn primary" data-goto="new-customer"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v10M3 8h10"/></svg>ساخت اکانت مشتری</button></div></header><div class="bo-content">
+<div class="kpi-row"><div class="kpi"><div class="kpi-k">مشتریان فعال</div><div class="kpi-v">۲۱</div><div class="kpi-d up">+۳ این ماه</div></div><div class="kpi"><div class="kpi-k">کاربران کل</div><div class="kpi-v">۳۴۸</div><div class="kpi-d up">+۲۹ این ماه</div></div><div class="kpi"><div class="kpi-k">میزکارهای تعلیق‌شده</div><div class="kpi-v">۲</div><div class="kpi-d warn">نیازمند پیگیری</div></div><div class="kpi"><div class="kpi-k">درآمد ماهانه</div><div class="kpi-v">۴۸٫۵M</div><div class="kpi-d up">+۱۲٪ نسبت به ماه قبل</div></div></div>
+<div class="dash-grid">
+  <div class="bo-card"><div class="bo-card-h"><h3>روند رشد مشتری و درآمد</h3><span class="bo-card-m">۶ ماه گذشته · تقویم جلالی</span></div>
+    <div class="bo-card-in"><div class="growth">
+      <div class="g-bars">
+        <div class="g-col"><span class="g-bar" style="height:38%"></span><span class="g-bar ac" style="height:30%"></span><span class="g-x">آذر</span></div>
+        <div class="g-col"><span class="g-bar" style="height:46%"></span><span class="g-bar ac" style="height:40%"></span><span class="g-x">دی</span></div>
+        <div class="g-col"><span class="g-bar" style="height:55%"></span><span class="g-bar ac" style="height:48%"></span><span class="g-x">بهمن</span></div>
+        <div class="g-col"><span class="g-bar" style="height:62%"></span><span class="g-bar ac" style="height:58%"></span><span class="g-x">اسفند</span></div>
+        <div class="g-col"><span class="g-bar" style="height:78%"></span><span class="g-bar ac" style="height:72%"></span><span class="g-x">فروردین</span></div>
+        <div class="g-col"><span class="g-bar" style="height:92%"></span><span class="g-bar ac" style="height:88%"></span><span class="g-x">اردیبهشت</span></div>
+      </div>
+      <div class="g-leg"><span class="g-lk"><i></i>مشتریان</span><span class="g-lk"><i class="ac"></i>درآمد</span></div>
+    </div></div></div>
+  <div class="bo-card"><div class="bo-card-h"><h3>توزیع پلن‌ها</h3></div>
+    <div class="bo-card-in"><div class="donut-wrap">
+      <div class="donut" style="background:conic-gradient(var(--ac) 0 52%,oklch(0.62 0.10 200) 52% 81%,oklch(0.80 0.04 80) 81% 100%)"><span class="donut-h"><b>۲۱</b>اکانت</span></div>
+      <div class="donut-leg">
+        <div class="dl-row"><span class="dl-d" style="background:var(--ac)"></span>پیشرفته<span class="dl-v">۱۱</span></div>
+        <div class="dl-row"><span class="dl-d" style="background:oklch(0.62 0.10 200)"></span>تجاری<span class="dl-v">۶</span></div>
+        <div class="dl-row"><span class="dl-d" style="background:oklch(0.80 0.04 80)"></span>پایه<span class="dl-v">۴</span></div>
+      </div>
+    </div></div></div>
+</div>
+<div class="bo-card"><div class="bo-card-h"><h3>هشدارها و موارد نیازمند توجه</h3><span class="bo-card-m">۵ مورد</span></div>
+  <div class="alert-row" data-goto="customer"><span class="al-ic warn"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14V2M4 2h8l-2 3 2 3H4"/></svg></span><div class="al-x"><b>آژانس تجریش به سقف کاربر پلن نزدیک است</b><span>۹ از ۱۵ کاربر — ارتقای پلن پیشنهاد می‌شود</span></div><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg></div>
+  <div class="alert-row" data-goto="customer"><span class="al-ic warn"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6"/><path d="M8 4.5V8l2.5 1.5"/></svg></span><div class="al-x"><b>اشتراک «استودیو نقش» تا ۶ روز دیگر منقضی می‌شود</b><span>پلن تجاری — تمدید خودکار غیرفعال</span></div><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg></div>
+  <div class="alert-row" data-goto="support"><span class="al-ic"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5a1 1 0 011-1h10a1 1 0 011 1 1.5 1.5 0 000 3 1 1 0 01-1 1H3a1 1 0 01-1-1 1.5 1.5 0 000-3z"/></svg></span><div class="al-x"><b>۸ تیکت پشتیبانی باز</b><span>۲ تیکت با اولویت بالا بدون پاسخ</span></div><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg></div>
+  <div class="alert-row" data-goto="customer"><span class="al-ic warn"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="10" height="9"/><path d="M2 5h12M6 5V3h4v2"/></svg></span><div class="al-x"><b>میزکار «داده‌پرداز پویا» تعلیق شده است</b><span>عدم پرداخت فاکتور — ۱۲ روز</span></div><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg></div>
+</div></div></div></div></div><div data-panel="customers"><div class="bo-app"><aside class="bo-side"><div class="bo-brand"><span class="bo-logo"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 1l5 2v5c0 4-3 6-5 7-2-1-5-3-5-7V3z"/><path d="M5.5 8l2 2 3-4"/></svg></span><div class="bo-bx"><b>Mizito</b><span>PLATFORM CONSOLE</span></div></div><nav class="bo-nav"><div class="bo-navsec"><div class="bo-nl">نمای کلی</div><a class="bo-item" data-goto="dashboard"><span class="bi-ic"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="5" height="5"/><rect x="9" y="2" width="5" height="5"/><rect x="2" y="9" width="5" height="5"/><rect x="9" y="9" width="5" height="5"/></svg></span><span class="bi-l">داشبورد پلتفرم</span></a></div><div class="bo-navsec"><div class="bo-nl">مدیریت مشتری</div><a class="bo-item on" data-goto="customers"><span class="bi-ic"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="2" width="10" height="12"/><path d="M6 5h1M9 5h1M6 8h1M9 8h1M6 11h4"/></svg></span><span class="bi-l">مشتریان / میزکارها</span><span class="bi-badge">۲۴</span></a><a class="bo-item" data-goto="plans"><span class="bi-ic"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2l1.8 3.8L14 6.3l-3 3 .7 4.2L8 11.6 4.3 13.5 5 9.3 2 6.3l4.2-.5z"/></svg></span><span class="bi-l">پلن‌ها</span></a></div><div class="bo-navsec"><div class="bo-nl">مالی و پشتیبانی</div><a class="bo-item" data-goto="billing"><span class="bi-ic"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="12" height="8"/><circle cx="8" cy="8" r="2"/></svg></span><span class="bi-l">صورت‌حساب‌ها</span><span class="bi-badge">۵</span></a><a class="bo-item" data-goto="support"><span class="bi-ic"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5a1 1 0 011-1h10a1 1 0 011 1 1.5 1.5 0 000 3 1 1 0 01-1 1H3a1 1 0 01-1-1 1.5 1.5 0 000-3z"/></svg></span><span class="bi-l">صف پشتیبانی</span><span class="bi-badge">۸</span></a></div><div class="bo-navsec"><div class="bo-nl">سامانه</div><a class="bo-item" data-goto="operators"><span class="bi-ic"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.6"/><path d="M2 13a4 4 0 018 0"/><path d="M10.5 4.2A2.6 2.6 0 0113 7M11 13a4 4 0 00-2-3.4"/></svg></span><span class="bi-l">اپراتورها</span></a><a class="bo-item" data-goto="audit"><span class="bi-ic"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="12" height="12"/><path d="M5 11V7M8 11V4M11 11V9"/></svg></span><span class="bi-l">لاگ ممیزی</span></a></div><div class="bo-side-foot"><span class="bo-op-av">ر.م</span><div class="bo-op-x"><b>رضا مهدوی</b><span>super-admin</span></div><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2H2v12h4M10 11l3-3-3-3M13 8H6"/></svg></div></aside><div class="bo-main"><header class="bo-head"><div class="bo-ht"><span class="bo-badge">BACK-OFFICE</span><h1>مشتریان / میزکارها</h1><span class="bo-hsub">یافتن و مدیریت همهٔ اکانت‌های مشتری</span></div><div class="bo-hacts"><button class="bo-btn primary" data-goto="new-customer"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v10M3 8h10"/></svg>اکانت مشتری جدید</button></div></header><div class="bo-content">
+<div class="bo-toolbar">
+  <div class="bo-search"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="7" r="5"/><path d="M11 11l3 3"/></svg><input placeholder="جستجو بر نام میزکار، مالک یا ایمیل…"></div>
+  <select class="bo-sel"><option>همهٔ پلن‌ها</option><option>پایه</option><option>تجاری</option><option>پیشرفته</option></select>
+  <select class="bo-sel"><option>همهٔ وضعیت‌ها</option><option>فعال</option><option>تعلیق</option><option>منقضی</option></select>
+  <span class="bo-tb-c">۲۴ مشتری</span>
+</div>
+<div class="bo-table-wrap"><table class="bo-table">
+  <thead><tr><th>نام میزکار <svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg></th><th>مالک</th><th>پلن</th><th>کاربر / سقف</th><th>وضعیت</th><th>انقضا</th><th>آخرین فعالیت</th><th></th></tr></thead>
+  <tbody><tr data-goto="customer"><td><b>آژانس تجریش</b></td><td>نیما کاظمی</td><td><span class="plan-pill">پیشرفته</span></td><td><span class="cap">9 / 15</span></td><td><span class="bo-st ok">فعال</span></td><td class="mono">۱۲ اسفند ۱۴۰۴</td><td class="mono dim">۱۲ دقیقه پیش</td><td><span class="row-go"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg></span></td></tr><tr data-goto="customer"><td><b>استودیو نقش</b></td><td>مهسا رستمی</td><td><span class="plan-pill">تجاری</span></td><td><span class="cap">7 / 10</span></td><td><span class="bo-st ok">فعال</span></td><td class="mono">۲۴ اردیبهشت ۱۴۰۴</td><td class="mono dim">۲ ساعت پیش</td><td><span class="row-go"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg></span></td></tr><tr data-goto="customer"><td><b>داده‌پرداز پویا</b></td><td>کاوه صبوری</td><td><span class="plan-pill">پایه</span></td><td><span class="cap">3 / 5</span></td><td><span class="bo-st warn">تعلیق</span></td><td class="mono">۸ خرداد ۱۴۰۴</td><td class="mono dim">۱۲ روز پیش</td><td><span class="row-go"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg></span></td></tr><tr data-goto="customer"><td><b>شتاب‌دهندهٔ آوا</b></td><td>لیلا فرهی</td><td><span class="plan-pill">پیشرفته</span></td><td><span class="cap near">14 / 15</span></td><td><span class="bo-st ok">فعال</span></td><td class="mono">۳۰ مهر ۱۴۰۴</td><td class="mono dim">دیروز</td><td><span class="row-go"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg></span></td></tr><tr data-goto="customer"><td><b>گروه معماری بهار</b></td><td>سعید نیک‌خواه</td><td><span class="plan-pill">تجاری</span></td><td><span class="cap">5 / 10</span></td><td><span class="bo-st ok">فعال</span></td><td class="mono">۱۹ آبان ۱۴۰۴</td><td class="mono dim">۴ ساعت پیش</td><td><span class="row-go"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg></span></td></tr><tr data-goto="customer"><td><b>چاپ و نشر مهر</b></td><td>حسین عابدی</td><td><span class="plan-pill">پایه</span></td><td><span class="cap near">5 / 5</span></td><td><span class="bo-st idle">منقضی</span></td><td class="mono">۲ فروردین ۱۴۰۴</td><td class="mono dim">۳۱ روز پیش</td><td><span class="row-go"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg></span></td></tr></tbody>
+</table></div>
+<div class="bo-pager"><span class="mono">نمایش ۱–۶ از ۲۴</span>
+  <div class="bo-pg"><button class="bo-btn sm"><svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5"/></svg>قبلی</button>
+    <button class="bo-btn sm on">۱</button><button class="bo-btn sm">۲</button><button class="bo-btn sm">۳</button>
+    <button class="bo-btn sm">بعدی<svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3L5 8l5 5"/></svg></button></div>
+</div></div></div></div></div><div data-panel="customer"><div class="bo-app"><aside class="bo-side"><div class="bo-brand"><span class="bo-logo"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 1l5 2v5c0 4-3 6-5 7-2-1-5-3-5-7V3z"/><path d="M5.5 8l2 2 3-4"/></svg></span><div class="bo-bx"><b>Mizito</b><span>PLATFORM CONSOLE</span></div></div><nav class="bo-nav"><div class="bo-navsec"><div class="bo-nl">نمای کلی</div><a class="bo-item" data-goto="dashboard"><span class="bi-ic"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="5" height="5"/><rect x="9" y="2" width="5" height="5"/><rect x="2" y="9" width="5" height="5"/><rect x="9" y="9" width="5" height="5"/></svg></span><span class="bi-l">داشبورد پلتفرم</span></a></div><div class="bo-navsec"><div class="bo-nl">مدیریت مشتری</div><a class="bo-item on" data-goto="customers"><span class="bi-ic"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="2" width="10" height="12"/><path d="M6 5h1M9 5h1M6 8h1M9 8h1M6 11h4"/></svg></span><span class="bi-l">مشتریان / میزکارها</span><span class="bi-badge">۲۴</span></a><a class="bo-item" data-goto="plans"><span class="bi-ic"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2l1.8 3.8L14 6.3l-3 3 .7 4.2L8 11.6 4.3 13.5 5 9.3 2 6.3l4.2-.5z"/></svg></span><span class="bi-l">پلن‌ها</span></a></div><div class="bo-navsec"><div class="bo-nl">مالی و پشتیبانی</div><a class="bo-item" data-goto="billing"><span class="bi-ic"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="12" height="8"/><circle cx="8" cy="8" r="2"/></svg></span><span class="bi-l">صورت‌حساب‌ها</span><span class="bi-badge">۵</span></a><a class="bo-item" data-goto="support"><span class="bi-ic"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5a1 1 0 011-1h10a1 1 0 011 1 1.5 1.5 0 000 3 1 1 0 01-1 1H3a1 1 0 01-1-1 1.5 1.5 0 000-3z"/></svg></span><span class="bi-l">صف پشتیبانی</span><span class="bi-badge">۸</span></a></div><div class="bo-navsec"><div class="bo-nl">سامانه</div><a class="bo-item" data-goto="operators"><span class="bi-ic"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.6"/><path d="M2 13a4 4 0 018 0"/><path d="M10.5 4.2A2.6 2.6 0 0113 7M11 13a4 4 0 00-2-3.4"/></svg></span><span class="bi-l">اپراتورها</span></a><a class="bo-item" data-goto="audit"><span class="bi-ic"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="12" height="12"/><path d="M5 11V7M8 11V4M11 11V9"/></svg></span><span class="bi-l">لاگ ممیزی</span></a></div><div class="bo-side-foot"><span class="bo-op-av">ر.م</span><div class="bo-op-x"><b>رضا مهدوی</b><span>super-admin</span></div><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2H2v12h4M10 11l3-3-3-3M13 8H6"/></svg></div></aside><div class="bo-main"><header class="bo-head"><div class="bo-ht"><span class="bo-badge">BACK-OFFICE</span><h1>جزئیات مشتری</h1><span class="bo-hsub">مدیریت اکانت، پلن، چرخهٔ عمر و پشتیبانی</span></div><div class="bo-hacts"><button class="bo-btn" data-goto="customers"><svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5"/></svg>بازگشت به فهرست</button></div></header><div class="bo-content">
+<div class="cd-head">
+  <div class="cd-hx"><span class="cd-av">آ.ت</span>
+    <div><div class="cd-name">آژانس تجریش <span class="bo-st ok">فعال</span></div>
+    <div class="cd-meta mono">شناسه: WS-1042 · tajrish.mizito.ir</div></div></div>
+</div>
+<div class="cd-actions">
+  <button class="bo-btn" data-open="ad-plan"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2l1.8 3.8L14 6.3l-3 3 .7 4.2L8 11.6 4.3 13.5 5 9.3 2 6.3l4.2-.5z"/></svg>تغییر پلن و سهمیه</button>
+  <button class="bo-btn"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6"/><path d="M8 4.5V8l2.5 1.5"/></svg>تمدید اشتراک</button>
+  <button class="bo-btn warn" data-open="ad-suspend"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="10" height="9"/><path d="M2 5h12M6 5V3h4v2"/></svg>تعلیق اکانت</button>
+  <button class="bo-btn warn" data-open="ad-impersonate"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M1 8s2.5-5 7-5 7 5 7 5-2.5 5-7 5-7-5-7-5z"/><circle cx="8" cy="8" r="2"/></svg>ورود به اکانت (Impersonation)</button>
+</div>
+<div data-tabscope>
+<nav class="cd-tabs" data-tabset>
+  <div class="cd-tab on" data-tab="cd-overview">نمای کلی</div>
+  <div class="cd-tab" data-tab="cd-members">اعضا</div>
+  <div class="cd-tab" data-tab="cd-usage">مصرف / سهمیه</div>
+  <div class="cd-tab" data-tab="cd-activity">فعالیت</div>
+</nav>
+<div class="cd-body"><div data-panel="cd-overview" class="on"><div class="cd-grid">
+  <div class="cd-fact"><span class="k">پلن جاری</span><span class="v"><span class="plan-pill">پیشرفته</span> سالانه</span></div>
+  <div class="cd-fact"><span class="k">تاریخ انقضا</span><span class="v mono">۱۲ اسفند ۱۴۰۴ · ۲۸۷ روز</span></div>
+  <div class="cd-fact"><span class="k">مالک</span><span class="v">نیما کاظمی · ۰۹۱۲۱۱۱۲۲۳۳</span></div>
+  <div class="cd-fact"><span class="k">تاریخ ساخت</span><span class="v mono">۵ فروردین ۱۴۰۳</span></div>
+</div>
+<div class="bo-card" style="margin-top:14px"><div class="bo-card-h"><h3>feature flagهای این مشتری</h3><span class="bo-card-m">از پلن پیشرفته</span></div>
+  <div class="ff-row"><div class="ff-x"><b>گانت و وابستگی وظایف</b></div><span class="bo-tgl on" data-toggle></span></div>
+  <div class="ff-row"><div class="ff-x"><b>دبیرخانه و گردش نامه</b></div><span class="bo-tgl on" data-toggle></span></div>
+  <div class="ff-row"><div class="ff-x"><b>CRM پیشرفته</b></div><span class="bo-tgl on" data-toggle></span></div>
+  <div class="ff-row"><div class="ff-x"><b>مانیتورینگ تیم</b></div><span class="bo-tgl on" data-toggle></span></div>
+  <div class="ff-row"><div class="ff-x"><b>تماس تصویری در جلسات</b></div><span class="bo-tgl" data-toggle></span></div>
+</div></div><div data-panel="cd-members"><div class="bo-table-wrap"><table class="bo-table">
+  <thead><tr><th>عضو</th><th>نقش</th><th>سمت</th><th>آخرین ورود</th></tr></thead><tbody>
+  <tr><td><b>نیما کاظمی</b></td><td><span class="bo-st ac">مالک</span></td><td>مدیر محصول</td><td class="mono dim">۱۲ دقیقه پیش</td></tr>
+  <tr><td><b>مریم احمدی</b></td><td><span class="bo-st">مدیر</span></td><td>سرپرست پروژه</td><td class="mono dim">۱ ساعت پیش</td></tr>
+  <tr><td><b>علی رحمانی</b></td><td><span class="bo-st">عضو</span></td><td>توسعهٔ بک‌اند</td><td class="mono dim">دیروز</td></tr>
+  <tr><td><b>رضا یاوری</b></td><td><span class="bo-st idle">مهمان</span></td><td>—</td><td class="mono dim">۳ روز پیش</td></tr>
+</tbody></table></div><div class="cd-note"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M1 8s2.5-5 7-5 7 5 7 5-2.5 5-7 5-7-5-7-5z"/><circle cx="8" cy="8" r="2"/></svg>این فهرست برای اپراتور فقط‌خواندنی است.</div></div><div data-panel="cd-usage"><div class="cd-grid">
+  <div class="cd-meter"><div class="cm-h"><span>کاربر</span><span class="mono">۹ / ۱۵</span></div><div class="cm-bar"><i style="width:60%"></i></div></div>
+  <div class="cd-meter"><div class="cm-h"><span>فضای فایل</span><span class="mono">۲۱ / ۵۰ گیگابایت</span></div><div class="cm-bar"><i style="width:42%"></i></div></div>
+  <div class="cd-meter"><div class="cm-h"><span>پروژهٔ فعال</span><span class="mono">۱۲ / نامحدود</span></div><div class="cm-bar"><i style="width:24%"></i></div></div>
+  <div class="cd-meter"><div class="cm-h"><span>تماس API ماه</span><span class="mono">۳۸٪ سهمیه</span></div><div class="cm-bar"><i style="width:38%"></i></div></div>
+</div></div><div data-panel="cd-activity"><div class="bo-tl">
+  <div class="tl-row"><span class="tl-dot"></span><div class="tl-x"><b>ارتقا به پلن پیشرفته</b><span class="mono">۵ فروردین ۱۴۰۴ · توسط reza.m</span></div></div>
+  <div class="tl-row"><span class="tl-dot"></span><div class="tl-x"><b>سقف کاربر از ۱۰ به ۱۵ افزایش یافت</b><span class="mono">۵ فروردین ۱۴۰۴ · توسط reza.m</span></div></div>
+  <div class="tl-row"><span class="tl-dot"></span><div class="tl-x"><b>Impersonation برای رفع تیکت #۲۳۱</b><span class="mono">۲۰ اردیبهشت ۱۴۰۴ · توسط sara.k</span></div></div>
+  <div class="tl-row"><span class="tl-dot"></span><div class="tl-x"><b>فاکتور تمدید سالانه صادر شد</b><span class="mono">۲ اسفند ۱۴۰۳ · سیستم</span></div></div>
+</div></div></div>
+</div></div></div></div></div><div data-panel="new-customer"><div class="bo-app"><aside class="bo-side"><div class="bo-brand"><span class="bo-logo"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 1l5 2v5c0 4-3 6-5 7-2-1-5-3-5-7V3z"/><path d="M5.5 8l2 2 3-4"/></svg></span><div class="bo-bx"><b>Mizito</b><span>PLATFORM CONSOLE</span></div></div><nav class="bo-nav"><div class="bo-navsec"><div class="bo-nl">نمای کلی</div><a class="bo-item" data-goto="dashboard"><span class="bi-ic"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="5" height="5"/><rect x="9" y="2" width="5" height="5"/><rect x="2" y="9" width="5" height="5"/><rect x="9" y="9" width="5" height="5"/></svg></span><span class="bi-l">داشبورد پلتفرم</span></a></div><div class="bo-navsec"><div class="bo-nl">مدیریت مشتری</div><a class="bo-item on" data-goto="customers"><span class="bi-ic"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="2" width="10" height="12"/><path d="M6 5h1M9 5h1M6 8h1M9 8h1M6 11h4"/></svg></span><span class="bi-l">مشتریان / میزکارها</span><span class="bi-badge">۲۴</span></a><a class="bo-item" data-goto="plans"><span class="bi-ic"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2l1.8 3.8L14 6.3l-3 3 .7 4.2L8 11.6 4.3 13.5 5 9.3 2 6.3l4.2-.5z"/></svg></span><span class="bi-l">پلن‌ها</span></a></div><div class="bo-navsec"><div class="bo-nl">مالی و پشتیبانی</div><a class="bo-item" data-goto="billing"><span class="bi-ic"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="12" height="8"/><circle cx="8" cy="8" r="2"/></svg></span><span class="bi-l">صورت‌حساب‌ها</span><span class="bi-badge">۵</span></a><a class="bo-item" data-goto="support"><span class="bi-ic"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5a1 1 0 011-1h10a1 1 0 011 1 1.5 1.5 0 000 3 1 1 0 01-1 1H3a1 1 0 01-1-1 1.5 1.5 0 000-3z"/></svg></span><span class="bi-l">صف پشتیبانی</span><span class="bi-badge">۸</span></a></div><div class="bo-navsec"><div class="bo-nl">سامانه</div><a class="bo-item" data-goto="operators"><span class="bi-ic"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.6"/><path d="M2 13a4 4 0 018 0"/><path d="M10.5 4.2A2.6 2.6 0 0113 7M11 13a4 4 0 00-2-3.4"/></svg></span><span class="bi-l">اپراتورها</span></a><a class="bo-item" data-goto="audit"><span class="bi-ic"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="12" height="12"/><path d="M5 11V7M8 11V4M11 11V9"/></svg></span><span class="bi-l">لاگ ممیزی</span></a></div><div class="bo-side-foot"><span class="bo-op-av">ر.م</span><div class="bo-op-x"><b>رضا مهدوی</b><span>super-admin</span></div><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2H2v12h4M10 11l3-3-3-3M13 8H6"/></svg></div></aside><div class="bo-main"><header class="bo-head"><div class="bo-ht"><span class="bo-badge">BACK-OFFICE</span><h1>ساخت اکانت مشتری جدید</h1><span class="bo-hsub">ایجاد هم‌زمان میزکار، اکانت مالک و تخصیص پلن</span></div><div class="bo-hacts"></div></header><div class="bo-content"><div class="nc-wrap" data-tabset data-tabscope><div class="nc-steps"><div class="nc-step on" data-tab="nc-1"><span class="ns-n">1</span>اطلاعات میزکار</div><div class="nc-step" data-tab="nc-2"><span class="ns-n">2</span>اطلاعات مالک</div><div class="nc-step" data-tab="nc-3"><span class="ns-n">3</span>پلن و سهمیه</div><div class="nc-step" data-tab="nc-4"><span class="ns-n">4</span>مرور و تأیید</div></div><div data-panel="nc-1" class="on">
+<div class="bo-card"><div class="bo-card-h"><h3>گام ۱ — اطلاعات میزکار</h3></div><div class="bo-card-in">
+  <div class="bo-fld"><label>نام میزکار / سازمان</label><input placeholder="مثلاً: آژانس تجریش"></div>
+  <div class="bo-fld"><label>شناسه / دامنهٔ فرعی</label><div class="bo-pre-in"><input placeholder="tajrish"><span class="bo-pre">.mizito.ir</span></div></div>
+  <div class="bo-fld" style="margin-bottom:0"><label>کشور / منطقهٔ داده</label>
+    <select class="bo-sel w"><option>ایران — مرکز داده تهران</option><option>اروپا — فرانکفورت</option></select></div>
+</div></div>
+<div class="nc-foot"><button class="bo-btn" data-goto="customers">انصراف</button>
+  <button class="bo-btn primary" data-goto="nc-2">گام بعد<svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3L5 8l5 5"/></svg></button></div></div><div data-panel="nc-2">
+<div class="bo-card"><div class="bo-card-h"><h3>گام ۲ — اطلاعات مالک اکانت</h3></div><div class="bo-card-in">
+  <div class="nc-2col"><div class="bo-fld"><label>نام</label><input placeholder="نام"></div>
+    <div class="bo-fld"><label>نام خانوادگی</label><input placeholder="نام خانوادگی"></div></div>
+  <div class="bo-fld"><label>ایمیل مالک</label><input placeholder="owner@example.com"></div>
+  <div class="bo-fld"><label>شمارهٔ تماس</label><input placeholder="۰۹…"></div>
+  <div class="bo-fld" style="margin-bottom:0"><label>روش تنظیم رمز اولیه</label>
+    <select class="bo-sel w"><option>ارسال لینک فعال‌سازی به ایمیل مالک</option><option>تعیین رمز موقت توسط اپراتور</option></select></div>
+</div></div>
+<div class="nc-foot"><button class="bo-btn" data-goto="nc-1"><svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5"/></svg>گام قبل</button>
+  <button class="bo-btn primary" data-goto="nc-3">گام بعد<svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3L5 8l5 5"/></svg></button></div></div><div data-panel="nc-3">
+<div class="bo-card"><div class="bo-card-h"><h3>گام ۳ — پلن و سهمیه</h3></div><div class="bo-card-in">
+  <div class="bo-fld"><label>پلن اشتراک</label>
+    <div class="plan-pick" data-select>
+      <div class="pp-opt"><span class="pp-r"></span><div><b>پایه</b><span>۵ کاربر · ۵ گیگابایت</span></div></div>
+      <div class="pp-opt"><span class="pp-r"></span><div><b>تجاری</b><span>۱۰ کاربر · ۲۰ گیگابایت</span></div></div>
+      <div class="pp-opt on"><span class="pp-r"></span><div><b>پیشرفته</b><span>۱۵ کاربر · ۵۰ گیگابایت</span></div></div>
+    </div></div>
+  <div class="nc-2col"><div class="bo-fld"><label>سقف کاربر</label><input value="۱۵"></div>
+    <div class="bo-fld"><label>تاریخ انقضا</label><input class="mono" value="۱۲ اسفند ۱۴۰۴"></div></div>
+  <div class="bo-fld" style="margin-bottom:0"><label>feature flagها</label>
+    <div class="ff-mini"><span class="ff-chip on" data-toggle>گانت</span><span class="ff-chip on" data-toggle>دبیرخانه</span>
+      <span class="ff-chip on" data-toggle>CRM</span><span class="ff-chip on" data-toggle>مانیتورینگ</span>
+      <span class="ff-chip" data-toggle>تماس تصویری</span></div></div>
+</div></div>
+<div class="nc-foot"><button class="bo-btn" data-goto="nc-2"><svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5"/></svg>گام قبل</button>
+  <button class="bo-btn primary" data-goto="nc-4">گام بعد<svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3L5 8l5 5"/></svg></button></div></div><div data-panel="nc-4">
+<div class="bo-card"><div class="bo-card-h"><h3>گام ۴ — مرور و تأیید</h3></div><div class="bo-card-in">
+  <div class="rev-row"><span class="rv-k">میزکار</span><span class="rv-v">آژانس تجریش · tajrish.mizito.ir</span></div>
+  <div class="rev-row"><span class="rv-k">مالک</span><span class="rv-v">نیما کاظمی · owner@example.com</span></div>
+  <div class="rev-row"><span class="rv-k">پلن</span><span class="rv-v"><span class="plan-pill">پیشرفته</span> · سقف ۱۵ کاربر</span></div>
+  <div class="rev-row"><span class="rv-k">انقضا</span><span class="rv-v mono">۱۲ اسفند ۱۴۰۴</span></div>
+  <div class="rev-row"><span class="rv-k">قابلیت‌ها</span><span class="rv-v">گانت، دبیرخانه، CRM، مانیتورینگ</span></div>
+  <div class="bl-note" style="margin-top:6px"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="12" height="10"/><path d="M2 4l6 4 6-4"/></svg><span>پس از ساخت، لینک فعال‌سازی به ایمیل مالک ارسال می‌شود.</span></div>
+</div></div>
+<div class="nc-foot"><button class="bo-btn" data-goto="nc-3"><svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5"/></svg>گام قبل</button>
+  <button class="bo-btn primary" data-goto="customers"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8.5l4 4 8-9"/></svg>ساخت اکانت مشتری</button></div></div></div></div></div></div></div><div data-panel="plans"><div class="bo-app"><aside class="bo-side"><div class="bo-brand"><span class="bo-logo"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 1l5 2v5c0 4-3 6-5 7-2-1-5-3-5-7V3z"/><path d="M5.5 8l2 2 3-4"/></svg></span><div class="bo-bx"><b>Mizito</b><span>PLATFORM CONSOLE</span></div></div><nav class="bo-nav"><div class="bo-navsec"><div class="bo-nl">نمای کلی</div><a class="bo-item" data-goto="dashboard"><span class="bi-ic"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="5" height="5"/><rect x="9" y="2" width="5" height="5"/><rect x="2" y="9" width="5" height="5"/><rect x="9" y="9" width="5" height="5"/></svg></span><span class="bi-l">داشبورد پلتفرم</span></a></div><div class="bo-navsec"><div class="bo-nl">مدیریت مشتری</div><a class="bo-item" data-goto="customers"><span class="bi-ic"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="2" width="10" height="12"/><path d="M6 5h1M9 5h1M6 8h1M9 8h1M6 11h4"/></svg></span><span class="bi-l">مشتریان / میزکارها</span><span class="bi-badge">۲۴</span></a><a class="bo-item on" data-goto="plans"><span class="bi-ic"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2l1.8 3.8L14 6.3l-3 3 .7 4.2L8 11.6 4.3 13.5 5 9.3 2 6.3l4.2-.5z"/></svg></span><span class="bi-l">پلن‌ها</span></a></div><div class="bo-navsec"><div class="bo-nl">مالی و پشتیبانی</div><a class="bo-item" data-goto="billing"><span class="bi-ic"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="12" height="8"/><circle cx="8" cy="8" r="2"/></svg></span><span class="bi-l">صورت‌حساب‌ها</span><span class="bi-badge">۵</span></a><a class="bo-item" data-goto="support"><span class="bi-ic"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5a1 1 0 011-1h10a1 1 0 011 1 1.5 1.5 0 000 3 1 1 0 01-1 1H3a1 1 0 01-1-1 1.5 1.5 0 000-3z"/></svg></span><span class="bi-l">صف پشتیبانی</span><span class="bi-badge">۸</span></a></div><div class="bo-navsec"><div class="bo-nl">سامانه</div><a class="bo-item" data-goto="operators"><span class="bi-ic"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.6"/><path d="M2 13a4 4 0 018 0"/><path d="M10.5 4.2A2.6 2.6 0 0113 7M11 13a4 4 0 00-2-3.4"/></svg></span><span class="bi-l">اپراتورها</span></a><a class="bo-item" data-goto="audit"><span class="bi-ic"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="12" height="12"/><path d="M5 11V7M8 11V4M11 11V9"/></svg></span><span class="bi-l">لاگ ممیزی</span></a></div><div class="bo-side-foot"><span class="bo-op-av">ر.م</span><div class="bo-op-x"><b>رضا مهدوی</b><span>super-admin</span></div><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2H2v12h4M10 11l3-3-3-3M13 8H6"/></svg></div></aside><div class="bo-main"><header class="bo-head"><div class="bo-ht"><span class="bo-badge">BACK-OFFICE</span><h1>مدیریت پلن‌ها</h1><span class="bo-hsub">تعریف پلن‌های اشتراک و feature flagهای آن‌ها</span></div><div class="bo-hacts"><button class="bo-btn primary" data-open="ad-plan"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v10M3 8h10"/></svg>پلن جدید</button></div></header><div class="bo-content">
+<div class="plan-cards">
+  <div class="plan-card-bo"><div class="pc-nm">پایه</div><div class="pc-pr">۰<small>تومان</small></div>
+    <div class="pc-cap">۵ کاربر · ۵ گیگابایت</div><div class="pc-sub mono">۴ مشترک</div>
+    <button class="bo-btn sm block" data-open="ad-plan"><svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M11 2l3 3-8 8-3.5.5L3 10z"/></svg>ویرایش</button></div>
+  <div class="plan-card-bo"><div class="pc-nm">تجاری</div><div class="pc-pr">۱٫۲M<small>تومان / سال</small></div>
+    <div class="pc-cap">۱۰ کاربر · ۲۰ گیگابایت</div><div class="pc-sub mono">۶ مشترک</div>
+    <button class="bo-btn sm block" data-open="ad-plan"><svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M11 2l3 3-8 8-3.5.5L3 10z"/></svg>ویرایش</button></div>
+  <div class="plan-card-bo cur"><div class="pc-nm">پیشرفته</div><div class="pc-pr">۲٫۴M<small>تومان / سال</small></div>
+    <div class="pc-cap">۱۵ کاربر · ۵۰ گیگابایت</div><div class="pc-sub mono">۱۱ مشترک</div>
+    <button class="bo-btn sm block" data-open="ad-plan"><svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M11 2l3 3-8 8-3.5.5L3 10z"/></svg>ویرایش</button></div>
+</div>
+<div class="bo-card"><div class="bo-card-h"><h3>ماتریس feature flag</h3><span class="bo-card-m">قابلیت در هر پلن</span></div>
+  <div class="bo-table-wrap"><table class="bo-table ff-table">
+    <thead><tr><th>قابلیت</th><th>پایه</th><th>تجاری</th><th>پیشرفته</th></tr></thead><tbody>
+    <tr><td>ماژول‌های اصلی (پروژه، وظیفه، چت)</td><td class="ff-c"><span class="ff-y"><svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8.5l4 4 8-9"/></svg></span></td><td class="ff-c"><span class="ff-y"><svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8.5l4 4 8-9"/></svg></span></td><td class="ff-c"><span class="ff-y"><svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8.5l4 4 8-9"/></svg></span></td></tr>
+    <tr><td>نمای گانت و وابستگی</td><td class="ff-c"><span class="ff-n">—</span></td><td class="ff-c"><span class="ff-y"><svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8.5l4 4 8-9"/></svg></span></td><td class="ff-c"><span class="ff-y"><svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8.5l4 4 8-9"/></svg></span></td></tr>
+    <tr><td>دبیرخانه و گردش نامه</td><td class="ff-c"><span class="ff-n">—</span></td><td class="ff-c"><span class="ff-y"><svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8.5l4 4 8-9"/></svg></span></td><td class="ff-c"><span class="ff-y"><svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8.5l4 4 8-9"/></svg></span></td></tr>
+    <tr><td>CRM پیشرفته</td><td class="ff-c"><span class="ff-n">—</span></td><td class="ff-c"><span class="ff-n">—</span></td><td class="ff-c"><span class="ff-y"><svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8.5l4 4 8-9"/></svg></span></td></tr>
+    <tr><td>مانیتورینگ تیم</td><td class="ff-c"><span class="ff-n">—</span></td><td class="ff-c"><span class="ff-n">—</span></td><td class="ff-c"><span class="ff-y"><svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8.5l4 4 8-9"/></svg></span></td></tr>
+    <tr><td>تماس تصویری در جلسات</td><td class="ff-c"><span class="ff-n">—</span></td><td class="ff-c"><span class="ff-n">—</span></td><td class="ff-c"><span class="ff-y"><svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8.5l4 4 8-9"/></svg></span></td></tr>
+  </tbody></table></div>
+</div></div></div></div></div><div data-panel="billing"><div class="bo-app"><aside class="bo-side"><div class="bo-brand"><span class="bo-logo"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 1l5 2v5c0 4-3 6-5 7-2-1-5-3-5-7V3z"/><path d="M5.5 8l2 2 3-4"/></svg></span><div class="bo-bx"><b>Mizito</b><span>PLATFORM CONSOLE</span></div></div><nav class="bo-nav"><div class="bo-navsec"><div class="bo-nl">نمای کلی</div><a class="bo-item" data-goto="dashboard"><span class="bi-ic"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="5" height="5"/><rect x="9" y="2" width="5" height="5"/><rect x="2" y="9" width="5" height="5"/><rect x="9" y="9" width="5" height="5"/></svg></span><span class="bi-l">داشبورد پلتفرم</span></a></div><div class="bo-navsec"><div class="bo-nl">مدیریت مشتری</div><a class="bo-item" data-goto="customers"><span class="bi-ic"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="2" width="10" height="12"/><path d="M6 5h1M9 5h1M6 8h1M9 8h1M6 11h4"/></svg></span><span class="bi-l">مشتریان / میزکارها</span><span class="bi-badge">۲۴</span></a><a class="bo-item" data-goto="plans"><span class="bi-ic"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2l1.8 3.8L14 6.3l-3 3 .7 4.2L8 11.6 4.3 13.5 5 9.3 2 6.3l4.2-.5z"/></svg></span><span class="bi-l">پلن‌ها</span></a></div><div class="bo-navsec"><div class="bo-nl">مالی و پشتیبانی</div><a class="bo-item on" data-goto="billing"><span class="bi-ic"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="12" height="8"/><circle cx="8" cy="8" r="2"/></svg></span><span class="bi-l">صورت‌حساب‌ها</span><span class="bi-badge">۵</span></a><a class="bo-item" data-goto="support"><span class="bi-ic"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5a1 1 0 011-1h10a1 1 0 011 1 1.5 1.5 0 000 3 1 1 0 01-1 1H3a1 1 0 01-1-1 1.5 1.5 0 000-3z"/></svg></span><span class="bi-l">صف پشتیبانی</span><span class="bi-badge">۸</span></a></div><div class="bo-navsec"><div class="bo-nl">سامانه</div><a class="bo-item" data-goto="operators"><span class="bi-ic"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.6"/><path d="M2 13a4 4 0 018 0"/><path d="M10.5 4.2A2.6 2.6 0 0113 7M11 13a4 4 0 00-2-3.4"/></svg></span><span class="bi-l">اپراتورها</span></a><a class="bo-item" data-goto="audit"><span class="bi-ic"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="12" height="12"/><path d="M5 11V7M8 11V4M11 11V9"/></svg></span><span class="bi-l">لاگ ممیزی</span></a></div><div class="bo-side-foot"><span class="bo-op-av">ر.م</span><div class="bo-op-x"><b>رضا مهدوی</b><span>super-admin</span></div><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2H2v12h4M10 11l3-3-3-3M13 8H6"/></svg></div></aside><div class="bo-main"><header class="bo-head"><div class="bo-ht"><span class="bo-badge">BACK-OFFICE</span><h1>صورت‌حساب‌ها و فاکتورها</h1><span class="bo-hsub">پیگیری فاکتورها، پرداخت‌ها و وضعیت مالی</span></div><div class="bo-hacts"><button class="bo-btn primary" data-open="ad-invoice"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v10M3 8h10"/></svg>صدور فاکتور</button></div></header><div class="bo-content">
+<div class="bo-toolbar">
+  <select class="bo-sel"><option>همهٔ وضعیت‌ها</option><option>پرداخت‌شده</option><option>معوق</option><option>پیش‌نویس</option></select>
+  <select class="bo-sel"><option>اردیبهشت ۱۴۰۴</option><option>فروردین ۱۴۰۴</option><option>اسفند ۱۴۰۳</option></select>
+  <span class="bo-tb-c">۵ فاکتور معوق · ۳۲M تومان</span>
+</div>
+<div class="bo-table-wrap"><table class="bo-table">
+  <thead><tr><th>مشتری</th><th>مبلغ (تومان)</th><th>تاریخ صدور</th><th>سررسید</th><th>وضعیت</th><th></th></tr></thead><tbody><tr><td><b>آژانس تجریش</b></td><td class="mono">۲٬۴۰۰٬۰۰۰</td><td class="mono dim">۲ اسفند ۱۴۰۳</td><td class="mono dim">۱۲ اسفند ۱۴۰۳</td><td><span class="bo-st ok">پرداخت‌شده</span></td><td><button class="bo-btn xs" data-open="ad-invoice"><svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M1 8s2.5-5 7-5 7 5 7 5-2.5 5-7 5-7-5-7-5z"/><circle cx="8" cy="8" r="2"/></svg>نمایش</button></td></tr><tr class="row-overdue"><td><b>داده‌پرداز پویا</b></td><td class="mono">۱٬۲۰۰٬۰۰۰</td><td class="mono dim">۱ اردیبهشت ۱۴۰۴</td><td class="mono dim">۸ اردیبهشت ۱۴۰۴</td><td><span class="bo-st warn">معوق</span></td><td><button class="bo-btn xs" data-open="ad-invoice"><svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M1 8s2.5-5 7-5 7 5 7 5-2.5 5-7 5-7-5-7-5z"/><circle cx="8" cy="8" r="2"/></svg>نمایش</button></td></tr><tr><td><b>استودیو نقش</b></td><td class="mono">۱٬۲۰۰٬۰۰۰</td><td class="mono dim">۱۰ اردیبهشت ۱۴۰۴</td><td class="mono dim">۲۴ اردیبهشت ۱۴۰۴</td><td><span class="bo-st ok">پرداخت‌شده</span></td><td><button class="bo-btn xs" data-open="ad-invoice"><svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M1 8s2.5-5 7-5 7 5 7 5-2.5 5-7 5-7-5-7-5z"/><circle cx="8" cy="8" r="2"/></svg>نمایش</button></td></tr><tr><td><b>چاپ و نشر مهر</b></td><td class="mono">۰</td><td class="mono dim">—</td><td class="mono dim">—</td><td><span class="bo-st idle">پیش‌نویس</span></td><td><button class="bo-btn xs" data-open="ad-invoice"><svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M1 8s2.5-5 7-5 7 5 7 5-2.5 5-7 5-7-5-7-5z"/><circle cx="8" cy="8" r="2"/></svg>نمایش</button></td></tr><tr class="row-overdue"><td><b>شتاب‌دهندهٔ آوا</b></td><td class="mono">۲٬۴۰۰٬۰۰۰</td><td class="mono dim">۳ اردیبهشت ۱۴۰۴</td><td class="mono dim">۱۷ اردیبهشت ۱۴۰۴</td><td><span class="bo-st warn">معوق</span></td><td><button class="bo-btn xs" data-open="ad-invoice"><svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M1 8s2.5-5 7-5 7 5 7 5-2.5 5-7 5-7-5-7-5z"/><circle cx="8" cy="8" r="2"/></svg>نمایش</button></td></tr></tbody></table></div></div></div></div></div><div data-panel="support"><div class="bo-app"><aside class="bo-side"><div class="bo-brand"><span class="bo-logo"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 1l5 2v5c0 4-3 6-5 7-2-1-5-3-5-7V3z"/><path d="M5.5 8l2 2 3-4"/></svg></span><div class="bo-bx"><b>Mizito</b><span>PLATFORM CONSOLE</span></div></div><nav class="bo-nav"><div class="bo-navsec"><div class="bo-nl">نمای کلی</div><a class="bo-item" data-goto="dashboard"><span class="bi-ic"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="5" height="5"/><rect x="9" y="2" width="5" height="5"/><rect x="2" y="9" width="5" height="5"/><rect x="9" y="9" width="5" height="5"/></svg></span><span class="bi-l">داشبورد پلتفرم</span></a></div><div class="bo-navsec"><div class="bo-nl">مدیریت مشتری</div><a class="bo-item" data-goto="customers"><span class="bi-ic"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="2" width="10" height="12"/><path d="M6 5h1M9 5h1M6 8h1M9 8h1M6 11h4"/></svg></span><span class="bi-l">مشتریان / میزکارها</span><span class="bi-badge">۲۴</span></a><a class="bo-item" data-goto="plans"><span class="bi-ic"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2l1.8 3.8L14 6.3l-3 3 .7 4.2L8 11.6 4.3 13.5 5 9.3 2 6.3l4.2-.5z"/></svg></span><span class="bi-l">پلن‌ها</span></a></div><div class="bo-navsec"><div class="bo-nl">مالی و پشتیبانی</div><a class="bo-item" data-goto="billing"><span class="bi-ic"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="12" height="8"/><circle cx="8" cy="8" r="2"/></svg></span><span class="bi-l">صورت‌حساب‌ها</span><span class="bi-badge">۵</span></a><a class="bo-item on" data-goto="support"><span class="bi-ic"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5a1 1 0 011-1h10a1 1 0 011 1 1.5 1.5 0 000 3 1 1 0 01-1 1H3a1 1 0 01-1-1 1.5 1.5 0 000-3z"/></svg></span><span class="bi-l">صف پشتیبانی</span><span class="bi-badge">۸</span></a></div><div class="bo-navsec"><div class="bo-nl">سامانه</div><a class="bo-item" data-goto="operators"><span class="bi-ic"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.6"/><path d="M2 13a4 4 0 018 0"/><path d="M10.5 4.2A2.6 2.6 0 0113 7M11 13a4 4 0 00-2-3.4"/></svg></span><span class="bi-l">اپراتورها</span></a><a class="bo-item" data-goto="audit"><span class="bi-ic"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="12" height="12"/><path d="M5 11V7M8 11V4M11 11V9"/></svg></span><span class="bi-l">لاگ ممیزی</span></a></div><div class="bo-side-foot"><span class="bo-op-av">ر.م</span><div class="bo-op-x"><b>رضا مهدوی</b><span>super-admin</span></div><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2H2v12h4M10 11l3-3-3-3M13 8H6"/></svg></div></aside><div class="bo-main"><header class="bo-head"><div class="bo-ht"><span class="bo-badge">BACK-OFFICE</span><h1>صف پشتیبانی</h1><span class="bo-hsub">رسیدگی به درخواست‌های پشتیبانی مشتریان</span></div><div class="bo-hacts"></div></header><div class="bo-content"><div class="sup-grid">
+  <div class="sup-list" data-select>
+    <div class="sup-list-h"><div class="bo-search sm"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="7" r="5"/><path d="M11 11l3 3"/></svg><input placeholder="جستجوی تیکت…"></div>
+      <select class="bo-sel sm"><option>باز</option><option>همه</option><option>بسته</option></select></div><div class="tk-row on"><div class="tk-x"><b>گزارش خطا در خروجی گانت</b><span class="tk-m mono">آژانس تجریش · باز</span></div><span class="bo-st warn">بالا</span></div><div class="tk-row"><div class="tk-x"><b>درخواست افزایش سقف کاربر</b><span class="tk-m mono">استودیو نقش · باز</span></div><span class="bo-st ac">متوسط</span></div><div class="tk-row"><div class="tk-x"><b>سؤال دربارهٔ صورت‌حساب</b><span class="tk-m mono">شتاب‌دهندهٔ آوا · باز</span></div><span class="bo-st idle">پایین</span></div><div class="tk-row"><div class="tk-x"><b>عدم دسترسی پس از تعلیق</b><span class="tk-m mono">داده‌پرداز پویا · باز</span></div><span class="bo-st warn">بالا</span></div></div>
+  <div class="sup-thread">
+    <div class="th-head"><div><b>گزارش خطا در خروجی گانت</b>
+      <span class="mono">#۲۳۱ · آژانس تجریش · اولویت بالا</span></div>
+      <button class="bo-btn xs" data-goto="customer"><svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="2" width="10" height="12"/><path d="M6 5h1M9 5h1M6 8h1M9 8h1M6 11h4"/></svg>پروندهٔ مشتری</button></div>
+    <div class="th-body">
+      <div class="th-msg cust"><div class="th-av">ن.ک</div><div class="th-b"><div class="th-meta mono">نیما کاظمی · ۹:۲۰</div>
+        <p>هنگام خروجی‌گرفتن گانت پروژه، فایل خالی دانلود می‌شود. در پلن پیشرفته هستیم.</p></div></div>
+      <div class="th-msg op"><div class="th-av op">س.ک</div><div class="th-b"><div class="th-meta mono">پشتیبانی — سارا · ۹:۴۵</div>
+        <p>سلام، در حال بررسی هستیم. آیا این مشکل برای همهٔ پروژه‌ها رخ می‌دهد؟</p></div></div>
+    </div>
+    <div class="th-reply"><textarea placeholder="نوشتن پاسخ…"></textarea>
+      <div class="th-reply-b"><button class="bo-btn xs"><svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4l-6 6a2 2 0 003 3l7-7a3 3 0 00-4-4L4 9a4 4 0 005 5"/></svg>ضمیمه</button>
+        <div style="flex:1"></div>
+        <select class="bo-sel sm"><option>تغییر وضعیت</option><option>در حال بررسی</option><option>بستن تیکت</option></select>
+        <button class="bo-btn primary sm"><svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 8L2 2l3 6-3 6z"/></svg>ارسال پاسخ</button></div></div>
+  </div>
+</div></div></div></div></div><div data-panel="operators"><div class="bo-app"><aside class="bo-side"><div class="bo-brand"><span class="bo-logo"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 1l5 2v5c0 4-3 6-5 7-2-1-5-3-5-7V3z"/><path d="M5.5 8l2 2 3-4"/></svg></span><div class="bo-bx"><b>Mizito</b><span>PLATFORM CONSOLE</span></div></div><nav class="bo-nav"><div class="bo-navsec"><div class="bo-nl">نمای کلی</div><a class="bo-item" data-goto="dashboard"><span class="bi-ic"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="5" height="5"/><rect x="9" y="2" width="5" height="5"/><rect x="2" y="9" width="5" height="5"/><rect x="9" y="9" width="5" height="5"/></svg></span><span class="bi-l">داشبورد پلتفرم</span></a></div><div class="bo-navsec"><div class="bo-nl">مدیریت مشتری</div><a class="bo-item" data-goto="customers"><span class="bi-ic"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="2" width="10" height="12"/><path d="M6 5h1M9 5h1M6 8h1M9 8h1M6 11h4"/></svg></span><span class="bi-l">مشتریان / میزکارها</span><span class="bi-badge">۲۴</span></a><a class="bo-item" data-goto="plans"><span class="bi-ic"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2l1.8 3.8L14 6.3l-3 3 .7 4.2L8 11.6 4.3 13.5 5 9.3 2 6.3l4.2-.5z"/></svg></span><span class="bi-l">پلن‌ها</span></a></div><div class="bo-navsec"><div class="bo-nl">مالی و پشتیبانی</div><a class="bo-item" data-goto="billing"><span class="bi-ic"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="12" height="8"/><circle cx="8" cy="8" r="2"/></svg></span><span class="bi-l">صورت‌حساب‌ها</span><span class="bi-badge">۵</span></a><a class="bo-item" data-goto="support"><span class="bi-ic"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5a1 1 0 011-1h10a1 1 0 011 1 1.5 1.5 0 000 3 1 1 0 01-1 1H3a1 1 0 01-1-1 1.5 1.5 0 000-3z"/></svg></span><span class="bi-l">صف پشتیبانی</span><span class="bi-badge">۸</span></a></div><div class="bo-navsec"><div class="bo-nl">سامانه</div><a class="bo-item on" data-goto="operators"><span class="bi-ic"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.6"/><path d="M2 13a4 4 0 018 0"/><path d="M10.5 4.2A2.6 2.6 0 0113 7M11 13a4 4 0 00-2-3.4"/></svg></span><span class="bi-l">اپراتورها</span></a><a class="bo-item" data-goto="audit"><span class="bi-ic"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="12" height="12"/><path d="M5 11V7M8 11V4M11 11V9"/></svg></span><span class="bi-l">لاگ ممیزی</span></a></div><div class="bo-side-foot"><span class="bo-op-av">ر.م</span><div class="bo-op-x"><b>رضا مهدوی</b><span>super-admin</span></div><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2H2v12h4M10 11l3-3-3-3M13 8H6"/></svg></div></aside><div class="bo-main"><header class="bo-head"><div class="bo-ht"><span class="bo-badge">BACK-OFFICE</span><h1>مدیریت کاربران اپراتور</h1><span class="bo-hsub">ساخت و مدیریت اپراتورهای پلتفرم و نقش‌هایشان</span></div><div class="bo-hacts"><button class="bo-btn primary" data-open="ad-operator"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v10M3 8h10"/></svg>اپراتور جدید</button></div></header><div class="bo-content">
+<div class="bo-table-wrap"><table class="bo-table">
+  <thead><tr><th>نام</th><th>ایمیل</th><th>نقش داخلی</th><th>وضعیت</th><th></th></tr></thead><tbody><tr><td><b>رضا مهدوی</b></td><td class="mono dim">reza.m@mizito.platform</td><td><span class="bo-st ac">super-admin</span></td><td><span class="bo-st ok">فعال</span></td><td><button class="bo-btn xs" data-open="ad-operator"><svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M11 2l3 3-8 8-3.5.5L3 10z"/></svg>ویرایش</button></td></tr><tr><td><b>سارا کریمی</b></td><td class="mono dim">sara.k@mizito.platform</td><td><span class="bo-st ac">support</span></td><td><span class="bo-st ok">فعال</span></td><td><button class="bo-btn xs" data-open="ad-operator"><svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M11 2l3 3-8 8-3.5.5L3 10z"/></svg>ویرایش</button></td></tr><tr><td><b>بهنام اسدی</b></td><td class="mono dim">behnam.a@mizito.platform</td><td><span class="bo-st ac">billing</span></td><td><span class="bo-st ok">فعال</span></td><td><button class="bo-btn xs" data-open="ad-operator"><svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M11 2l3 3-8 8-3.5.5L3 10z"/></svg>ویرایش</button></td></tr><tr><td><b>نگار توکلی</b></td><td class="mono dim">negar.t@mizito.platform</td><td><span class="bo-st ac">read-only</span></td><td><span class="bo-st idle">غیرفعال</span></td><td><button class="bo-btn xs" data-open="ad-operator"><svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M11 2l3 3-8 8-3.5.5L3 10z"/></svg>ویرایش</button></td></tr></tbody></table></div>
+<div class="cd-note"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 1l5 2v5c0 4-3 6-5 7-2-1-5-3-5-7V3z"/><path d="M5.5 8l2 2 3-4"/></svg>مدیریت اپراتورها فقط برای نقش super-admin در دسترس است.</div></div></div></div></div><div data-panel="audit"><div class="bo-app"><aside class="bo-side"><div class="bo-brand"><span class="bo-logo"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 1l5 2v5c0 4-3 6-5 7-2-1-5-3-5-7V3z"/><path d="M5.5 8l2 2 3-4"/></svg></span><div class="bo-bx"><b>Mizito</b><span>PLATFORM CONSOLE</span></div></div><nav class="bo-nav"><div class="bo-navsec"><div class="bo-nl">نمای کلی</div><a class="bo-item" data-goto="dashboard"><span class="bi-ic"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="5" height="5"/><rect x="9" y="2" width="5" height="5"/><rect x="2" y="9" width="5" height="5"/><rect x="9" y="9" width="5" height="5"/></svg></span><span class="bi-l">داشبورد پلتفرم</span></a></div><div class="bo-navsec"><div class="bo-nl">مدیریت مشتری</div><a class="bo-item" data-goto="customers"><span class="bi-ic"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="2" width="10" height="12"/><path d="M6 5h1M9 5h1M6 8h1M9 8h1M6 11h4"/></svg></span><span class="bi-l">مشتریان / میزکارها</span><span class="bi-badge">۲۴</span></a><a class="bo-item" data-goto="plans"><span class="bi-ic"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2l1.8 3.8L14 6.3l-3 3 .7 4.2L8 11.6 4.3 13.5 5 9.3 2 6.3l4.2-.5z"/></svg></span><span class="bi-l">پلن‌ها</span></a></div><div class="bo-navsec"><div class="bo-nl">مالی و پشتیبانی</div><a class="bo-item" data-goto="billing"><span class="bi-ic"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="12" height="8"/><circle cx="8" cy="8" r="2"/></svg></span><span class="bi-l">صورت‌حساب‌ها</span><span class="bi-badge">۵</span></a><a class="bo-item" data-goto="support"><span class="bi-ic"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5a1 1 0 011-1h10a1 1 0 011 1 1.5 1.5 0 000 3 1 1 0 01-1 1H3a1 1 0 01-1-1 1.5 1.5 0 000-3z"/></svg></span><span class="bi-l">صف پشتیبانی</span><span class="bi-badge">۸</span></a></div><div class="bo-navsec"><div class="bo-nl">سامانه</div><a class="bo-item" data-goto="operators"><span class="bi-ic"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.6"/><path d="M2 13a4 4 0 018 0"/><path d="M10.5 4.2A2.6 2.6 0 0113 7M11 13a4 4 0 00-2-3.4"/></svg></span><span class="bi-l">اپراتورها</span></a><a class="bo-item on" data-goto="audit"><span class="bi-ic"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="12" height="12"/><path d="M5 11V7M8 11V4M11 11V9"/></svg></span><span class="bi-l">لاگ ممیزی</span></a></div><div class="bo-side-foot"><span class="bo-op-av">ر.م</span><div class="bo-op-x"><b>رضا مهدوی</b><span>super-admin</span></div><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2H2v12h4M10 11l3-3-3-3M13 8H6"/></svg></div></aside><div class="bo-main"><header class="bo-head"><div class="bo-ht"><span class="bo-badge">BACK-OFFICE</span><h1>لاگ ممیزی</h1><span class="bo-hsub">هر دسترسی اپراتور به دادهٔ مشتری و هر Impersonation</span></div><div class="bo-hacts"></div></header><div class="bo-content">
+<div class="bo-toolbar">
+  <select class="bo-sel"><option>همهٔ اپراتورها</option><option>رضا مهدوی</option><option>سارا کریمی</option></select>
+  <select class="bo-sel"><option>همهٔ رویدادها</option><option>Impersonation</option><option>تغییر پلن</option><option>تعلیق</option></select>
+  <select class="bo-sel"><option>اردیبهشت ۱۴۰۴</option><option>فروردین ۱۴۰۴</option></select>
+  <div style="flex:1"></div>
+  <button class="bo-btn sm"><svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v9M5 8l3 3 3-3M3 14h10"/></svg>خروجی لاگ</button>
+</div>
+<div class="bo-table-wrap"><table class="bo-table">
+  <thead><tr><th>زمان</th><th>اپراتور</th><th>اقدام</th><th>مشتری هدف</th><th>جزئیات</th></tr></thead><tbody><tr><td class="mono dim">۲۶ اردی ۹:۵۲</td><td>رضا مهدوی</td><td>تغییر پلن (تجاری ← پیشرفته)</td><td><b>استودیو نقش</b></td><td class="mono dim">سقف ۱۰ ← ۱۵</td></tr><tr class="row-imp"><td class="mono dim">۲۶ اردی ۹:۳۰</td><td>سارا کریمی</td><td><span class="imp-tag"><svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M1 8s2.5-5 7-5 7 5 7 5-2.5 5-7 5-7-5-7-5z"/><circle cx="8" cy="8" r="2"/></svg>Impersonation</span> ورود به اکانت مشتری</td><td><b>آژانس تجریش</b></td><td class="mono dim">رفع تیکت #۲۳۱</td></tr><tr><td class="mono dim">۲۵ اردی ۱۸:۰۴</td><td>رضا مهدوی</td><td>تعلیق اکانت</td><td><b>داده‌پرداز پویا</b></td><td class="mono dim">عدم پرداخت فاکتور</td></tr><tr><td class="mono dim">۲۵ اردی ۱۴:۱۲</td><td>بهنام اسدی</td><td>ثبت پرداخت فاکتور</td><td><b>استودیو نقش</b></td><td class="mono dim">فاکتور #۴۰۹</td></tr><tr class="row-imp"><td class="mono dim">۲۴ اردی ۱۱:۰۰</td><td>سارا کریمی</td><td><span class="imp-tag"><svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M1 8s2.5-5 7-5 7 5 7 5-2.5 5-7 5-7-5-7-5z"/><circle cx="8" cy="8" r="2"/></svg>Impersonation</span> ورود به اکانت مشتری</td><td><b>شتاب‌دهندهٔ آوا</b></td><td class="mono dim">بررسی گزارش خطا</td></tr></tbody></table></div>
+<div class="cd-note"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 1l5 2v5c0 4-3 6-5 7-2-1-5-3-5-7V3z"/><path d="M5.5 8l2 2 3-4"/></svg>این لاگ append-only و تغییرناپذیر است — هیچ ویرایش یا حذفی ممکن نیست.</div></div></div></div></div><div data-panel="impersonation"><div class="imp-view">
+  <div class="imp-banner">
+    <span class="ib-ic"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M1 8s2.5-5 7-5 7 5 7 5-2.5 5-7 5-7-5-7-5z"/><circle cx="8" cy="8" r="2"/></svg></span>
+    <div class="ib-x"><b>شما به‌عنوان مدیر سامانه وارد این اکانت شده‌اید</b>
+      <span>میزکار در حال مشاهده: آژانس تجریش · اپراتور: رضا مهدوی · این نشست در لاگ ممیزی ثبت می‌شود</span></div>
+    <button class="ib-exit" data-goto="customer"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2H2v12h4M10 11l3-3-3-3M13 8H6"/></svg>خروج از Impersonation</button>
+  </div>
+  <div class="imp-mock">
+    <div class="im-top"><span class="im-logo"></span><span class="im-nm">میزیتو — آژانس تجریش</span>
+      <div style="flex:1"></div><span class="im-av">ن.ک</span></div>
+    <div class="im-body">
+      <div class="im-nav"><span class="im-ni on"></span><span class="im-ni"></span><span class="im-ni"></span><span class="im-ni"></span></div>
+      <div class="im-main">
+        <div class="im-ph"></div>
+        <div class="im-cards"><div class="im-cd"></div><div class="im-cd"></div><div class="im-cd"></div></div>
+        <div class="im-lines"><span></span><span></span><span></span></div>
+      </div>
+    </div>
+  </div>
+  <div class="imp-cap mono"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 1l5 2v5c0 4-3 6-5 7-2-1-5-3-5-7V3z"/><path d="M5.5 8l2 2 3-4"/></svg> بنر همواره و غیرقابل‌بستن است تا نشط Impersonation فعال است — اپلیکیشن مشتری فقط برای نمایش، شبیه‌سازی شده است.</div>
+</div></div></div></div>
+<div class="tweaks" id="tweaks">
+  <div class="tweaks-h"><h4>Tweaks</h4><button id="tweaks-close" aria-label="close">×</button></div>
+  <div class="tweaks-body">
+    <div class="tw-row"><label>تم</label><div class="tw-seg" data-key="theme"><button data-v="light">روشن</button><button data-v="dark">تاریک</button></div></div>
+    <div class="tw-row"><label>رنگ تأکیدی</label><div class="tw-swatches" data-key="accent">
+      <button data-v="slate" style="background:oklch(0.50 0.08 245)"></button>
+      <button data-v="emerald" style="background:oklch(0.45 0.10 165)"></button>
+      <button data-v="terracotta" style="background:oklch(0.48 0.12 30)"></button>
+      <button data-v="ink" style="background:oklch(0.30 0.04 270)"></button>
+      <button data-v="amber" style="background:oklch(0.55 0.14 60)"></button></div></div>
+    <div class="tw-row"><label>چگالی</label><div class="tw-seg" data-key="density"><button data-v="compact">فشرده</button><button data-v="balanced">متعادل</button><button data-v="loose">آزاد</button></div></div>
+  </div>
+</div>
+
+<div class="overlay" id="ad-impersonate"><div class="ov-scrim" data-close></div><div class="ov-card" style="width:420px;border-color:var(--warn)">
+  <div class="ov-h"><span class="ov-pre" style="color:var(--warn)">اقدام حساس</span><h3 style="flex:1">ورود به اکانت مشتری</h3><button class="ov-x" data-close><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l10 10M13 3L3 13"/></svg></button></div>
+  <div class="ov-body"><div style="padding:16px 18px;font-size:12.5px;color:var(--ink-2);line-height:1.9">
+    شما به‌عنوان اپراتور وارد میزکار <b>«آژانس تجریش»</b> می‌شوید و دادهٔ واقعی مشتری را می‌بینید. این نشست در <b>لاگ ممیزی</b> ثبت می‌شود و بنر هشدار همواره نمایش داده خواهد شد.</div></div>
+  <div class="ov-foot"><button class="btn" data-close>انصراف</button>
+    <button class="btn" data-close style="background:var(--warn);color:#fff;border-color:var(--warn)">تأیید و ورود</button></div>
+</div></div>
+
+<div class="overlay" id="ad-suspend"><div class="ov-scrim" data-close></div><div class="ov-card" style="width:400px">
+  <div class="ov-h"><h3>تعلیق اکانت مشتری</h3><button class="ov-x" data-close><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l10 10M13 3L3 13"/></svg></button></div>
+  <div class="ov-body"><div style="padding:16px 18px;font-size:12.5px;color:var(--ink-2);line-height:1.9">
+    با تعلیق میزکار «آژانس تجریش»، دسترسی همهٔ اعضا قطع می‌شود اما داده‌ها حفظ می‌مانند. این اقدام قابل بازگشت است.</div></div>
+  <div class="ov-foot"><button class="btn" data-close>انصراف</button>
+    <button class="btn" data-close style="color:var(--warn);border-color:var(--warn)">تعلیق اکانت</button></div>
+</div></div>
+
+<div class="overlay" id="ad-plan"><div class="ov-scrim" data-close></div><div class="ov-card" style="width:440px">
+  <div class="ov-h"><h3>تغییر پلن و سهمیه</h3><button class="ov-x" data-close><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l10 10M13 3L3 13"/></svg></button></div>
+  <div class="ov-body"><div style="padding:16px 18px">
+    <div class="bo-fld"><label>پلن</label><select class="bo-sel w"><option>پایه</option><option>تجاری</option><option selected>پیشرفته</option></select></div>
+    <div class="bo-fld"><label>سقف کاربر</label><input class="bo-in" value="۱۵"></div>
+    <div class="bo-fld" style="margin-bottom:0"><label>تاریخ انقضا</label><input class="bo-in mono" value="۱۲ اسفند ۱۴۰۴"></div>
+    <div class="bl-note" style="margin-top:12px"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14V2M4 2h8l-2 3 2 3H4"/></svg><span>کاهش سقف به زیر تعداد فعلی اعضا (۹) مسدود است.</span></div>
+  </div></div>
+  <div class="ov-foot"><button class="btn" data-close>انصراف</button><button class="btn primary" data-close>ذخیرهٔ تغییرات</button></div>
+</div></div>
+
+<div class="overlay" id="ad-invoice"><div class="ov-scrim" data-close></div><div class="ov-card" style="width:460px">
+  <div class="ov-h"><span class="ov-pre">فاکتور</span><h3 style="flex:1">جزئیات فاکتور #۴۱۲</h3><button class="ov-x" data-close><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l10 10M13 3L3 13"/></svg></button></div>
+  <div class="ov-body"><div style="padding:16px 18px">
+    <div class="rev-row"><span class="rv-k">مشتری</span><span class="rv-v">داده‌پرداز پویا</span></div>
+    <div class="rev-row"><span class="rv-k">مبلغ</span><span class="rv-v mono">۱٬۲۰۰٬۰۰۰ تومان</span></div>
+    <div class="rev-row"><span class="rv-k">تاریخ صدور</span><span class="rv-v mono">۱ اردیبهشت ۱۴۰۴</span></div>
+    <div class="rev-row"><span class="rv-k">سررسید</span><span class="rv-v mono">۸ اردیبهشت ۱۴۰۴</span></div>
+    <div class="rev-row"><span class="rv-k">وضعیت</span><span class="rv-v"><span class="bo-st warn">معوق</span></span></div>
+  </div></div>
+  <div class="ov-foot"><button class="btn" data-close><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6V2h8v4M4 11H2V6h12v5h-2M4 9h8v5H4z"/></svg>چاپ / PDF</button>
+    <button class="btn primary" data-close><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8.5l4 4 8-9"/></svg>ثبت پرداخت</button></div>
+</div></div>
+
+<div class="overlay" id="ad-operator"><div class="ov-scrim" data-close></div><div class="ov-card" style="width:400px">
+  <div class="ov-h"><h3>اپراتور جدید</h3><button class="ov-x" data-close><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l10 10M13 3L3 13"/></svg></button></div>
+  <div class="ov-body"><div style="padding:16px 18px">
+    <div class="bo-fld"><label>نام و نام خانوادگی</label><input class="bo-in" placeholder="نام اپراتور"></div>
+    <div class="bo-fld"><label>ایمیل</label><input class="bo-in" placeholder="operator@mizito.platform"></div>
+    <div class="bo-fld" style="margin-bottom:0"><label>نقش داخلی</label>
+      <select class="bo-sel w"><option>super-admin</option><option>support</option><option>billing</option><option>read-only</option></select></div>
+  </div></div>
+  <div class="ov-foot"><button class="btn" data-close>انصراف</button><button class="btn primary" data-close>ساخت اپراتور</button></div>
+</div></div>
+
+<script>(function(){
+  const root = document.documentElement;
+  const tweaks = window.__TWEAKS || { theme:"light", accent:"ink", density:"compact" };
+  function apply(){
+    root.setAttribute('data-theme', tweaks.theme);
+    root.setAttribute('data-accent', tweaks.accent);
+    root.setAttribute('data-density', tweaks.density);
+    document.querySelectorAll('.tw-seg, .tw-swatches').forEach(group => {
+      const key = group.dataset.key;
+      group.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === tweaks[key]));
+    });
+  }
+  apply();
+  function setTweak(key, value){
+    tweaks[key] = value; apply();
+    try{ window.parent.postMessage({ type:'__edit_mode_set_keys', edits:{ [key]: value } }, '*'); }catch(e){}
+  }
+  document.querySelectorAll('.tw-seg button, .tw-swatches button').forEach(btn => {
+    btn.addEventListener('click', () => setTweak(btn.parentElement.dataset.key, btn.dataset.v));
+  });
+  const panel = document.getElementById('tweaks');
+  window.addEventListener('message', (e) => {
+    const d = e.data || {};
+    if (d.type === '__activate_edit_mode') panel.classList.add('open');
+    if (d.type === '__deactivate_edit_mode') panel.classList.remove('open');
+  });
+  const tc = document.getElementById('tweaks-close');
+  if (tc) tc.addEventListener('click', () => {
+    panel.classList.remove('open');
+    try{ window.parent.postMessage({ type:'__edit_mode_dismissed' }, '*'); }catch(e){}
+  });
+  try{ window.parent.postMessage({ type:'__edit_mode_available' }, '*'); }catch(e){}
+
+  // overlay / modal open-close + generic toggles
+  function closeAll(){ document.querySelectorAll('.overlay.open').forEach(o => o.classList.remove('open')); }
+  document.addEventListener('click', function(e){
+    var o = e.target.closest('[data-open]');
+    if (o){ var t = document.getElementById(o.getAttribute('data-open')); if(t){ closeAll(); t.classList.add('open'); } return; }
+    var go = e.target.closest('[data-goto]');
+    if (go){ var tb = document.querySelector('[data-tab="'+go.getAttribute('data-goto')+'"]'); if (tb) tb.click(); return; }
+    if (e.target.closest('[data-close]') || e.target.classList.contains('ov-scrim')){
+      var ov = e.target.closest('.overlay'); if (ov) ov.classList.remove('open'); return;
+    }
+    var addr = e.target.closest('[data-addrow]');
+    if (addr){
+      var box = document.getElementById(addr.getAttribute('data-addrow'));
+      if (box){ var rs = box.querySelectorAll('.repeat'); var lr = rs[rs.length-1];
+        if (lr){ var cl = lr.cloneNode(true);
+          cl.querySelectorAll('input,textarea').forEach(function(i){ i.value=''; });
+          lr.parentNode.insertBefore(cl, lr.nextSibling); } }
+      return;
+    }
+    var rmr = e.target.closest('[data-rmrow]');
+    if (rmr){ var rr = rmr.closest('.repeat'); var ct = rr && rr.parentNode;
+      if (ct && ct.querySelectorAll('.repeat').length > 1) rr.remove(); return; }
+    var hh = e.target.closest('[data-href]');
+    if (hh){ location.href = hh.getAttribute('data-href'); return; }
+    var tg = e.target.closest('[data-toggle]');
+    if (tg){ tg.classList.toggle('on'); }
+  });
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeAll(); });
+  // single-select groups
+  document.querySelectorAll('[data-select]').forEach(function(g){
+    g.addEventListener('click', function(e){
+      var it = e.target.closest('.seg-btn,.fbar-btn,.chip,.tab,.opt,.pp-opt,.tk-row');
+      if (!it || !g.contains(it)) return;
+      g.querySelectorAll('.seg-btn,.fbar-btn,.chip,.tab,.opt,.pp-opt,.tk-row').forEach(function(x){ x.classList.remove('on'); });
+      it.classList.add('on');
+    });
+  });
+  // tabset: [data-tab] toggles matching [data-panel]
+  document.querySelectorAll('[data-tabset]').forEach(function(set){
+    set.addEventListener('click', function(e){
+      var t = e.target.closest('[data-tab]'); if (!t || !set.contains(t)) return;
+      var k = t.getAttribute('data-tab');
+      set.querySelectorAll('[data-tab]').forEach(function(x){
+        if (x.closest('[data-tabset]') !== set) return;
+        x.classList.toggle('on', x === t);
+      });
+      var scope = set.closest('[data-tabscope]');
+      if (!scope){ var a = set.parentElement;
+        while (a){ var ts = a.querySelector('[data-tabscope]'); if (ts){ scope = ts; break; } a = a.parentElement; } }
+      scope = scope || document;
+      scope.querySelectorAll('[data-panel]').forEach(function(p){
+        if (p.closest('[data-tabscope]') !== scope) return;
+        p.classList.toggle('on', p.getAttribute('data-panel') === k);
+      });
+    });
+  });
+})();</script>
+</body>
+</html>

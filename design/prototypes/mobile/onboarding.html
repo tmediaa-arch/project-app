@@ -438,9 +438,18 @@ a{color:inherit;text-decoration:none}
     set.addEventListener('click',function(e){
       var t=e.target.closest('[data-tab]'); if(!t||!set.contains(t))return;
       var k=t.getAttribute('data-tab');
-      set.querySelectorAll('[data-tab]').forEach(function(x){x.classList.toggle('on',x===t)});
-      var scope=set.closest('[data-tabscope]')||document;
-      scope.querySelectorAll('[data-panel]').forEach(function(p){p.classList.toggle('on',p.getAttribute('data-panel')===k)});
+      set.querySelectorAll('[data-tab]').forEach(function(x){
+        if(x.closest('[data-tabset]')!==set)return;
+        x.classList.toggle('on',x===t);
+      });
+      var scope=set.closest('[data-tabscope]');
+      if(!scope){ var a=set.parentElement;
+        while(a){ var ts=a.querySelector('[data-tabscope]'); if(ts){scope=ts;break;} a=a.parentElement; } }
+      scope=scope||document;
+      scope.querySelectorAll('[data-panel]').forEach(function(p){
+        if(p.closest('[data-tabscope]')!==scope)return;
+        p.classList.toggle('on',p.getAttribute('data-panel')===k);
+      });
     });
   });
 })();</script>

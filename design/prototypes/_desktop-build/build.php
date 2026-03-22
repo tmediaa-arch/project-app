@@ -74,7 +74,7 @@ function ic($n, $w = 16){
 require __DIR__ . '/shell.php';
 
 $P = [];
-foreach (['notes','meetings','crm','crm-customer','monitoring','settings','profile','auth','onboarding','import'] as $name){
+foreach (['notes','meetings','crm','crm-customer','monitoring','settings','profile','auth','onboarding','import','admin'] as $name){
   require __DIR__ . '/pages/' . $name . '.php';
 }
 
