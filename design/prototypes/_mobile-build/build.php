@@ -79,6 +79,10 @@ function ic($n, $w = 16){
     'money'=>'<rect x="2" y="4" width="12" height="8"/><circle cx="8" cy="8" r="2"/>',
     'ticket'=>'<path d="M2 5a1 1 0 011-1h10a1 1 0 011 1 1.5 1.5 0 000 3 1 1 0 01-1 1H3a1 1 0 01-1-1 1.5 1.5 0 000-3z"/>',
     'building'=>'<rect x="3" y="2" width="10" height="12"/><path d="M6 5h1M9 5h1M6 8h1M9 8h1M6 11h4"/>',
+    'micoff'=>'<rect x="6" y="2" width="4" height="6" rx="2"/><path d="M4 8a4 4 0 007 2.6M8 12v2M2 2l12 12"/>',
+    'videooff'=>'<path d="M2 4h6v8H2zM10 7l4-2v6M2 2l12 12"/>',
+    'screen'=>'<rect x="2" y="3" width="12" height="8"/><path d="M8 9V5M6 7l2-2 2 2M6 14h4"/>',
+    'endcall'=>'<path d="M2 9a8 8 0 0112 0l-2 1.5-2-1-.5-2a6 6 0 00-3 0l-.5 2-2 1z"/>',
   ];
   $d = $p[$n] ?? '';
   return '<svg class="i" width="'.$w.'" height="'.$w.'" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">'.$d.'</svg>';
@@ -88,7 +92,7 @@ require __DIR__ . '/shell.php';
 
 /* ───────────────────────── load pages ───────────────────────── */
 $P = [];
-foreach (['index','chat','chat-conversation','projects','kanban','calendar','gantt','tasks','letters','secretariat','notes','meetings','crm','crm-customer','monitoring','settings','profile','auth','onboarding','import','admin'] as $name){
+foreach (['index','chat','chat-conversation','projects','kanban','calendar','gantt','tasks','letters','secretariat','notes','meetings','crm','crm-customer','monitoring','settings','profile','auth','onboarding','import','admin','project-settings'] as $name){
   require __DIR__ . '/pages/' . $name . '.php';
 }
 

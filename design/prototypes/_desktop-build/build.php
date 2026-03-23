@@ -66,6 +66,13 @@ function ic($n, $w = 16){
     'ticket'=>'<path d="M2 5a1 1 0 011-1h10a1 1 0 011 1 1.5 1.5 0 000 3 1 1 0 01-1 1H3a1 1 0 01-1-1 1.5 1.5 0 000-3z"/>',
     'building'=>'<rect x="3" y="2" width="10" height="12"/><path d="M6 5h1M9 5h1M6 8h1M9 8h1M6 11h4"/>',
     'reports'=>'<rect x="2" y="2" width="12" height="12"/><path d="M5 11V7M8 11V4M11 11V9"/>',
+    'mic'=>'<rect x="6" y="2" width="4" height="7" rx="2"/><path d="M4 8a4 4 0 008 0M8 12v2"/>',
+    'micoff'=>'<rect x="6" y="2" width="4" height="6" rx="2"/><path d="M4 8a4 4 0 007 2.6M8 12v2M2 2l12 12"/>',
+    'video'=>'<rect x="2" y="4" width="8" height="8"/><path d="M10 7l4-2v6l-4-2z"/>',
+    'videooff'=>'<path d="M2 4h6v8H2zM10 7l4-2v6M2 2l12 12"/>',
+    'screen'=>'<rect x="2" y="3" width="12" height="8"/><path d="M8 9V5M6 7l2-2 2 2M6 14h4"/>',
+    'endcall'=>'<path d="M2 9a8 8 0 0112 0l-2 1.5-2-1-.5-2a6 6 0 00-3 0l-.5 2-2 1z"/>',
+    'tri'=>'<path d="M8 2l6 11H2z"/><path d="M8 7v3M8 11.5v.01" stroke-width="1.4"/>',
   ];
   $d = $p[$n] ?? '';
   return '<svg width="'.$w.'" height="'.$w.'" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">'.$d.'</svg>';
@@ -74,7 +81,7 @@ function ic($n, $w = 16){
 require __DIR__ . '/shell.php';
 
 $P = [];
-foreach (['notes','meetings','crm','crm-customer','monitoring','settings','profile','auth','onboarding','import','admin'] as $name){
+foreach (['notes','meetings','crm','crm-customer','monitoring','settings','profile','auth','onboarding','import','admin','project-settings'] as $name){
   require __DIR__ . '/pages/' . $name . '.php';
 }
 
