@@ -73,6 +73,9 @@ function ic($n, $w = 16){
     'screen'=>'<rect x="2" y="3" width="12" height="8"/><path d="M8 9V5M6 7l2-2 2 2M6 14h4"/>',
     'endcall'=>'<path d="M2 9a8 8 0 0112 0l-2 1.5-2-1-.5-2a6 6 0 00-3 0l-.5 2-2 1z"/>',
     'tri'=>'<path d="M8 2l6 11H2z"/><path d="M8 7v3M8 11.5v.01" stroke-width="1.4"/>',
+    'at'=>'<circle cx="8" cy="8" r="3"/><path d="M11 8v1.5a2 2 0 003 0V8a6 6 0 10-2.5 4.9"/>',
+    'poll'=>'<rect x="2" y="10" width="3" height="4"/><rect x="6.5" y="6" width="3" height="8"/><rect x="11" y="2" width="3" height="12"/>',
+    'reply'=>'<path d="M9 4l-5 4 5 4M4 8h7a3 3 0 010 6"/>',
   ];
   $d = $p[$n] ?? '';
   return '<svg width="'.$w.'" height="'.$w.'" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">'.$d.'</svg>';
@@ -81,7 +84,7 @@ function ic($n, $w = 16){
 require __DIR__ . '/shell.php';
 
 $P = [];
-foreach (['notes','meetings','crm','crm-customer','monitoring','settings','profile','auth','onboarding','import','admin','project-settings'] as $name){
+foreach (['notes','meetings','crm','crm-customer','monitoring','settings','profile','auth','onboarding','import','admin','project-settings','chat-extras'] as $name){
   require __DIR__ . '/pages/' . $name . '.php';
 }
 
