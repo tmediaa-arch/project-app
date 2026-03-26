@@ -49,6 +49,17 @@ $P['index'] = [
 .col-cell:first-child{border-inline-start:none}
 .col-cell .cn{font-size:11.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .col-cell .cl{font-family:var(--mono);font-size:9px;color:var(--ink-3);line-height:1.5}
+.bm-row{display:flex;gap:10px;padding:10px 12px;border-bottom:1px solid var(--rule-soft);align-items:center}
+.bm-row:last-child{border-bottom:none}
+.bm-row:active{background:var(--paper-2)}
+.bm-ic{width:28px;height:28px;border:1px solid var(--rule);display:grid;place-items:center;color:var(--ink-3);flex:0 0 auto}
+.bm-ic.task{background:var(--accent-soft);color:var(--accent-ink);border-color:transparent}
+.bm-ic.letter{background:var(--ok-soft);color:oklch(0.42 0.10 150);border-color:transparent}
+.bm-ic.chat{background:var(--warn-soft);color:var(--warn);border-color:transparent}
+.bm-x{flex:1;min-width:0}
+.bm-t{font-size:12.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bm-m{font-family:var(--mono);font-size:9px;color:var(--ink-3);margin-top:2px}
+.bm-star{color:var(--today);flex:0 0 auto}
 ',
 'screen'=>'
 <div class="greet">
@@ -104,6 +115,19 @@ $P['index'] = [
       <div class="tm"><span>#TASK-۲۰۲۲</span><span class="pj">· توسعهٔ فرانت</span></div></div>
       <div class="tr2"><span class="pill done"><span class="d"></span>تکمیل دیروز</span></div></div>
   </div>
+</div>
+
+<div class="card" style="margin:0;border-inline:none;border-top:none">
+  <div class="card-h"><h3>نشان‌شده‌ها</h3><span class="mono" style="font-size:10px;color:var(--ink-3)">۳ مورد</span></div>
+  <div class="bm-row" data-href="tasks.html"><span class="bm-ic task">'.ic('tasks',13).'</span>
+    <div class="bm-x"><div class="bm-t">نهایی‌سازی spec هدر صفحهٔ اصلی</div><div class="bm-m">وظیفه · بازطراحی سایت ملت</div></div>
+    <span class="bm-star">'.ic('star',14).'</span></div>
+  <div class="bm-row" data-href="letters.html"><span class="bm-ic letter">'.ic('letters',13).'</span>
+    <div class="bm-x"><div class="bm-t">درخواست بازبینی بودجهٔ فصلی Q۳</div><div class="bm-m">نامه · ۱۴۰۴/۲۲۹</div></div>
+    <span class="bm-star">'.ic('star',14).'</span></div>
+  <div class="bm-row" data-href="chat-conversation.html"><span class="bm-ic chat">'.ic('chat',13).'</span>
+    <div class="bm-x"><div class="bm-t">«سایز هدر ۹۶px تأیید شد»</div><div class="bm-m">پیام چت · گروه پروژهٔ ملت</div></div>
+    <span class="bm-star">'.ic('star',14).'</span></div>
 </div>
 
 <div class="card" style="margin:0;border-inline:none;border-top:none">

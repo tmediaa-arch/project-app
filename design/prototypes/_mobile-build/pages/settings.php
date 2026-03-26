@@ -67,6 +67,31 @@ $P['settings'] = [
 .scoperow .ck{width:18px;height:18px;border:1.5px solid var(--rule-strong);background:var(--paper);position:relative;flex:0 0 auto}
 .scoperow.on .ck{background:var(--ink);border-color:var(--ink)}
 .scoperow.on .ck::after{content:"";position:absolute;inset-inline-start:5px;top:1px;width:4.5px;height:9px;border:solid var(--paper);border-width:0 1.6px 1.6px 0;transform:rotate(45deg)}
+.dom-row{display:flex;border:1px solid var(--rule);background:var(--paper-2)}
+.dom-row input{flex:1;border:none;background:transparent;padding:11px 10px;font-family:var(--sans);font-size:13.5px;outline:none;color:var(--ink);min-width:0}
+.dom-suffix{display:flex;align-items:center;padding:0 10px;font-family:var(--mono);font-size:11.5px;color:var(--ink-3);background:var(--paper-sunk);border-inline-start:1px solid var(--rule)}
+.dom-status{display:flex;align-items:center;gap:7px;font-family:var(--mono);font-size:9.5px;padding:9px 10px;background:var(--paper-2);border:1px solid var(--rule);margin-top:10px;color:var(--ink-2);line-height:1.6}
+.dom-status .i{flex:0 0 auto}
+.dom-status.ok{background:var(--ok-soft);border-color:transparent;color:oklch(0.42 0.10 150)}
+.dom-status.warn{background:var(--warn-soft);border-color:transparent;color:var(--warn)}
+.dom-intro{font-size:11.5px;color:var(--ink-2);line-height:1.85;margin-bottom:12px}
+.dns-box{border:1px solid var(--rule);margin-top:11px}
+.dns-box h5{font-family:var(--mono);font-size:9px;text-transform:uppercase;color:var(--ink-3);padding:8px 10px;border-bottom:1px solid var(--rule-soft);background:var(--paper-2)}
+.dns-rec{display:grid;grid-template-columns:52px 1fr;gap:4px 9px;padding:9px 10px;border-bottom:1px solid var(--rule-soft);font-family:var(--mono);font-size:10px;align-items:center}
+.dns-rec:last-child{border-bottom:none}
+.dns-rec .rt{background:var(--ink);color:var(--paper);text-align:center;padding:2px 0;grid-row:span 2}
+.dns-rec .rk{color:var(--ink-3)}
+.dns-rec .rv{color:var(--ink);word-break:break-all}
+.wl-up{display:flex;align-items:center;gap:11px}
+.wl-ph{width:50px;height:50px;border:1px solid var(--rule);background:var(--paper-2);display:grid;place-items:center;color:var(--ink-3);flex:0 0 auto}
+.wl-ph.fav{width:38px;height:38px}
+.wl-sw{display:flex;gap:9px;flex-wrap:wrap}
+.wl-sw .swb{width:34px;height:34px;border:1px solid var(--rule)}
+.wl-sw .swb.on{outline:2px solid var(--ink);outline-offset:2px}
+.wl-bg{height:104px;border:1px solid var(--rule);position:relative;display:grid;place-items:center}
+.wl-bg .btn{position:absolute;inset-block-end:8px;inset-inline-end:8px}
+.plan-note{display:flex;gap:8px;margin:12px 14px;padding:10px 11px;background:var(--accent-soft);border:1px solid color-mix(in oklch,var(--accent),transparent 72%);font-size:11px;color:var(--accent-ink);line-height:1.7}
+.plan-note .i{flex:0 0 auto;margin-top:1px}
 ',
 'screen'=>'
 <div class="page-h">
@@ -74,6 +99,8 @@ $P['settings'] = [
   <div class="sub">آژانس تجریش · فقط مالک و مدیران</div>
   <div class="modtabs" data-tabset>
     <div class="modtab on" data-tab="general">عمومی</div>
+    <div class="modtab" data-tab="domain">دامنه</div>
+    <div class="modtab" data-tab="whitelabel">سفیدبرچسب</div>
     <div class="modtab" data-tab="members">اعضا</div>
     <div class="modtab" data-tab="invite">دعوت</div>
     <div class="modtab" data-tab="removed">حذف‌شده‌ها</div>
@@ -95,6 +122,59 @@ $P['settings'] = [
       <button class="btn block" data-open="dr-transfer">'.ic('users',12).' انتخاب کاربر برای انتقال مالکیت</button>
       <div class="hint" style="margin-top:7px;font-family:var(--mono);font-size:9px;color:var(--ink-4)">مالک جدید باید از پیش مدیر باشد.</div></div></div>
     <div class="danger-row">'.ic('archive',15).'<div class="dx"><b>حذف میزکار</b><span>فقط برای میزکارهای رایگان مجاز است</span></div></div>
+    <div class="epad"></div>
+  </div>
+
+  <div data-panel="domain">
+    <div class="scard"><h3>زیردامنهٔ پلتفرم</h3><div class="sci">
+      <div class="fld"><label>نشانی میزکار</label>
+        <div class="dom-row"><input value="tajrish"><span class="dom-suffix">.mizito.ir</span></div>
+        <div class="hint">میزکار شما از این نشانی در دسترس است.</div></div>
+      <div class="dom-status ok">'.ic('check',12).'فعال و امن — گواهی HTTPS صادر شده</div>
+    </div></div>
+    <div class="scard"><h3>دامنهٔ سفارشی <span class="owner-tag" style="margin-inline-start:4px">پیشرفته</span></h3><div class="sci">
+      <div class="dom-intro">دامنهٔ سازمان خود را وصل کنید؛ پس از ثبت، رکوردهای DNS را تنظیم کنید تا مالکیت تأیید و گواهی امن صادر شود.</div>
+      <div class="fld"><label>دامنهٔ سفارشی</label><input value="office.tajrish.co"></div>
+      <button class="btn block primary">'.ic('check',12).'ثبت دامنه</button>
+      <div class="dom-status warn">'.ic('clock',12).'در انتظار تأیید DNS</div>
+      <div class="dns-box"><h5>رکوردهای DNS موردنیاز</h5>
+        <div class="dns-rec"><span class="rt">CNAME</span><span class="rk">office</span><span class="rv">cname.mizito.ir</span></div>
+        <div class="dns-rec"><span class="rt">TXT</span><span class="rk">_mizito</span><span class="rv">verify=ws-1042-7f3a9c</span></div>
+      </div>
+      <div class="dom-status">'.ic('shield',12).'گواهی SSL پس از تأیید DNS خودکار صادر می‌شود</div>
+      <button class="btn block" style="margin-top:9px">بررسی مجدد DNS</button>
+    </div></div>
+    <div class="epad"></div>
+  </div>
+
+  <div data-panel="whitelabel">
+    <div class="plan-note">'.ic('star',13).'<span>عمق سفارشی‌سازی سفیدبرچسب وابسته به سطح پلن است؛ حذف نشان «قدرت‌گرفته از» فقط در پلن پیشرفته.</span></div>
+    <div class="scard"><h3>هویت برند</h3><div class="sci">
+      <div class="fld"><label>نام نمایشی اپلیکیشن</label><input value="میزکار تجریش"></div>
+      <div class="fld"><label>لوگوی اپلیکیشن</label>
+        <div class="wl-up"><span class="wl-ph">'.ic('image',18).'</span>
+          <button class="btn">'.ic('image',12).'بارگذاری</button><button class="btn">حذف</button></div></div>
+      <div class="fld" style="margin-bottom:0"><label>favicon</label>
+        <div class="wl-up"><span class="wl-ph fav">'.ic('image',13).'</span>
+          <button class="btn">'.ic('image',12).'بارگذاری favicon</button></div></div>
+    </div></div>
+    <div class="scard"><h3>رنگ و ظاهر</h3><div class="sci">
+      <div class="fld"><label>رنگ اصلی برند</label>
+        <div class="wl-sw">
+          <span class="swb on" style="background:oklch(0.50 0.08 245)"></span>
+          <span class="swb" style="background:oklch(0.45 0.10 165)"></span>
+          <span class="swb" style="background:oklch(0.48 0.12 30)"></span>
+          <span class="swb" style="background:oklch(0.30 0.04 270)"></span>
+          <span class="swb" style="background:oklch(0.55 0.14 60)"></span></div></div>
+      <div class="fld" style="margin-bottom:0"><label>تصویر پس‌زمینهٔ صفحهٔ ورود</label>
+        <div class="wl-bg" style="background:linear-gradient(135deg,oklch(0.86 0.05 240),oklch(0.80 0.06 260))">
+          <button class="btn">'.ic('image',12).'تغییر تصویر</button></div></div>
+    </div></div>
+    <div class="scard"><h3>ایمیل و نشان</h3>
+      <div class="sci"><div class="fld" style="margin-bottom:0"><label>نام فرستندهٔ ایمیل‌های خروجی</label>
+        <input value="آژانس تجریش"><div class="hint">ایمیل‌های اعلان با این نام ارسال می‌شوند.</div></div></div>
+      <div class="perm"><div class="px"><b>حذف نشان «قدرت‌گرفته از میزیتو»</b><span>نسخهٔ پیشرفته</span></div><span class="tgl on" data-toggle></span></div>
+    </div>
     <div class="epad"></div>
   </div>
 

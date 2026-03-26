@@ -65,7 +65,8 @@ $P['profile'] = [
       <div class="fld"><label>تصویر پروفایل</label>
         <div class="avset"><span class="ab">ن.ک</span><div style="display:flex;gap:6px"><button class="btn sm">'.ic('attach',11).'تغییر</button><button class="btn sm">حذف</button></div></div></div>
       <div class="fld fld2"><div><label>نام</label><input value="نیما"></div><div><label>نام خانوادگی</label><input value="کاظمی"></div></div>
-      <div class="fld" style="margin-bottom:0"><div class="hint">نام فقط توسط خود کاربر قابل تغییر است.</div></div>
+      <div class="fld fld2"><div><label>تاریخ تولد</label><input value="۱۴ مهر ۱۳۷۰"></div><div><label>پیام وضعیت</label><input value="در حال طراحی — تمرکز"></div></div>
+      <div class="fld" style="margin-bottom:0"><div class="hint">نام فقط توسط خود کاربر قابل تغییر است. در روز تولد، ظاهر داشبورد تغییر می‌کند و همکاران مطلع می‌شوند.</div></div>
     </div></div>
     <div class="scard"><h3>اعتبارنامه</h3><div class="sci">
       <div class="fld"><label>کلمهٔ عبور</label><button class="btn block" data-open="dr-password">'.ic('settings',12).'تنظیم رمز جدید</button></div>
