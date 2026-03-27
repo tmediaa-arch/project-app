@@ -81,6 +81,7 @@ function ic($n, $w = 16){
     'building'=>'<rect x="3" y="2" width="10" height="12"/><path d="M6 5h1M9 5h1M6 8h1M9 8h1M6 11h4"/>',
     'sparkle'=>'<path d="M8 2l1.4 3.6L13 7l-3.6 1.4L8 12l-1.4-3.6L3 7l3.6-1.4z"/>',
     'image'=>'<rect x="2" y="3" width="12" height="10"/><circle cx="6" cy="7" r="1.4"/><path d="M3 12l3-3 2 2 3-3 2 2"/>',
+    'restore'=>'<path d="M3 8a5 5 0 115 5"/><path d="M3 5v3h3"/>',
     'micoff'=>'<rect x="6" y="2" width="4" height="6" rx="2"/><path d="M4 8a4 4 0 007 2.6M8 12v2M2 2l12 12"/>',
     'videooff'=>'<path d="M2 4h6v8H2zM10 7l4-2v6M2 2l12 12"/>',
     'screen'=>'<rect x="2" y="3" width="12" height="8"/><path d="M8 9V5M6 7l2-2 2 2M6 14h4"/>',
@@ -94,7 +95,7 @@ require __DIR__ . '/shell.php';
 
 /* ───────────────────────── load pages ───────────────────────── */
 $P = [];
-foreach (['index','chat','chat-conversation','projects','kanban','calendar','gantt','tasks','letters','secretariat','notes','meetings','crm','crm-customer','monitoring','settings','profile','auth','onboarding','import','admin','project-settings','chat-extras'] as $name){
+foreach (['index','chat','chat-conversation','projects','kanban','calendar','gantt','tasks','letters','secretariat','notes','meetings','crm','crm-customer','monitoring','settings','profile','auth','onboarding','import','admin','project-settings','chat-extras','tasks-extras'] as $name){
   require __DIR__ . '/pages/' . $name . '.php';
 }
 

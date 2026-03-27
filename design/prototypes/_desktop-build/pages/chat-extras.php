@@ -154,6 +154,7 @@ $pPollNew='<div data-panel="poll-new"><div class="cx-stage"><div class="cx-modal
     .cxTgl('انتخاب چند پاسخ','اعضا بتوانند چند گزینه را انتخاب کنند',false)
     .cxTgl('حالت آزمون','تعیین گزینهٔ صحیح برای هر سؤال',false)
     .cxTgl('پرسشنامهٔ چندسواله','افزودن چند سؤال پیاپی',false)
+    .cxTgl('ذخیره به‌عنوان الگوی نظرسنجی','این فرم را برای استفادهٔ مجدد ذخیره کن',false)
   .'</div>
   <div class="cxm-f"><button class="btn" data-goto="poll-card">انصراف</button>
     <button class="btn">'.ic('plus',12).'سؤال جدید</button>

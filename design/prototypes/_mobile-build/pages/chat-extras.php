@@ -163,6 +163,7 @@ $pPollNew='<div data-panel="poll-new"><div class="mcx">
   .mcxTgl('انتخاب چند پاسخ','چند گزینه قابل انتخاب باشد',false)
   .mcxTgl('حالت آزمون','تعیین گزینهٔ صحیح',false)
   .mcxTgl('پرسشنامهٔ چندسواله','افزودن چند سؤال پیاپی',false)
+  .mcxTgl('ذخیره به‌عنوان الگوی نظرسنجی','استفادهٔ مجدد از این فرم',false)
   .'<div class="mcx-foot triple"><button class="btn" data-goto="poll-card">انصراف</button>
     <button class="btn">'.ic('plus',12).'سؤال جدید</button>
     <button class="btn primary">'.ic('check',12).'ایجاد</button></div>
