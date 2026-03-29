@@ -228,11 +228,14 @@ Route::prefix('api/v1')
         });
     });
 
-// ---- مسیرِ وبِ ریشهٔ دامنهٔ مستأجر ----
+// ---- پوستهٔ SPA — مسیرهای وبِ دامنهٔ مستأجر ----
+// مسیرهای api/v1 بالاتر تعریف شده‌اند و زودتر تطبیق می‌خورند؛ این مسیرِ
+// catch-all پوستهٔ React را برمی‌گرداند تا ناوبریِ سمتِ کلاینت کار کند.
 Route::middleware([
     'web',
     InitializeTenancyByDomain::class,
     PreventAccessFromCentralDomains::class,
 ])->group(function (): void {
-    Route::get('/', fn () => redirect('/api/v1/auth/login'));
+    Route::get('/{path?}', fn () => view('app'))
+        ->where('path', '^(?!api/?).*$');
 });

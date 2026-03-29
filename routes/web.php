@@ -2,6 +2,6 @@
 
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
-});
+// دامنهٔ مرکزی — به پنل مدیر سامانه (Filament) هدایت می‌شود.
+// اپلیکیشن مشتری روی دامنهٔ هر مستأجر سرو می‌شود (routes/tenant.php).
+Route::get('/', fn () => redirect('/admin'));

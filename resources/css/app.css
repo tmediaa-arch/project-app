@@ -1,11 +1,124 @@
-@import 'tailwindcss';
+/* میزیتو — سیستم طراحی اپلیکیشن مشتری.
+   پورت‌شده از پروتوتایپ‌های design/prototypes — سبک تیز، خطوط مویی،
+   متادیتای مونواسپیس، توکن‌های oklch، RTL. */
 
-@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
-@source '../../storage/framework/views/*.php';
-@source '../**/*.blade.php';
-@source '../**/*.js';
-
-@theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+:root{
+  --bg:oklch(0.99 0.003 80);--paper:oklch(0.997 0.002 80);--paper-2:oklch(0.985 0.003 80);--paper-sunk:oklch(0.975 0.004 80);
+  --ink:oklch(0.18 0.008 60);--ink-2:oklch(0.36 0.008 60);--ink-3:oklch(0.55 0.008 60);--ink-4:oklch(0.72 0.006 70);
+  --rule:oklch(0.90 0.005 70);--rule-soft:oklch(0.94 0.004 70);--rule-strong:oklch(0.80 0.007 70);
+  --accent:oklch(0.50 0.08 245);--accent-soft:oklch(0.94 0.022 245);--accent-ink:oklch(0.35 0.10 245);
+  --ok:oklch(0.58 0.10 150);--ok-soft:oklch(0.94 0.04 150);
+  --warn:oklch(0.62 0.13 28);--warn-soft:oklch(0.95 0.04 28);
+  --mono:'JetBrains Mono',ui-monospace,'SFMono-Regular',Menlo,monospace;
+  --sans:'Vazirmatn',system-ui,-apple-system,'Segoe UI',sans-serif;
 }
+
+*{box-sizing:border-box;margin:0;padding:0}
+html,body,#app{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.6;
+  -webkit-font-smoothing:antialiased;font-feature-settings:"ss01","ss02"}
+svg{display:block}
+a{color:inherit;text-decoration:none}
+button,input,textarea,select{font-family:inherit;color:inherit}
+button{cursor:pointer}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-thumb{background:var(--rule)}
+
+/* ───────── auth shell ───────── */
+.auth-wrap{min-height:100%;display:grid;place-items:center;padding:36px 18px;
+  background-color:var(--paper-sunk);
+  background-image:linear-gradient(var(--rule-soft) 1px,transparent 1px),linear-gradient(90deg,var(--rule-soft) 1px,transparent 1px);
+  background-size:30px 30px}
+.acard{width:100%;max-width:396px;background:var(--paper);border:1px solid var(--ink);
+  box-shadow:0 30px 80px -28px rgba(0,0,0,.34);display:flex;flex-direction:column}
+.acard.wide{max-width:560px}
+.abrand{display:flex;align-items:center;gap:10px;padding:17px 22px;border-bottom:1px solid var(--rule)}
+.abrand .lg{width:26px;height:26px;background:var(--ink);position:relative;flex:0 0 auto}
+.abrand .lg::after{content:"";position:absolute;inset:5px;background:var(--paper)}
+.abrand .nm{font-weight:600;font-size:16px}
+.abrand .nm .lt{font-family:var(--mono);font-size:10.5px;color:var(--ink-4);margin-inline-start:6px;letter-spacing:.05em}
+.abrand .pre{margin-inline-start:auto;font-family:var(--mono);font-size:9px;text-transform:uppercase;
+  letter-spacing:.06em;color:var(--ink-3);border:1px solid var(--rule);padding:3px 8px}
+
+.ahead{padding:18px 22px 0}
+.ahead h2{font-size:19px;font-weight:600;letter-spacing:-.01em;line-height:1.35}
+.ahead p{font-size:12.5px;color:var(--ink-3);margin-top:6px;line-height:1.75}
+
+.astep{display:flex;gap:6px;padding:16px 22px 0}
+.astep .sd{flex:1;height:3px;background:var(--rule)}
+.astep .sd.on{background:var(--accent)}
+.astep .sd.done{background:var(--ink)}
+
+.abody{padding:18px 22px;display:flex;flex-direction:column;gap:14px}
+.afield label{display:block;font-family:var(--mono);font-size:9.5px;text-transform:uppercase;
+  letter-spacing:.05em;color:var(--ink-3);margin-bottom:6px}
+.afield label .req{color:var(--warn)}
+.ainput{display:flex;align-items:stretch;border:1px solid var(--rule);background:var(--paper-2)}
+.ainput:focus-within{border-color:var(--ink)}
+.ainput input{flex:1;min-width:0;border:none;background:transparent;outline:none;padding:11px;
+  font-size:13.5px;font-family:var(--sans)}
+.ainput .pfx{padding:0 11px;font-family:var(--mono);font-size:12px;color:var(--ink-3);
+  border-inline-end:1px solid var(--rule);display:flex;align-items:center;background:var(--paper-sunk)}
+.ainput .eye{padding:0 11px;display:grid;place-items:center;color:var(--ink-3);font-size:10.5px;
+  font-family:var(--mono);white-space:nowrap;border-inline-start:1px solid var(--rule);background:var(--paper-sunk)}
+.afield .fhint{font-family:var(--mono);font-size:9px;color:var(--ink-4);margin-top:5px;line-height:1.6}
+.afield .ferr{font-size:11px;color:var(--warn);margin-top:5px}
+.afgrid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+
+.otp{display:flex;gap:8px;direction:ltr}
+.otp input{flex:1;width:0;height:52px;border:1px solid var(--rule);background:var(--paper-2);
+  text-align:center;font-family:var(--mono);font-size:21px;outline:none}
+.otp input:focus{border-color:var(--ink);background:var(--paper)}
+
+.acheck{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink-2);
+  cursor:pointer;user-select:none}
+.acheck .cb{width:17px;height:17px;border:1.5px solid var(--rule-strong);background:var(--paper);
+  position:relative;flex:0 0 auto}
+.acheck.on .cb{background:var(--ink);border-color:var(--ink)}
+.acheck.on .cb::after{content:"";position:absolute;inset-inline-start:4.5px;top:1px;width:4px;height:8px;
+  border:solid #fff;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+
+.abtn{width:100%;height:43px;background:var(--ink);color:var(--paper);border:1px solid var(--ink);
+  font-size:13.5px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:7px}
+.abtn:hover:not(:disabled){background:var(--accent);border-color:var(--accent)}
+.abtn:disabled{opacity:.55;cursor:not-allowed}
+.abtn.ghost{background:var(--paper);color:var(--ink);border-color:var(--rule-strong)}
+.abtn.ghost:hover:not(:disabled){background:var(--paper-2);color:var(--ink)}
+
+.alink{background:none;border:none;color:var(--accent-ink);font-weight:500;font-size:12px;cursor:pointer}
+.arow-between{display:flex;align-items:center;justify-content:space-between;gap:10px}
+
+.afoot{padding:14px 22px;border-top:1px solid var(--rule);background:var(--paper-2);
+  display:flex;align-items:center;justify-content:center;gap:6px;font-size:12px;color:var(--ink-3);flex-wrap:wrap}
+
+.anotice{display:flex;gap:9px;padding:10px 12px;font-size:12px;line-height:1.7;
+  background:var(--accent-soft);border:1px solid color-mix(in oklch,var(--accent),transparent 72%);color:var(--accent-ink)}
+.anotice.ok{background:var(--ok-soft);border-color:color-mix(in oklch,var(--ok),transparent 70%);color:oklch(0.40 0.10 150)}
+.anotice.warn{background:var(--warn-soft);border-color:color-mix(in oklch,var(--warn),transparent 65%);color:var(--warn)}
+.anotice b{font-family:var(--mono);font-weight:500}
+
+.acount{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--ink-3)}
+.acount .cd{font-family:var(--mono);color:var(--ink)}
+
+/* ───────── full-screen states ───────── */
+.screen-center{min-height:100%;display:grid;place-items:center;padding:40px 20px;text-align:center}
+.spinner{width:30px;height:30px;border:2.5px solid var(--rule);border-top-color:var(--ink);
+  border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ───────── temporary dashboard placeholder ───────── */
+.ph-shell{min-height:100%;display:flex;flex-direction:column}
+.ph-top{height:52px;background:#000;color:oklch(0.98 0.005 80);display:flex;align-items:center;
+  gap:10px;padding:0 18px}
+.ph-top .lg{width:22px;height:22px;background:#fff;position:relative}
+.ph-top .lg::after{content:"";position:absolute;inset:4px;background:#000}
+.ph-top .nm{font-weight:600;font-size:15px}
+.ph-top .sp{flex:1}
+.ph-body{flex:1;display:grid;place-items:center;padding:40px 20px;text-align:center}
+.ph-body h1{font-size:22px;font-weight:600}
+.ph-body p{color:var(--ink-3);margin-top:8px;font-size:13px}
+.ph-card{border:1px solid var(--rule);background:var(--paper);padding:26px 28px;max-width:420px}
+.ph-meta{font-family:var(--mono);font-size:11px;color:var(--ink-3);margin-top:14px;
+  border-top:1px solid var(--rule-soft);padding-top:14px;line-height:2}
+.btn-sm{height:32px;padding:0 12px;border:1px solid var(--rule);background:var(--paper);font-size:12px}
+.btn-sm:hover{border-color:var(--ink)}
