@@ -12,6 +12,7 @@ export interface User {
   role: string;
   status: string;
   avatar_path: string | null;
+  birthday: string | null;
   two_factor_enabled: boolean;
   status_message: string | null;
 }

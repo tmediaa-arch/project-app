@@ -4,13 +4,15 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Models\Tenant\Letter;
 use App\Models\Tenant\Task;
+use App\Models\Tenant\User;
 use Illuminate\Http\JsonResponse;
 
 /**
  * @group ۴) داشبورد
  *
- * خلاصهٔ کارِ کاربر در یک نگاه.
+ * خلاصهٔ کارِ کاربر در یک نگاه — صفحهٔ فرودِ شخصی.
  *
  * @authenticated
  */
@@ -19,38 +21,135 @@ class DashboardController extends ApiController
     /**
      * خلاصهٔ داشبورد
      *
-     * شمارنده‌های کلیدیِ کاربرِ جاری: وظایفِ امروز، وظایفِ دارای تأخیر،
-     * تعدادِ پروژه‌ها و اعلان‌های نخوانده.
+     * دادهٔ کاملِ صفحهٔ داشبورد طبقِ §۲.۵ نیازمندی‌های عملکردی:
+     * شمارنده‌ها، وظایفِ امروز، وظایفِ دارای تأخیر (مرتب بر اساسِ
+     * بیشترین تأخیر)، نمای کلیِ پروژه‌ها، نوارِ همکاران و آخرین نامه‌ها.
      *
-     * @response 200 {"success":true,"message":"خلاصهٔ داشبورد.","data":{"tasks_today":3,"tasks_overdue":1,"tasks_active":8,"projects_count":4,"unread_notifications":2}}
+     * @response 200 scenario="نمونه" {"success":true,"message":"خلاصهٔ داشبورد.","data":{"summary":{"tasks_today":3,"tasks_overdue":1,"tasks_active":8,"projects_count":4,"unread_notifications":2}}}
      */
     public function index(): JsonResponse
     {
         $user = auth('api')->user();
-
         $assignedTaskIds = $user->assignedTasks()->select('tasks.id')->pluck('tasks.id');
 
-        $tasksToday = Task::whereIn('id', $assignedTaskIds)
+        // F-DASH-1 — وظایفِ امروز و دارای تأخیر.
+        $today = Task::whereIn('id', $assignedTaskIds)
             ->where('state', 'active')
             ->whereDate('due_at', today())
-            ->count();
+            ->with('project:id,title,color')
+            ->orderBy('due_at')
+            ->get();
 
-        $tasksOverdue = Task::whereIn('id', $assignedTaskIds)
+        // F-DASH-2 — مرتب بر اساسِ بیشترین تأخیر (قدیمی‌ترین سررسید نخست).
+        $overdue = Task::whereIn('id', $assignedTaskIds)
             ->where('state', 'active')
             ->whereNotNull('due_at')
             ->where('due_at', '<', now()->subDay())
-            ->count();
+            ->with('project:id,title,color')
+            ->orderBy('due_at')
+            ->get();
 
-        $tasksActive = Task::whereIn('id', $assignedTaskIds)
+        $activeCount = Task::whereIn('id', $assignedTaskIds)
             ->where('state', 'active')
             ->count();
 
+        $mapTask = static fn (Task $task): array => [
+            'id' => $task->id,
+            'title' => $task->title,
+            'state' => $task->state,
+            'due_at' => $task->due_at?->toIso8601String(),
+            'progress_percent' => (int) $task->progress_percent,
+            'project' => $task->project === null ? null : [
+                'id' => $task->project->id,
+                'title' => $task->project->title,
+                'color' => $task->project->color,
+            ],
+        ];
+
+        // F-DASH-2 — نمای کلیِ پروژه‌های کاربر.
+        $projects = $user->projects()->get()->map(static fn ($project): array => [
+            'id' => $project->id,
+            'title' => $project->title,
+            'color' => $project->color,
+            'status' => $project->status,
+            'type' => $project->type,
+            'progress_percent' => (float) $project->progress_percent,
+        ])->values();
+
+        // F-DASH-3 — نوارِ همکاران: آخرین وظیفهٔ تکمیل‌شدهٔ هر همکار.
+        $colleagues = User::where('id', '!=', $user->id)
+            ->where('status', 'active')
+            ->orderBy('first_name')
+            ->limit(12)
+            ->get()
+            ->map(static function (User $colleague): array {
+                $lastTask = Task::where('state', 'completed')
+                    ->whereNotNull('completed_at')
+                    ->whereHas('assignees', static fn ($q) => $q->where('users.id', $colleague->id))
+                    ->orderByDesc('completed_at')
+                    ->first(['id', 'title', 'completed_at']);
+
+                return [
+                    'id' => $colleague->id,
+                    'full_name' => trim($colleague->first_name.' '.$colleague->last_name),
+                    'avatar_path' => $colleague->avatar_path,
+                    'presence_status' => $colleague->presence_status,
+                    'last_completed_task' => $lastTask?->title,
+                    'last_completed_at' => $lastTask?->completed_at?->toIso8601String(),
+                ];
+            })->values();
+
+        // F-DASH-1 — آخرین نامه‌ها (نوشته‌شده یا دریافت‌شده).
+        $letters = Letter::where('author_id', $user->id)
+            ->orWhereHas('recipients', static fn ($q) => $q->where('users.id', $user->id))
+            ->with('author:id,first_name,last_name')
+            ->latest()
+            ->limit(6)
+            ->get()
+            ->map(static fn (Letter $letter): array => [
+                'id' => $letter->id,
+                'subject' => $letter->subject,
+                'kind' => $letter->kind,
+                'author' => $letter->author === null
+                    ? null
+                    : trim($letter->author->first_name.' '.$letter->author->last_name),
+                'created_at' => $letter->created_at?->toIso8601String(),
+            ])->values();
+
+        // F-DASH-5 — نشان‌شده‌ها: وظیفه/نامه/پیامِ نشان‌خورده.
+        $bookmarks = $user->bookmarks()
+            ->with('bookmarkable')
+            ->latest()
+            ->limit(6)
+            ->get()
+            ->map(static function ($bookmark): array {
+                $item = $bookmark->bookmarkable;
+                $label = $item?->title
+                    ?? $item?->subject
+                    ?? (isset($item->body) ? mb_substr((string) $item->body, 0, 60) : '—');
+
+                return [
+                    'id' => $bookmark->id,
+                    'type' => class_basename((string) $bookmark->bookmarkable_type),
+                    'label' => $label,
+                    'created_at' => $bookmark->created_at?->toIso8601String(),
+                ];
+            })->values();
+
         return $this->ok('خلاصهٔ داشبورد.', [
-            'tasks_today' => $tasksToday,
-            'tasks_overdue' => $tasksOverdue,
-            'tasks_active' => $tasksActive,
-            'projects_count' => $user->projects()->count(),
-            'unread_notifications' => $user->unreadNotifications()->count(),
+            'summary' => [
+                'tasks_today' => $today->count(),
+                'tasks_overdue' => $overdue->count(),
+                'tasks_active' => $activeCount,
+                'projects_count' => $projects->count(),
+                'unread_notifications' => $user->unreadNotifications()->count(),
+            ],
+            'tasks_today' => $today->map($mapTask)->values(),
+            'tasks_overdue' => $overdue->map($mapTask)->values(),
+            'projects' => $projects,
+            'colleagues' => $colleagues,
+            'recent_letters' => $letters,
+            'bookmarks' => $bookmarks,
         ]);
     }
 }

@@ -1,11 +1,13 @@
 import { type ReactNode } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { useAuth } from '@/lib/auth';
+import { AppShell } from '@/components/AppShell';
 import { LoginPage } from '@/pages/auth/LoginPage';
 import { TwoFactorPage } from '@/pages/auth/TwoFactorPage';
 import { ForgotPasswordPage } from '@/pages/auth/ForgotPasswordPage';
 import { AcceptInvitationPage } from '@/pages/auth/AcceptInvitationPage';
 import { DashboardPage } from '@/pages/DashboardPage';
+import { ModulePlaceholder } from '@/pages/ModulePlaceholder';
 
 function Loading() {
   return (
@@ -39,7 +41,20 @@ export function AppRouter() {
         <Route path="/two-factor" element={<GuestOnly><TwoFactorPage /></GuestOnly>} />
         <Route path="/forgot-password" element={<GuestOnly><ForgotPasswordPage /></GuestOnly>} />
         <Route path="/invitations/:token" element={<AcceptInvitationPage />} />
-        <Route path="/" element={<RequireAuth><DashboardPage /></RequireAuth>} />
+
+        <Route element={<RequireAuth><AppShell /></RequireAuth>}>
+          <Route index element={<DashboardPage />} />
+          <Route path="chat" element={<ModulePlaceholder icon="chat" title="چت" />} />
+          <Route path="projects" element={<ModulePlaceholder icon="projects" title="پروژه‌ها" />} />
+          <Route path="tasks" element={<ModulePlaceholder icon="tasks" title="وظایف من" />} />
+          <Route path="letters" element={<ModulePlaceholder icon="letters" title="نامه‌ها" />} />
+          <Route path="meetings" element={<ModulePlaceholder icon="meetings" title="صورتجلسه‌ها" />} />
+          <Route path="notes" element={<ModulePlaceholder icon="notes" title="یادداشت‌ها" />} />
+          <Route path="crm" element={<ModulePlaceholder icon="crm" title="پروندهٔ مشتریان" />} />
+          <Route path="monitoring" element={<ModulePlaceholder icon="monitor" title="مانیتورینگ تیم" />} />
+          <Route path="settings" element={<ModulePlaceholder icon="settings" title="تنظیمات" />} />
+        </Route>
+
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>
