@@ -23,6 +23,7 @@ interface AuthContextValue {
   status: AuthStatus;
   user: User | null;
   setSession: (token: string, user: User) => void;
+  refreshUser: () => Promise<void>;
   logout: () => Promise<void>;
 }
 
@@ -55,6 +56,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setStatus('authed');
   }
 
+  async function refreshUser(): Promise<void> {
+    const res = await api.get<Envelope<User>>('/auth/me');
+    setUser(res.data.data ?? null);
+  }
+
   async function logout(): Promise<void> {
     try {
       await api.post('/auth/logout');
@@ -67,7 +73,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <AuthContext.Provider value={{ status, user, setSession, logout }}>
+    <AuthContext.Provider value={{ status, user, setSession, refreshUser, logout }}>
       {children}
     </AuthContext.Provider>
   );

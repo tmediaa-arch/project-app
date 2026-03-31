@@ -7,6 +7,7 @@ import { TwoFactorPage } from '@/pages/auth/TwoFactorPage';
 import { ForgotPasswordPage } from '@/pages/auth/ForgotPasswordPage';
 import { AcceptInvitationPage } from '@/pages/auth/AcceptInvitationPage';
 import { DashboardPage } from '@/pages/DashboardPage';
+import { ProfilePage } from '@/pages/ProfilePage';
 import { ModulePlaceholder } from '@/pages/ModulePlaceholder';
 
 function Loading() {
@@ -44,6 +45,7 @@ export function AppRouter() {
 
         <Route element={<RequireAuth><AppShell /></RequireAuth>}>
           <Route index element={<DashboardPage />} />
+          <Route path="profile" element={<ProfilePage />} />
           <Route path="chat" element={<ModulePlaceholder icon="chat" title="چت" />} />
           <Route path="projects" element={<ModulePlaceholder icon="projects" title="پروژه‌ها" />} />
           <Route path="tasks" element={<ModulePlaceholder icon="tasks" title="وظایف من" />} />

@@ -6,6 +6,8 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Resources\UserResource;
 use App\Models\Tenant\LoginAudit;
+use App\Models\Tenant\User;
+use App\Services\OtpService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -127,6 +129,57 @@ class ProfileController extends ApiController
         return $this->ok('تنظیماتِ احراز دومرحله‌ای ذخیره شد.', [
             'two_factor_enabled' => (bool) $data['enabled'],
         ]);
+    }
+
+    /**
+     * درخواستِ تغییرِ شمارهٔ موبایل
+     *
+     * کدِ یک‌بارمصرف به شمارهٔ جدید پیامک می‌شود. شمارهٔ جدید نباید از
+     * پیش حسابی در این میزکار داشته باشد (F-PROF-3).
+     *
+     * @bodyParam mobile string required شمارهٔ موبایلِ جدید. Example: 09120000099
+     *
+     * @response 200 {"success":true,"message":"کد تأیید به شمارهٔ جدید پیامک شد."}
+     * @response 422 scenario="شمارهٔ تکراری" {"success":false,"message":"این شماره از پیش حسابی در میزکار دارد."}
+     */
+    public function requestMobileChange(Request $request, OtpService $otp): JsonResponse
+    {
+        $data = $request->validate(['mobile' => ['required', 'string']]);
+
+        if (User::where('mobile', $data['mobile'])->exists()) {
+            return $this->fail('این شماره از پیش حسابی در میزکار دارد.', 422);
+        }
+
+        $otp->issue($data['mobile'], 'mobile_change');
+
+        return $this->ok('کد تأیید به شمارهٔ جدید پیامک شد.');
+    }
+
+    /**
+     * تأییدِ تغییرِ شمارهٔ موبایل
+     *
+     * با کدِ پیامک‌شده، شمارهٔ موبایلِ کاربر را به شمارهٔ جدید تغییر می‌دهد.
+     *
+     * @bodyParam mobile string required شمارهٔ موبایلِ جدید. Example: 09120000099
+     * @bodyParam code string required کدِ تأییدِ پیامک‌شده. Example: 123456
+     *
+     * @response 200 {"success":true,"message":"شمارهٔ موبایل تغییر کرد."}
+     * @response 422 scenario="کدِ نادرست" {"success":false,"message":"کد واردشده نادرست یا منقضی است."}
+     */
+    public function confirmMobileChange(Request $request, OtpService $otp): JsonResponse
+    {
+        $data = $request->validate([
+            'mobile' => ['required', 'string'],
+            'code' => ['required', 'string'],
+        ]);
+
+        if (! $otp->verify($data['mobile'], 'mobile_change', $data['code'])) {
+            return $this->fail('کد واردشده نادرست یا منقضی است.', 422);
+        }
+
+        auth('api')->user()->update(['mobile' => $data['mobile']]);
+
+        return $this->ok('شمارهٔ موبایل تغییر کرد.', UserResource::make(auth('api')->user()));
     }
 
     /**

@@ -120,7 +120,7 @@ export function AppShell() {
             </button>
             {accountOpen ? (
               <div className="acct-menu">
-                <button onClick={() => { setAccountOpen(false); navigate('/settings'); }}>
+                <button onClick={() => { setAccountOpen(false); navigate('/profile'); }}>
                   تنظیمات پروفایل
                 </button>
                 <button className="danger" onClick={() => void logout()}>

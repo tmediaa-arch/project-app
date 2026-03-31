@@ -75,6 +75,8 @@ Route::prefix('api/v1')
                 Route::post('avatar', [ProfileController::class, 'updateAvatar']);
                 Route::put('two-factor', [ProfileController::class, 'toggleTwoFactor']);
                 Route::get('login-history', [ProfileController::class, 'loginHistory']);
+                Route::post('mobile/request', [ProfileController::class, 'requestMobileChange']);
+                Route::post('mobile/confirm', [ProfileController::class, 'confirmMobileChange']);
             });
 
             // میزکار
