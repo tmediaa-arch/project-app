@@ -82,6 +82,9 @@ Route::prefix('api/v1')
             // میزکار
             Route::prefix('workspace')->group(function (): void {
                 Route::get('/', [WorkspaceController::class, 'show']);
+                Route::put('/', [WorkspaceController::class, 'update']);
+                Route::post('transfer-ownership', [WorkspaceController::class, 'transferOwnership']);
+                Route::post('substitution', [WorkspaceController::class, 'substitution']);
                 Route::get('members', [WorkspaceController::class, 'members']);
                 Route::get('positions', [WorkspaceController::class, 'positions']);
             });

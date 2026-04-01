@@ -8,6 +8,7 @@ import { ForgotPasswordPage } from '@/pages/auth/ForgotPasswordPage';
 import { AcceptInvitationPage } from '@/pages/auth/AcceptInvitationPage';
 import { DashboardPage } from '@/pages/DashboardPage';
 import { ProfilePage } from '@/pages/ProfilePage';
+import { WorkspacePage } from '@/pages/WorkspacePage';
 import { ModulePlaceholder } from '@/pages/ModulePlaceholder';
 
 function Loading() {
@@ -54,7 +55,7 @@ export function AppRouter() {
           <Route path="notes" element={<ModulePlaceholder icon="notes" title="یادداشت‌ها" />} />
           <Route path="crm" element={<ModulePlaceholder icon="crm" title="پروندهٔ مشتریان" />} />
           <Route path="monitoring" element={<ModulePlaceholder icon="monitor" title="مانیتورینگ تیم" />} />
-          <Route path="settings" element={<ModulePlaceholder icon="settings" title="تنظیمات" />} />
+          <Route path="settings" element={<WorkspacePage />} />
         </Route>
 
         <Route path="*" element={<Navigate to="/" replace />} />

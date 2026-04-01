@@ -19,9 +19,16 @@ class UserSummaryResource extends JsonResource
         return [
             'id' => $this->id,
             'full_name' => trim($this->first_name . ' ' . $this->last_name),
+            'mobile' => $this->mobile,
             'avatar_path' => $this->avatar_path,
             'role' => $this->role,
+            'status' => $this->status,
             'presence_status' => $this->presence_status,
+            'position' => OrganizationalPositionResource::make($this->whenLoaded('organizationalPosition')),
+            'permission_keys' => $this->whenLoaded(
+                'permissionGrants',
+                fn () => $this->permissionGrants->pluck('permission_key')->values(),
+            ),
         ];
     }
 }

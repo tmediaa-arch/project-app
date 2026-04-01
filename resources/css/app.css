@@ -335,6 +335,30 @@ button{cursor:pointer}
 .estatus{display:inline-flex;align-items:center;gap:5px;font-family:var(--mono);font-size:9.5px;
   background:var(--warn-soft);color:var(--warn);padding:3px 8px;margin-top:8px}
 
+/* workspace members */
+.wsel{border:1px solid var(--rule);background:var(--paper-2);padding:9px 10px;font-family:var(--sans);
+  font-size:13px;color:var(--ink);outline:none;width:100%}
+.wsel:focus{border-color:var(--ink)}
+.mrow{display:flex;align-items:center;gap:11px;padding:11px 15px;border-bottom:1px solid var(--rule-soft)}
+.mrow:last-child{border-bottom:none}
+.mav{width:36px;height:36px;border-radius:50%;background:var(--paper-sunk);border:1px solid var(--rule);
+  display:grid;place-items:center;font-size:11px;font-weight:600;color:var(--ink-2);flex:0 0 auto}
+.mx{flex:1;min-width:0}
+.mn{font-size:13px;font-weight:600}
+.mm{font-family:var(--mono);font-size:9.5px;color:var(--ink-3);margin-top:2px}
+.mrole{font-family:var(--mono);font-size:10px;color:var(--ink-3);background:var(--paper-2);
+  border:1px solid var(--rule);padding:4px 9px;white-space:nowrap}
+.rseg{display:inline-flex;border:1px solid var(--rule);flex:0 0 auto}
+.rseg button{padding:6px 12px;font-size:11.5px;background:var(--paper);border:none;
+  border-inline-start:1px solid var(--rule);color:var(--ink-3)}
+.rseg button:first-child{border-inline-start:none}
+.rseg button.on{background:var(--ink);color:var(--paper)}
+.mrm{height:30px;padding:0 11px;border:1px solid var(--rule);background:var(--paper);
+  font-size:11.5px;color:var(--ink-2);flex:0 0 auto}
+.mrm:hover{color:var(--warn);border-color:color-mix(in oklch,var(--warn),transparent 55%)}
+.ckline{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink-2);padding:5px 0}
+.ckline input{width:16px;height:16px;accent-color:var(--ink)}
+
 /* modal */
 .mov{position:fixed;inset:0;background:rgba(16,13,32,.46);z-index:60;display:grid;place-items:center;padding:20px}
 .mbox{width:400px;max-width:100%;background:var(--paper);border:1px solid var(--ink);

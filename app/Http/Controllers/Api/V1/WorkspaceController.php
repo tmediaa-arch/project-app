@@ -8,6 +8,7 @@ use App\Http\Resources\OrganizationalPositionResource;
 use App\Http\Resources\UserSummaryResource;
 use App\Models\Tenant\OrganizationalPosition;
 use App\Models\Tenant\User;
+use App\Models\Tenant\UserSubstitution;
 use App\Models\Tenant\WorkspaceProfile;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -15,7 +16,8 @@ use Illuminate\Http\Request;
 /**
  * @group ۳) میزکار
  *
- * اطلاعاتِ سطح‌سازمانِ میزکار: مشخصات، اعضا و سمت‌های سازمانی.
+ * اطلاعاتِ سطح‌سازمانِ میزکار: مشخصات، اعضا، سمت‌ها، انتقال مالکیت و
+ * جابه‌جاییِ کاربر.
  *
  * @authenticated
  */
@@ -39,9 +41,111 @@ class WorkspaceController extends ApiController
     }
 
     /**
+     * ویرایشِ تنظیماتِ میزکار
+     *
+     * نام میزکار، پس‌زمینهٔ پیش‌فرض و تنظیماتِ JSON (شاملِ سفیدبرچسب).
+     * فقط مالک و مدیران (F-WS-2).
+     *
+     * @bodyParam display_name string نام میزکار/سازمان. Example: آژانس تجریش
+     * @bodyParam default_background string پس‌زمینهٔ پیش‌فرضِ میزکار. Example: bg-2
+     * @bodyParam settings object تنظیماتِ JSON — شاملِ کلیدهای سفیدبرچسب.
+     *
+     * @response 200 {"success":true,"message":"تنظیماتِ میزکار ذخیره شد."}
+     */
+    public function update(Request $request): JsonResponse
+    {
+        $this->authorizeManager();
+
+        $data = $request->validate([
+            'display_name' => ['sometimes', 'string', 'max:255'],
+            'default_background' => ['sometimes', 'nullable', 'string', 'max:255'],
+            'settings' => ['sometimes', 'nullable', 'array'],
+        ]);
+
+        $profile = WorkspaceProfile::firstOrFail();
+        $profile->update($data);
+
+        return $this->ok('تنظیماتِ میزکار ذخیره شد.', [
+            'display_name' => $profile->display_name,
+            'default_background' => $profile->default_background,
+            'settings' => $profile->settings,
+            'owner_id' => $profile->owner_user_id,
+        ]);
+    }
+
+    /**
+     * انتقالِ مالکیتِ میزکار
+     *
+     * مالکیت را به یک عضو منتقل می‌کند. مالکِ جدید باید از پیش مدیر باشد
+     * (F-WS-2)؛ مالکِ فعلی به سطحِ مدیر تغییر می‌کند. فقط مالک.
+     *
+     * @bodyParam user_id integer required شناسهٔ مالکِ جدید. Example: 3
+     *
+     * @response 200 {"success":true,"message":"مالکیتِ میزکار منتقل شد."}
+     * @response 422 scenario="مالکِ جدید مدیر نیست" {"success":false,"message":"مالکِ جدید باید از پیش مدیر باشد."}
+     */
+    public function transferOwnership(Request $request): JsonResponse
+    {
+        $current = auth('api')->user();
+        abort_unless($current->role === 'owner', 403, 'تنها مالکِ میزکار می‌تواند مالکیت را منتقل کند.');
+
+        $data = $request->validate(['user_id' => ['required', 'integer']]);
+        $target = User::findOrFail($data['user_id']);
+
+        if ($target->role !== 'admin') {
+            return $this->fail('مالکِ جدید باید از پیش مدیر باشد.', 422);
+        }
+
+        $target->update(['role' => 'owner']);
+        $current->update(['role' => 'admin']);
+        WorkspaceProfile::firstOrFail()->update(['owner_user_id' => $target->id]);
+
+        return $this->ok('مالکیتِ میزکار منتقل شد.');
+    }
+
+    /**
+     * جابه‌جاییِ کاربر (جانشینی)
+     *
+     * ثبتِ عملیاتِ تحویلِ کار از یک کاربر به کاربرِ دیگر در حوزه‌های
+     * انتخابی — وظایف/پروژه‌ها، گروه‌های گفتگو، پرونده‌های مشتری (F-WS-9).
+     *
+     * @bodyParam from_user_id integer required کاربرِ مبدأ. Example: 4
+     * @bodyParam to_user_id integer required کاربرِ مقصد. Example: 5
+     * @bodyParam scope_tasks boolean انتقالِ وظایف و پروژه‌ها. Example: true
+     * @bodyParam scope_chats boolean انتقالِ گروه‌های گفتگو. Example: true
+     * @bodyParam scope_customer_files boolean انتقالِ پرونده‌های مشتری. Example: false
+     *
+     * @response 201 {"success":true,"message":"جابه‌جاییِ کاربر ثبت شد."}
+     */
+    public function substitution(Request $request): JsonResponse
+    {
+        $this->authorizeManager();
+
+        $data = $request->validate([
+            'from_user_id' => ['required', 'integer'],
+            'to_user_id' => ['required', 'integer', 'different:from_user_id'],
+            'scope_tasks' => ['boolean'],
+            'scope_chats' => ['boolean'],
+            'scope_customer_files' => ['boolean'],
+        ]);
+
+        UserSubstitution::create([
+            'from_user_id' => $data['from_user_id'],
+            'to_user_id' => $data['to_user_id'],
+            'scope_tasks' => $data['scope_tasks'] ?? false,
+            'scope_chats' => $data['scope_chats'] ?? false,
+            'scope_customer_files' => $data['scope_customer_files'] ?? false,
+            'performed_by_user_id' => auth('api')->id(),
+            'performed_at' => now(),
+        ]);
+
+        return $this->created('جابه‌جاییِ کاربر ثبت شد.');
+    }
+
+    /**
      * فهرستِ اعضا
      *
-     * فهرستِ صفحه‌بندی‌شدهٔ کاربرانِ فعالِ میزکار.
+     * فهرستِ صفحه‌بندی‌شدهٔ کاربرانِ فعالِ میزکار همراهِ سمت و مجوزهای ریز.
      *
      * @queryParam search string جستجو بر اساس نام. Example: علی
      * @queryParam page integer شمارهٔ صفحه. Example: 1
@@ -58,8 +162,9 @@ class WorkspaceController extends ApiController
                     ->where('first_name', 'like', $term)
                     ->orWhere('last_name', 'like', $term));
             })
-            ->with('organizationalPosition')
-            ->paginate(20);
+            ->with(['organizationalPosition', 'permissionGrants'])
+            ->orderByRaw("FIELD(role,'owner','admin','member','guest')")
+            ->paginate(30);
 
         return $this->paginated('اعضای میزکار.', $members, UserSummaryResource::collection($members));
     }
@@ -74,6 +179,16 @@ class WorkspaceController extends ApiController
         return $this->ok(
             'سمت‌های سازمانی.',
             OrganizationalPositionResource::collection(OrganizationalPosition::orderBy('title')->get()),
+        );
+    }
+
+    /** بررسیِ مالک/مدیر بودنِ کاربرِ جاری. */
+    private function authorizeManager(): void
+    {
+        abort_unless(
+            in_array(auth('api')->user()->role, ['owner', 'admin'], true),
+            403,
+            'این بخش فقط برای مالک و مدیرانِ میزکار است.',
         );
     }
 }
