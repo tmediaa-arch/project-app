@@ -1,0 +1,420 @@
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
+import { api, apiError, type Envelope } from '@/lib/api';
+import { Icon } from '@/components/Icon';
+import { faNum, faDueLabel, faRelative, initials } from '@/lib/format';
+
+interface Assignee { id: number; full_name: string }
+interface Task {
+  id: number;
+  project_id: number;
+  title: string;
+  description: string | null;
+  state: string;
+  progress_percent: number;
+  weight: number | null;
+  due_at: string | null;
+  assignees?: Assignee[];
+  project?: { id: number; title: string; color: string } | null;
+}
+interface ProjectLite { id: number; title: string; color: string }
+interface ChecklistItem { id: number; text: string; is_done: boolean }
+interface Report { id: number; body: string; author?: { full_name: string }; created_at: string | null }
+
+type Bucket = 'late' | 'today' | 'tomorrow' | 'week' | 'later' | 'none' | 'done';
+const BUCKET_LABEL: Record<Bucket, string> = {
+  late: 'دارای تأخیر', today: 'امروز', tomorrow: 'فردا', week: 'این هفته',
+  later: 'بعدتر', none: 'بدون سررسید', done: 'تکمیل‌شده',
+};
+const BUCKET_ORDER: Bucket[] = ['late', 'today', 'tomorrow', 'week', 'later', 'none', 'done'];
+
+function bucketOf(task: Task): Bucket {
+  if (task.state === 'completed') return 'done';
+  if (!task.due_at) return 'none';
+  const diff = new Date(task.due_at).getTime() - Date.now();
+  const days = Math.floor(diff / 86400000);
+  if (diff < -86400000) return 'late';
+  if (days <= 0) return 'today';
+  if (days === 1) return 'tomorrow';
+  if (days <= 7) return 'week';
+  return 'later';
+}
+
+export function TasksPage() {
+  const [tasks, setTasks] = useState<Task[] | null>(null);
+  const [projects, setProjects] = useState<ProjectLite[]>([]);
+  const [mine, setMine] = useState(true);
+  const [projectFilter, setProjectFilter] = useState('');
+  const [createOpen, setCreateOpen] = useState(false);
+  const [openTask, setOpenTask] = useState<number | null>(null);
+  const [toast, setToast] = useState<{ text: string; warn?: boolean } | null>(null);
+
+  function flash(text: string, warn = false): void {
+    setToast({ text, warn });
+    window.setTimeout(() => setToast(null), 3000);
+  }
+
+  const load = useCallback(() => {
+    setTasks(null);
+    const params: Record<string, string | boolean> = {};
+    if (mine) params.mine = true;
+    if (projectFilter) params.project_id = projectFilter;
+    api
+      .get<Envelope<Task[]>>('/tasks', { params })
+      .then((r) => setTasks(r.data.data ?? []))
+      .catch((e) => { flash(apiError(e), true); setTasks([]); });
+  }, [mine, projectFilter]);
+
+  useEffect(load, [load]);
+  useEffect(() => {
+    api.get<Envelope<ProjectLite[]>>('/projects', { params: { status: 'active' } })
+      .then((r) => setProjects(r.data.data ?? []))
+      .catch(() => setProjects([]));
+  }, []);
+
+  async function complete(task: Task): Promise<void> {
+    if (task.state === 'completed') return;
+    try {
+      await api.post(`/tasks/${task.id}/complete`);
+      load();
+      flash('وظیفه تکمیل شد.');
+    } catch (e) {
+      flash(apiError(e), true);
+    }
+  }
+
+  const grouped = useMemo(() => {
+    const map = new Map<Bucket, Task[]>();
+    for (const t of tasks ?? []) {
+      const b = bucketOf(t);
+      const arr = map.get(b) ?? [];
+      arr.push(t);
+      map.set(b, arr);
+    }
+    return map;
+  }, [tasks]);
+
+  const counts = useMemo(() => {
+    const all = tasks ?? [];
+    return {
+      today: all.filter((t) => bucketOf(t) === 'today').length,
+      late: all.filter((t) => bucketOf(t) === 'late').length,
+      active: all.filter((t) => t.state === 'active').length,
+      done: all.filter((t) => t.state === 'completed').length,
+    };
+  }, [tasks]);
+
+  return (
+    <div className="dash">
+      <div className="greet">
+        <div className="gm">میزکار · وظایف</div>
+        <h1>کارتابل وظایف</h1>
+      </div>
+
+      <div className="task-stats">
+        <div className="dstat accent"><div className="k">امروز</div><div className="v">{faNum(counts.today)}</div><div className="dl">وظیفهٔ امروز</div></div>
+        <div className="dstat warn"><div className="k">دارای تأخیر</div><div className="v">{faNum(counts.late)}</div><div className="dl">نیازمند پیگیری</div></div>
+        <div className="dstat"><div className="k">جاری</div><div className="v">{faNum(counts.active)}</div><div className="dl">در حال انجام</div></div>
+        <div className="dstat"><div className="k">تکمیل‌شده</div><div className="v">{faNum(counts.done)}</div><div className="dl">در این نما</div></div>
+      </div>
+
+      <div className="toolbar-row">
+        <div className="seg">
+          <button className={mine ? 'on' : ''} onClick={() => setMine(true)}>کارهای من</button>
+          <button className={!mine ? 'on' : ''} onClick={() => setMine(false)}>همهٔ پروژه‌ها</button>
+        </div>
+        <select className="wsel" style={{ width: 'auto' }} value={projectFilter} onChange={(e) => setProjectFilter(e.target.value)}>
+          <option value="">همهٔ پروژه‌ها</option>
+          {projects.map((p) => <option key={p.id} value={p.id}>{p.title}</option>)}
+        </select>
+        <div style={{ flex: 1 }} />
+        <button className="btn primary" onClick={() => setCreateOpen(true)}>
+          <Icon name="plus" size={12} />وظیفهٔ جدید
+        </button>
+      </div>
+
+      {tasks === null ? (
+        <div className="screen-center"><div className="spinner" /></div>
+      ) : tasks.length === 0 ? (
+        <div className="dcard-empty">وظیفه‌ای در این نما وجود ندارد.</div>
+      ) : (
+        <div className="scard" style={{ padding: 0 }}>
+          {BUCKET_ORDER.filter((b) => (grouped.get(b)?.length ?? 0) > 0).map((b) => (
+            <div key={b}>
+              <div className={b === 'late' ? 'tg-h late' : 'tg-h'}>
+                <h2>{BUCKET_LABEL[b]}</h2>
+                <span className="gc">{faNum(grouped.get(b)?.length ?? 0)} وظیفه</span>
+              </div>
+              {(grouped.get(b) ?? []).map((t) => (
+                <div className={t.state === 'completed' ? 'trow2 done' : 'trow2'} key={t.id}>
+                  <span
+                    className={t.state === 'completed' ? 'cbox done' : 'cbox'}
+                    onClick={() => void complete(t)}
+                  />
+                  <div className="tx2" onClick={() => setOpenTask(t.id)}>
+                    <div className="tt2">{t.title}</div>
+                    <div className="tm2">
+                      {t.project ? (
+                        <span className="pj">
+                          <span className="pd" style={{ background: t.project.color }} />
+                          {t.project.title}
+                        </span>
+                      ) : null}
+                      {t.weight ? <span>وزن {faNum(t.weight)}</span> : null}
+                      {(t.assignees ?? []).length > 0 ? <span>{faNum((t.assignees ?? []).length)} انجام‌دهنده</span> : null}
+                    </div>
+                  </div>
+                  <span className={b === 'late' ? 'tdue2 late' : 'tdue2'}>{faDueLabel(t.due_at)}</span>
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
+      )}
+
+      {createOpen ? (
+        <NewTaskModal projects={projects} onClose={() => setCreateOpen(false)}
+          onCreated={() => { setCreateOpen(false); load(); flash('وظیفه ساخته شد.'); }} />
+      ) : null}
+      {openTask !== null ? (
+        <TaskDrawer taskId={openTask} onClose={() => setOpenTask(null)}
+          onChanged={() => load()} flash={flash} />
+      ) : null}
+      {toast ? <div className={toast.warn ? 'toast warn' : 'toast'}>{toast.text}</div> : null}
+    </div>
+  );
+}
+
+function TaskDrawer({ taskId, onClose, onChanged, flash }: {
+  taskId: number;
+  onClose: () => void;
+  onChanged: () => void;
+  flash: (t: string, w?: boolean) => void;
+}) {
+  const [task, setTask] = useState<Task | null>(null);
+  const [checklist, setChecklist] = useState<ChecklistItem[]>([]);
+  const [reports, setReports] = useState<Report[]>([]);
+  const [newItem, setNewItem] = useState('');
+  const [newReport, setNewReport] = useState('');
+
+  const reload = useCallback(() => {
+    api.get<Envelope<Task>>(`/tasks/${taskId}`).then((r) => setTask(r.data.data ?? null)).catch(() => undefined);
+    api.get<Envelope<ChecklistItem[]>>(`/tasks/${taskId}/checklist`).then((r) => setChecklist(r.data.data ?? [])).catch(() => undefined);
+    api.get<Envelope<Report[]>>(`/tasks/${taskId}/reports`).then((r) => setReports(r.data.data ?? [])).catch(() => undefined);
+  }, [taskId]);
+
+  useEffect(reload, [reload]);
+
+  async function toggleItem(item: ChecklistItem): Promise<void> {
+    try {
+      await api.put(`/tasks/${taskId}/checklist/${item.id}`, { is_done: !item.is_done });
+      reload();
+      onChanged();
+    } catch (e) {
+      flash(apiError(e), true);
+    }
+  }
+  async function addItem(e: FormEvent): Promise<void> {
+    e.preventDefault();
+    if (!newItem.trim()) return;
+    try {
+      await api.post(`/tasks/${taskId}/checklist`, { text: newItem });
+      setNewItem('');
+      reload();
+    } catch (err) { flash(apiError(err), true); }
+  }
+  async function addReport(e: FormEvent): Promise<void> {
+    e.preventDefault();
+    if (!newReport.trim()) return;
+    try {
+      await api.post(`/tasks/${taskId}/reports`, { body: newReport });
+      setNewReport('');
+      reload();
+    } catch (err) { flash(apiError(err), true); }
+  }
+  async function complete(): Promise<void> {
+    try {
+      await api.post(`/tasks/${taskId}/complete`);
+      reload();
+      onChanged();
+      flash('وظیفه تکمیل شد.');
+    } catch (e) { flash(apiError(e), true); }
+  }
+
+  const STATE_LABEL: Record<string, string> = {
+    unassigned: 'بدون انجام‌دهنده', active: 'جاری',
+    awaiting_approval: 'منتظر تأیید', completed: 'تکمیل‌شده',
+  };
+
+  return (
+    <>
+      <div className="drawer-scrim" onClick={onClose} />
+      <aside className="drawer tdrawer">
+        <div className="drawer-h">
+          <h3>جزئیات وظیفه</h3>
+          <button className="drawer-x" onClick={onClose}><Icon name="close" size={14} /></button>
+        </div>
+        <div className="drawer-body">
+          {task === null ? (
+            <div className="dcard-empty">در حال بارگذاری…</div>
+          ) : (
+            <>
+              <div className="td-sec">
+                <div style={{ fontSize: 15, fontWeight: 600, lineHeight: 1.5 }}>{task.title}</div>
+                {task.description ? (
+                  <div style={{ fontSize: 12, color: 'var(--ink-2)', marginTop: 7, lineHeight: 1.8 }}>
+                    {task.description}
+                  </div>
+                ) : null}
+              </div>
+              <div className="td-sec">
+                <div className="td-frow"><span className="fk">وضعیت</span><span>{STATE_LABEL[task.state] ?? task.state}</span></div>
+                <div className="td-frow"><span className="fk">پروژه</span><span>{task.project?.title ?? '—'}</span></div>
+                <div className="td-frow"><span className="fk">سررسید</span><span>{faDueLabel(task.due_at)}</span></div>
+                <div className="td-frow"><span className="fk">پیشرفت</span><span>{faNum(task.progress_percent)}٪</span></div>
+                {task.weight ? <div className="td-frow"><span className="fk">وزن</span><span>{faNum(task.weight)}</span></div> : null}
+                <div className="td-frow"><span className="fk">انجام‌دهنده</span>
+                  <span>{(task.assignees ?? []).map((a) => a.full_name).join('، ') || '—'}</span></div>
+              </div>
+              <div className="td-sec">
+                <h4>چک‌لیست — {faNum(checklist.filter((c) => c.is_done).length)} از {faNum(checklist.length)}</h4>
+                {checklist.map((c) => (
+                  <div className={c.is_done ? 'td-chk done' : 'td-chk'} key={c.id}>
+                    <span className="b" onClick={() => void toggleItem(c)} />
+                    <span className="cl">{c.text}</span>
+                  </div>
+                ))}
+                <form className="td-add" onSubmit={addItem}>
+                  <input value={newItem} onChange={(e) => setNewItem(e.target.value)} placeholder="افزودن مورد چک‌لیست…" />
+                  <button className="btn" type="submit"><Icon name="plus" size={11} /></button>
+                </form>
+              </div>
+              <div className="td-sec">
+                <h4>گزارش‌های پیشرفت</h4>
+                {reports.length === 0 ? (
+                  <div style={{ fontFamily: 'var(--mono)', fontSize: 10, color: 'var(--ink-4)' }}>گزارشی ثبت نشده.</div>
+                ) : (
+                  reports.map((r) => (
+                    <div className="td-rep" key={r.id}>
+                      <span className="ra">{r.author?.full_name ?? 'کاربر'}</span>
+                      <span className="rw">{faRelative(r.created_at)}</span>
+                      <div className="rb">{r.body}</div>
+                    </div>
+                  ))
+                )}
+                <form className="td-add" onSubmit={addReport}>
+                  <input value={newReport} onChange={(e) => setNewReport(e.target.value)} placeholder="ثبت گزارش پیشرفت…" />
+                  <button className="btn" type="submit"><Icon name="plus" size={11} /></button>
+                </form>
+              </div>
+              {task.state !== 'completed' ? (
+                <div className="td-sec" style={{ borderBottom: 'none' }}>
+                  <button className="btn primary" style={{ width: '100%', justifyContent: 'center' }} onClick={() => void complete()}>
+                    <Icon name="tasks" size={13} />علامت‌گذاری به‌عنوان تکمیل‌شده
+                  </button>
+                </div>
+              ) : null}
+            </>
+          )}
+        </div>
+      </aside>
+    </>
+  );
+}
+
+function NewTaskModal({ projects, onClose, onCreated }: {
+  projects: ProjectLite[];
+  onClose: () => void;
+  onCreated: () => void;
+}) {
+  const [projectId, setProjectId] = useState('');
+  const [title, setTitle] = useState('');
+  const [description, setDescription] = useState('');
+  const [dueAt, setDueAt] = useState('');
+  const [weight, setWeight] = useState('');
+  const [members, setMembers] = useState<Assignee[]>([]);
+  const [assignees, setAssignees] = useState<number[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    if (!projectId) { setMembers([]); setAssignees([]); return; }
+    api.get<Envelope<Assignee[]>>(`/projects/${projectId}/members`)
+      .then((r) => setMembers(r.data.data ?? []))
+      .catch(() => setMembers([]));
+  }, [projectId]);
+
+  async function submit(e: FormEvent): Promise<void> {
+    e.preventDefault();
+    setError('');
+    setBusy(true);
+    try {
+      await api.post('/tasks', {
+        project_id: Number(projectId),
+        title,
+        description: description || null,
+        due_at: dueAt || null,
+        weight: weight ? Number(weight) : null,
+        assignee_ids: assignees,
+      });
+      onCreated();
+    } catch (err) {
+      setError(apiError(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="mov" onClick={onClose}>
+      <form className="mbox" onClick={(e) => e.stopPropagation()} onSubmit={submit}>
+        <div className="mbox-h"><h3>وظیفهٔ جدید</h3></div>
+        <div className="mbox-b">
+          {error ? <div className="anotice warn">{error}</div> : null}
+          <div className="fld"><label>پروژه</label>
+            <select className="wsel" value={projectId} onChange={(e) => setProjectId(e.target.value)}>
+              <option value="">انتخاب پروژه…</option>
+              {projects.map((p) => <option key={p.id} value={p.id}>{p.title}</option>)}
+            </select>
+          </div>
+          <div className="fld"><label>عنوان وظیفه</label>
+            <input type="text" value={title} onChange={(e) => setTitle(e.target.value)} /></div>
+          <div className="fld"><label>توضیحات</label>
+            <input type="text" value={description} onChange={(e) => setDescription(e.target.value)} /></div>
+          <div className="fld fld-grid">
+            <div><label>سررسید (ISO)</label>
+              <input type="text" value={dueAt} onChange={(e) => setDueAt(e.target.value)} placeholder="2026-06-01" /></div>
+            <div><label>وزن</label>
+              <input type="text" value={weight} onChange={(e) => setWeight(e.target.value)} placeholder="۳" /></div>
+          </div>
+          {members.length > 0 ? (
+            <div className="fld" style={{ marginBottom: 0 }}>
+              <label>انجام‌دهندگان</label>
+              {members.map((m) => (
+                <label className="ckline" key={m.id}>
+                  <input
+                    type="checkbox"
+                    checked={assignees.includes(m.id)}
+                    onChange={(e) => setAssignees((a) =>
+                      e.target.checked ? [...a, m.id] : a.filter((x) => x !== m.id))}
+                  />
+                  <span style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
+                    <span className="av-c" style={{ width: 22, height: 22, fontSize: 8, background: 'var(--paper-sunk)' }}>
+                      {initials(m.full_name)}
+                    </span>
+                    {m.full_name}
+                  </span>
+                </label>
+              ))}
+            </div>
+          ) : null}
+        </div>
+        <div className="mbox-f">
+          <button type="button" className="btn" onClick={onClose}>انصراف</button>
+          <button type="submit" className="btn primary" disabled={busy || !projectId || !title.trim()}>
+            {busy ? 'در حال ساخت…' : 'ثبت وظیفه'}
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+}

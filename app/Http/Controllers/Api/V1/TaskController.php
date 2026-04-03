@@ -37,9 +37,13 @@ class TaskController extends ApiController
         $tasks = Task::whereIn('project_id', $projectIds)
             ->when($request->filled('project_id'), fn ($q) => $q->where('project_id', $request->integer('project_id')))
             ->when($request->filled('state'), fn ($q) => $q->where('state', $request->string('state')))
-            ->with(['creator', 'assignees'])
+            ->when(
+                $request->boolean('mine'),
+                fn ($q) => $q->whereHas('assignees', fn ($a) => $a->where('users.id', auth('api')->id())),
+            )
+            ->with(['creator', 'assignees', 'project'])
             ->latest()
-            ->paginate(20);
+            ->paginate(50);
 
         return $this->paginated('فهرستِ وظایف.', $tasks, TaskResource::collection($tasks));
     }

@@ -11,6 +11,7 @@ import { ProfilePage } from '@/pages/ProfilePage';
 import { WorkspacePage } from '@/pages/WorkspacePage';
 import { ProjectsListPage } from '@/pages/ProjectsListPage';
 import { ProjectBoardPage } from '@/pages/ProjectBoardPage';
+import { TasksPage } from '@/pages/TasksPage';
 import { ModulePlaceholder } from '@/pages/ModulePlaceholder';
 
 function Loading() {
@@ -52,7 +53,7 @@ export function AppRouter() {
           <Route path="chat" element={<ModulePlaceholder icon="chat" title="چت" />} />
           <Route path="projects" element={<ProjectsListPage />} />
           <Route path="projects/:id" element={<ProjectBoardPage />} />
-          <Route path="tasks" element={<ModulePlaceholder icon="tasks" title="وظایف من" />} />
+          <Route path="tasks" element={<TasksPage />} />
           <Route path="letters" element={<ModulePlaceholder icon="letters" title="نامه‌ها" />} />
           <Route path="meetings" element={<ModulePlaceholder icon="meetings" title="صورتجلسه‌ها" />} />
           <Route path="notes" element={<ModulePlaceholder icon="notes" title="یادداشت‌ها" />} />
