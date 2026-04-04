@@ -32,6 +32,7 @@ class ConversationController extends ApiController
         $conversations = auth('api')->user()->conversations()
             ->when($request->filled('type'), fn ($q) => $q->where('type', $request->string('type')))
             ->withCount('conversationMembers')
+            ->with('members')
             ->latest('conversations.created_at')
             ->paginate(20);
 

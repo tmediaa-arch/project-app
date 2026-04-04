@@ -12,6 +12,7 @@ import { WorkspacePage } from '@/pages/WorkspacePage';
 import { ProjectsListPage } from '@/pages/ProjectsListPage';
 import { ProjectBoardPage } from '@/pages/ProjectBoardPage';
 import { TasksPage } from '@/pages/TasksPage';
+import { ChatPage } from '@/pages/ChatPage';
 import { ModulePlaceholder } from '@/pages/ModulePlaceholder';
 
 function Loading() {
@@ -50,7 +51,7 @@ export function AppRouter() {
         <Route element={<RequireAuth><AppShell /></RequireAuth>}>
           <Route index element={<DashboardPage />} />
           <Route path="profile" element={<ProfilePage />} />
-          <Route path="chat" element={<ModulePlaceholder icon="chat" title="چت" />} />
+          <Route path="chat" element={<ChatPage />} />
           <Route path="projects" element={<ProjectsListPage />} />
           <Route path="projects/:id" element={<ProjectBoardPage />} />
           <Route path="tasks" element={<TasksPage />} />
