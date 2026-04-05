@@ -21,6 +21,12 @@ const PATHS: Record<string, string> = {
   flag: '<path d="M4 14V2M4 2h8l-2 3 2 3H4"/>',
   clock: '<circle cx="8" cy="8" r="6"/><path d="M8 4.5V8l2.5 1.5"/>',
   workspace: '<rect x="2" y="3" width="12" height="10"/><path d="M2 6h12"/>',
+  archive: '<rect x="3" y="5" width="10" height="9"/><path d="M2 5h12M6 5V3h4v2M6 8h4"/>',
+  trash: '<path d="M3 5h10M6 5V3h4v2M5 5l1 9h4l1-9"/>',
+  restore: '<path d="M3 8a5 5 0 119 3"/><path d="M3 4v4h4"/>',
+  copy: '<rect x="5" y="5" width="9" height="9"/><path d="M11 5V2H2v9h3"/>',
+  edit: '<path d="M11 2l3 3-8 8H3v-3z"/>',
+  check: '<path d="M3 8.5l3.5 3.5L13 4"/>',
 };
 
 interface IconProps {

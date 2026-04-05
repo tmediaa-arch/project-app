@@ -193,6 +193,9 @@ Route::prefix('api/v1')
             Route::delete('notes/{note}', [NoteController::class, 'destroy']);
             Route::post('notes/{note}/archive', [NoteController::class, 'archive']);
             Route::post('notes/{note}/restore', [NoteController::class, 'restore']);
+            Route::post('notes/{note}/checklist', [NoteController::class, 'addChecklistItem']);
+            Route::put('notes/{note}/checklist/{item}', [NoteController::class, 'updateChecklistItem']);
+            Route::delete('notes/{note}/checklist/{item}', [NoteController::class, 'deleteChecklistItem']);
 
             // پروندهٔ مشتریان (CRM)
             Route::get('customer-files', [CustomerFileController::class, 'index']);

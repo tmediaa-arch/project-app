@@ -168,6 +168,70 @@ class NoteController extends ApiController
         return $this->ok('یادداشت بازیابی شد.', NoteResource::make($record));
     }
 
+    /**
+     * افزودنِ ردیفِ چک‌لیست
+     *
+     * @urlParam note integer required شناسهٔ یادداشت. Example: 1
+     * @bodyParam text string required متنِ ردیف. Example: تماس با مشتری
+     *
+     * @response 201 {"success":true,"message":"ردیفِ چک‌لیست افزوده شد.","data":{"id":2,"text":"تماس با مشتری","is_done":false}}
+     */
+    public function addChecklistItem(Request $request, Note $note): JsonResponse
+    {
+        $this->authorizeOwner($note);
+        $data = $request->validate(['text' => ['required', 'string', 'max:255']]);
+
+        $item = $note->checklistItems()->create([
+            'text' => $data['text'],
+            'position' => $note->checklistItems()->count(),
+        ]);
+
+        return $this->created('ردیفِ چک‌لیست افزوده شد.', [
+            'id' => $item->id, 'text' => $item->text, 'is_done' => false, 'position' => $item->position,
+        ]);
+    }
+
+    /**
+     * ویرایشِ ردیفِ چک‌لیست
+     *
+     * تیک‌زدن/برداشتنِ تیک یا ویرایشِ متنِ یک ردیف.
+     *
+     * @urlParam note integer required شناسهٔ یادداشت. Example: 1
+     * @urlParam item integer required شناسهٔ ردیفِ چک‌لیست. Example: 2
+     * @bodyParam text string متنِ تازه. Example: تماسِ پیگیری
+     * @bodyParam is_done boolean وضعیتِ تیک. Example: true
+     *
+     * @response 200 {"success":true,"message":"ردیفِ چک‌لیست به‌روزرسانی شد."}
+     */
+    public function updateChecklistItem(Request $request, Note $note, int $item): JsonResponse
+    {
+        $this->authorizeOwner($note);
+        $data = $request->validate([
+            'text' => ['sometimes', 'string', 'max:255'],
+            'is_done' => ['sometimes', 'boolean'],
+        ]);
+
+        $note->checklistItems()->findOrFail($item)->update($data);
+
+        return $this->ok('ردیفِ چک‌لیست به‌روزرسانی شد.');
+    }
+
+    /**
+     * حذفِ ردیفِ چک‌لیست
+     *
+     * @urlParam note integer required شناسهٔ یادداشت. Example: 1
+     * @urlParam item integer required شناسهٔ ردیفِ چک‌لیست. Example: 2
+     *
+     * @response 200 {"success":true,"message":"ردیفِ چک‌لیست حذف شد."}
+     */
+    public function deleteChecklistItem(Note $note, int $item): JsonResponse
+    {
+        $this->authorizeOwner($note);
+        $note->checklistItems()->findOrFail($item)->delete();
+
+        return $this->ok('ردیفِ چک‌لیست حذف شد.');
+    }
+
     /** بررسیِ مالکیتِ یادداشت. */
     private function authorizeOwner(Note $note): void
     {
