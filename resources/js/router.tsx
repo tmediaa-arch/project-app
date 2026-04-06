@@ -14,6 +14,7 @@ import { ProjectBoardPage } from '@/pages/ProjectBoardPage';
 import { TasksPage } from '@/pages/TasksPage';
 import { ChatPage } from '@/pages/ChatPage';
 import { NotesPage } from '@/pages/NotesPage';
+import { LettersPage } from '@/pages/LettersPage';
 import { ModulePlaceholder } from '@/pages/ModulePlaceholder';
 
 function Loading() {
@@ -56,7 +57,7 @@ export function AppRouter() {
           <Route path="projects" element={<ProjectsListPage />} />
           <Route path="projects/:id" element={<ProjectBoardPage />} />
           <Route path="tasks" element={<TasksPage />} />
-          <Route path="letters" element={<ModulePlaceholder icon="letters" title="نامه‌ها" />} />
+          <Route path="letters" element={<LettersPage />} />
           <Route path="meetings" element={<ModulePlaceholder icon="meetings" title="صورتجلسه‌ها" />} />
           <Route path="notes" element={<NotesPage />} />
           <Route path="crm" element={<ModulePlaceholder icon="crm" title="پروندهٔ مشتریان" />} />

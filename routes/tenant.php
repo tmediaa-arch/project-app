@@ -182,6 +182,7 @@ Route::prefix('api/v1')
             Route::post('letters', [LetterController::class, 'store']);
             Route::get('letters/{letter}', [LetterController::class, 'show']);
             Route::post('letters/{letter}/reply', [LetterController::class, 'reply']);
+            Route::post('letters/{letter}/forward', [LetterController::class, 'forward']);
             Route::post('letters/{letter}/paraphs', [LetterController::class, 'addParaph']);
             Route::post('letters/{letter}/archive', [LetterController::class, 'archive']);
 

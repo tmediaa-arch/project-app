@@ -28,6 +28,15 @@ class LetterResource extends JsonResource
                 'read_at' => $r->read_at?->toIso8601String(),
             ])),
             'recipients_count' => $this->whenCounted('letterRecipients'),
+            'is_unread' => $this->whenCounted('is_unread', fn () => (bool) $this->is_unread),
+            'paraphs' => $this->whenLoaded('paraphs', fn () => $this->paraphs->map(fn ($p): array => [
+                'id' => $p->id,
+                'kind' => $p->kind,
+                'body' => $p->body,
+                'target_excerpt' => $p->target_excerpt,
+                'author' => UserSummaryResource::make($p->author),
+                'created_at' => $p->created_at?->toIso8601String(),
+            ])),
             'created_at' => $this->created_at?->toIso8601String(),
         ];
     }

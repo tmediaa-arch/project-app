@@ -27,6 +27,8 @@ const PATHS: Record<string, string> = {
   copy: '<rect x="5" y="5" width="9" height="9"/><path d="M11 5V2H2v9h3"/>',
   edit: '<path d="M11 2l3 3-8 8H3v-3z"/>',
   check: '<path d="M3 8.5l3.5 3.5L13 4"/>',
+  reply: '<path d="M7 4L3 8l4 4M3 8h6a4 4 0 014 4v1"/>',
+  forward: '<path d="M9 4l4 4-4 4M13 8H7a4 4 0 00-4 4v1"/>',
 };
 
 interface IconProps {

@@ -21,7 +21,8 @@ class LetterController extends ApiController
     /**
      * فهرستِ نامه‌ها
      *
-     * @queryParam box string صندوق (inbox=دریافتی، sent=ارسالی، archived=آرشیو). Example: inbox
+     * @queryParam box string صندوق (inbox=دریافتی، sent=ارسالی، paraphs=پاراف‌ها، archived=آرشیو). Example: inbox
+     * @queryParam search string جستجو در موضوع و متن. Example: جلسه
      *
      * @response 200 {"success":true,"message":"فهرستِ نامه‌ها.","data":[{"id":1,"subject":"دعوت به جلسه","kind":"original"}],"meta":{"current_page":1,"last_page":1,"per_page":20,"total":1}}
      */
@@ -32,13 +33,20 @@ class LetterController extends ApiController
 
         $letters = Letter::query()
             ->when($box === 'sent', fn ($q) => $q->where('author_id', $userId))
+            ->when($box === 'paraphs', fn ($q) => $q->whereHas('paraphs', fn ($p) => $p->where('author_id', $userId)))
             ->when($box === 'archived', fn ($q) => $q->where('is_archived', true)
                 ->where(fn ($w) => $w->where('author_id', $userId)
                     ->orWhereHas('letterRecipients', fn ($r) => $r->where('user_id', $userId))))
             ->when($box === 'inbox', fn ($q) => $q->where('is_archived', false)
                 ->whereHas('letterRecipients', fn ($r) => $r->where('user_id', $userId)))
+            ->when($request->filled('search'), function ($q) use ($request): void {
+                $term = '%' . $request->string('search') . '%';
+                $q->where(fn ($w) => $w->where('subject', 'like', $term)->orWhere('body', 'like', $term));
+            })
             ->with('author')
             ->withCount('letterRecipients')
+            ->withCount(['letterRecipients as is_unread' => fn ($q) => $q
+                ->where('user_id', $userId)->whereNull('read_at')])
             ->latest()
             ->paginate(20);
 
@@ -97,7 +105,7 @@ class LetterController extends ApiController
             ->update(['read_at' => now()]);
 
         return $this->ok('جزئیاتِ نامه.', LetterResource::make(
-            $letter->load('author', 'letterRecipients.user', 'paraphs'),
+            $letter->load('author', 'letterRecipients.user', 'paraphs.author'),
         ));
     }
 
@@ -125,6 +133,39 @@ class LetterController extends ApiController
         $this->attachRecipients($reply, [$letter->author_id], []);
 
         return $this->created('پاسخ ارسال شد.', LetterResource::make($reply));
+    }
+
+    /**
+     * ارجاعِ نامه
+     *
+     * ارجاعِ کلِ نامه به گیرندگانِ تازه به‌همراهِ متنِ ارجاع (F-LET-5).
+     *
+     * @urlParam letter integer required شناسهٔ نامهٔ مبدأ. Example: 1
+     * @bodyParam body string required متنِ ارجاع. Example: لطفاً بررسی و اقدام شود.
+     * @bodyParam recipient_ids integer[] required شناسهٔ گیرندگانِ ارجاع. Example: [4,5]
+     *
+     * @response 201 {"success":true,"message":"نامه ارجاع شد.","data":{"id":3,"kind":"forward"}}
+     */
+    public function forward(Request $request, Letter $letter): JsonResponse
+    {
+        $this->authorizeAccess($letter);
+        $data = $request->validate([
+            'body' => ['required', 'string'],
+            'recipient_ids' => ['required', 'array', 'min:1'],
+            'recipient_ids.*' => ['integer'],
+        ]);
+
+        $forward = Letter::create([
+            'author_id' => auth('api')->id(),
+            'subject' => 'ارجاع: ' . $letter->subject,
+            'body' => $data['body'],
+            'kind' => 'forward',
+            'parent_letter_id' => $letter->id,
+        ]);
+
+        $this->attachRecipients($forward, $data['recipient_ids'], []);
+
+        return $this->created('نامه ارجاع شد.', LetterResource::make($forward));
     }
 
     /**
