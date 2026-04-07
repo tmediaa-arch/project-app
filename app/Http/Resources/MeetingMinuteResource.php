@@ -24,6 +24,7 @@ class MeetingMinuteResource extends JsonResource
             'project_id' => $this->project_id,
             'customer_file_id' => $this->customer_file_id,
             'is_template' => (bool) $this->is_template,
+            'project_name' => $this->whenLoaded('project', fn () => $this->project?->title),
             'creator' => UserSummaryResource::make($this->whenLoaded('creator')),
             'agenda_items' => $this->whenLoaded('agendaItems', fn () => $this->agendaItems->map(fn ($i): array => [
                 'id' => $i->id, 'text' => $i->text, 'position' => $i->position,

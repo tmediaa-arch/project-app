@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Resources\MeetingMinuteResource;
 use App\Models\Tenant\MeetingMinute;
 use App\Models\Tenant\OnlineMeeting;
+use App\Models\Tenant\Task;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -33,7 +34,7 @@ class MeetingController extends ApiController
         $minutes = MeetingMinute::query()
             ->when($request->filled('project_id'), fn ($q) => $q->where('project_id', $request->integer('project_id')))
             ->when($request->filled('customer_file_id'), fn ($q) => $q->where('customer_file_id', $request->integer('customer_file_id')))
-            ->with('creator')
+            ->with('creator', 'project')
             ->latest()
             ->paginate(20);
 
@@ -105,7 +106,7 @@ class MeetingController extends ApiController
     public function show(MeetingMinute $meetingMinute): JsonResponse
     {
         return $this->ok('جزئیاتِ صورتجلسه.', MeetingMinuteResource::make(
-            $meetingMinute->load('creator', 'agendaItems', 'resolutions', 'participants'),
+            $meetingMinute->load('creator', 'project', 'agendaItems', 'resolutions', 'participants'),
         ));
     }
 
@@ -127,6 +128,7 @@ class MeetingController extends ApiController
             'body' => ['sometimes', 'nullable', 'string'],
             'held_at' => ['sometimes', 'nullable', 'date'],
             'state' => ['sometimes', 'in:draft,in_session,signing,operational'],
+            'is_template' => ['sometimes', 'boolean'],
         ]);
 
         $meetingMinute->update($data);
@@ -152,15 +154,35 @@ class MeetingController extends ApiController
             'assigned_user_id' => ['nullable', 'integer'],
         ]);
 
+        // مصوبهٔ دارای مسئول، در پروژهٔ میزبان به یک وظیفهٔ پیگیری تبدیل می‌شود.
+        $taskId = null;
+        if ($meetingMinute->project_id && ! empty($data['assigned_user_id'])) {
+            $task = Task::create([
+                'project_id' => $meetingMinute->project_id,
+                'creator_id' => auth('api')->id(),
+                'title' => $data['text'],
+                'state' => 'active',
+            ]);
+            $task->taskAssignees()->create([
+                'user_id' => $data['assigned_user_id'],
+                'role' => 'assignee',
+                'assigned_at' => now(),
+            ]);
+            $taskId = $task->id;
+        }
+
         $resolution = $meetingMinute->resolutions()->create([
             'text' => $data['text'],
             'assigned_user_id' => $data['assigned_user_id'] ?? null,
+            'task_id' => $taskId,
             'position' => $meetingMinute->resolutions()->count(),
         ]);
 
         return $this->created('مصوبه ثبت شد.', [
             'id' => $resolution->id,
             'text' => $resolution->text,
+            'task_id' => $resolution->task_id,
+            'assigned_user_id' => $resolution->assigned_user_id,
         ]);
     }
 
