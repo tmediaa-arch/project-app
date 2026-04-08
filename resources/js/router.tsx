@@ -16,6 +16,7 @@ import { ChatPage } from '@/pages/ChatPage';
 import { NotesPage } from '@/pages/NotesPage';
 import { LettersPage } from '@/pages/LettersPage';
 import { MeetingsPage } from '@/pages/MeetingsPage';
+import { CrmPage } from '@/pages/CrmPage';
 import { ModulePlaceholder } from '@/pages/ModulePlaceholder';
 
 function Loading() {
@@ -61,7 +62,7 @@ export function AppRouter() {
           <Route path="letters" element={<LettersPage />} />
           <Route path="meetings" element={<MeetingsPage />} />
           <Route path="notes" element={<NotesPage />} />
-          <Route path="crm" element={<ModulePlaceholder icon="crm" title="پروندهٔ مشتریان" />} />
+          <Route path="crm" element={<CrmPage />} />
           <Route path="monitoring" element={<ModulePlaceholder icon="monitor" title="مانیتورینگ تیم" />} />
           <Route path="settings" element={<WorkspacePage />} />
         </Route>

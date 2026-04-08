@@ -68,11 +68,21 @@ class CustomerFileController extends ApiController
             'fax' => ['nullable', 'string', 'max:50'],
             'economic_code' => ['nullable', 'string', 'max:50'],
             'description' => ['nullable', 'string'],
+            'phone_numbers' => ['nullable', 'array'],
+            'phone_numbers.*.number' => ['required', 'string', 'max:50'],
+            'phone_numbers.*.label' => ['nullable', 'string', 'max:50'],
         ]);
+
+        $phones = $data['phone_numbers'] ?? [];
+        unset($data['phone_numbers']);
 
         $file = CustomerFile::create([...$data, 'status' => 'active', 'creator_id' => auth('api')->id()]);
 
-        return $this->created('پروندهٔ مشتری ساخته شد.', CustomerFileResource::make($file));
+        foreach ($phones as $phone) {
+            $file->phoneNumbers()->create(['number' => $phone['number'], 'label' => $phone['label'] ?? null]);
+        }
+
+        return $this->created('پروندهٔ مشتری ساخته شد.', CustomerFileResource::make($file->load('phoneNumbers')));
     }
 
     /**
@@ -267,6 +277,89 @@ class CustomerFileController extends ApiController
         ]);
 
         return $this->created('سندِ مالی ثبت شد.', $document);
+    }
+
+    /**
+     * افزودنِ شمارهٔ تلفن
+     *
+     * @urlParam customer_file integer required شناسهٔ پرونده. Example: 1
+     * @bodyParam number string required شمارهٔ تلفن. Example: 02188776655
+     * @bodyParam label string برچسبِ تلفن. Example: دفتر
+     *
+     * @response 201 {"success":true,"message":"شمارهٔ تلفن افزوده شد."}
+     */
+    public function addPhone(Request $request, CustomerFile $customerFile): JsonResponse
+    {
+        $this->authorizeCrm();
+        $data = $request->validate([
+            'number' => ['required', 'string', 'max:50'],
+            'label' => ['nullable', 'string', 'max:50'],
+        ]);
+
+        $phone = $customerFile->phoneNumbers()->create($data);
+
+        return $this->created('شمارهٔ تلفن افزوده شد.', [
+            'id' => $phone->id, 'number' => $phone->number, 'label' => $phone->label,
+        ]);
+    }
+
+    /**
+     * حذفِ شمارهٔ تلفن
+     *
+     * @urlParam customer_file integer required شناسهٔ پرونده. Example: 1
+     * @urlParam phone integer required شناسهٔ تلفن. Example: 2
+     *
+     * @response 200 {"success":true,"message":"شمارهٔ تلفن حذف شد."}
+     */
+    public function deletePhone(CustomerFile $customerFile, int $phone): JsonResponse
+    {
+        $this->authorizeCrm();
+        $customerFile->phoneNumbers()->findOrFail($phone)->delete();
+
+        return $this->ok('شمارهٔ تلفن حذف شد.');
+    }
+
+    /**
+     * افزودنِ نماینده
+     *
+     * @urlParam customer_file integer required شناسهٔ پرونده. Example: 1
+     * @bodyParam name string required نامِ نماینده. Example: سارا احمدی
+     * @bodyParam phone string تلفنِ نماینده. Example: 09120000000
+     * @bodyParam role string سمتِ نماینده. Example: مدیر خرید
+     *
+     * @response 201 {"success":true,"message":"نماینده افزوده شد."}
+     */
+    public function addRepresentative(Request $request, CustomerFile $customerFile): JsonResponse
+    {
+        $this->authorizeCrm();
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'phone' => ['nullable', 'string', 'max:50'],
+            'role' => ['nullable', 'string', 'max:100'],
+            'email' => ['nullable', 'email'],
+        ]);
+
+        $rep = $customerFile->representatives()->create($data);
+
+        return $this->created('نماینده افزوده شد.', [
+            'id' => $rep->id, 'name' => $rep->name, 'phone' => $rep->phone, 'role' => $rep->role,
+        ]);
+    }
+
+    /**
+     * حذفِ نماینده
+     *
+     * @urlParam customer_file integer required شناسهٔ پرونده. Example: 1
+     * @urlParam representative integer required شناسهٔ نماینده. Example: 2
+     *
+     * @response 200 {"success":true,"message":"نماینده حذف شد."}
+     */
+    public function deleteRepresentative(CustomerFile $customerFile, int $representative): JsonResponse
+    {
+        $this->authorizeCrm();
+        $customerFile->representatives()->findOrFail($representative)->delete();
+
+        return $this->ok('نماینده حذف شد.');
     }
 
     /** بررسیِ مجوزِ دسترسی به ماژولِ CRM. */

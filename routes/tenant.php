@@ -210,6 +210,10 @@ Route::prefix('api/v1')
             Route::post('customer-files/{customerFile}/opportunities', [CustomerFileController::class, 'storeOpportunity']);
             Route::get('customer-files/{customerFile}/financial-documents', [CustomerFileController::class, 'financialDocuments']);
             Route::post('customer-files/{customerFile}/financial-documents', [CustomerFileController::class, 'storeFinancialDocument']);
+            Route::post('customer-files/{customerFile}/phone-numbers', [CustomerFileController::class, 'addPhone']);
+            Route::delete('customer-files/{customerFile}/phone-numbers/{phone}', [CustomerFileController::class, 'deletePhone']);
+            Route::post('customer-files/{customerFile}/representatives', [CustomerFileController::class, 'addRepresentative']);
+            Route::delete('customer-files/{customerFile}/representatives/{representative}', [CustomerFileController::class, 'deleteRepresentative']);
 
             // ورود داده
             Route::get('imports', [ImportController::class, 'index']);
