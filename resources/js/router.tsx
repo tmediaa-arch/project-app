@@ -17,7 +17,7 @@ import { NotesPage } from '@/pages/NotesPage';
 import { LettersPage } from '@/pages/LettersPage';
 import { MeetingsPage } from '@/pages/MeetingsPage';
 import { CrmPage } from '@/pages/CrmPage';
-import { ModulePlaceholder } from '@/pages/ModulePlaceholder';
+import { MonitoringPage } from '@/pages/MonitoringPage';
 
 function Loading() {
   return (
@@ -63,7 +63,7 @@ export function AppRouter() {
           <Route path="meetings" element={<MeetingsPage />} />
           <Route path="notes" element={<NotesPage />} />
           <Route path="crm" element={<CrmPage />} />
-          <Route path="monitoring" element={<ModulePlaceholder icon="monitor" title="مانیتورینگ تیم" />} />
+          <Route path="monitoring" element={<MonitoringPage />} />
           <Route path="settings" element={<WorkspacePage />} />
         </Route>
 

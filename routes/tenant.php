@@ -225,6 +225,7 @@ Route::prefix('api/v1')
                 Route::get('overview', [MonitoringController::class, 'overview']);
                 Route::get('members', [MonitoringController::class, 'members']);
                 Route::get('projects', [MonitoringController::class, 'projects']);
+                Route::get('tasks', [MonitoringController::class, 'tasks']);
             });
 
             // دستیار و منشن‌ها

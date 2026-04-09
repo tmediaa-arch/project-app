@@ -12,6 +12,7 @@ use App\Models\Tenant\Project;
 use App\Models\Tenant\Task;
 use App\Models\Tenant\User;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 /**
  * @group ۱۸) مانیتورینگ تیم
@@ -89,6 +90,41 @@ class MonitoringController extends ApiController
         ]);
 
         return $this->ok('مانیتورینگِ پروژه‌ها.', $projects);
+    }
+
+    /**
+     * مانیتورینگِ وظایف
+     *
+     * فهرستِ سراسریِ فقط‌مدیرانه از همهٔ وظایفِ میزکار (F-MON-5).
+     *
+     * @queryParam state string فیلتر بر اساس وضعیت. Example: completed
+     * @queryParam project_id integer فیلتر بر اساس پروژه. Example: 1
+     *
+     * @response 200 {"success":true,"message":"مانیتورینگِ وظایف.","data":[{"id":1,"title":"طراحی","state":"active"}],"meta":{"current_page":1,"last_page":1,"per_page":50,"total":1}}
+     */
+    public function tasks(Request $request): JsonResponse
+    {
+        $this->authorizeMonitoring();
+
+        $tasks = Task::query()
+            ->when($request->filled('state'), fn ($q) => $q->where('state', $request->string('state')))
+            ->when($request->filled('project_id'), fn ($q) => $q->where('project_id', $request->integer('project_id')))
+            ->with(['creator', 'assignees', 'project'])
+            ->latest()
+            ->paginate(50);
+
+        $data = $tasks->getCollection()->map(fn (Task $task): array => [
+            'id' => $task->id,
+            'title' => $task->title,
+            'state' => $task->state,
+            'progress_percent' => (int) $task->progress_percent,
+            'due_at' => $task->due_at?->toIso8601String(),
+            'project' => $task->project ? ['id' => $task->project->id, 'title' => $task->project->title] : null,
+            'creator' => $task->creator ? trim($task->creator->first_name . ' ' . $task->creator->last_name) : null,
+            'assignees' => $task->assignees->map(fn ($a): string => trim($a->first_name . ' ' . $a->last_name))->values(),
+        ]);
+
+        return $this->paginated('مانیتورینگِ وظایف.', $tasks, $data);
     }
 
     /** بررسیِ مجوزِ دسترسی به مانیتورینگ. */
