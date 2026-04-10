@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { api, apiError, type Envelope } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { Icon } from '@/components/Icon';
@@ -19,6 +19,19 @@ interface Message {
   edited_at: string | null;
   sender?: { id: number; full_name: string };
   created_at: string | null;
+}
+interface PollOption { id: number; text: string; votes_count: number }
+interface PollQuestion { id: number; text: string; position: number; options: PollOption[] }
+interface Poll {
+  id: number;
+  conversation_id: number;
+  title: string;
+  description: string | null;
+  state: 'draft' | 'started' | 'ended';
+  creator_id: number;
+  has_voted: boolean;
+  my_option_ids: number[];
+  questions: PollQuestion[];
 }
 
 const TYPE_LABEL: Record<string, string> = { direct: 'شخصی', group: 'گروه', channel: 'کانال' };
@@ -133,8 +146,10 @@ function ChatThread({ conversation, title, onBack, flash }: {
 }) {
   const { user } = useAuth();
   const [messages, setMessages] = useState<Message[] | null>(null);
+  const [polls, setPolls] = useState<Poll[]>([]);
   const [text, setText] = useState('');
   const [sending, setSending] = useState(false);
+  const [pollOpen, setPollOpen] = useState(false);
   const endRef = useRef<HTMLDivElement | null>(null);
 
   const load = useCallback(() => {
@@ -144,7 +159,15 @@ function ChatThread({ conversation, title, onBack, flash }: {
       .catch(() => setMessages([]));
   }, [conversation.id]);
 
+  const loadPolls = useCallback(() => {
+    api
+      .get<Envelope<Poll[]>>('/polls', { params: { conversation_id: conversation.id } })
+      .then((r) => setPolls(r.data.data ?? []))
+      .catch(() => setPolls([]));
+  }, [conversation.id]);
+
   useEffect(load, [load]);
+  useEffect(loadPolls, [loadPolls]);
   useEffect(() => {
     endRef.current?.scrollIntoView();
   }, [messages]);
@@ -172,8 +195,16 @@ function ChatThread({ conversation, title, onBack, flash }: {
         </button>
         <h3>{title}</h3>
         <span className="chm">{TYPE_LABEL[conversation.type]}</span>
+        <button className="btn-sm" onClick={() => setPollOpen(true)}>نظرسنجی</button>
       </div>
       <div className="chat-msgs">
+        {polls.length > 0 ? (
+          <div className="poll-strip">
+            {polls.map((p) => (
+              <PollCard key={p.id} poll={p} currentUserId={user?.id ?? 0} onChanged={loadPolls} flash={flash} />
+            ))}
+          </div>
+        ) : null}
         {messages === null ? (
           <div className="dcard-empty">در حال بارگذاری…</div>
         ) : messages.length === 0 ? (
@@ -203,7 +234,182 @@ function ChatThread({ conversation, title, onBack, flash }: {
           <Icon name="caret" size={14} />
         </button>
       </form>
+      {pollOpen ? (
+        <CreatePollModal
+          conversationId={conversation.id}
+          onClose={() => setPollOpen(false)}
+          onCreated={() => { setPollOpen(false); loadPolls(); flash('نظرسنجی ساخته شد.'); }}
+        />
+      ) : null}
     </>
+  );
+}
+
+function PollCard({ poll, currentUserId, onChanged, flash }: {
+  poll: Poll;
+  currentUserId: number;
+  onChanged: () => void;
+  flash: (t: string) => void;
+}) {
+  const [picked, setPicked] = useState<Record<number, number>>({});
+  const [busy, setBusy] = useState(false);
+  const showResults = poll.has_voted || poll.state === 'ended';
+
+  async function submitVote(): Promise<void> {
+    const optionIds = Object.values(picked);
+    if (optionIds.length !== poll.questions.length || busy) return;
+    setBusy(true);
+    try {
+      await api.post(`/polls/${poll.id}/vote`, { option_ids: optionIds });
+      onChanged();
+    } catch (err) {
+      flash(apiError(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function close(): Promise<void> {
+    try {
+      await api.post(`/polls/${poll.id}/close`);
+      onChanged();
+    } catch (err) { flash(apiError(err)); }
+  }
+
+  return (
+    <div className="poll-card">
+      <div className="poll-h">
+        <span className="pl-ic">نظرسنجی</span>
+        <span className="pl-title">{poll.title}</span>
+        {poll.state === 'started' && poll.creator_id === currentUserId ? (
+          <button className="pl-close" onClick={close}>پایان</button>
+        ) : poll.state === 'ended' ? (
+          <span className="pl-ic">پایان‌یافته</span>
+        ) : null}
+      </div>
+      {poll.questions.map((q) => {
+        const total = q.options.reduce((s, o) => s + o.votes_count, 0);
+        return (
+          <div className="poll-q" key={q.id}>
+            <div className="pq-t">{q.text}</div>
+            {q.options.map((o) => {
+              const mine = poll.my_option_ids.includes(o.id);
+              const isPicked = picked[q.id] === o.id;
+              const pct = total > 0 ? Math.round((o.votes_count / total) * 100) : 0;
+              if (showResults) {
+                return (
+                  <div className={mine ? 'poll-opt ro chosen' : 'poll-opt ro'} key={o.id}>
+                    <span className="poll-fill" style={{ width: `${pct}%` }} />
+                    <span className="po-t">{o.text}{mine ? ' ✓' : ''}</span>
+                    <span className="po-n">{pct}٪ · {o.votes_count}</span>
+                  </div>
+                );
+              }
+              return (
+                <div
+                  className={isPicked ? 'poll-opt chosen' : 'poll-opt'}
+                  key={o.id}
+                  onClick={() => setPicked((p) => ({ ...p, [q.id]: o.id }))}
+                >
+                  {isPicked ? <span className="poll-fill" style={{ width: '100%' }} /> : null}
+                  <span className="po-t">{o.text}</span>
+                </div>
+              );
+            })}
+          </div>
+        );
+      })}
+      {!showResults ? (
+        <div className="poll-foot">
+          <button
+            className="btn-sm"
+            disabled={busy || Object.keys(picked).length !== poll.questions.length}
+            onClick={submitVote}
+          >
+            ثبت رأی
+          </button>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+function CreatePollModal({ conversationId, onClose, onCreated }: {
+  conversationId: number;
+  onClose: () => void;
+  onCreated: () => void;
+}) {
+  const [title, setTitle] = useState('');
+  const [question, setQuestion] = useState('');
+  const [options, setOptions] = useState<string[]>([]);
+  const [draft, setDraft] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+
+  function addOption(e: KeyboardEvent<HTMLInputElement>): void {
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    if (!draft.trim()) return;
+    setOptions((p) => [...p, draft.trim()]);
+    setDraft('');
+  }
+
+  async function submit(e: FormEvent): Promise<void> {
+    e.preventDefault();
+    setError('');
+    if (options.length < 2) { setError('حداقل دو گزینه لازم است.'); return; }
+    setBusy(true);
+    try {
+      await api.post('/polls', {
+        conversation_id: conversationId,
+        title,
+        questions: [{ text: question || title, options }],
+      });
+      onCreated();
+    } catch (err) {
+      setError(apiError(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="mov" onClick={onClose}>
+      <form className="mbox" onClick={(e) => e.stopPropagation()} onSubmit={submit}>
+        <div className="mbox-h"><h3>نظرسنجیِ جدید</h3></div>
+        <div className="mbox-b">
+          {error ? <div className="anotice warn">{error}</div> : null}
+          <div className="fld"><label>عنوان</label>
+            <input type="text" value={title} onChange={(e) => setTitle(e.target.value)} required /></div>
+          <div className="fld"><label>پرسش (اختیاری)</label>
+            <input type="text" value={question} onChange={(e) => setQuestion(e.target.value)} placeholder="در نبودِ پرسش، عنوان استفاده می‌شود" /></div>
+          <div className="fld" style={{ marginBottom: 0 }}><label>گزینه‌ها</label>
+            {options.map((o, i) => (
+              <div className="ck-edit" key={i}>
+                <span className="box" />
+                <span style={{ flex: 1, fontSize: 12.5 }}>{o}</span>
+                <button type="button" className="ck-x" onClick={() => setOptions((p) => p.filter((_, x) => x !== i))}>
+                  <Icon name="close" size={11} />
+                </button>
+              </div>
+            ))}
+            <input
+              value={draft}
+              onChange={(e) => setDraft(e.target.value)}
+              onKeyDown={addOption}
+              placeholder="+ افزودن گزینه (Enter)"
+              style={{ width: '100%', border: '1px dashed var(--rule)', background: 'transparent', padding: '6px 9px', fontSize: 12, fontFamily: 'var(--sans)', outline: 'none' }}
+            />
+          </div>
+        </div>
+        <div className="mbox-f">
+          <button type="button" className="btn" onClick={onClose}>انصراف</button>
+          <button type="submit" className="btn primary" disabled={busy || !title.trim() || options.length < 2}>
+            {busy ? 'در حال ساخت…' : 'ساخت نظرسنجی'}
+          </button>
+        </div>
+      </form>
+    </div>
   );
 }
 

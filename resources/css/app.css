@@ -811,3 +811,29 @@ button{cursor:pointer}
   .mon-head,.mon-note{padding-inline:14px}
   .mon-body{padding:14px}
 }
+
+/* chat polls */
+.poll-strip{display:flex;flex-direction:column;gap:10px;padding:12px 14px 0}
+.poll-card{border:1px solid var(--accent);background:var(--paper)}
+.poll-h{display:flex;align-items:baseline;gap:8px;padding:9px 12px;border-bottom:1px solid var(--rule-soft);
+  background:var(--accent-soft)}
+.poll-h .pl-ic{font-family:var(--mono);font-size:9px;color:var(--accent-ink);text-transform:uppercase;letter-spacing:.05em}
+.poll-h .pl-title{font-size:13px;font-weight:600;flex:1;color:var(--ink)}
+.poll-h .pl-close{border:none;background:none;cursor:pointer;color:var(--accent-ink);font-family:var(--mono);font-size:10px}
+.poll-q{padding:9px 12px;border-bottom:1px solid var(--rule-soft)}
+.poll-q:last-child{border-bottom:none}
+.poll-q .pq-t{font-size:12.5px;font-weight:500;margin-bottom:7px}
+.poll-opt{position:relative;border:1px solid var(--rule);padding:6px 10px;margin-bottom:5px;cursor:pointer;
+  font-size:12px;display:flex;align-items:center;gap:8px;overflow:hidden}
+.poll-opt:last-child{margin-bottom:0}
+.poll-opt:hover{border-color:var(--ink-3)}
+.poll-opt.ro{cursor:default}
+.poll-opt.ro:hover{border-color:var(--rule)}
+.poll-fill{position:absolute;inset-block:0;inset-inline-start:0;background:var(--accent-soft);z-index:0}
+.poll-opt.chosen .poll-fill{background:color-mix(in oklch,var(--accent),transparent 72%)}
+.poll-opt .po-t,.poll-opt .po-n{position:relative;z-index:1}
+.poll-opt .po-t{flex:1}
+.poll-opt .po-n{font-family:var(--mono);font-size:10px;color:var(--ink-3)}
+.poll-opt.chosen .po-t{font-weight:600}
+.poll-foot{padding:8px 12px;display:flex;gap:8px;align-items:center;border-top:1px solid var(--rule-soft);
+  font-family:var(--mono);font-size:9.5px;color:var(--ink-3)}

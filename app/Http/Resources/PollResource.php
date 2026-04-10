@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Resources;
 
+use App\Models\Tenant\PollVote;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -13,6 +14,10 @@ class PollResource extends JsonResource
     /** @return array<string, mixed> */
     public function toArray(Request $request): array
     {
+        $myOptionIds = PollVote::whereHas('question', fn ($q) => $q->where('poll_id', $this->id))
+            ->where('user_id', auth('api')->id())
+            ->pluck('poll_option_id');
+
         return [
             'id' => $this->id,
             'conversation_id' => $this->conversation_id,
@@ -22,6 +27,9 @@ class PollResource extends JsonResource
             'result_visibility' => $this->result_visibility,
             'state' => $this->state,
             'is_template' => (bool) $this->is_template,
+            'creator_id' => $this->creator_id,
+            'has_voted' => $myOptionIds->isNotEmpty(),
+            'my_option_ids' => $myOptionIds,
             'started_at' => $this->started_at?->toIso8601String(),
             'ended_at' => $this->ended_at?->toIso8601String(),
             'questions' => $this->whenLoaded('questions', fn () => $this->questions->map(fn ($q): array => [

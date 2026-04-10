@@ -69,7 +69,8 @@ class PollController extends ApiController
             'title' => $data['title'],
             'description' => $data['description'] ?? null,
             'mode' => $data['mode'] ?? 'normal',
-            'state' => 'draft',
+            'state' => 'started',
+            'started_at' => now(),
         ]);
 
         foreach ($data['questions'] as $qIndex => $question) {
