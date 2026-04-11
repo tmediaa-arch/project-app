@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { api, type Envelope } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
@@ -52,6 +52,20 @@ interface NotificationItem {
   data?: Record<string, unknown>;
 }
 
+interface MentionItem {
+  id: number;
+  mentionable_type: string;
+  mentionable_id: number;
+  seen_at: string | null;
+  mentioned_by?: { full_name: string };
+  created_at: string;
+}
+
+const MENTION_CONTEXT: Record<string, string> = {
+  Message: 'در یک پیام', Task: 'در یک وظیفه', Project: 'در یک پروژه',
+  ProgressReport: 'در یک گزارش', Letter: 'در یک نامه',
+};
+
 function notifText(item: NotificationItem): string {
   return (
     item.title ??
@@ -68,7 +82,11 @@ export function AppShell() {
   const [navOpen, setNavOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
+  const [drawerTab, setDrawerTab] = useState<'notifs' | 'mentions'>('notifs');
   const [notifications, setNotifications] = useState<NotificationItem[] | null>(null);
+  const [mentions, setMentions] = useState<MentionItem[] | null>(null);
+  const [mentionFilter, setMentionFilter] = useState<'all' | 'unseen'>('all');
+  const [badge, setBadge] = useState(0);
   const [workspace, setWorkspace] = useState<string>('');
 
   useEffect(() => {
@@ -78,6 +96,17 @@ export function AppShell() {
       .catch(() => setWorkspace(''));
   }, []);
 
+  const refreshBadge = useCallback(() => {
+    Promise.all([
+      api.get<Envelope<{ unread_count?: number }>>('/notifications/unread-count')
+        .then((r) => r.data.data?.unread_count ?? 0).catch(() => 0),
+      api.get<Envelope<{ unseen_count?: number }>>('/mentions/unseen-count')
+        .then((r) => r.data.data?.unseen_count ?? 0).catch(() => 0),
+    ]).then(([n, m]) => setBadge(n + m));
+  }, []);
+
+  useEffect(refreshBadge, [refreshBadge]);
+
   useEffect(() => {
     if (!notifOpen || notifications !== null) return;
     api
@@ -86,7 +115,36 @@ export function AppShell() {
       .catch(() => setNotifications([]));
   }, [notifOpen, notifications]);
 
-  const unread = notifications?.filter((n) => !n.read_at).length ?? 0;
+  useEffect(() => {
+    if (!notifOpen || drawerTab !== 'mentions') return;
+    setMentions(null);
+    api
+      .get<Envelope<MentionItem[]>>('/mentions', { params: { filter: mentionFilter } })
+      .then((res) => setMentions(res.data.data ?? []))
+      .catch(() => setMentions([]));
+  }, [notifOpen, drawerTab, mentionFilter]);
+
+  async function markNotif(id: string | number): Promise<void> {
+    setNotifications((list) => (list ?? []).map((n) => n.id === id ? { ...n, read_at: new Date().toISOString() } : n));
+    await api.post(`/notifications/${id}/read`).catch(() => undefined);
+    refreshBadge();
+  }
+
+  async function markAllNotifs(): Promise<void> {
+    setNotifications((list) => (list ?? []).map((n) => ({ ...n, read_at: n.read_at ?? new Date().toISOString() })));
+    await api.post('/notifications/read-all').catch(() => undefined);
+    refreshBadge();
+  }
+
+  async function toggleMention(m: MentionItem): Promise<void> {
+    const seen = !m.seen_at;
+    setMentions((list) => (list ?? []).map((x) => x.id === m.id
+      ? { ...x, seen_at: seen ? new Date().toISOString() : null } : x));
+    await api.post(`/mentions/${m.id}/${seen ? 'seen' : 'unseen'}`).catch(() => undefined);
+    refreshBadge();
+  }
+
+  const unread = badge;
 
   return (
     <div className="shell">
@@ -163,27 +221,88 @@ export function AppShell() {
           <div className="drawer-scrim" onClick={() => setNotifOpen(false)} />
           <aside className="drawer">
             <div className="drawer-h">
-              <h3>اعلان‌ها</h3>
+              <h3>دستیار</h3>
               <button className="drawer-x" onClick={() => setNotifOpen(false)}>
                 <Icon name="close" size={14} />
               </button>
             </div>
-            <div className="drawer-body">
-              {notifications === null ? (
-                <div className="dcard-empty">در حال بارگذاری…</div>
-              ) : notifications.length === 0 ? (
-                <div className="dcard-empty">اعلانی وجود ندارد.</div>
-              ) : (
-                notifications.map((n) => (
-                  <div key={n.id} className={n.read_at ? 'nrow' : 'nrow unread'}>
-                    <div className="nx">
-                      <div className="nt">{notifText(n)}</div>
-                      <div className="nw">{faRelative(n.created_at)}</div>
-                    </div>
-                  </div>
-                ))
-              )}
+            <div className="drawer-tabs">
+              <button
+                className={drawerTab === 'notifs' ? 'drawer-tab on' : 'drawer-tab'}
+                onClick={() => setDrawerTab('notifs')}
+              >
+                اعلان‌ها
+              </button>
+              <button
+                className={drawerTab === 'mentions' ? 'drawer-tab on' : 'drawer-tab'}
+                onClick={() => setDrawerTab('mentions')}
+              >
+                منشن‌ها
+              </button>
             </div>
+
+            {drawerTab === 'notifs' ? (
+              <div className="drawer-body">
+                {notifications && notifications.some((n) => !n.read_at) ? (
+                  <button className="drawer-act" onClick={markAllNotifs}>علامت‌گذاری همه به‌عنوان خوانده‌شده</button>
+                ) : null}
+                {notifications === null ? (
+                  <div className="dcard-empty">در حال بارگذاری…</div>
+                ) : notifications.length === 0 ? (
+                  <div className="dcard-empty">اعلانی وجود ندارد.</div>
+                ) : (
+                  notifications.map((n) => (
+                    <div
+                      key={n.id}
+                      className={n.read_at ? 'nrow' : 'nrow unread'}
+                      onClick={() => { if (!n.read_at) void markNotif(n.id); }}
+                    >
+                      <div className="nx">
+                        <div className="nt">{notifText(n)}</div>
+                        <div className="nw">{faRelative(n.created_at)}</div>
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+            ) : (
+              <div className="drawer-body">
+                <div className="drawer-seg">
+                  <button
+                    className={mentionFilter === 'all' ? 'on' : ''}
+                    onClick={() => setMentionFilter('all')}
+                  >
+                    همه
+                  </button>
+                  <button
+                    className={mentionFilter === 'unseen' ? 'on' : ''}
+                    onClick={() => setMentionFilter('unseen')}
+                  >
+                    دیده‌نشده
+                  </button>
+                </div>
+                {mentions === null ? (
+                  <div className="dcard-empty">در حال بارگذاری…</div>
+                ) : mentions.length === 0 ? (
+                  <div className="dcard-empty">منشنی وجود ندارد.</div>
+                ) : (
+                  mentions.map((m) => (
+                    <div key={m.id} className={m.seen_at ? 'nrow' : 'nrow unread'}>
+                      <div className="nx">
+                        <div className="nt">
+                          {m.mentioned_by?.full_name ?? 'کاربر'} شما را{' '}
+                          {MENTION_CONTEXT[m.mentionable_type] ?? 'جایی'} منشن کرد
+                        </div>
+                        <div className="nw">{faRelative(m.created_at)}</div>
+                      </div>
+                      <button className="drawer-mini" onClick={() => void toggleMention(m)}>
+                        {m.seen_at ? 'دیده‌نشده' : 'دیده‌شد'}
+                      </button>
+                    </div>
+                  ))
+                )}
+              </div>
+            )}
           </aside>
         </>
       ) : null}
