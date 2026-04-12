@@ -792,6 +792,9 @@ button{cursor:pointer}
 .crm-row-form input:focus{border-color:var(--ink)}
 .crm-status{font-family:var(--mono);font-size:9px;padding:1px 6px;border:1px solid var(--rule);
   background:var(--paper-2);color:var(--ink-2)}
+.crm-status.processing{background:var(--accent-soft);border-color:transparent;color:var(--accent-ink)}
+.crm-status.completed{background:var(--ok-soft);border-color:transparent;color:oklch(0.42 0.10 150)}
+.crm-status.failed{background:var(--warn-soft);border-color:transparent;color:var(--warn)}
 @media (max-width:760px){
   .crm{padding:14px}
   .cd-body{padding:14px}

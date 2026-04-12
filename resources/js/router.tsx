@@ -18,6 +18,7 @@ import { LettersPage } from '@/pages/LettersPage';
 import { MeetingsPage } from '@/pages/MeetingsPage';
 import { CrmPage } from '@/pages/CrmPage';
 import { MonitoringPage } from '@/pages/MonitoringPage';
+import { ImportPage } from '@/pages/ImportPage';
 
 function Loading() {
   return (
@@ -64,6 +65,7 @@ export function AppRouter() {
           <Route path="notes" element={<NotesPage />} />
           <Route path="crm" element={<CrmPage />} />
           <Route path="monitoring" element={<MonitoringPage />} />
+          <Route path="import" element={<ImportPage />} />
           <Route path="settings" element={<WorkspacePage />} />
         </Route>
 

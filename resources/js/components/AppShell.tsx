@@ -39,7 +39,10 @@ const NAV: Array<{ section: string; items: NavItem[] }> = [
   },
   {
     section: 'حساب',
-    items: [{ to: '/settings', icon: 'settings', label: 'تنظیمات' }],
+    items: [
+      { to: '/import', icon: 'import', label: 'ورود داده' },
+      { to: '/settings', icon: 'settings', label: 'تنظیمات' },
+    ],
   },
 ];
 

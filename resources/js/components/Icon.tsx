@@ -29,6 +29,7 @@ const PATHS: Record<string, string> = {
   check: '<path d="M3 8.5l3.5 3.5L13 4"/>',
   reply: '<path d="M7 4L3 8l4 4M3 8h6a4 4 0 014 4v1"/>',
   forward: '<path d="M9 4l4 4-4 4M13 8H7a4 4 0 00-4 4v1"/>',
+  import: '<path d="M8 10V2M5 6l3 3 3-3"/><path d="M2 11v2h12v-2"/>',
 };
 
 interface IconProps {
