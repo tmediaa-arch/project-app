@@ -471,6 +471,11 @@ button{cursor:pointer}
 .td-add{display:flex;gap:7px;margin-top:9px}
 .td-add input{flex:1;border:1px solid var(--rule);background:var(--paper-2);padding:8px 10px;
   font-size:12px;outline:none;font-family:var(--sans)}
+.td-edit{width:100%;border:1px solid var(--rule);background:var(--paper-2);padding:8px 10px;
+  font-size:13px;outline:none;font-family:var(--sans);color:var(--ink)}
+.td-edit:focus{border-color:var(--ink);background:var(--paper)}
+.td-frow input[type=date],.td-frow input[type=number]{border:1px solid var(--rule);
+  background:var(--paper-2);padding:5px 8px;font-size:12px;outline:none;font-family:var(--sans);color:var(--ink)}
 
 /* ───────── chat ───────── */
 .chat{height:100%;display:grid;grid-template-columns:300px 1fr}

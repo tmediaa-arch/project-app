@@ -195,6 +195,11 @@ function TaskDrawer({ taskId, onClose, onChanged, flash }: {
   const [reports, setReports] = useState<Report[]>([]);
   const [newItem, setNewItem] = useState('');
   const [newReport, setNewReport] = useState('');
+  const [editing, setEditing] = useState(false);
+  const [form, setForm] = useState({ title: '', description: '', due_at: '', weight: '', progress_percent: '0' });
+  const [members, setMembers] = useState<Assignee[]>([]);
+  const [assignOpen, setAssignOpen] = useState(false);
+  const [picked, setPicked] = useState<number[]>([]);
 
   const reload = useCallback(() => {
     api.get<Envelope<Task>>(`/tasks/${taskId}`).then((r) => setTask(r.data.data ?? null)).catch(() => undefined);
@@ -203,6 +208,53 @@ function TaskDrawer({ taskId, onClose, onChanged, flash }: {
   }, [taskId]);
 
   useEffect(reload, [reload]);
+
+  useEffect(() => {
+    if (!task?.project_id) return;
+    api.get<Envelope<Assignee[]>>(`/projects/${task.project_id}/members`)
+      .then((r) => setMembers(r.data.data ?? []))
+      .catch(() => setMembers([]));
+  }, [task?.project_id]);
+
+  function startEdit(): void {
+    if (!task) return;
+    setForm({
+      title: task.title,
+      description: task.description ?? '',
+      due_at: task.due_at ? task.due_at.slice(0, 10) : '',
+      weight: task.weight != null ? String(task.weight) : '',
+      progress_percent: String(task.progress_percent),
+    });
+    setEditing(true);
+  }
+
+  async function saveEdit(): Promise<void> {
+    try {
+      await api.put(`/tasks/${taskId}`, {
+        title: form.title,
+        description: form.description || null,
+        due_at: form.due_at || null,
+        weight: form.weight ? Number(form.weight) : null,
+        progress_percent: Number(form.progress_percent),
+      });
+      setEditing(false);
+      reload();
+      onChanged();
+      flash('وظیفه به‌روزرسانی شد.');
+    } catch (e) { flash(apiError(e), true); }
+  }
+
+  async function addAssignees(): Promise<void> {
+    if (picked.length === 0) return;
+    try {
+      await api.post(`/tasks/${taskId}/assignees`, { user_ids: picked, role: 'assignee' });
+      setAssignOpen(false);
+      setPicked([]);
+      reload();
+      onChanged();
+      flash('انجام‌دهندگان به‌روزرسانی شدند.');
+    } catch (e) { flash(apiError(e), true); }
+  }
 
   async function toggleItem(item: ChecklistItem): Promise<void> {
     try {
@@ -258,23 +310,88 @@ function TaskDrawer({ taskId, onClose, onChanged, flash }: {
             <div className="dcard-empty">در حال بارگذاری…</div>
           ) : (
             <>
-              <div className="td-sec">
-                <div style={{ fontSize: 15, fontWeight: 600, lineHeight: 1.5 }}>{task.title}</div>
-                {task.description ? (
-                  <div style={{ fontSize: 12, color: 'var(--ink-2)', marginTop: 7, lineHeight: 1.8 }}>
-                    {task.description}
+              {editing ? (
+                <div className="td-sec">
+                  <input
+                    className="td-edit"
+                    value={form.title}
+                    onChange={(e) => setForm({ ...form, title: e.target.value })}
+                    placeholder="عنوان وظیفه"
+                  />
+                  <textarea
+                    className="td-edit"
+                    value={form.description}
+                    onChange={(e) => setForm({ ...form, description: e.target.value })}
+                    placeholder="توضیحات"
+                    style={{ marginTop: 8, minHeight: 70, resize: 'vertical' }}
+                  />
+                  <div className="td-frow" style={{ marginTop: 8 }}>
+                    <span className="fk">سررسید</span>
+                    <input type="date" value={form.due_at} onChange={(e) => setForm({ ...form, due_at: e.target.value })} />
                   </div>
-                ) : null}
-              </div>
-              <div className="td-sec">
-                <div className="td-frow"><span className="fk">وضعیت</span><span>{STATE_LABEL[task.state] ?? task.state}</span></div>
-                <div className="td-frow"><span className="fk">پروژه</span><span>{task.project?.title ?? '—'}</span></div>
-                <div className="td-frow"><span className="fk">سررسید</span><span>{faDueLabel(task.due_at)}</span></div>
-                <div className="td-frow"><span className="fk">پیشرفت</span><span>{faNum(task.progress_percent)}٪</span></div>
-                {task.weight ? <div className="td-frow"><span className="fk">وزن</span><span>{faNum(task.weight)}</span></div> : null}
-                <div className="td-frow"><span className="fk">انجام‌دهنده</span>
-                  <span>{(task.assignees ?? []).map((a) => a.full_name).join('، ') || '—'}</span></div>
-              </div>
+                  <div className="td-frow">
+                    <span className="fk">وزن</span>
+                    <input type="number" value={form.weight} onChange={(e) => setForm({ ...form, weight: e.target.value })}
+                      style={{ width: 70 }} />
+                  </div>
+                  <div className="td-frow">
+                    <span className="fk">پیشرفت — {faNum(form.progress_percent)}٪</span>
+                    <input type="range" min={0} max={100} value={form.progress_percent}
+                      onChange={(e) => setForm({ ...form, progress_percent: e.target.value })} />
+                  </div>
+                  <div style={{ display: 'flex', gap: 8, marginTop: 10, justifyContent: 'flex-end' }}>
+                    <button className="btn" onClick={() => setEditing(false)}>انصراف</button>
+                    <button className="btn primary" onClick={() => void saveEdit()}>ذخیره</button>
+                  </div>
+                </div>
+              ) : (
+                <>
+                  <div className="td-sec">
+                    <div style={{ display: 'flex', gap: 8, alignItems: 'flex-start' }}>
+                      <div style={{ flex: 1, fontSize: 15, fontWeight: 600, lineHeight: 1.5 }}>{task.title}</div>
+                      <button className="btn" onClick={startEdit}><Icon name="edit" size={12} /></button>
+                    </div>
+                    {task.description ? (
+                      <div style={{ fontSize: 12, color: 'var(--ink-2)', marginTop: 7, lineHeight: 1.8 }}>
+                        {task.description}
+                      </div>
+                    ) : null}
+                  </div>
+                  <div className="td-sec">
+                    <div className="td-frow"><span className="fk">وضعیت</span><span>{STATE_LABEL[task.state] ?? task.state}</span></div>
+                    <div className="td-frow"><span className="fk">پروژه</span><span>{task.project?.title ?? '—'}</span></div>
+                    <div className="td-frow"><span className="fk">سررسید</span><span>{faDueLabel(task.due_at)}</span></div>
+                    <div className="td-frow"><span className="fk">پیشرفت</span><span>{faNum(task.progress_percent)}٪</span></div>
+                    {task.weight ? <div className="td-frow"><span className="fk">وزن</span><span>{faNum(task.weight)}</span></div> : null}
+                    <div className="td-frow"><span className="fk">انجام‌دهنده</span>
+                      <span>{(task.assignees ?? []).map((a) => a.full_name).join('، ') || '—'}</span></div>
+                    <div style={{ marginTop: 8 }}>
+                      {assignOpen ? (
+                        <div style={{ border: '1px solid var(--rule)', padding: 8 }}>
+                          {members.filter((m) => !(task.assignees ?? []).some((a) => a.id === m.id)).map((m) => (
+                            <label className="ckline" key={m.id}>
+                              <input
+                                type="checkbox"
+                                checked={picked.includes(m.id)}
+                                onChange={(e) => setPicked((p) => e.target.checked ? [...p, m.id] : p.filter((x) => x !== m.id))}
+                              />
+                              {m.full_name}
+                            </label>
+                          ))}
+                          <div style={{ display: 'flex', gap: 8, marginTop: 8, justifyContent: 'flex-end' }}>
+                            <button className="btn" onClick={() => { setAssignOpen(false); setPicked([]); }}>انصراف</button>
+                            <button className="btn primary" disabled={picked.length === 0} onClick={() => void addAssignees()}>افزودن</button>
+                          </div>
+                        </div>
+                      ) : (
+                        <button className="btn" onClick={() => setAssignOpen(true)}>
+                          <Icon name="plus" size={11} /> افزودن انجام‌دهنده
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </>
+              )}
               <div className="td-sec">
                 <h4>چک‌لیست — {faNum(checklist.filter((c) => c.is_done).length)} از {faNum(checklist.length)}</h4>
                 {checklist.map((c) => (
