@@ -35,4 +35,16 @@ return [
         ],
     ],
 
+    /*
+    | الوکام — وب‌سرویسِ تماسِ صوتی/تصویری.
+    | تماس‌ها بیرون از اپلیکیشن و روی دامنهٔ الوکام اجرا می‌شوند.
+    | اعتبارنامه‌ها باید در .env تنظیم شوند.
+    */
+    'alocom' => [
+        'base_url' => env('ALOCOM_BASE_URL', 'https://pnlapi.alocom.co'),
+        'username' => env('ALOCOM_USERNAME'),
+        'password' => env('ALOCOM_PASSWORD'),
+        'agent_service_id' => env('ALOCOM_AGENT_SERVICE_ID'),
+    ],
+
 ];

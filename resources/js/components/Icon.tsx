@@ -30,6 +30,7 @@ const PATHS: Record<string, string> = {
   reply: '<path d="M7 4L3 8l4 4M3 8h6a4 4 0 014 4v1"/>',
   forward: '<path d="M9 4l4 4-4 4M13 8H7a4 4 0 00-4 4v1"/>',
   import: '<path d="M8 10V2M5 6l3 3 3-3"/><path d="M2 11v2h12v-2"/>',
+  phone: '<path d="M3 3h3l1.5 4-2 1.5a9 9 0 004 4l1.5-2 4 1.5v3a1 1 0 01-1 1A12 12 0 012 4a1 1 0 011-1z"/>',
 };
 
 interface IconProps {

@@ -187,6 +187,21 @@ function ChatThread({ conversation, title, onBack, flash }: {
     }
   }
 
+  async function startCall(): Promise<void> {
+    try {
+      const r = await api.post<Envelope<{ link: string }>>(`/conversations/${conversation.id}/call`);
+      const link = r.data.data?.link;
+      if (link) {
+        window.open(link, '_blank', 'noopener,noreferrer');
+        load();
+      } else {
+        flash('لینکِ تماس دریافت نشد.');
+      }
+    } catch (err) {
+      flash(apiError(err));
+    }
+  }
+
   return (
     <>
       <div className="chat-head">
@@ -195,6 +210,9 @@ function ChatThread({ conversation, title, onBack, flash }: {
         </button>
         <h3>{title}</h3>
         <span className="chm">{TYPE_LABEL[conversation.type]}</span>
+        <button className="btn-sm" onClick={startCall} title="تماس صوتی/تصویری">
+          <Icon name="phone" size={13} />
+        </button>
         <button className="btn-sm" onClick={() => setPollOpen(true)}>نظرسنجی</button>
       </div>
       <div className="chat-msgs">
@@ -211,6 +229,15 @@ function ChatThread({ conversation, title, onBack, flash }: {
           <div className="dcard-empty">هنوز پیامی در این گفتگو نیست.</div>
         ) : (
           messages.map((m) => {
+            if (m.type === 'call') {
+              return (
+                <div key={m.id} className="msg-call">
+                  <Icon name="phone" size={13} />
+                  <span>{m.body}</span>
+                  <button className="btn-sm" onClick={startCall}>پیوستن به تماس</button>
+                </div>
+              );
+            }
             const own = m.sender?.id === user?.id;
             return (
               <div key={m.id} className={own ? 'msg own' : 'msg'}>

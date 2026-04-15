@@ -156,6 +156,7 @@ Route::prefix('api/v1')
             Route::get('conversations', [ConversationController::class, 'index']);
             Route::post('conversations', [ConversationController::class, 'store']);
             Route::get('conversations/{conversation}', [ConversationController::class, 'show']);
+            Route::post('conversations/{conversation}/call', [ConversationController::class, 'call']);
             Route::get('conversations/{conversation}/messages', [MessageController::class, 'index']);
             Route::post('conversations/{conversation}/messages', [MessageController::class, 'store']);
             Route::put('conversations/{conversation}/messages/{message}', [MessageController::class, 'update']);

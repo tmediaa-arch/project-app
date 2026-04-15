@@ -6,8 +6,12 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Resources\ConversationResource;
 use App\Models\Tenant\Conversation;
+use App\Models\Tenant\OnlineMeeting;
+use App\Services\AlocomService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
+use Throwable;
 
 /**
  * @group ۷) گفتگوها
@@ -92,6 +96,69 @@ class ConversationController extends ApiController
         return $this->ok('جزئیاتِ گفتگو.', ConversationResource::make(
             $conversation->loadCount('conversationMembers')->load('members'),
         ));
+    }
+
+    /**
+     * شروع یا پیوستن به تماسِ صوتی/تصویری
+     *
+     * یک رویدادِ تماس روی سرویسِ الوکام می‌سازد (یا رویدادِ فعالِ موجود را
+     * می‌یابد) و برای کاربرِ جاری «لینکِ ورودِ مستقیم» برمی‌گرداند. تماس
+     * بیرون از اپلیکیشن و روی دامنهٔ الوکام اجرا می‌شود.
+     *
+     * @urlParam conversation integer required شناسهٔ گفتگو. Example: 1
+     *
+     * @response 200 {"success":true,"message":"لینکِ ورود به تماس آماده است.","data":{"link":"https://class.kavano.org/..."}}
+     * @response 503 {"success":false,"message":"سرویسِ تماسِ الوکام پیکربندی نشده است."}
+     */
+    public function call(Conversation $conversation, AlocomService $alocom): JsonResponse
+    {
+        $this->authorizeMember($conversation);
+
+        if (! $alocom->isConfigured()) {
+            return $this->fail('سرویسِ تماسِ الوکام پیکربندی نشده است.', 503);
+        }
+
+        $user = auth('api')->user();
+
+        try {
+            $meeting = OnlineMeeting::where('conversation_id', $conversation->id)
+                ->where('status', 'active')
+                ->latest()
+                ->first();
+
+            if (! $meeting) {
+                $title = $conversation->title ?: ('گفتگوی #' . $conversation->id);
+                $event = $alocom->createEvent($title, 'mz-conv-' . $conversation->id . '-' . Str::lower(Str::random(8)));
+
+                $meeting = OnlineMeeting::create([
+                    'conversation_id' => $conversation->id,
+                    'starter_id' => $user->id,
+                    'room_token' => (string) $event['id'],
+                    'status' => 'active',
+                    'started_at' => now(),
+                ]);
+
+                $conversation->messages()->create([
+                    'sender_id' => $user->id,
+                    'type' => 'call',
+                    'body' => 'تماسِ صوتی/تصویری آغاز شد.',
+                ]);
+            }
+
+            $link = $alocom->registerUser(
+                $meeting->room_token,
+                (string) ($user->first_name ?: 'کاربر'),
+                (string) ($user->last_name ?: ''),
+                'mz-' . $user->id,
+                $meeting->starter_id === $user->id ? 'teacher' : 'participant',
+            );
+        } catch (Throwable $e) {
+            report($e);
+
+            return $this->fail('اتصال به سرویسِ تماسِ الوکام ناموفق بود.', 502);
+        }
+
+        return $this->ok('لینکِ ورود به تماس آماده است.', ['link' => $link]);
     }
 
     /** بررسیِ عضویتِ کاربرِ جاری در گفتگو. */
