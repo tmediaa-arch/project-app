@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Events\MessageSent;
 use App\Http\Resources\ConversationResource;
 use App\Models\Tenant\Conversation;
 use App\Models\Tenant\OnlineMeeting;
@@ -138,11 +139,17 @@ class ConversationController extends ApiController
                     'started_at' => now(),
                 ]);
 
-                $conversation->messages()->create([
+                $callMessage = $conversation->messages()->create([
                     'sender_id' => $user->id,
                     'type' => 'call',
                     'body' => 'تماسِ صوتی/تصویری آغاز شد.',
                 ]);
+
+                try {
+                    broadcast(new MessageSent($callMessage->load('sender')));
+                } catch (Throwable $broadcastError) {
+                    report($broadcastError);
+                }
             }
 
             $link = $alocom->registerUser(

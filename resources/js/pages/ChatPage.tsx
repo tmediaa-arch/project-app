@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { api, apiError, type Envelope } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
+import { echo } from '@/lib/echo';
 import { Icon } from '@/components/Icon';
 import { faRelative, initials } from '@/lib/format';
 
@@ -11,6 +12,7 @@ interface Conversation {
   title: string | null;
   members_count?: number;
   members?: Member[];
+  channel?: string;
 }
 interface Message {
   id: number;
@@ -172,14 +174,34 @@ function ChatThread({ conversation, title, onBack, flash }: {
     endRef.current?.scrollIntoView();
   }, [messages]);
 
+  const appendMessage = useCallback((m: Message) => {
+    setMessages((prev) => {
+      const list = prev ?? [];
+      if (list.some((x) => x.id === m.id)) return list;
+      return [...list, m];
+    });
+  }, []);
+
+  // اشتراکِ کانالِ خصوصیِ گفتگو برای دریافتِ بی‌درنگِ پیام‌ها.
+  useEffect(() => {
+    const client = echo;
+    const channel = conversation.channel;
+    if (!client || !channel) return;
+    client.private(channel).listen('.message.sent', (e: { message: Message }) => appendMessage(e.message));
+    return () => { client.leave(channel); };
+  }, [conversation.channel, appendMessage]);
+
   async function send(e: FormEvent): Promise<void> {
     e.preventDefault();
     if (!text.trim()) return;
     setSending(true);
     try {
-      await api.post(`/conversations/${conversation.id}/messages`, { body: text, type: 'text' });
+      const r = await api.post<Envelope<Message>>(
+        `/conversations/${conversation.id}/messages`,
+        { body: text, type: 'text' },
+      );
       setText('');
-      load();
+      if (r.data.data) appendMessage(r.data.data);
     } catch (err) {
       flash(apiError(err));
     } finally {

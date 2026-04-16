@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Resources;
 
+use App\Events\MessageSent;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -22,6 +23,8 @@ class ConversationResource extends JsonResource
             'customer_file_id' => $this->customer_file_id,
             'members_count' => $this->whenCounted('conversationMembers'),
             'members' => UserSummaryResource::collection($this->whenLoaded('members')),
+            // نامِ کانالِ خصوصیِ WebSocket برای چتِ بی‌درنگ.
+            'channel' => MessageSent::channelFor((int) $this->id),
             'created_at' => $this->created_at?->toIso8601String(),
         ];
     }

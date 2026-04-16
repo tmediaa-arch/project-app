@@ -24,6 +24,8 @@ use App\Http\Controllers\Api\V1\ProjectController;
 use App\Http\Controllers\Api\V1\ProjectGroupController;
 use App\Http\Controllers\Api\V1\TaskController;
 use App\Http\Controllers\Api\V1\WorkspaceController;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Broadcast;
 use Illuminate\Support\Facades\Route;
 use Stancl\Tenancy\Middleware\InitializeTenancyByDomain;
 use Stancl\Tenancy\Middleware\PreventAccessFromCentralDomains;
@@ -66,6 +68,9 @@ Route::prefix('api/v1')
                 Route::post('refresh', [AuthController::class, 'refresh']);
                 Route::post('logout', [AuthController::class, 'logout']);
             });
+
+            // احرازِ کانال‌های WebSocket (چتِ بی‌درنگ) — با JWT و در بسترِ مستأجر.
+            Route::post('broadcasting/auth', fn (Request $request) => Broadcast::auth($request));
 
             // پروفایل و اکانت
             Route::prefix('profile')->group(function (): void {

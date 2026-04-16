@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Events\MessageSent;
 use App\Http\Resources\MessageResource;
 use App\Models\Tenant\Conversation;
 use App\Models\Tenant\Message;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Throwable;
 
 /**
  * @group ۸) پیام‌ها
@@ -72,6 +74,13 @@ class MessageController extends ApiController
         $conversation->conversationMembers()
             ->where('user_id', auth('api')->id())
             ->update(['last_read_message_id' => $message->id]);
+
+        // پخشِ بی‌درنگ روی WebSocket؛ خطا در پخش نباید ارسالِ پیام را بشکند.
+        try {
+            broadcast(new MessageSent($message->load('sender')));
+        } catch (Throwable $e) {
+            report($e);
+        }
 
         return $this->created('پیام ارسال شد.', MessageResource::make($message->load('sender')));
     }
