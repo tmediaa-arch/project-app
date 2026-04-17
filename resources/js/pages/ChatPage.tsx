@@ -3,7 +3,7 @@ import { api, apiError, type Envelope } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { echo } from '@/lib/echo';
 import { Icon } from '@/components/Icon';
-import { faRelative, initials } from '@/lib/format';
+import { faNum, faRelative, initials } from '@/lib/format';
 
 interface Member { id: number; full_name: string }
 interface Conversation {
@@ -20,6 +20,7 @@ interface Message {
   body: string;
   edited_at: string | null;
   sender?: { id: number; full_name: string };
+  attachment?: { url: string; mime_type: string | null; size_bytes: number } | null;
   created_at: string | null;
 }
 interface PollOption { id: number; text: string; votes_count: number }
@@ -152,7 +153,14 @@ function ChatThread({ conversation, title, onBack, flash }: {
   const [text, setText] = useState('');
   const [sending, setSending] = useState(false);
   const [pollOpen, setPollOpen] = useState(false);
+  const [recording, setRecording] = useState(false);
+  const [recSeconds, setRecSeconds] = useState(0);
   const endRef = useRef<HTMLDivElement | null>(null);
+  const recorderRef = useRef<MediaRecorder | null>(null);
+  const chunksRef = useRef<Blob[]>([]);
+  const streamRef = useRef<MediaStream | null>(null);
+  const timerRef = useRef<number | null>(null);
+  const recStartRef = useRef<number>(0);
 
   const load = useCallback(() => {
     api
@@ -224,6 +232,72 @@ function ChatThread({ conversation, title, onBack, flash }: {
     }
   }
 
+  function stopTimer(): void {
+    if (timerRef.current !== null) {
+      window.clearInterval(timerRef.current);
+      timerRef.current = null;
+    }
+  }
+
+  async function uploadVoice(blob: Blob): Promise<void> {
+    const seconds = Math.round((Date.now() - recStartRef.current) / 1000);
+    const fd = new FormData();
+    fd.append('file', new File([blob], 'voice.webm', { type: blob.type || 'audio/webm' }));
+    if (seconds > 0) fd.append('duration', String(seconds));
+    try {
+      const r = await api.post<Envelope<Message>>(`/conversations/${conversation.id}/voice`, fd);
+      if (r.data.data) appendMessage(r.data.data);
+    } catch (err) {
+      flash(apiError(err));
+    }
+  }
+
+  async function startRecording(): Promise<void> {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      streamRef.current = stream;
+      const recorder = new MediaRecorder(stream);
+      chunksRef.current = [];
+      recorder.ondataavailable = (ev) => { if (ev.data.size > 0) chunksRef.current.push(ev.data); };
+      recorder.onstop = () => {
+        stream.getTracks().forEach((t) => t.stop());
+        streamRef.current = null;
+        if (chunksRef.current.length > 0) {
+          void uploadVoice(new Blob(chunksRef.current, { type: recorder.mimeType || 'audio/webm' }));
+        }
+      };
+      recorder.start();
+      recorderRef.current = recorder;
+      recStartRef.current = Date.now();
+      setRecording(true);
+      setRecSeconds(0);
+      timerRef.current = window.setInterval(() => setRecSeconds((s) => s + 1), 1000);
+    } catch {
+      flash('دسترسی به میکروفون ممکن نشد.');
+    }
+  }
+
+  function stopRecording(): void {
+    recorderRef.current?.stop();
+    recorderRef.current = null;
+    setRecording(false);
+    stopTimer();
+  }
+
+  function cancelRecording(): void {
+    const recorder = recorderRef.current;
+    if (recorder) {
+      recorder.onstop = null;
+      recorder.stop();
+    }
+    streamRef.current?.getTracks().forEach((t) => t.stop());
+    streamRef.current = null;
+    recorderRef.current = null;
+    chunksRef.current = [];
+    setRecording(false);
+    stopTimer();
+  }
+
   return (
     <>
       <div className="chat-head">
@@ -269,7 +343,13 @@ function ChatThread({ conversation, title, onBack, flash }: {
                     {m.sender?.full_name ?? 'کاربر'} · {faRelative(m.created_at)}
                     {m.edited_at ? <span className="msg-edited">ویرایش‌شده</span> : null}
                   </div>
-                  <div className="msg-body">{m.body}</div>
+                  {m.type === 'voice' && m.attachment ? (
+                    <div className="msg-body">
+                      <audio controls className="msg-audio" src={m.attachment.url} />
+                    </div>
+                  ) : (
+                    <div className="msg-body">{m.body}</div>
+                  )}
                 </div>
               </div>
             );
@@ -277,12 +357,31 @@ function ChatThread({ conversation, title, onBack, flash }: {
         )}
         <div ref={endRef} />
       </div>
-      <form className="chat-composer" onSubmit={send}>
-        <input value={text} onChange={(e) => setText(e.target.value)} placeholder="پیام خود را بنویسید…" />
-        <button className="csend" type="submit" disabled={sending || !text.trim()}>
-          <Icon name="caret" size={14} />
-        </button>
-      </form>
+      {recording ? (
+        <div className="chat-composer recording">
+          <button type="button" className="cmic danger" onClick={cancelRecording} title="لغو">
+            <Icon name="close" size={14} />
+          </button>
+          <span className="rec-dot" />
+          <span className="rec-time">
+            {faNum(Math.floor(recSeconds / 60))}:{faNum(String(recSeconds % 60).padStart(2, '0'))}
+          </span>
+          <span className="rec-label">در حال ضبط — برای ارسال دکمه را بزنید</span>
+          <button type="button" className="csend" onClick={stopRecording} title="ارسالِ پیامِ صوتی">
+            <Icon name="caret" size={14} />
+          </button>
+        </div>
+      ) : (
+        <form className="chat-composer" onSubmit={send}>
+          <input value={text} onChange={(e) => setText(e.target.value)} placeholder="پیام خود را بنویسید…" />
+          <button type="button" className="cmic" onClick={startRecording} title="پیامِ صوتی">
+            <Icon name="mic" size={15} />
+          </button>
+          <button className="csend" type="submit" disabled={sending || !text.trim()}>
+            <Icon name="caret" size={14} />
+          </button>
+        </form>
+      )}
       {pollOpen ? (
         <CreatePollModal
           conversationId={conversation.id}

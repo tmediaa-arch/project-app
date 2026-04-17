@@ -6,6 +6,7 @@ namespace App\Http\Resources;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Facades\Storage;
 
 /** خروجیِ API برای «پیام». */
 class MessageResource extends JsonResource
@@ -22,6 +23,15 @@ class MessageResource extends JsonResource
             'forwarded_from_id' => $this->forwarded_from_id,
             'edited_at' => $this->edited_at?->toIso8601String(),
             'sender' => UserSummaryResource::make($this->whenLoaded('sender')),
+            'attachment' => $this->whenLoaded('attachments', function (): ?array {
+                $file = $this->attachments->first();
+
+                return $file ? [
+                    'url' => Storage::disk($file->disk)->url($file->path),
+                    'mime_type' => $file->mime_type,
+                    'size_bytes' => (int) $file->size_bytes,
+                ] : null;
+            }),
             'created_at' => $this->created_at?->toIso8601String(),
         ];
     }

@@ -36,7 +36,7 @@ class MessageController extends ApiController
         $this->authorizeMember($conversation);
 
         $messages = $conversation->messages()
-            ->with('sender')
+            ->with('sender', 'attachments')
             ->latest()
             ->paginate(30);
 
@@ -83,6 +83,57 @@ class MessageController extends ApiController
         }
 
         return $this->created('پیام ارسال شد.', MessageResource::make($message->load('sender')));
+    }
+
+    /**
+     * ارسالِ پیامِ صوتی
+     *
+     * فایلِ صوتیِ ضبط‌شده در مرورگر را به‌عنوان پیامِ نوع voice ثبت می‌کند.
+     *
+     * @urlParam conversation integer required شناسهٔ گفتگو. Example: 1
+     * @bodyParam file file required فایلِ صوتی (webm/ogg/mp3/mp4/wav).
+     * @bodyParam duration integer مدتِ صوت بر حسبِ ثانیه. Example: 8
+     *
+     * @response 201 {"success":true,"message":"پیامِ صوتی ارسال شد.","data":{"id":12,"type":"voice"}}
+     */
+    public function storeVoice(Request $request, Conversation $conversation): JsonResponse
+    {
+        $this->authorizeMember($conversation);
+
+        $data = $request->validate([
+            'file' => ['required', 'file', 'max:10240', 'mimetypes:audio/webm,audio/ogg,audio/mpeg,audio/mp4,audio/wav,audio/x-wav,video/webm,video/mp4,video/ogg'],
+            'duration' => ['nullable', 'integer', 'min:0', 'max:600'],
+        ]);
+
+        $file = $request->file('file');
+        $path = $file->store('voice-messages', 'public');
+
+        $message = $conversation->messages()->create([
+            'sender_id' => auth('api')->id(),
+            'type' => 'voice',
+            'body' => isset($data['duration']) ? ('پیامِ صوتی · ' . $data['duration'] . ' ثانیه') : 'پیامِ صوتی',
+        ]);
+
+        $message->attachments()->create([
+            'uploader_id' => auth('api')->id(),
+            'disk' => 'public',
+            'path' => $path,
+            'original_name' => $file->getClientOriginalName() ?: 'voice.webm',
+            'mime_type' => $file->getClientMimeType(),
+            'size_bytes' => $file->getSize() ?: 0,
+        ]);
+
+        $conversation->conversationMembers()
+            ->where('user_id', auth('api')->id())
+            ->update(['last_read_message_id' => $message->id]);
+
+        try {
+            broadcast(new MessageSent($message->load('sender', 'attachments')));
+        } catch (Throwable $e) {
+            report($e);
+        }
+
+        return $this->created('پیامِ صوتی ارسال شد.', MessageResource::make($message->load('sender', 'attachments')));
     }
 
     /**

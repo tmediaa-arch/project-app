@@ -49,7 +49,7 @@ class MessageSent implements ShouldBroadcast
     public function broadcastWith(): array
     {
         return [
-            'message' => MessageResource::make($this->message->loadMissing('sender'))->resolve(),
+            'message' => MessageResource::make($this->message->loadMissing('sender', 'attachments'))->resolve(),
         ];
     }
 }

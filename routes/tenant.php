@@ -164,6 +164,7 @@ Route::prefix('api/v1')
             Route::post('conversations/{conversation}/call', [ConversationController::class, 'call']);
             Route::get('conversations/{conversation}/messages', [MessageController::class, 'index']);
             Route::post('conversations/{conversation}/messages', [MessageController::class, 'store']);
+            Route::post('conversations/{conversation}/voice', [MessageController::class, 'storeVoice']);
             Route::put('conversations/{conversation}/messages/{message}', [MessageController::class, 'update']);
             Route::delete('conversations/{conversation}/messages/{message}', [MessageController::class, 'destroy']);
             Route::post('conversations/{conversation}/messages/{message}/read', [MessageController::class, 'markRead']);
