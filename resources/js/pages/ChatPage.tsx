@@ -6,14 +6,7 @@ import { Icon } from '@/components/Icon';
 import { faNum, faRelative, initials } from '@/lib/format';
 
 interface Member { id: number; full_name: string }
-interface Conversation {
-  id: number;
-  type: 'direct' | 'group' | 'channel';
-  title: string | null;
-  members_count?: number;
-  members?: Member[];
-  channel?: string;
-}
+interface MemberRead { user_id: number; last_read_message_id: number | null }
 interface Message {
   id: number;
   type: string;
@@ -22,6 +15,17 @@ interface Message {
   sender?: { id: number; full_name: string };
   attachment?: { url: string; mime_type: string | null; size_bytes: number } | null;
   created_at: string | null;
+}
+interface Conversation {
+  id: number;
+  type: 'direct' | 'group' | 'channel';
+  title: string | null;
+  members_count?: number;
+  members?: Member[];
+  member_reads?: MemberRead[];
+  pinned_message?: Message | null;
+  my_role?: string | null;
+  channel?: string;
 }
 interface PollOption { id: number; text: string; votes_count: number }
 interface PollQuestion { id: number; text: string; position: number; options: PollOption[] }
@@ -120,6 +124,7 @@ export function ChatPage() {
       <div className={selected ? 'chat-main' : 'chat-main hide-m'}>
         {selected ? (
           <ChatThread
+            key={selected.id}
             conversation={selected}
             title={convName(selected)}
             onBack={() => setSelected(null)}
@@ -155,12 +160,26 @@ function ChatThread({ conversation, title, onBack, flash }: {
   const [pollOpen, setPollOpen] = useState(false);
   const [recording, setRecording] = useState(false);
   const [recSeconds, setRecSeconds] = useState(0);
+  const [pinned, setPinned] = useState<Message | null>(conversation.pinned_message ?? null);
+  const [taskFor, setTaskFor] = useState<Message | null>(null);
+  const [othersLastRead, setOthersLastRead] = useState(() =>
+    (conversation.member_reads ?? [])
+      .filter((r) => r.user_id !== user?.id)
+      .reduce((max, r) => Math.max(max, r.last_read_message_id ?? 0), 0),
+  );
   const endRef = useRef<HTMLDivElement | null>(null);
   const recorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
   const streamRef = useRef<MediaStream | null>(null);
   const timerRef = useRef<number | null>(null);
   const recStartRef = useRef<number>(0);
+  const lastMarkedRef = useRef(0);
+
+  const canPost =
+    conversation.type !== 'channel' ||
+    user?.role === 'owner' ||
+    user?.role === 'admin' ||
+    conversation.my_role === 'admin';
 
   const load = useCallback(() => {
     api
@@ -190,14 +209,29 @@ function ChatThread({ conversation, title, onBack, flash }: {
     });
   }, []);
 
-  // اشتراکِ کانالِ خصوصیِ گفتگو برای دریافتِ بی‌درنگِ پیام‌ها.
+  // اشتراکِ کانالِ خصوصیِ گفتگو — دریافتِ بی‌درنگِ پیام و رسیدِ خواندن.
   useEffect(() => {
     const client = echo;
     const channel = conversation.channel;
     if (!client || !channel) return;
-    client.private(channel).listen('.message.sent', (e: { message: Message }) => appendMessage(e.message));
+    const ch = client.private(channel);
+    ch.listen('.message.sent', (e: { message: Message }) => appendMessage(e.message));
+    ch.listen('.message.read', (e: { user_id: number; last_read_message_id: number }) => {
+      if (e.user_id !== user?.id) {
+        setOthersLastRead((prev) => Math.max(prev, e.last_read_message_id));
+      }
+    });
     return () => { client.leave(channel); };
-  }, [conversation.channel, appendMessage]);
+  }, [conversation.channel, appendMessage, user?.id]);
+
+  // علامت‌گذاریِ آخرین پیامِ دریافتی به‌عنوان خوانده‌شده.
+  useEffect(() => {
+    if (!messages || messages.length === 0) return;
+    const last = messages[messages.length - 1];
+    if (last.sender?.id === user?.id || last.id <= lastMarkedRef.current) return;
+    lastMarkedRef.current = last.id;
+    api.post(`/conversations/${conversation.id}/messages/${last.id}/read`).catch(() => {});
+  }, [messages, conversation.id, user?.id]);
 
   async function send(e: FormEvent): Promise<void> {
     e.preventDefault();
@@ -227,6 +261,35 @@ function ChatThread({ conversation, title, onBack, flash }: {
       } else {
         flash('لینکِ تماس دریافت نشد.');
       }
+    } catch (err) {
+      flash(apiError(err));
+    }
+  }
+
+  async function pinMessage(m: Message): Promise<void> {
+    try {
+      await api.post(`/conversations/${conversation.id}/messages/${m.id}/pin`);
+      setPinned(m);
+    } catch (err) {
+      flash(apiError(err));
+    }
+  }
+
+  async function unpinMessage(): Promise<void> {
+    try {
+      await api.delete(`/conversations/${conversation.id}/pin`);
+      setPinned(null);
+    } catch (err) {
+      flash(apiError(err));
+    }
+  }
+
+  async function deleteMessage(m: Message): Promise<void> {
+    if (!window.confirm('این پیام حذف شود؟')) return;
+    try {
+      await api.delete(`/conversations/${conversation.id}/messages/${m.id}`);
+      setMessages((prev) => (prev ?? []).filter((x) => x.id !== m.id));
+      if (pinned?.id === m.id) setPinned(null);
     } catch (err) {
       flash(apiError(err));
     }
@@ -311,6 +374,18 @@ function ChatThread({ conversation, title, onBack, flash }: {
         </button>
         <button className="btn-sm" onClick={() => setPollOpen(true)}>نظرسنجی</button>
       </div>
+      {pinned ? (
+        <div className="chat-pinned">
+          <Icon name="pin" size={12} />
+          <div className="pin-cx">
+            <span className="pin-lbl">پیامِ سنجاق‌شده</span>
+            <span className="pin-body">{pinned.type === 'voice' ? 'پیامِ صوتی' : pinned.body}</span>
+          </div>
+          <button className="btn-sm" onClick={unpinMessage} title="برداشتنِ سنجاق">
+            <Icon name="close" size={12} />
+          </button>
+        </div>
+      ) : null}
       <div className="chat-msgs">
         {polls.length > 0 ? (
           <div className="poll-strip">
@@ -335,6 +410,7 @@ function ChatThread({ conversation, title, onBack, flash }: {
               );
             }
             const own = m.sender?.id === user?.id;
+            const canDelete = own || user?.role === 'owner' || user?.role === 'admin';
             return (
               <div key={m.id} className={own ? 'msg own' : 'msg'}>
                 <span className="msg-av">{initials(m.sender?.full_name ?? '؟')}</span>
@@ -350,6 +426,22 @@ function ChatThread({ conversation, title, onBack, flash }: {
                   ) : (
                     <div className="msg-body">{m.body}</div>
                   )}
+                  {own && othersLastRead >= m.id ? (
+                    <div className="msg-seen"><Icon name="check" size={10} /> دیده شد</div>
+                  ) : null}
+                </div>
+                <div className="msg-actions">
+                  <button type="button" title="سنجاق" onClick={() => pinMessage(m)}>
+                    <Icon name="pin" size={12} />
+                  </button>
+                  <button type="button" title="تبدیل به وظیفه" onClick={() => setTaskFor(m)}>
+                    <Icon name="tasks" size={12} />
+                  </button>
+                  {canDelete ? (
+                    <button type="button" title="حذف" onClick={() => deleteMessage(m)}>
+                      <Icon name="trash" size={12} />
+                    </button>
+                  ) : null}
                 </div>
               </div>
             );
@@ -357,7 +449,9 @@ function ChatThread({ conversation, title, onBack, flash }: {
         )}
         <div ref={endRef} />
       </div>
-      {recording ? (
+      {!canPost ? (
+        <div className="chat-composer readonly">فقط مدیرانِ کانال می‌توانند در این کانال پیام بفرستند.</div>
+      ) : recording ? (
         <div className="chat-composer recording">
           <button type="button" className="cmic danger" onClick={cancelRecording} title="لغو">
             <Icon name="close" size={14} />
@@ -389,7 +483,79 @@ function ChatThread({ conversation, title, onBack, flash }: {
           onCreated={() => { setPollOpen(false); loadPolls(); flash('نظرسنجی ساخته شد.'); }}
         />
       ) : null}
+      {taskFor ? (
+        <MessageToTaskModal
+          conversationId={conversation.id}
+          message={taskFor}
+          onClose={() => setTaskFor(null)}
+          onCreated={() => { setTaskFor(null); flash('وظیفه از پیام ساخته شد.'); }}
+        />
+      ) : null}
     </>
+  );
+}
+
+function MessageToTaskModal({ conversationId, message, onClose, onCreated }: {
+  conversationId: number;
+  message: Message;
+  onClose: () => void;
+  onCreated: () => void;
+}) {
+  const [projects, setProjects] = useState<{ id: number; title: string }[]>([]);
+  const [projectId, setProjectId] = useState<number | ''>('');
+  const [title, setTitle] = useState(message.type === 'voice' ? 'پیگیریِ پیامِ صوتی' : message.body.slice(0, 80));
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    api.get<Envelope<{ id: number; title: string }[]>>('/projects')
+      .then((r) => setProjects(r.data.data ?? []))
+      .catch(() => setProjects([]));
+  }, []);
+
+  async function submit(e: FormEvent): Promise<void> {
+    e.preventDefault();
+    setError('');
+    if (projectId === '') { setError('پروژه را انتخاب کنید.'); return; }
+    setBusy(true);
+    try {
+      await api.post(`/conversations/${conversationId}/messages/${message.id}/to-task`, {
+        project_id: projectId,
+        title: title.trim() || undefined,
+      });
+      onCreated();
+    } catch (err) {
+      setError(apiError(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="mov" onClick={onClose}>
+      <form className="mbox" onClick={(e) => e.stopPropagation()} onSubmit={submit}>
+        <div className="mbox-h"><h3>تبدیل پیام به وظیفه</h3></div>
+        <div className="mbox-b">
+          {error ? <div className="anotice warn">{error}</div> : null}
+          <div className="fld"><label>پروژهٔ مقصد</label>
+            <select value={projectId} onChange={(e) => setProjectId(e.target.value ? Number(e.target.value) : '')} required>
+              <option value="">— انتخابِ پروژه —</option>
+              {projects.map((p) => <option key={p.id} value={p.id}>{p.title}</option>)}
+            </select>
+          </div>
+          <div className="fld"><label>عنوانِ وظیفه</label>
+            <input type="text" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={255} required /></div>
+          <div className="fld" style={{ marginBottom: 0 }}><label>متنِ پیام</label>
+            <div className="msg-task-src">{message.type === 'voice' ? 'پیامِ صوتی' : message.body}</div></div>
+        </div>
+        <div className="mbox-f">
+          <button type="button" className="btn" onClick={onClose}>انصراف</button>
+          <button type="submit" className="btn primary" disabled={busy || projectId === '' || !title.trim()}>
+            {busy ? 'در حال ساخت…' : 'ساخت وظیفه'}
+          </button>
+        </div>
+      </form>
+    </div>
   );
 }
 

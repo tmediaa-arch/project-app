@@ -168,6 +168,9 @@ Route::prefix('api/v1')
             Route::put('conversations/{conversation}/messages/{message}', [MessageController::class, 'update']);
             Route::delete('conversations/{conversation}/messages/{message}', [MessageController::class, 'destroy']);
             Route::post('conversations/{conversation}/messages/{message}/read', [MessageController::class, 'markRead']);
+            Route::post('conversations/{conversation}/messages/{message}/pin', [MessageController::class, 'pin']);
+            Route::delete('conversations/{conversation}/pin', [MessageController::class, 'unpin']);
+            Route::post('conversations/{conversation}/messages/{message}/to-task', [MessageController::class, 'toTask']);
 
             // نظرسنجی
             Route::get('polls', [PollController::class, 'index']);

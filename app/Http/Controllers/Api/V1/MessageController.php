@@ -4,12 +4,17 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Events\MessageRead;
 use App\Events\MessageSent;
 use App\Http\Resources\MessageResource;
+use App\Http\Resources\TaskResource;
 use App\Models\Tenant\Conversation;
 use App\Models\Tenant\Message;
+use App\Models\Tenant\Project;
+use App\Models\Tenant\Task;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Throwable;
 
 /**
@@ -56,6 +61,7 @@ class MessageController extends ApiController
     public function store(Request $request, Conversation $conversation): JsonResponse
     {
         $this->authorizeMember($conversation);
+        $this->authorizeCanPost($conversation);
 
         $data = $request->validate([
             'type' => ['nullable', 'in:text,image,video,file,voice,emoji'],
@@ -99,6 +105,7 @@ class MessageController extends ApiController
     public function storeVoice(Request $request, Conversation $conversation): JsonResponse
     {
         $this->authorizeMember($conversation);
+        $this->authorizeCanPost($conversation);
 
         $data = $request->validate([
             'file' => ['required', 'file', 'max:10240', 'mimetypes:audio/webm,audio/ogg,audio/mpeg,audio/mp4,audio/wav,audio/x-wav,video/webm,video/mp4,video/ogg'],
@@ -187,7 +194,8 @@ class MessageController extends ApiController
     /**
      * ثبتِ رسیدِ خواندن
      *
-     * پیام را برای کاربرِ جاری «خوانده‌شده» علامت می‌زند.
+     * پیام و همهٔ پیام‌های پیش از آن را برای کاربرِ جاری «خوانده‌شده»
+     * علامت می‌زند و رویدادِ خواندن را بی‌درنگ پخش می‌کند.
      *
      * @urlParam conversation integer required شناسهٔ گفتگو. Example: 1
      * @urlParam message integer required شناسهٔ پیام. Example: 11
@@ -197,17 +205,124 @@ class MessageController extends ApiController
     public function markRead(Conversation $conversation, Message $message): JsonResponse
     {
         $this->authorizeMember($conversation);
+        abort_unless($message->conversation_id === $conversation->id, 404, 'پیام در این گفتگو نیست.');
+
+        $userId = auth('api')->id();
 
         $message->readReceipts()->firstOrCreate(
-            ['user_id' => auth('api')->id()],
+            ['user_id' => $userId],
             ['read_at' => now()],
         );
 
         $conversation->conversationMembers()
-            ->where('user_id', auth('api')->id())
+            ->where('user_id', $userId)
+            ->where(fn ($q) => $q->whereNull('last_read_message_id')->orWhere('last_read_message_id', '<', $message->id))
             ->update(['last_read_message_id' => $message->id]);
 
+        try {
+            broadcast(new MessageRead($conversation->id, (int) $userId, (int) $message->id));
+        } catch (Throwable $e) {
+            report($e);
+        }
+
         return $this->ok('رسیدِ خواندن ثبت شد.');
+    }
+
+    /**
+     * سنجاق‌کردنِ پیام
+     *
+     * پیام را به‌عنوان پیامِ سنجاق‌شدهٔ گفتگو تنظیم می‌کند (جایگزینِ قبلی).
+     *
+     * @urlParam conversation integer required شناسهٔ گفتگو. Example: 1
+     * @urlParam message integer required شناسهٔ پیام. Example: 11
+     *
+     * @response 200 {"success":true,"message":"پیام سنجاق شد."}
+     */
+    public function pin(Conversation $conversation, Message $message): JsonResponse
+    {
+        $this->authorizeMember($conversation);
+        abort_unless($message->conversation_id === $conversation->id, 404, 'پیام در این گفتگو نیست.');
+
+        $conversation->update(['pinned_message_id' => $message->id]);
+
+        return $this->ok('پیام سنجاق شد.', MessageResource::make($message->load('sender', 'attachments')));
+    }
+
+    /**
+     * برداشتنِ سنجاقِ پیام
+     *
+     * @urlParam conversation integer required شناسهٔ گفتگو. Example: 1
+     *
+     * @response 200 {"success":true,"message":"سنجاقِ پیام برداشته شد."}
+     */
+    public function unpin(Conversation $conversation): JsonResponse
+    {
+        $this->authorizeMember($conversation);
+
+        $conversation->update(['pinned_message_id' => null]);
+
+        return $this->ok('سنجاقِ پیام برداشته شد.');
+    }
+
+    /**
+     * تبدیلِ پیام به وظیفه
+     *
+     * از متنِ پیام یک وظیفهٔ تازه در پروژهٔ انتخاب‌شده می‌سازد.
+     *
+     * @urlParam conversation integer required شناسهٔ گفتگو. Example: 1
+     * @urlParam message integer required شناسهٔ پیام. Example: 11
+     * @bodyParam project_id integer required پروژهٔ مقصد. Example: 3
+     * @bodyParam title string عنوانِ وظیفه (پیش‌فرض: بخشی از متنِ پیام). Example: پیگیریِ جلسه
+     * @bodyParam assignee_ids integer[] شناسهٔ مسئولانِ وظیفه. Example: [2]
+     * @bodyParam due_at string مهلتِ انجام. Example: 2026-06-01
+     *
+     * @response 201 {"success":true,"message":"وظیفه از پیام ساخته شد.","data":{"id":40,"title":"پیگیریِ جلسه"}}
+     */
+    public function toTask(Request $request, Conversation $conversation, Message $message): JsonResponse
+    {
+        $this->authorizeMember($conversation);
+        abort_unless($message->conversation_id === $conversation->id, 404, 'پیام در این گفتگو نیست.');
+
+        $data = $request->validate([
+            'project_id' => ['required', 'integer'],
+            'title' => ['nullable', 'string', 'max:255'],
+            'assignee_ids' => ['nullable', 'array'],
+            'assignee_ids.*' => ['integer'],
+            'due_at' => ['nullable', 'date'],
+        ]);
+
+        $project = Project::findOrFail($data['project_id']);
+        abort_unless(
+            $project->members()->whereKey(auth('api')->id())->exists(),
+            403,
+            'به این پروژه دسترسی ندارید.',
+        );
+
+        $assigneeIds = $data['assignee_ids'] ?? [];
+        $title = $data['title'] ?? Str::limit(trim((string) $message->body), 80, '');
+        if ($title === '') {
+            $title = 'وظیفه از پیامِ چت';
+        }
+
+        $task = Task::create([
+            'project_id' => $project->id,
+            'creator_id' => auth('api')->id(),
+            'title' => $title,
+            'description' => $message->body,
+            'due_at' => $data['due_at'] ?? null,
+            'state' => $assigneeIds === [] ? 'unassigned' : 'active',
+            'is_shared' => count($assigneeIds) > 1,
+        ]);
+
+        foreach ($assigneeIds as $userId) {
+            $task->taskAssignees()->create([
+                'user_id' => $userId,
+                'role' => 'assignee',
+                'assigned_at' => now(),
+            ]);
+        }
+
+        return $this->created('وظیفه از پیام ساخته شد.', TaskResource::make($task->load('creator', 'assignees')));
     }
 
     /** بررسیِ عضویتِ کاربرِ جاری در گفتگو. */
@@ -218,5 +333,27 @@ class MessageController extends ApiController
             403,
             'به این گفتگو دسترسی ندارید.',
         );
+    }
+
+    /**
+     * بررسیِ مجازبودنِ ارسالِ پیام.
+     *
+     * در کانال‌ها فقط مدیرانِ کانال (یا مدیرِ میزکار) می‌توانند پیام بفرستند؛
+     * در گفتگوهای دیگر هر عضوی مجاز است.
+     */
+    private function authorizeCanPost(Conversation $conversation): void
+    {
+        if ($conversation->type !== 'channel') {
+            return;
+        }
+
+        $user = auth('api')->user();
+        $isWorkspaceAdmin = in_array($user->role, ['owner', 'admin'], true);
+        $isChannelAdmin = $conversation->members()
+            ->whereKey($user->id)
+            ->wherePivot('role', 'admin')
+            ->exists();
+
+        abort_unless($isWorkspaceAdmin || $isChannelAdmin, 403, 'فقط مدیرانِ کانال می‌توانند پیام ارسال کنند.');
     }
 }

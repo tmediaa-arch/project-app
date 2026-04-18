@@ -33,6 +33,7 @@ const PATHS: Record<string, string> = {
   phone: '<path d="M3 3h3l1.5 4-2 1.5a9 9 0 004 4l1.5-2 4 1.5v3a1 1 0 01-1 1A12 12 0 012 4a1 1 0 011-1z"/>',
   mic: '<rect x="6" y="2" width="4" height="8" rx="2"/><path d="M4 8a4 4 0 008 0M8 12v2"/>',
   stop: '<rect x="4" y="4" width="8" height="8"/>',
+  pin: '<path d="M9.5 2l4.5 4.5-2 .5-3 3-.5 3-1.5-1.5-4 4 4-4-1.5-1.5 3-.5 3-3 .5-2z"/>',
 };
 
 interface IconProps {

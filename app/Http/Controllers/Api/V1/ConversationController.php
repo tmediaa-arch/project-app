@@ -37,7 +37,7 @@ class ConversationController extends ApiController
         $conversations = auth('api')->user()->conversations()
             ->when($request->filled('type'), fn ($q) => $q->where('type', $request->string('type')))
             ->withCount('conversationMembers')
-            ->with('members')
+            ->with('members', 'pinnedMessage.sender', 'pinnedMessage.attachments')
             ->latest('conversations.created_at')
             ->paginate(20);
 
@@ -95,7 +95,8 @@ class ConversationController extends ApiController
         $this->authorizeMember($conversation);
 
         return $this->ok('جزئیاتِ گفتگو.', ConversationResource::make(
-            $conversation->loadCount('conversationMembers')->load('members'),
+            $conversation->loadCount('conversationMembers')
+                ->load('members', 'pinnedMessage.sender', 'pinnedMessage.attachments'),
         ));
     }
 

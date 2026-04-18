@@ -51,6 +51,12 @@ class Conversation extends Model
         return $this->belongsTo(CustomerFile::class);
     }
 
+    /** پیامِ سنجاق‌شدهٔ گفتگو. */
+    public function pinnedMessage(): BelongsTo
+    {
+        return $this->belongsTo(Message::class, 'pinned_message_id');
+    }
+
     /** ردیف‌های عضویت. */
     public function conversationMembers(): HasMany
     {
