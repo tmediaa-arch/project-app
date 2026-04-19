@@ -17,3 +17,19 @@ Broadcast::channel('tenant.{tenantKey}.conversation.{conversation}', function ($
         ->whereHas('members', fn ($q) => $q->whereKey($user->id))
         ->exists();
 });
+
+/*
+| کانالِ حضورِ هر گفتگو — کاربرانِ آنلاین.
+|
+| بازگشتِ آرایهٔ مشخصاتِ کاربر، هم احرازِ عضویت است و هم دادهٔ عضو که
+| میانِ شرکت‌کنندگانِ کانال به اشتراک گذاشته می‌شود.
+*/
+Broadcast::channel('tenant.{tenantKey}.presence.conversation.{conversation}', function ($user, string $tenantKey, int $conversation): ?array {
+    $isMember = Conversation::whereKey($conversation)
+        ->whereHas('members', fn ($q) => $q->whereKey($user->id))
+        ->exists();
+
+    return $isMember
+        ? ['id' => $user->id, 'name' => trim($user->first_name . ' ' . $user->last_name)]
+        : null;
+});

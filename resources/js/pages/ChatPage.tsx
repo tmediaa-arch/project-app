@@ -26,6 +26,7 @@ interface Conversation {
   pinned_message?: Message | null;
   my_role?: string | null;
   channel?: string;
+  presence_channel?: string;
 }
 interface PollOption { id: number; text: string; votes_count: number }
 interface PollQuestion { id: number; text: string; position: number; options: PollOption[] }
@@ -162,6 +163,7 @@ function ChatThread({ conversation, title, onBack, flash }: {
   const [recSeconds, setRecSeconds] = useState(0);
   const [pinned, setPinned] = useState<Message | null>(conversation.pinned_message ?? null);
   const [taskFor, setTaskFor] = useState<Message | null>(null);
+  const [onlineIds, setOnlineIds] = useState<number[]>([]);
   const [othersLastRead, setOthersLastRead] = useState(() =>
     (conversation.member_reads ?? [])
       .filter((r) => r.user_id !== user?.id)
@@ -223,6 +225,18 @@ function ChatThread({ conversation, title, onBack, flash }: {
     });
     return () => { client.leave(channel); };
   }, [conversation.channel, appendMessage, user?.id]);
+
+  // پیوستن به کانالِ حضور — نمایشِ کاربرانِ آنلاین.
+  useEffect(() => {
+    const client = echo;
+    const channel = conversation.presence_channel;
+    if (!client || !channel) return;
+    client.join(channel)
+      .here((users: { id: number }[]) => setOnlineIds(users.map((u) => u.id)))
+      .joining((u: { id: number }) => setOnlineIds((prev) => (prev.includes(u.id) ? prev : [...prev, u.id])))
+      .leaving((u: { id: number }) => setOnlineIds((prev) => prev.filter((id) => id !== u.id)));
+    return () => { client.leave(channel); };
+  }, [conversation.presence_channel]);
 
   // علامت‌گذاریِ آخرین پیامِ دریافتی به‌عنوان خوانده‌شده.
   useEffect(() => {
@@ -369,6 +383,9 @@ function ChatThread({ conversation, title, onBack, flash }: {
         </button>
         <h3>{title}</h3>
         <span className="chm">{TYPE_LABEL[conversation.type]}</span>
+        {onlineIds.length > 0 ? (
+          <span className="chm online"><span className="online-dot" />{faNum(onlineIds.length)} آنلاین</span>
+        ) : null}
         <button className="btn-sm" onClick={startCall} title="تماس صوتی/تصویری">
           <Icon name="phone" size={13} />
         </button>
@@ -413,7 +430,9 @@ function ChatThread({ conversation, title, onBack, flash }: {
             const canDelete = own || user?.role === 'owner' || user?.role === 'admin';
             return (
               <div key={m.id} className={own ? 'msg own' : 'msg'}>
-                <span className="msg-av">{initials(m.sender?.full_name ?? '؟')}</span>
+                <span className={`msg-av${m.sender && onlineIds.includes(m.sender.id) ? ' online' : ''}`}>
+                  {initials(m.sender?.full_name ?? '؟')}
+                </span>
                 <div className="msg-b">
                   <div className="msg-meta">
                     {m.sender?.full_name ?? 'کاربر'} · {faRelative(m.created_at)}

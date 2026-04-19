@@ -941,3 +941,11 @@ button{cursor:pointer}
 .chat-composer.readonly{justify-content:center;color:var(--ink-3);font-size:12px}
 .msg-task-src{padding:7px 9px;background:var(--paper-2);border:1px solid var(--rule-soft);
   font-size:12px;color:var(--ink-2);max-height:90px;overflow-y:auto;white-space:pre-wrap}
+
+/* chat: online presence */
+.chm.online{display:inline-flex;align-items:center;gap:5px;color:var(--ok)}
+.online-dot{width:7px;height:7px;border-radius:50%;background:var(--ok);
+  box-shadow:0 0 0 2px var(--ok-soft)}
+.msg-av{position:relative}
+.msg-av.online::after{content:"";position:absolute;inset-block-end:-1px;inset-inline-end:-1px;
+  width:8px;height:8px;border-radius:50%;background:var(--ok);border:1.5px solid var(--paper)}

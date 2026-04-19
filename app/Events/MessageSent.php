@@ -29,9 +29,13 @@ class MessageSent implements ShouldBroadcast
     /** نامِ کاملِ کانالِ خصوصیِ یک گفتگو (منبعِ یکتای حقیقت). */
     public static function channelFor(int $conversationId): string
     {
-        $tenantKey = tenant()?->getTenantKey() ?? 'central';
+        return 'tenant.' . (tenant()?->getTenantKey() ?? 'central') . ".conversation.{$conversationId}";
+    }
 
-        return "tenant.{$tenantKey}.conversation.{$conversationId}";
+    /** نامِ کانالِ حضورِ یک گفتگو — برای نمایشِ کاربرانِ آنلاین. */
+    public static function presenceChannelFor(int $conversationId): string
+    {
+        return 'tenant.' . (tenant()?->getTenantKey() ?? 'central') . ".presence.conversation.{$conversationId}";
     }
 
     /** @return array<int, PrivateChannel> */

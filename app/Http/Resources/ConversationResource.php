@@ -34,6 +34,8 @@ class ConversationResource extends JsonResource
                 ->firstWhere('id', auth('api')->id())?->pivot->role),
             // نامِ کانالِ خصوصیِ WebSocket برای چتِ بی‌درنگ.
             'channel' => MessageSent::channelFor((int) $this->id),
+            // نامِ کانالِ حضور برای نمایشِ کاربرانِ آنلاین.
+            'presence_channel' => MessageSent::presenceChannelFor((int) $this->id),
             'created_at' => $this->created_at?->toIso8601String(),
         ];
     }
