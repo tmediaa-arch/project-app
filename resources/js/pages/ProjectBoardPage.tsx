@@ -183,6 +183,7 @@ function GanttView({ projectId, projectTitle, flash }: {
   flash: (t: string) => void;
 }) {
   const [data, setData] = useState<GanttData | null>(null);
+  const [accessError, setAccessError] = useState('');
   const [zoom, setZoom] = useState<ZoomLevel>('week');
   const [phaseTitle, setPhaseTitle] = useState('');
   const [depPre, setDepPre] = useState<number | ''>('');
@@ -192,7 +193,11 @@ function GanttView({ projectId, projectTitle, flash }: {
     api
       .get<Envelope<GanttData>>(`/projects/${projectId}/gantt`)
       .then((r) => setData(r.data.data ?? null))
-      .catch((e) => flash(apiError(e)));
+      .catch((e) => {
+        const status = (e as { response?: { status?: number } }).response?.status;
+        if (status === 403) setAccessError(apiError(e));
+        else flash(apiError(e));
+      });
   }, [projectId, flash]);
 
   useEffect(load, [load]);
@@ -227,15 +232,28 @@ function GanttView({ projectId, projectTitle, flash }: {
     } catch (err) { flash(apiError(err)); }
   }
 
+  async function reschedule(taskId: number, startMs: number, endMs: number): Promise<void> {
+    try {
+      await api.put(`/projects/${projectId}/gantt/tasks/${taskId}`, {
+        starts_at: new Date(startMs).toISOString(),
+        due_at: new Date(endMs).toISOString(),
+      });
+      load();
+    } catch (err) { flash(apiError(err)); }
+  }
+
+  if (accessError) return <div className="gv"><div className="dcard-empty">{accessError}</div></div>;
   if (!data) return <div className="gv"><div className="dcard-empty">در حال بارگذاری…</div></div>;
 
   const taskName = (id: number): string => data.tasks.find((t) => t.id === id)?.title ?? `#${id}`;
   const phases = [...data.phases].sort((a, b) => a.position - b.position);
+  const editable = data.can_edit;
 
   return (
     <div className="gv">
       <div className="gv-bar">
         <h3>گانتِ {projectTitle}</h3>
+        {editable ? null : <span className="gv-ro">فقط‌خواندنی</span>}
         <select
           value={zoom}
           onChange={(e) => setZoom(e.target.value as ZoomLevel)}
@@ -261,15 +279,17 @@ function GanttView({ projectId, projectTitle, flash }: {
       ) : null}
 
       <Suspense fallback={<div className="dcard-empty">در حال بارگذاریِ نمودار…</div>}>
-        <GanttChart data={data} zoom={zoom} />
+        <GanttChart data={data} zoom={zoom} editable={editable} onReschedule={reschedule} />
       </Suspense>
 
-      <form className="gv-add" onSubmit={addPhase}>
-        <input value={phaseTitle} onChange={(e) => setPhaseTitle(e.target.value)} placeholder="عنوانِ فازِ جدید…" />
-        <button className="btn" type="submit" disabled={!phaseTitle.trim()}>
-          <Icon name="plus" size={11} /> افزودنِ فاز
-        </button>
-      </form>
+      {editable ? (
+        <form className="gv-add" onSubmit={addPhase}>
+          <input value={phaseTitle} onChange={(e) => setPhaseTitle(e.target.value)} placeholder="عنوانِ فازِ جدید…" />
+          <button className="btn" type="submit" disabled={!phaseTitle.trim()}>
+            <Icon name="plus" size={11} /> افزودنِ فاز
+          </button>
+        </form>
+      ) : null}
 
       <div className="gv-deps">
         <h4>وابستگی‌ها</h4>
@@ -283,22 +303,26 @@ function GanttView({ projectId, projectTitle, flash }: {
               <Icon name="forward" size={11} />
               <span>{taskName(d.dependent_task_id)}</span>
               <span className="gv-dep-tag">{d.is_valid ? 'معتبر' : 'هم‌پوشان'}</span>
-              <button className="cl-x" onClick={() => delDep(d.id)}><Icon name="close" size={12} /></button>
+              {editable ? (
+                <button className="cl-x" onClick={() => delDep(d.id)}><Icon name="close" size={12} /></button>
+              ) : null}
             </div>
           ))
         )}
-        <form className="gv-dep-form" onSubmit={addDep}>
-          <select value={depPre} onChange={(e) => setDepPre(e.target.value ? Number(e.target.value) : '')}>
-            <option value="">وظیفهٔ پیش‌نیاز</option>
-            {data.tasks.map((t) => <option key={t.id} value={t.id}>{t.title}</option>)}
-          </select>
-          <Icon name="forward" size={12} />
-          <select value={depDep} onChange={(e) => setDepDep(e.target.value ? Number(e.target.value) : '')}>
-            <option value="">وظیفهٔ وابسته</option>
-            {data.tasks.map((t) => <option key={t.id} value={t.id}>{t.title}</option>)}
-          </select>
-          <button className="btn" type="submit" disabled={!depPre || !depDep || depPre === depDep}>افزودن</button>
-        </form>
+        {editable ? (
+          <form className="gv-dep-form" onSubmit={addDep}>
+            <select value={depPre} onChange={(e) => setDepPre(e.target.value ? Number(e.target.value) : '')}>
+              <option value="">وظیفهٔ پیش‌نیاز</option>
+              {data.tasks.map((t) => <option key={t.id} value={t.id}>{t.title}</option>)}
+            </select>
+            <Icon name="forward" size={12} />
+            <select value={depDep} onChange={(e) => setDepDep(e.target.value ? Number(e.target.value) : '')}>
+              <option value="">وظیفهٔ وابسته</option>
+              {data.tasks.map((t) => <option key={t.id} value={t.id}>{t.title}</option>)}
+            </select>
+            <button className="btn" type="submit" disabled={!depPre || !depDep || depPre === depDep}>افزودن</button>
+          </form>
+        ) : null}
       </div>
     </div>
   );

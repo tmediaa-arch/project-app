@@ -15,6 +15,10 @@ use Illuminate\Http\Request;
  *
  * نمای خط زمانیِ پروژه — فازها، نوارهای وظیفه و وابستگی‌ها.
  *
+ * گانت به‌صورت پیش‌فرض فقط برای مدیرانِ پروژه (و مدیرانِ میزکار) است؛
+ * اعضای دیگر تنها در صورتِ دریافتِ دسترسیِ فقط‌خواندنی آن را می‌بینند
+ * (F-GANTT-6).
+ *
  * @authenticated
  */
 class GanttController extends ApiController
@@ -23,19 +27,22 @@ class GanttController extends ApiController
      * نمای گانتِ یک پروژه
      *
      * فازها، وظایف (با بازهٔ زمانی) و وابستگی‌های پروژه را برمی‌گرداند.
+     * فیلدِ can_edit مشخص می‌کند که کاربرِ جاری اجازهٔ ویرایش دارد یا خیر.
      *
      * @urlParam project integer required شناسهٔ پروژه. Example: 1
      *
-     * @response 200 {"success":true,"message":"نمای گانت.","data":{"phases":[{"id":1,"title":"فاز اول"}],"tasks":[{"id":1,"title":"وظیفه","starts_at":null,"due_at":null,"phase_id":1}],"dependencies":[{"predecessor_task_id":1,"dependent_task_id":2,"is_valid":true}]}}
+     * @response 200 {"success":true,"message":"نمای گانت.","data":{"can_edit":true,"phases":[{"id":1,"title":"فاز اول"}],"tasks":[{"id":1,"title":"وظیفه","starts_at":null,"due_at":null,"phase_id":1}],"dependencies":[{"predecessor_task_id":1,"dependent_task_id":2,"is_valid":true}]}}
+     * @response 403 {"success":false,"message":"به نمای گانتِ این پروژه دسترسی ندارید."}
      */
     public function show(Project $project): JsonResponse
     {
-        $this->authorizeMember($project);
+        $this->requireView($project);
 
         $tasks = $project->tasks()->select('id', 'title', 'phase_id', 'starts_at', 'due_at', 'state', 'progress_percent')->get();
         $taskIds = $tasks->pluck('id');
 
         return $this->ok('نمای گانت.', [
+            'can_edit' => $this->canEdit($project),
             'phases' => $project->phases()->orderBy('position')->get(['id', 'title', 'color', 'position', 'starts_at', 'ends_at']),
             'tasks' => $tasks,
             'dependencies' => TaskDependency::whereIn('predecessor_task_id', $taskIds)
@@ -55,7 +62,7 @@ class GanttController extends ApiController
      */
     public function storePhase(Request $request, Project $project): JsonResponse
     {
-        $this->authorizeMember($project);
+        $this->requireEdit($project);
         $data = $request->validate([
             'title' => ['required', 'string', 'max:255'],
             'color' => ['nullable', 'string', 'max:9'],
@@ -71,9 +78,39 @@ class GanttController extends ApiController
     }
 
     /**
+     * زمان‌بندیِ مجددِ وظیفه
+     *
+     * بازهٔ زمانیِ یک وظیفه را تغییر می‌دهد (نتیجهٔ کشیدنِ نوار در گانت).
+     * پس از تغییر، اعتبارِ وابستگی‌های پروژه بازمحاسبه می‌شود.
+     *
+     * @urlParam project integer required شناسهٔ پروژه. Example: 1
+     * @urlParam task integer required شناسهٔ وظیفه. Example: 5
+     * @bodyParam starts_at string تاریخِ شروع. Example: 2026-06-01
+     * @bodyParam due_at string تاریخِ سررسید. Example: 2026-06-10
+     *
+     * @response 200 {"success":true,"message":"بازهٔ زمانیِ وظیفه به‌روزرسانی شد."}
+     */
+    public function rescheduleTask(Request $request, Project $project, Task $task): JsonResponse
+    {
+        $this->requireEdit($project);
+        abort_unless($task->project_id === $project->id, 404, 'وظیفه در این پروژه نیست.');
+
+        $data = $request->validate([
+            'starts_at' => ['sometimes', 'nullable', 'date'],
+            'due_at' => ['sometimes', 'nullable', 'date'],
+        ]);
+
+        $task->update($data);
+        $this->recomputeDependencies($project);
+
+        return $this->ok('بازهٔ زمانیِ وظیفه به‌روزرسانی شد.');
+    }
+
+    /**
      * افزودنِ وابستگیِ وظیفه
      *
-     * یک پیکانِ پیش‌نیاز ← وابسته میان دو وظیفه ایجاد می‌کند.
+     * یک پیکانِ پیش‌نیاز ← وابسته میان دو وظیفه ایجاد می‌کند. اعتبارِ
+     * وابستگی (هم‌پوشان‌نبودنِ بازه‌ها) خودکار محاسبه می‌شود.
      *
      * @urlParam project integer required شناسهٔ پروژه. Example: 1
      * @bodyParam predecessor_task_id integer required شناسهٔ وظیفهٔ پیش‌نیاز. Example: 1
@@ -84,7 +121,7 @@ class GanttController extends ApiController
      */
     public function storeDependency(Request $request, Project $project): JsonResponse
     {
-        $this->authorizeMember($project);
+        $this->requireEdit($project);
         $data = $request->validate([
             'predecessor_task_id' => ['required', 'integer'],
             'dependent_task_id' => ['required', 'integer', 'different:predecessor_task_id'],
@@ -101,6 +138,8 @@ class GanttController extends ApiController
             'dependent_task_id' => $data['dependent_task_id'],
         ], ['is_valid' => true]);
 
+        $this->recomputeDependencies($project);
+
         return $this->created('وابستگی افزوده شد.');
     }
 
@@ -114,19 +153,82 @@ class GanttController extends ApiController
      */
     public function destroyDependency(Project $project, int $dependency): JsonResponse
     {
-        $this->authorizeMember($project);
+        $this->requireEdit($project);
         TaskDependency::where('id', $dependency)->delete();
 
         return $this->ok('وابستگی حذف شد.');
     }
 
-    /** بررسیِ عضویتِ کاربرِ جاری در پروژه. */
-    private function authorizeMember(Project $project): void
+    /** آیا کاربرِ جاری اجازهٔ ویرایشِ گانتِ این پروژه را دارد؟ */
+    private function canEdit(Project $project): bool
     {
-        abort_unless(
-            $project->members()->whereKey(auth('api')->id())->exists(),
-            403,
-            'به این پروژه دسترسی ندارید.',
-        );
+        $user = auth('api')->user();
+
+        if (in_array($user->role, ['owner', 'admin'], true)) {
+            return true;
+        }
+
+        return $project->members()
+            ->whereKey($user->id)
+            ->wherePivot('role', 'manager')
+            ->exists();
+    }
+
+    /** آیا کاربرِ جاری اجازهٔ دیدنِ گانتِ این پروژه را دارد؟ */
+    private function canView(Project $project): bool
+    {
+        if ($this->canEdit($project)) {
+            return true;
+        }
+
+        return $project->members()
+            ->whereKey(auth('api')->id())
+            ->wherePivot('gantt_readonly', true)
+            ->exists();
+    }
+
+    /** اطمینان از دسترسیِ دیدنِ گانت. */
+    private function requireView(Project $project): void
+    {
+        abort_unless($this->canView($project), 403, 'به نمای گانتِ این پروژه دسترسی ندارید.');
+    }
+
+    /** اطمینان از دسترسیِ ویرایشِ گانت. */
+    private function requireEdit(Project $project): void
+    {
+        abort_unless($this->canEdit($project), 403, 'برای ویرایشِ گانتِ این پروژه دسترسی ندارید.');
+    }
+
+    /**
+     * بازمحاسبهٔ اعتبارِ وابستگی‌های پروژه.
+     *
+     * یک وابستگی معتبر است اگر بازهٔ پیش‌نیاز و وابسته هم‌پوشانی نداشته
+     * باشند (سررسیدِ پیش‌نیاز ≤ شروعِ وابسته). در نبودِ تاریخ، معتبر فرض
+     * می‌شود (F-GANTT-4).
+     */
+    private function recomputeDependencies(Project $project): void
+    {
+        $tasks = $project->tasks()->get(['id', 'starts_at', 'due_at'])->keyBy('id');
+        if ($tasks->isEmpty()) {
+            return;
+        }
+
+        $deps = TaskDependency::whereIn('predecessor_task_id', $tasks->keys())
+            ->orWhereIn('dependent_task_id', $tasks->keys())
+            ->get();
+
+        foreach ($deps as $dep) {
+            $pre = $tasks->get($dep->predecessor_task_id);
+            $post = $tasks->get($dep->dependent_task_id);
+
+            $valid = true;
+            if ($pre?->due_at && $post?->starts_at) {
+                $valid = $pre->due_at <= $post->starts_at;
+            }
+
+            if ((bool) $dep->is_valid !== $valid) {
+                $dep->update(['is_valid' => $valid]);
+            }
+        }
     }
 }

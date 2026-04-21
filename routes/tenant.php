@@ -133,6 +133,7 @@ Route::prefix('api/v1')
             // گانتِ پروژه
             Route::get('projects/{project}/gantt', [GanttController::class, 'show']);
             Route::post('projects/{project}/gantt/phases', [GanttController::class, 'storePhase']);
+            Route::put('projects/{project}/gantt/tasks/{task}', [GanttController::class, 'rescheduleTask']);
             Route::post('projects/{project}/gantt/dependencies', [GanttController::class, 'storeDependency']);
             Route::delete('projects/{project}/gantt/dependencies/{dependency}', [GanttController::class, 'destroyDependency']);
 

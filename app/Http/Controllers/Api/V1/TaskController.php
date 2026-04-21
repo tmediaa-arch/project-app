@@ -183,6 +183,13 @@ class TaskController extends ApiController
     {
         $this->authorizeTask($task);
 
+        // پیش‌نیازِ ناتمام، تکمیلِ وظیفهٔ وابسته را مسدود می‌کند (F-GANTT-4).
+        abort_if(
+            $task->prerequisites()->where('state', '!=', 'completed')->exists(),
+            422,
+            'تا تکمیلِ همهٔ وظایفِ پیش‌نیاز، این وظیفه قابلِ تکمیل نیست.',
+        );
+
         $task->update([
             'state' => 'completed',
             'progress_percent' => 100,

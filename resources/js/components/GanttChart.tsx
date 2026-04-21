@@ -10,8 +10,8 @@ import { faNum } from '@/lib/format';
  *
  * هر وظیفه یک ردیف است؛ نوارِ کم‌رنگ بازهٔ کل و نوارِ پررنگ پیشرفت را
  * نشان می‌دهد. رنگِ نوار از فازِ وظیفه می‌آید. محورِ زمان با تقویمِ
- * شمسی برچسب می‌خورد. بزرگ‌نمایی روزانه/هفتگی/ماهانه/فصلی و چاپ/خروجی
- * تصویر پشتیبانی می‌شود (F-GANTT).
+ * شمسی برچسب می‌خورد. در حالتِ ویرایش‌پذیر، کشیدنِ نوار بازهٔ وظیفه را
+ * جابه‌جا می‌کند (F-GANTT-3) و پیکانِ وابستگی‌ها رسم می‌شود (F-GANTT-4).
  */
 
 export type ZoomLevel = 'day' | 'week' | 'month' | 'quarter';
@@ -40,6 +40,7 @@ export interface GanttDep {
   is_valid: boolean;
 }
 export interface GanttData {
+  can_edit: boolean;
   phases: GanttPhase[];
   tasks: GanttTask[];
   dependencies: GanttDep[];
@@ -111,7 +112,7 @@ function buildRows(data: GanttData): GanttRow[] {
     if (end === null) end = start + DAY;
     if (end < start) end = start + DAY;
 
-    // کلیدِ دسته باید یکتا باشد؛ عنوان‌های تکراری با فاصلهٔ نامرئی یکتا می‌شوند.
+    // کلیدِ دسته باید یکتا باشد؛ عنوان‌های تکراری با فاصله یکتا می‌شوند.
     let key = task.title || `#${task.id}`;
     while (seen.has(key)) key += ' ';
     seen.add(key);
@@ -134,13 +135,20 @@ function buildRows(data: GanttData): GanttRow[] {
   return rows;
 }
 
-export function GanttChart({ data, zoom }: { data: GanttData; zoom: ZoomLevel }) {
+export function GanttChart({ data, zoom, editable, onReschedule }: {
+  data: GanttData;
+  zoom: ZoomLevel;
+  editable: boolean;
+  onReschedule: (taskId: number, startMs: number, endMs: number) => void;
+}) {
   const hostRef = useRef<HTMLDivElement | null>(null);
   const rootRef = useRef<am5.Root | null>(null);
   const xAxisRef = useRef<am5xy.DateAxis<am5xy.AxisRenderer> | null>(null);
   const spanRef = useRef<{ start: number; end: number } | null>(null);
   const zoomRef = useRef<ZoomLevel>(zoom);
+  const rescheduleRef = useRef(onReschedule);
   zoomRef.current = zoom;
+  rescheduleRef.current = onReschedule;
 
   const rows = useMemo(() => buildRows(data), [data]);
   const undated = data.tasks.length - rows.length;
@@ -168,6 +176,8 @@ export function GanttChart({ data, zoom }: { data: GanttData; zoom: ZoomLevel })
     const ink3 = amColor(readVar('--ink-3'));
     const rule = amColor(readVar('--rule'));
     const paper = amColor(readVar('--paper'));
+    const okColor = amColor(readVar('--ok'));
+    const warnColor = amColor(readVar('--warn'));
 
     const root = am5.Root.new(host);
     root.setThemes([am5themes_Animated.new(root)]);
@@ -287,8 +297,89 @@ export function GanttChart({ data, zoom }: { data: GanttData; zoom: ZoomLevel })
       }),
     );
 
+    // کشیدنِ نوار برای زمان‌بندیِ مجدد — F-GANTT-3.
+    if (editable) {
+      track.columns.template.setAll({ draggable: true, cursorOverStyle: 'ew-resize' });
+      track.columns.template.events.on('dragged', (ev) => {
+        ev.target.set('dy', 0);
+      });
+      track.columns.template.events.on('dragstop', (ev) => {
+        const column = ev.target;
+        const row = column.dataItem?.dataContext as GanttRow | undefined;
+        const dx = column.get('dx', 0) ?? 0;
+        column.set('dx', 0);
+        column.set('dy', 0);
+        const plotWidth = chart.plotContainer.width();
+        if (!row || dx === 0 || plotWidth <= 0) return;
+        const newStart = xAxis.positionToValue(xAxis.valueToPosition(row.start) + dx / plotWidth);
+        const shiftDays = Math.round((newStart - row.start) / DAY);
+        if (shiftDays === 0) return;
+        const shift = shiftDays * DAY;
+        rescheduleRef.current(row.taskId, row.start + shift, row.end + shift);
+      });
+    }
+
     chart.set('cursor', am5xy.XYCursor.new(root, { behavior: 'none', xAxis }));
     chart.set('scrollbarX', am5.Scrollbar.new(root, { orientation: 'horizontal' }));
+
+    // لایهٔ پیکانِ وابستگی‌ها — F-GANTT-4.
+    const arrowLayer = chart.plotContainer.children.push(
+      am5.Container.new(root, { isMeasured: false }),
+    );
+
+    function drawArrows(): void {
+      try {
+        arrowLayer.children.values.slice().forEach((child) => child.dispose());
+        const columnByTask = new Map<number, am5.Graphics>();
+        for (const item of track.dataItems) {
+          const row = item.dataContext as GanttRow | undefined;
+          const graphics = item.get('graphics');
+          if (row && graphics) columnByTask.set(row.taskId, graphics);
+        }
+        for (const dep of data.dependencies) {
+          const pre = columnByTask.get(dep.predecessor_task_id);
+          const post = columnByTask.get(dep.dependent_task_id);
+          if (!pre || !post) continue;
+          const pb = pre.globalBounds();
+          const qb = post.globalBounds();
+          const from = chart.plotContainer.toLocal({ x: pb.right, y: (pb.top + pb.bottom) / 2 });
+          const to = chart.plotContainer.toLocal({ x: qb.left, y: (qb.top + qb.bottom) / 2 });
+          const tint = dep.is_valid ? okColor : warnColor;
+          arrowLayer.children.push(
+            am5.Graphics.new(root, {
+              stroke: tint,
+              strokeWidth: 1.6,
+              strokeDasharray: dep.is_valid ? undefined : [4, 3],
+              draw: (display) => {
+                display.moveTo(from.x, from.y);
+                display.lineTo(from.x + 9, from.y);
+                display.lineTo(from.x + 9, to.y);
+                display.lineTo(to.x, to.y);
+              },
+            }),
+          );
+          arrowLayer.children.push(
+            am5.Graphics.new(root, {
+              fill: tint,
+              draw: (display) => {
+                display.moveTo(to.x, to.y);
+                display.lineTo(to.x - 6, to.y - 3.5);
+                display.lineTo(to.x - 6, to.y + 3.5);
+                display.closePath();
+              },
+            }),
+          );
+        }
+      } catch {
+        // رسمِ پیکان نباید نمودار را بشکند.
+      }
+    }
+
+    track.events.on('datavalidated', drawArrows);
+    xAxis.on('start', drawArrows);
+    xAxis.on('end', drawArrows);
+    chart.plotContainer.events.on('boundschanged', drawArrows);
+    const arrowTimer = window.setTimeout(drawArrows, 750);
 
     // چاپ و خروجیِ تصویر — F-GANTT-7.
     am5plugins_exporting.Exporting.new(root, {
@@ -304,11 +395,12 @@ export function GanttChart({ data, zoom }: { data: GanttData; zoom: ZoomLevel })
     applyZoom(zoomRef.current);
 
     return () => {
+      window.clearTimeout(arrowTimer);
       root.dispose();
       rootRef.current = null;
       xAxisRef.current = null;
     };
-  }, [rows]);
+  }, [rows, editable, data.dependencies]);
 
   useEffect(() => {
     applyZoom(zoom);
