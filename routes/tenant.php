@@ -186,6 +186,12 @@ Route::prefix('api/v1')
             Route::get('meetings/{meetingMinute}', [MeetingController::class, 'show']);
             Route::put('meetings/{meetingMinute}', [MeetingController::class, 'update']);
             Route::post('meetings/{meetingMinute}/resolutions', [MeetingController::class, 'addResolution']);
+            Route::post('meetings/{meetingMinute}/reports', [MeetingController::class, 'addReport']);
+            Route::post('meetings/{meetingMinute}/participants', [MeetingController::class, 'addParticipant']);
+            Route::delete('meetings/{meetingMinute}/participants/{participant}', [MeetingController::class, 'removeParticipant']);
+            Route::put('meetings/{meetingMinute}/participants/{participant}/attendance', [MeetingController::class, 'setAttendance']);
+            Route::post('meetings/{meetingMinute}/participants/{participant}/sign', [MeetingController::class, 'sign']);
+            Route::post('meetings/{meetingMinute}/send-for-signature', [MeetingController::class, 'sendForSignature']);
             Route::post('online-meetings', [MeetingController::class, 'startOnline']);
 
             // نامه‌ها و مکاتبات

@@ -1,11 +1,23 @@
 import { useCallback, useEffect, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { api, apiError, type Envelope } from '@/lib/api';
+import { useAuth } from '@/lib/auth';
 import { Icon } from '@/components/Icon';
 import { faRelative } from '@/lib/format';
 
 interface Person { id: number; full_name: string }
 interface AgendaItem { id: number; text: string; position: number }
 interface Resolution { id: number; text: string; task_id: number | null; assigned_user_id: number | null }
+interface Participant {
+  id: number;
+  user_id: number | null;
+  name: string | null;
+  external_phone: string | null;
+  role: string;
+  attendance_status: 'pending' | 'present' | 'absent';
+  signed_at: string | null;
+}
+interface Report { id: number; body: string; author: string | null; created_at: string | null }
+interface SignatureProgress { total: number; signed: number; needed: number }
 interface Meeting {
   id: number;
   type: 'simple' | 'advanced';
@@ -17,9 +29,13 @@ interface Meeting {
   project_id: number | null;
   project_name?: string | null;
   is_template: boolean;
+  is_locked?: boolean;
   creator?: Person;
   agenda_items?: AgendaItem[];
   resolutions?: Resolution[];
+  participants?: Participant[];
+  reports?: Report[];
+  signature_progress?: SignatureProgress;
   created_at: string | null;
 }
 interface ProjectOpt { id: number; title: string }
@@ -29,7 +45,12 @@ type MeetingState = Meeting['state'];
 const STATE_LABEL: Record<MeetingState, string> = {
   draft: 'پیش‌نویس', in_session: 'در حال تشکیل', signing: 'امضا و ارجاع', operational: 'عملیاتی',
 };
-const STATE_FLOW: MeetingState[] = ['draft', 'in_session', 'signing', 'operational'];
+const ROLE_LABEL: Record<string, string> = {
+  expert: 'کارشناس', chair: 'رئیس', secretary: 'دبیر', observer: 'ناظر', attendee: 'عضو',
+};
+const ATTENDANCE_LABEL: Record<string, string> = {
+  pending: 'نامشخص', present: 'حاضر', absent: 'غایب',
+};
 
 export function MeetingsPage() {
   const [tab, setTab] = useState<'all' | 'simple' | 'advanced'>('all');
@@ -142,9 +163,19 @@ function MeetingView({ meeting, onBack, onChanged, flash }: {
   onChanged: () => void;
   flash: (t: string) => void;
 }) {
+  const { user } = useAuth();
+  const [members, setMembers] = useState<Person[]>([]);
   const [editBody, setEditBody] = useState(false);
   const [body, setBody] = useState(meeting.body ?? '');
   const [busy, setBusy] = useState(false);
+  const locked = Boolean(meeting.is_locked);
+  const isAdvanced = meeting.type === 'advanced';
+
+  useEffect(() => {
+    api.get<Envelope<Person[]>>('/workspace/members')
+      .then((r) => setMembers(r.data.data ?? []))
+      .catch(() => setMembers([]));
+  }, []);
 
   async function patch(payload: Record<string, unknown>, msg: string): Promise<void> {
     setBusy(true);
@@ -164,6 +195,19 @@ function MeetingView({ meeting, onBack, onChanged, flash }: {
     setEditBody(false);
   }
 
+  async function sendForSignature(): Promise<void> {
+    setBusy(true);
+    try {
+      await api.post(`/meetings/${meeting.id}/send-for-signature`);
+      flash('صورتجلسه برای امضا ارسال شد.');
+      onChanged();
+    } catch (err) {
+      flash(apiError(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <>
       <div className="mv-h">
@@ -173,7 +217,7 @@ function MeetingView({ meeting, onBack, onChanged, flash }: {
           <div className="mv-acts">
             <button
               className="btn"
-              disabled={busy}
+              disabled={busy || locked}
               onClick={() => patch({ is_template: !meeting.is_template },
                 meeting.is_template ? 'از الگوها حذف شد.' : 'به‌عنوان الگو ذخیره شد.')}
             >
@@ -183,23 +227,35 @@ function MeetingView({ meeting, onBack, onChanged, flash }: {
           </div>
         </div>
         <div className="mv-meta">
-          <span>نوع: <b>{meeting.type === 'advanced' ? 'پیشرفته' : 'ساده'}</b></span>
+          <span>نوع: <b>{isAdvanced ? 'پیشرفته' : 'ساده'}</b></span>
           {meeting.project_name ? <span>پروژه: <b>{meeting.project_name}</b></span> : null}
           {meeting.creator ? <span>سازنده: <b>{meeting.creator.full_name}</b></span> : null}
           {meeting.held_at ? <span>زمان: <b>{faRelative(meeting.held_at)}</b></span> : null}
           {meeting.location ? <span>مکان: <b>{meeting.location}</b></span> : null}
-          <span>
-            وضعیت:{' '}
-            <select
-              value={meeting.state}
-              disabled={busy}
-              onChange={(e) => patch({ state: e.target.value }, 'وضعیت به‌روزرسانی شد.')}
-              style={{ fontFamily: 'var(--mono)', fontSize: 10, border: '1px solid var(--rule)', background: 'var(--paper)' }}
-            >
-              {STATE_FLOW.map((s) => <option key={s} value={s}>{STATE_LABEL[s]}</option>)}
-            </select>
-          </span>
+          <span>وضعیت: <b>{STATE_LABEL[meeting.state]}</b></span>
         </div>
+        {isAdvanced ? (
+          <div className="mv-flow">
+            {(['draft', 'in_session', 'signing', 'operational'] as MeetingState[]).map((s) => (
+              <span key={s} className={meeting.state === s ? 'flow-step on' : 'flow-step'}>
+                {STATE_LABEL[s]}
+              </span>
+            ))}
+            <span className="flow-sp" />
+            {meeting.state === 'draft' || meeting.state === 'in_session' ? (
+              <button className="btn primary" disabled={busy} onClick={sendForSignature}>
+                ارسال برای امضا
+              </button>
+            ) : null}
+            {meeting.state === 'signing' && meeting.signature_progress ? (
+              <span className="flow-sig">
+                {meeting.signature_progress.signed} از {meeting.signature_progress.total} امضا
+                {' '}(نیاز: {meeting.signature_progress.needed})
+              </span>
+            ) : null}
+            {meeting.state === 'operational' ? <span className="flow-done">✓ عملیاتی شد</span> : null}
+          </div>
+        ) : null}
       </div>
       <div className="mv-body">
         <div className="mv-doc">
@@ -220,7 +276,7 @@ function MeetingView({ meeting, onBack, onChanged, flash }: {
           <div className="mv-sec">
             <h3>
               متن جلسه
-              {!editBody ? (
+              {!editBody && !locked ? (
                 <button className="sh-act" onClick={() => { setBody(meeting.body ?? ''); setEditBody(true); }}>ویرایش</button>
               ) : null}
             </h3>
@@ -243,28 +299,36 @@ function MeetingView({ meeting, onBack, onChanged, flash }: {
             </div>
           </div>
 
-          <ResolutionsSection meeting={meeting} onChanged={onChanged} flash={flash} />
+          <ResolutionsSection meeting={meeting} members={members} locked={locked} onChanged={onChanged} flash={flash} />
+
+          {isAdvanced ? (
+            <>
+              <ParticipantsSection
+                meeting={meeting}
+                members={members}
+                currentUserId={user?.id ?? 0}
+                onChanged={onChanged}
+                flash={flash}
+              />
+              <ReportsSection meeting={meeting} onChanged={onChanged} flash={flash} />
+            </>
+          ) : null}
         </div>
       </div>
     </>
   );
 }
 
-function ResolutionsSection({ meeting, onChanged, flash }: {
+function ResolutionsSection({ meeting, members, locked, onChanged, flash }: {
   meeting: Meeting;
+  members: Person[];
+  locked: boolean;
   onChanged: () => void;
   flash: (t: string) => void;
 }) {
-  const [members, setMembers] = useState<Person[]>([]);
   const [text, setText] = useState('');
   const [assignee, setAssignee] = useState<number | ''>('');
   const [busy, setBusy] = useState(false);
-
-  useEffect(() => {
-    api.get<Envelope<Person[]>>('/workspace/members')
-      .then((r) => setMembers(r.data.data ?? []))
-      .catch(() => setMembers([]));
-  }, []);
 
   function nameOf(id: number | null): string {
     return members.find((m) => m.id === id)?.full_name ?? '';
@@ -309,28 +373,198 @@ function ResolutionsSection({ meeting, onChanged, flash }: {
             </div>
           ))
         )}
-        <form onSubmit={add} style={{ display: 'flex', gap: 8, marginTop: 10, flexWrap: 'wrap' }}>
+        {locked ? null : (
+          <>
+            <form onSubmit={add} style={{ display: 'flex', gap: 8, marginTop: 10, flexWrap: 'wrap' }}>
+              <input
+                value={text}
+                onChange={(e) => setText(e.target.value)}
+                placeholder="متنِ مصوبه…"
+                style={{ flex: 1, minWidth: 160, border: '1px solid var(--rule)', padding: '8px 11px', fontFamily: 'var(--sans)', fontSize: 12.5, outline: 'none' }}
+              />
+              <select
+                value={assignee}
+                onChange={(e) => setAssignee(e.target.value ? Number(e.target.value) : '')}
+                style={{ border: '1px solid var(--rule)', padding: '8px', fontFamily: 'var(--sans)', fontSize: 12 }}
+              >
+                <option value="">مسئول (اختیاری)</option>
+                {members.map((m) => <option key={m.id} value={m.id}>{m.full_name}</option>)}
+              </select>
+              <button className="btn primary" type="submit" disabled={busy || !text.trim()}>افزودن مصوبه</button>
+            </form>
+            <div className="hint" style={{ fontFamily: 'var(--mono)', fontSize: 9, color: 'var(--ink-4)', marginTop: 6 }}>
+              {meeting.type === 'advanced'
+                ? 'مصوبات هنگامِ عملیاتی‌شدنِ صورتجلسه به وظیفه ارجاع می‌شوند.'
+                : 'مصوبهٔ دارای مسئول، خودکار به یک وظیفه در پروژه تبدیل می‌شود.'}
+            </div>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function ParticipantsSection({ meeting, members, currentUserId, onChanged, flash }: {
+  meeting: Meeting;
+  members: Person[];
+  currentUserId: number;
+  onChanged: () => void;
+  flash: (t: string) => void;
+}) {
+  const [mode, setMode] = useState<'internal' | 'external'>('internal');
+  const [userId, setUserId] = useState<number | ''>('');
+  const [extName, setExtName] = useState('');
+  const [extPhone, setExtPhone] = useState('');
+  const [role, setRole] = useState('attendee');
+  const [busy, setBusy] = useState(false);
+
+  const locked = Boolean(meeting.is_locked);
+  const list = meeting.participants ?? [];
+  const isCreator = meeting.creator?.id === currentUserId;
+
+  async function add(e: FormEvent): Promise<void> {
+    e.preventDefault();
+    if (busy) return;
+    if (mode === 'internal' ? !userId : !extName.trim()) return;
+    setBusy(true);
+    try {
+      await api.post(`/meetings/${meeting.id}/participants`, mode === 'internal'
+        ? { user_id: userId, role }
+        : { external_name: extName.trim(), external_phone: extPhone.trim() || null, role });
+      setUserId(''); setExtName(''); setExtPhone('');
+      onChanged();
+    } catch (err) {
+      flash(apiError(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function call(path: string, method: 'post' | 'delete' | 'put', msg: string, payload?: object): Promise<void> {
+    try {
+      if (method === 'post') await api.post(path);
+      else if (method === 'delete') await api.delete(path);
+      else await api.put(path, payload);
+      if (msg) flash(msg);
+      onChanged();
+    } catch (err) {
+      flash(apiError(err));
+    }
+  }
+
+  return (
+    <div className="mv-sec">
+      <h3>شرکت‌کنندگان</h3>
+      <div className="sec-in">
+        {list.length === 0 ? (
+          <div className="dcard-empty" style={{ padding: '6px 0' }}>شرکت‌کننده‌ای تعریف نشده است.</div>
+        ) : (
+          <div className="part-list">
+            {list.map((p) => (
+              <div className="part-row" key={p.id}>
+                <span className="part-nm">{p.name || '—'}</span>
+                <span className="part-role">{ROLE_LABEL[p.role] ?? p.role}</span>
+                {p.external_phone ? <span className="part-ph">{p.external_phone}</span> : null}
+                <select
+                  className="part-att"
+                  value={p.attendance_status}
+                  onChange={(e) => call(`/meetings/${meeting.id}/participants/${p.id}/attendance`, 'put', 'حضوروغیاب ثبت شد.', { attendance_status: e.target.value })}
+                >
+                  {Object.entries(ATTENDANCE_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+                </select>
+                {p.signed_at ? (
+                  <span className="part-signed">✓ امضا شد</span>
+                ) : meeting.state === 'signing' && (isCreator || p.user_id === currentUserId) ? (
+                  <button className="btn-sm" onClick={() => call(`/meetings/${meeting.id}/participants/${p.id}/sign`, 'post', 'امضا ثبت شد.')}>
+                    امضا
+                  </button>
+                ) : (
+                  <span className="part-unsigned">بدون امضا</span>
+                )}
+                {locked ? null : (
+                  <button className="ck-x" onClick={() => call(`/meetings/${meeting.id}/participants/${p.id}`, 'delete', 'شرکت‌کننده حذف شد.')}>
+                    <Icon name="close" size={11} />
+                  </button>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+        {locked ? null : (
+          <form className="part-add" onSubmit={add}>
+            <div className="seg">
+              <button type="button" className={mode === 'internal' ? 'on' : ''} onClick={() => setMode('internal')}>عضو</button>
+              <button type="button" className={mode === 'external' ? 'on' : ''} onClick={() => setMode('external')}>خارجی</button>
+            </div>
+            {mode === 'internal' ? (
+              <select value={userId} onChange={(e) => setUserId(e.target.value ? Number(e.target.value) : '')}>
+                <option value="">— انتخاب عضو —</option>
+                {members.map((m) => <option key={m.id} value={m.id}>{m.full_name}</option>)}
+              </select>
+            ) : (
+              <>
+                <input value={extName} onChange={(e) => setExtName(e.target.value)} placeholder="نامِ مهمان" />
+                <input value={extPhone} onChange={(e) => setExtPhone(e.target.value)} placeholder="تلفن" />
+              </>
+            )}
+            <select value={role} onChange={(e) => setRole(e.target.value)}>
+              {Object.entries(ROLE_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+            </select>
+            <button className="btn primary" type="submit" disabled={busy}>افزودن</button>
+          </form>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function ReportsSection({ meeting, onChanged, flash }: {
+  meeting: Meeting;
+  onChanged: () => void;
+  flash: (t: string) => void;
+}) {
+  const [text, setText] = useState('');
+  const [busy, setBusy] = useState(false);
+  const list = meeting.reports ?? [];
+
+  async function add(e: FormEvent): Promise<void> {
+    e.preventDefault();
+    if (!text.trim() || busy) return;
+    setBusy(true);
+    try {
+      await api.post(`/meetings/${meeting.id}/reports`, { body: text.trim() });
+      setText('');
+      onChanged();
+    } catch (err) {
+      flash(apiError(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="mv-sec">
+      <h3>گزارش‌های جلسه</h3>
+      <div className="sec-in">
+        {list.length === 0 ? (
+          <div className="dcard-empty" style={{ padding: '6px 0' }}>گزارشی ثبت نشده است.</div>
+        ) : (
+          list.map((r) => (
+            <div className="mreport" key={r.id}>
+              <div className="mrp-meta">{r.author ?? 'کاربر'}{r.created_at ? ` · ${faRelative(r.created_at)}` : ''}</div>
+              <div className="mrp-body">{r.body}</div>
+            </div>
+          ))
+        )}
+        <form className="part-add" onSubmit={add}>
           <input
             value={text}
             onChange={(e) => setText(e.target.value)}
-            placeholder="متنِ مصوبه…"
-            style={{ flex: 1, minWidth: 160, border: '1px solid var(--rule)', padding: '8px 11px', fontFamily: 'var(--sans)', fontSize: 12.5, outline: 'none' }}
+            placeholder="متنِ گزارش…"
+            style={{ flex: 1, minWidth: 160 }}
           />
-          <select
-            value={assignee}
-            onChange={(e) => setAssignee(e.target.value ? Number(e.target.value) : '')}
-            style={{ border: '1px solid var(--rule)', padding: '8px', fontFamily: 'var(--sans)', fontSize: 12 }}
-          >
-            <option value="">مسئول (اختیاری)</option>
-            {members.map((m) => <option key={m.id} value={m.id}>{m.full_name}</option>)}
-          </select>
-          <button className="btn primary" type="submit" disabled={busy || !text.trim()}>افزودن مصوبه</button>
+          <button className="btn primary" type="submit" disabled={busy || !text.trim()}>ثبت گزارش</button>
         </form>
-        {meeting.project_id ? (
-          <div className="hint" style={{ fontFamily: 'var(--mono)', fontSize: 9, color: 'var(--ink-4)', marginTop: 6 }}>
-            مصوبهٔ دارای مسئول، خودکار به یک وظیفه در پروژه تبدیل می‌شود.
-          </div>
-        ) : null}
       </div>
     </div>
   );
