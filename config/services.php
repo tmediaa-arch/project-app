@@ -47,4 +47,21 @@ return [
         'agent_service_id' => env('ALOCOM_AGENT_SERVICE_ID'),
     ],
 
+    /*
+    | کاوه‌نگار — درگاهِ پیامکِ احراز هویت (متدِ Verify Lookup).
+    | الگوهای پیامک باید پیش‌تر در پنلِ کاوه‌نگار تعریف و تأیید شده باشند؛
+    | هر مقصودِ OTP (ورودِ دومرحله‌ای / بازیابیِ رمز / تغییرِ شماره) به نامِ
+    | یکی از الگوها نگاشت می‌شود.
+    */
+    'kavenegar' => [
+        'api_key' => env('KAVENEGAR_API_KEY'),
+        'base_url' => env('KAVENEGAR_BASE_URL', 'https://api.kavenegar.com'),
+        'timeout' => env('KAVENEGAR_TIMEOUT', 10),
+        'templates' => [
+            'login_2fa' => env('KAVENEGAR_TEMPLATE_LOGIN_2FA', 'verify'),
+            'password_reset' => env('KAVENEGAR_TEMPLATE_PASSWORD_RESET', 'verify'),
+            'mobile_change' => env('KAVENEGAR_TEMPLATE_MOBILE_CHANGE', 'verify'),
+        ],
+    ],
+
 ];
