@@ -10,6 +10,10 @@ const GanttChart = lazy(() =>
   import('@/components/GanttChart').then((m) => ({ default: m.GanttChart })),
 );
 
+interface AdvancedSettings {
+  weighted_tasks_enabled?: boolean;
+  weighted_progress_enabled?: boolean;
+}
 interface ProjectHead {
   id: number;
   title: string;
@@ -19,6 +23,7 @@ interface ProjectHead {
   progress_percent: number;
   members_count?: number;
   tasks_count?: number;
+  advanced_settings?: AdvancedSettings | null;
 }
 interface BoardTask {
   id: number;
@@ -49,6 +54,7 @@ export function ProjectBoardPage() {
   const [error, setError] = useState('');
   const [newColumn, setNewColumn] = useState('');
   const [toast, setToast] = useState('');
+  const [settingsOpen, setSettingsOpen] = useState(false);
 
   function loadBoard(): void {
     api
@@ -57,11 +63,15 @@ export function ProjectBoardPage() {
       .catch((e) => setError(apiError(e)));
   }
 
-  useEffect(() => {
+  function refreshProject(): void {
     api
       .get<Envelope<ProjectHead>>(`/projects/${id}`)
       .then((r) => setProject(r.data.data ?? null))
       .catch((e) => setError(apiError(e)));
+  }
+
+  useEffect(() => {
+    refreshProject();
     loadBoard();
   }, [id]);
 
@@ -94,6 +104,11 @@ export function ProjectBoardPage() {
     return <div className="screen-center"><div className="spinner" /></div>;
   }
 
+  const isWeighted = Boolean(
+    project.advanced_settings?.weighted_tasks_enabled
+      && project.advanced_settings?.weighted_progress_enabled,
+  );
+
   return (
     <div>
       <div className="proj-head">
@@ -103,7 +118,7 @@ export function ProjectBoardPage() {
           <div className="pm">
             {faNum(project.tasks_count ?? 0)} وظیفه · {faNum(project.members_count ?? 0)} عضو ·{' '}
             {project.type === 'advanced' ? 'پیشرفته' : 'ساده'} ·{' '}
-            {faNum(Math.round(project.progress_percent))}٪ پیشرفت
+            {faNum(Math.round(project.progress_percent))}٪ پیشرفت{isWeighted ? ' (وزنی)' : ''}
             {project.status === 'archived' ? ' · آرشیو' : ''}
           </div>
         </div>
@@ -111,13 +126,21 @@ export function ProjectBoardPage() {
           <button className={view === 'board' ? 'on' : ''} onClick={() => setView('board')}>بُرد</button>
           <button className={view === 'gantt' ? 'on' : ''} onClick={() => setView('gantt')}>گانت</button>
         </div>
+        <button className="btn" onClick={() => setSettingsOpen(true)} title="تنظیمات پیشرفته">
+          <Icon name="settings" size={12} />تنظیمات
+        </button>
         <button className="btn" onClick={() => navigate('/projects')}>بازگشت</button>
         {project.status === 'active' ? (
-          <button className="btn" onClick={() => void archive()}>
-            <Icon name="settings" size={12} />آرشیو پروژه
-          </button>
+          <button className="btn" onClick={() => void archive()}>آرشیو پروژه</button>
         ) : null}
       </div>
+      {settingsOpen ? (
+        <ProjectSettingsModal
+          project={project}
+          onClose={() => setSettingsOpen(false)}
+          onSaved={() => { setSettingsOpen(false); refreshProject(); setToast('تنظیمات ذخیره شد.'); }}
+        />
+      ) : null}
 
       {view === 'gantt' ? (
         <GanttView projectId={String(id)} projectTitle={project.title} flash={setToast} />
@@ -324,6 +347,75 @@ function GanttView({ projectId, projectTitle, flash }: {
           </form>
         ) : null}
       </div>
+    </div>
+  );
+}
+
+function ProjectSettingsModal({ project, onClose, onSaved }: {
+  project: ProjectHead;
+  onClose: () => void;
+  onSaved: () => void;
+}) {
+  const initial = project.advanced_settings ?? {};
+  const [weightedTasks, setWeightedTasks] = useState(Boolean(initial.weighted_tasks_enabled));
+  const [weightedProgress, setWeightedProgress] = useState(Boolean(initial.weighted_progress_enabled));
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+
+  async function submit(e: FormEvent): Promise<void> {
+    e.preventDefault();
+    setError('');
+    setBusy(true);
+    try {
+      await api.put(`/projects/${project.id}`, {
+        advanced_settings: {
+          ...initial,
+          weighted_tasks_enabled: weightedTasks,
+          weighted_progress_enabled: weightedTasks && weightedProgress,
+        },
+      });
+      onSaved();
+    } catch (err) {
+      setError(apiError(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="mov" onClick={onClose}>
+      <form className="mbox" onClick={(e) => e.stopPropagation()} onSubmit={submit}>
+        <div className="mbox-h"><h3>تنظیمات پیشرفتهٔ پروژه</h3></div>
+        <div className="mbox-b">
+          {error ? <div className="anotice warn">{error}</div> : null}
+          <label className="ckline" style={{ display: 'flex', gap: 8, padding: '7px 0', cursor: 'pointer' }}>
+            <input type="checkbox" checked={weightedTasks} onChange={(e) => setWeightedTasks(e.target.checked)} />
+            <span>وظایف دارای وزن هستند</span>
+          </label>
+          <label
+            className="ckline"
+            style={{ display: 'flex', gap: 8, padding: '7px 0', cursor: weightedTasks ? 'pointer' : 'not-allowed', opacity: weightedTasks ? 1 : 0.5 }}
+          >
+            <input
+              type="checkbox"
+              checked={weightedTasks && weightedProgress}
+              disabled={!weightedTasks}
+              onChange={(e) => setWeightedProgress(e.target.checked)}
+            />
+            <span>نمایش پیشرفت بر مبنای وزن</span>
+          </label>
+          <p style={{ fontSize: 11, color: 'var(--ink-3)', marginTop: 8, lineHeight: 1.7 }}>
+            با فعال‌شدنِ هر دو گزینه، درصدِ پیشرفتِ پروژه با الگوریتمِ پیشرفتِ وزنی محاسبه می‌شود
+            (§۳.۷ مدل دامنه).
+          </p>
+        </div>
+        <div className="mbox-f">
+          <button type="button" className="btn" onClick={onClose}>انصراف</button>
+          <button type="submit" className="btn primary" disabled={busy}>
+            {busy ? 'در حال ذخیره…' : 'ذخیره'}
+          </button>
+        </div>
+      </form>
     </div>
   );
 }

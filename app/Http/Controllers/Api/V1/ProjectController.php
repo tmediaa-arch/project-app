@@ -8,6 +8,7 @@ use App\Http\Resources\ProjectResource;
 use App\Http\Resources\UserSummaryResource;
 use App\Models\Tenant\Pin;
 use App\Models\Tenant\Project;
+use App\Services\ProjectProgressService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -122,7 +123,7 @@ class ProjectController extends ApiController
      *
      * @response 200 {"success":true,"message":"پروژه به‌روزرسانی شد."}
      */
-    public function update(Request $request, Project $project): JsonResponse
+    public function update(Request $request, Project $project, ProjectProgressService $progress): JsonResponse
     {
         $this->authorizeManager($project);
 
@@ -134,6 +135,11 @@ class ProjectController extends ApiController
         ]);
 
         $project->update($data);
+
+        // تغییرِ سوییچ‌های پیشرفتِ وزنی، نتیجهٔ کش‌شده را بی‌اعتبار می‌کند.
+        if (array_key_exists('advanced_settings', $data)) {
+            $progress->recompute($project);
+        }
 
         return $this->ok('پروژه به‌روزرسانی شد.', ProjectResource::make($project));
     }
