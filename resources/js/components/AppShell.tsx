@@ -10,6 +10,8 @@ interface NavItem {
   icon: string;
   label: string;
   end?: boolean;
+  /** اگر true، برای کاربرِ مهمان مخفی می‌شود (§۶.۶ نقش‌ها و دسترسی‌ها). */
+  blockedForGuests?: boolean;
 }
 
 const NAV: Array<{ section: string; items: NavItem[] }> = [
@@ -25,7 +27,7 @@ const NAV: Array<{ section: string; items: NavItem[] }> = [
   {
     section: 'رسمی',
     items: [
-      { to: '/letters', icon: 'letters', label: 'نامه‌ها' },
+      { to: '/letters', icon: 'letters', label: 'نامه‌ها', blockedForGuests: true },
       { to: '/meetings', icon: 'meetings', label: 'صورتجلسه‌ها' },
       { to: '/notes', icon: 'notes', label: 'یادداشت‌ها' },
     ],
@@ -33,14 +35,14 @@ const NAV: Array<{ section: string; items: NavItem[] }> = [
   {
     section: 'فروش و مدیریت',
     items: [
-      { to: '/crm', icon: 'crm', label: 'پروندهٔ مشتریان' },
-      { to: '/monitoring', icon: 'monitor', label: 'مانیتورینگ' },
+      { to: '/crm', icon: 'crm', label: 'پروندهٔ مشتریان', blockedForGuests: true },
+      { to: '/monitoring', icon: 'monitor', label: 'مانیتورینگ', blockedForGuests: true },
     ],
   },
   {
     section: 'حساب',
     items: [
-      { to: '/import', icon: 'import', label: 'ورود داده' },
+      { to: '/import', icon: 'import', label: 'ورود داده', blockedForGuests: true },
       { to: '/settings', icon: 'settings', label: 'تنظیمات' },
     ],
   },
@@ -196,23 +198,29 @@ export function AppShell() {
       <div className="shell-body">
         <div className={navOpen ? 'sn-scrim show' : 'sn-scrim'} onClick={() => setNavOpen(false)} />
         <nav className={navOpen ? 'sidenav open' : 'sidenav'}>
-          {NAV.map((group) => (
-            <div className="nav-sec" key={group.section}>
-              <div className="nav-label">{group.section}</div>
-              {group.items.map((item) => (
-                <NavLink
-                  key={item.to}
-                  to={item.to}
-                  end={item.end}
-                  className={({ isActive }) => (isActive ? 'nav-item on' : 'nav-item')}
-                  onClick={() => setNavOpen(false)}
-                >
-                  <Icon name={item.icon} size={16} />
-                  <span>{item.label}</span>
-                </NavLink>
-              ))}
-            </div>
-          ))}
+          {NAV.map((group) => {
+            const items = user?.role === 'guest'
+              ? group.items.filter((i) => !i.blockedForGuests)
+              : group.items;
+            if (items.length === 0) return null;
+            return (
+              <div className="nav-sec" key={group.section}>
+                <div className="nav-label">{group.section}</div>
+                {items.map((item) => (
+                  <NavLink
+                    key={item.to}
+                    to={item.to}
+                    end={item.end}
+                    className={({ isActive }) => (isActive ? 'nav-item on' : 'nav-item')}
+                    onClick={() => setNavOpen(false)}
+                  >
+                    <Icon name={item.icon} size={16} />
+                    <span>{item.label}</span>
+                  </NavLink>
+                ))}
+              </div>
+            );
+          })}
         </nav>
         <main className="main">
           <Outlet />

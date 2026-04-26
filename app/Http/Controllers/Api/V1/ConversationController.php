@@ -62,6 +62,11 @@ class ConversationController extends ApiController
             'member_ids.*' => ['integer'],
         ]);
 
+        // مهمان مجاز به ساختِ گروه/کانال نیست (§۶.۶).
+        if ($data['type'] !== 'direct') {
+            $this->assertNotGuest('کاربرِ مهمان نمی‌تواند گروه یا کانال بسازد.');
+        }
+
         $user = auth('api')->user();
 
         $conversation = Conversation::create([

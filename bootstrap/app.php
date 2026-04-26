@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\BlockGuests;
 use App\Http\Middleware\EnsureTokenMatchesTenant;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
@@ -20,9 +21,10 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        // نام‌مستعارِ middlewareِ بررسیِ تطابقِ توکن با مستأجر.
+        // نام‌مستعارهای middleware.
         $middleware->alias([
             'tenant.token' => EnsureTokenMatchesTenant::class,
+            'not-guest' => BlockGuests::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

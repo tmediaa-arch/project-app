@@ -154,8 +154,13 @@ class WorkspaceController extends ApiController
      */
     public function members(Request $request): JsonResponse
     {
+        $caller = auth('api')->user();
+
         $members = User::query()
             ->where('status', 'active')
+            // مهمان فقط اعضای دارای مجوزِ guest.access را می‌بیند (§۶.۶).
+            ->when($caller?->role === 'guest', fn ($q) => $q
+                ->whereHas('permissionGrants', fn ($pg) => $pg->where('permission_key', 'guest.access')))
             ->when($request->string('search')->isNotEmpty(), function ($query) use ($request): void {
                 $term = '%' . $request->string('search') . '%';
                 $query->where(fn ($q) => $q

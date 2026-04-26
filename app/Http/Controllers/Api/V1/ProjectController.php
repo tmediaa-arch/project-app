@@ -58,6 +58,8 @@ class ProjectController extends ApiController
      */
     public function store(Request $request): JsonResponse
     {
+        $this->assertNotGuest('کاربرِ مهمان نمی‌تواند پروژه بسازد.');
+
         $data = $request->validate([
             'title' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string'],

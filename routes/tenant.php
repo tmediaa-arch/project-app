@@ -194,14 +194,16 @@ Route::prefix('api/v1')
             Route::post('meetings/{meetingMinute}/send-for-signature', [MeetingController::class, 'sendForSignature']);
             Route::post('online-meetings', [MeetingController::class, 'startOnline']);
 
-            // نامه‌ها و مکاتبات
-            Route::get('letters', [LetterController::class, 'index']);
-            Route::post('letters', [LetterController::class, 'store']);
-            Route::get('letters/{letter}', [LetterController::class, 'show']);
-            Route::post('letters/{letter}/reply', [LetterController::class, 'reply']);
-            Route::post('letters/{letter}/forward', [LetterController::class, 'forward']);
-            Route::post('letters/{letter}/paraphs', [LetterController::class, 'addParaph']);
-            Route::post('letters/{letter}/archive', [LetterController::class, 'archive']);
+            // نامه‌ها و مکاتبات — مهمان به این بخش دسترسی ندارد (§۶.۶).
+            Route::middleware('not-guest')->group(function (): void {
+                Route::get('letters', [LetterController::class, 'index']);
+                Route::post('letters', [LetterController::class, 'store']);
+                Route::get('letters/{letter}', [LetterController::class, 'show']);
+                Route::post('letters/{letter}/reply', [LetterController::class, 'reply']);
+                Route::post('letters/{letter}/forward', [LetterController::class, 'forward']);
+                Route::post('letters/{letter}/paraphs', [LetterController::class, 'addParaph']);
+                Route::post('letters/{letter}/archive', [LetterController::class, 'archive']);
+            });
 
             // یادداشت‌ها
             Route::get('notes', [NoteController::class, 'index']);
@@ -216,29 +218,36 @@ Route::prefix('api/v1')
             Route::delete('notes/{note}/checklist/{item}', [NoteController::class, 'deleteChecklistItem']);
 
             // پروندهٔ مشتریان (CRM)
-            Route::get('customer-files', [CustomerFileController::class, 'index']);
-            Route::post('customer-files', [CustomerFileController::class, 'store']);
-            Route::get('customer-files/{customerFile}', [CustomerFileController::class, 'show']);
-            Route::put('customer-files/{customerFile}', [CustomerFileController::class, 'update']);
-            Route::delete('customer-files/{customerFile}', [CustomerFileController::class, 'destroy']);
-            Route::get('customer-files/{customerFile}/call-reports', [CustomerFileController::class, 'callReports']);
-            Route::post('customer-files/{customerFile}/call-reports', [CustomerFileController::class, 'storeCallReport']);
-            Route::get('customer-files/{customerFile}/opportunities', [CustomerFileController::class, 'opportunities']);
-            Route::post('customer-files/{customerFile}/opportunities', [CustomerFileController::class, 'storeOpportunity']);
-            Route::get('customer-files/{customerFile}/financial-documents', [CustomerFileController::class, 'financialDocuments']);
-            Route::post('customer-files/{customerFile}/financial-documents', [CustomerFileController::class, 'storeFinancialDocument']);
-            Route::post('customer-files/{customerFile}/phone-numbers', [CustomerFileController::class, 'addPhone']);
-            Route::delete('customer-files/{customerFile}/phone-numbers/{phone}', [CustomerFileController::class, 'deletePhone']);
-            Route::post('customer-files/{customerFile}/representatives', [CustomerFileController::class, 'addRepresentative']);
-            Route::delete('customer-files/{customerFile}/representatives/{representative}', [CustomerFileController::class, 'deleteRepresentative']);
+            // پروندهٔ مشتری — مهمان به CRM دسترسی ندارد (§۶.۶).
+            Route::middleware('not-guest')->group(function (): void {
+                Route::get('customer-files', [CustomerFileController::class, 'index']);
+                Route::post('customer-files', [CustomerFileController::class, 'store']);
+                Route::get('customer-files/{customerFile}', [CustomerFileController::class, 'show']);
+                Route::put('customer-files/{customerFile}', [CustomerFileController::class, 'update']);
+                Route::delete('customer-files/{customerFile}', [CustomerFileController::class, 'destroy']);
+                Route::get('customer-files/{customerFile}/call-reports', [CustomerFileController::class, 'callReports']);
+                Route::post('customer-files/{customerFile}/call-reports', [CustomerFileController::class, 'storeCallReport']);
+                Route::get('customer-files/{customerFile}/opportunities', [CustomerFileController::class, 'opportunities']);
+                Route::post('customer-files/{customerFile}/opportunities', [CustomerFileController::class, 'storeOpportunity']);
+                Route::get('customer-files/{customerFile}/financial-documents', [CustomerFileController::class, 'financialDocuments']);
+                Route::post('customer-files/{customerFile}/financial-documents', [CustomerFileController::class, 'storeFinancialDocument']);
+                Route::post('customer-files/{customerFile}/phone-numbers', [CustomerFileController::class, 'addPhone']);
+                Route::delete('customer-files/{customerFile}/phone-numbers/{phone}', [CustomerFileController::class, 'deletePhone']);
+                Route::post('customer-files/{customerFile}/representatives', [CustomerFileController::class, 'addRepresentative']);
+                Route::delete('customer-files/{customerFile}/representatives/{representative}', [CustomerFileController::class, 'deleteRepresentative']);
+            });
 
             // ورود داده
-            Route::get('imports', [ImportController::class, 'index']);
-            Route::post('imports', [ImportController::class, 'store']);
-            Route::get('imports/{importJob}', [ImportController::class, 'show']);
+            // ورود داده — مهمان دسترسی ندارد.
+            Route::middleware('not-guest')->group(function (): void {
+                Route::get('imports', [ImportController::class, 'index']);
+                Route::post('imports', [ImportController::class, 'store']);
+                Route::get('imports/{importJob}', [ImportController::class, 'show']);
+            });
 
             // مانیتورینگ تیم
-            Route::prefix('monitoring')->group(function (): void {
+            // مانیتورینگ — مهمان دسترسی ندارد (§۶.۶).
+            Route::prefix('monitoring')->middleware('not-guest')->group(function (): void {
                 Route::get('overview', [MonitoringController::class, 'overview']);
                 Route::get('members', [MonitoringController::class, 'members']);
                 Route::get('projects', [MonitoringController::class, 'projects']);
