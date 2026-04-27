@@ -22,6 +22,7 @@ const NAV: Array<{ section: string; items: NavItem[] }> = [
       { to: '/chat', icon: 'chat', label: 'چت' },
       { to: '/projects', icon: 'projects', label: 'پروژه‌ها' },
       { to: '/tasks', icon: 'tasks', label: 'وظایف من' },
+      { to: '/calendar', icon: 'clock', label: 'تقویم' },
     ],
   },
   {

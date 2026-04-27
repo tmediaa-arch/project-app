@@ -1,4 +1,4 @@
-import { type ReactNode } from 'react';
+import { lazy, Suspense, type ReactNode } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { useAuth } from '@/lib/auth';
 import { AppShell } from '@/components/AppShell';
@@ -19,6 +19,11 @@ import { MeetingsPage } from '@/pages/MeetingsPage';
 import { CrmPage } from '@/pages/CrmPage';
 import { MonitoringPage } from '@/pages/MonitoringPage';
 import { ImportPage } from '@/pages/ImportPage';
+
+// تقویم با FullCalendar سنگین است؛ به‌صورتِ Lazy بارگذاری می‌شود.
+const CalendarPage = lazy(() =>
+  import('@/pages/CalendarPage').then((m) => ({ default: m.CalendarPage })),
+);
 
 function Loading() {
   return (
@@ -60,6 +65,10 @@ export function AppRouter() {
           <Route path="projects" element={<ProjectsListPage />} />
           <Route path="projects/:id" element={<ProjectBoardPage />} />
           <Route path="tasks" element={<TasksPage />} />
+          <Route
+            path="calendar"
+            element={<Suspense fallback={<Loading />}><CalendarPage /></Suspense>}
+          />
           <Route path="letters" element={<LettersPage />} />
           <Route path="meetings" element={<MeetingsPage />} />
           <Route path="notes" element={<NotesPage />} />

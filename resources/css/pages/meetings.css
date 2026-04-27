@@ -1,0 +1,32 @@
+/*
+ | استایلِ افزوده‌های صفحهٔ صورتجلسه — گردش‌کارِ سه‌مرحله‌ای،
+ | شرکت‌کنندگان، گزارش‌ها.
+ */
+
+.mv-flow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:10px}
+.flow-step{font-size:10px;font-family:var(--mono);padding:3px 9px;border:1px solid var(--rule);
+  background:var(--paper-2);color:var(--ink-4)}
+.flow-step.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent-ink)}
+.flow-sp{flex:1}
+.flow-sig{font-size:11px;color:var(--accent-ink);font-family:var(--mono)}
+.flow-done{font-size:11px;color:var(--ok);font-weight:600}
+
+.part-list{display:flex;flex-direction:column;gap:6px}
+.part-row{display:flex;align-items:center;gap:9px;padding:7px 0;
+  border-bottom:1px solid var(--rule-soft);font-size:12.5px}
+.part-nm{font-weight:600;min-width:110px}
+.part-role{font-size:10px;font-family:var(--mono);padding:1px 7px;
+  border:1px solid var(--rule);background:var(--paper-2);color:var(--ink-3)}
+.part-ph{font-family:var(--mono);font-size:10px;color:var(--ink-4)}
+.part-att{margin-inline-start:auto;border:1px solid var(--rule);background:var(--paper);
+  font-family:var(--sans);font-size:11px;padding:3px 6px;color:var(--ink)}
+.part-signed{font-size:10.5px;color:var(--ok);font-weight:600}
+.part-unsigned{font-size:10.5px;color:var(--ink-4);font-family:var(--mono)}
+.part-add{display:flex;gap:8px;align-items:center;margin-top:11px;flex-wrap:wrap}
+.part-add select,.part-add input{border:1px solid var(--rule);background:var(--paper);
+  padding:7px 9px;font-family:var(--sans);font-size:12px;color:var(--ink);outline:none}
+.part-add input:focus,.part-add select:focus{border-color:var(--ink)}
+
+.mreport{padding:8px 0;border-bottom:1px solid var(--rule-soft)}
+.mrp-meta{font-family:var(--mono);font-size:9.5px;color:var(--ink-4);margin-bottom:3px}
+.mrp-body{font-size:12.5px;color:var(--ink-2);white-space:pre-wrap}

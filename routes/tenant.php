@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\BoardController;
+use App\Http\Controllers\Api\V1\CalendarController;
 use App\Http\Controllers\Api\V1\ConversationController;
 use App\Http\Controllers\Api\V1\CustomerFileController;
 use App\Http\Controllers\Api\V1\DashboardController;
@@ -113,6 +114,9 @@ Route::prefix('api/v1')
 
             // داشبورد
             Route::get('dashboard', [DashboardController::class, 'index']);
+
+            // تقویم — رویدادهای وظایف و صورتجلسه‌ها در بازهٔ زمانی.
+            Route::get('calendar', [CalendarController::class, 'index']);
 
             // پروژه‌ها
             Route::get('projects', [ProjectController::class, 'index']);

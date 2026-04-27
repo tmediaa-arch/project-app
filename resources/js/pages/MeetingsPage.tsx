@@ -2,7 +2,10 @@ import { useCallback, useEffect, useState, type FormEvent, type KeyboardEvent } 
 import { api, apiError, type Envelope } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { Icon } from '@/components/Icon';
+import { JalaliDatePicker } from '@/components/JalaliDatePicker';
+import { SkeletonRows } from '@/components/Skeleton';
 import { faRelative } from '@/lib/format';
+import '@css/pages/meetings.css';
 
 interface Person { id: number; full_name: string }
 interface AgendaItem { id: number; text: string; position: number }
@@ -101,7 +104,7 @@ export function MeetingsPage() {
         </div>
         <div className="ml-rows">
           {meetings === null ? (
-            <div className="dcard-empty">در حال بارگذاری…</div>
+            <SkeletonRows count={5} height={70} />
           ) : visible.length === 0 ? (
             <div className="dcard-empty">صورتجلسه‌ای وجود ندارد.</div>
           ) : (
@@ -135,7 +138,7 @@ export function MeetingsPage() {
         {!selectedId ? (
           <div className="mv-empty">یک صورتجلسه را برای مشاهده انتخاب کنید.</div>
         ) : meeting === null ? (
-          <div className="mv-empty">در حال بارگذاری…</div>
+          <div className="mv-empty"><SkeletonRows count={4} height={42} /></div>
         ) : (
           <MeetingView
             meeting={meeting}
@@ -648,11 +651,10 @@ function CreateMeetingModal({ onClose, onCreated }: { onClose: () => void; onCre
             <div className="fld"><label>مکان</label>
               <input type="text" value={location} onChange={(e) => setLocation(e.target.value)} placeholder="اتاق جلسات" /></div>
             <div className="fld"><label>زمان برگزاری</label>
-              <input
-                type="datetime-local"
-                value={heldAt}
-                onChange={(e) => setHeldAt(e.target.value)}
-                style={{ width: '100%', border: '1px solid var(--rule)', padding: '7px 9px', fontFamily: 'var(--sans)', fontSize: 12.5 }}
+              <JalaliDatePicker
+                value={heldAt || null}
+                onChange={(iso) => setHeldAt(iso ?? '')}
+                placeholder="انتخابِ تاریخ"
               />
             </div>
           </div>

@@ -16,7 +16,10 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true,
-    "paths": { "@/*": ["./resources/js/*"] }
+    "paths": {
+      "@/*": ["./resources/js/*"],
+      "@css/*": ["./resources/css/*"]
+    }
   },
   "include": ["resources/js"]
 }

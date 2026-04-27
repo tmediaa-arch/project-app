@@ -3,7 +3,9 @@ import { api, apiError, type Envelope } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { echo } from '@/lib/echo';
 import { Icon } from '@/components/Icon';
+import { SkeletonRows } from '@/components/Skeleton';
 import { faNum, faRelative, initials } from '@/lib/format';
+import '@css/pages/chat.css';
 
 interface Member { id: number; full_name: string }
 interface MemberRead { user_id: number; last_read_message_id: number | null }
@@ -96,7 +98,7 @@ export function ChatPage() {
         </div>
         <div className="conv-scroll">
           {conversations === null ? (
-            <div className="dcard-empty">در حال بارگذاری…</div>
+            <SkeletonRows count={6} height={56} />
           ) : visible.length === 0 ? (
             <div className="dcard-empty">گفتگویی وجود ندارد.</div>
           ) : (
@@ -412,7 +414,7 @@ function ChatThread({ conversation, title, onBack, flash }: {
           </div>
         ) : null}
         {messages === null ? (
-          <div className="dcard-empty">در حال بارگذاری…</div>
+          <SkeletonRows count={5} height={48} />
         ) : messages.length === 0 ? (
           <div className="dcard-empty">هنوز پیامی در این گفتگو نیست.</div>
         ) : (

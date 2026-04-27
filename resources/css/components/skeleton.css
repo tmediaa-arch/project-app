@@ -1,0 +1,30 @@
+/*
+ | Skeleton / Shimmer loader
+ |
+ | جایگزینِ متنِ «در حال بارگذاری…»؛ نمای استخوانیِ محتوا با گرادیانِ
+ | متحرک تا کاربر منتظر بماند بدون این‌که چیزی جا‌به‌جا شود.
+ */
+
+.sk{display:inline-block;border-radius:3px;
+  background:linear-gradient(90deg,
+    var(--paper-2) 0%,
+    var(--rule-soft) 50%,
+    var(--paper-2) 100%);
+  background-size:200% 100%;
+  animation:sk-shimmer 1.45s ease-in-out infinite}
+
+@keyframes sk-shimmer{
+  0%{background-position:200% 0}
+  100%{background-position:-200% 0}
+}
+
+@media (prefers-reduced-motion: reduce){
+  .sk{animation:none}
+}
+
+/* چینش‌های آماده */
+.sk-block{display:block;width:100%}
+.sk-rows{display:flex;flex-direction:column;gap:9px}
+.sk-cards{display:flex;flex-direction:column;gap:10px}
+.sk-card{padding:11px;border:1px solid var(--rule);background:var(--paper);
+  display:flex;flex-direction:column;gap:8px}

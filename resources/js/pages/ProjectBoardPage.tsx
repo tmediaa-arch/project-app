@@ -4,6 +4,7 @@ import { api, apiError, type Envelope } from '@/lib/api';
 import { Icon } from '@/components/Icon';
 import type { GanttData, ZoomLevel } from '@/components/GanttChart';
 import { faNum, faDueLabel, initials } from '@/lib/format';
+import '@css/pages/project-board.css';
 
 // نمودار amCharts سنگین است؛ فقط هنگام باز شدنِ نمای گانت بارگذاری می‌شود.
 const GanttChart = lazy(() =>
