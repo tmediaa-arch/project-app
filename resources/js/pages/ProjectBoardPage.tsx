@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { api, apiError, type Envelope } from '@/lib/api';
 import { Icon } from '@/components/Icon';
 import type { GanttData, ZoomLevel } from '@/components/GanttChart';
+import { SkeletonRows } from '@/components/Skeleton';
 import { faNum, faDueLabel, initials } from '@/lib/format';
 import '@css/pages/project-board.css';
 
@@ -267,7 +268,7 @@ function GanttView({ projectId, projectTitle, flash }: {
   }
 
   if (accessError) return <div className="gv"><div className="dcard-empty">{accessError}</div></div>;
-  if (!data) return <div className="gv"><div className="dcard-empty">در حال بارگذاری…</div></div>;
+  if (!data) return <div className="gv"><SkeletonRows count={6} height={42} /></div>;
 
   const taskName = (id: number): string => data.tasks.find((t) => t.id === id)?.title ?? `#${id}`;
   const phases = [...data.phases].sort((a, b) => a.position - b.position);
@@ -302,7 +303,7 @@ function GanttView({ projectId, projectTitle, flash }: {
         </div>
       ) : null}
 
-      <Suspense fallback={<div className="dcard-empty">در حال بارگذاریِ نمودار…</div>}>
+      <Suspense fallback={<SkeletonRows count={5} height={36} />}>
         <GanttChart data={data} zoom={zoom} editable={editable} onReschedule={reschedule} />
       </Suspense>
 

@@ -3,6 +3,7 @@ import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { api, type Envelope } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { Icon } from '@/components/Icon';
+import { SkeletonRows } from '@/components/Skeleton';
 import { faRelative, initials } from '@/lib/format';
 
 interface NavItem {
@@ -259,7 +260,7 @@ export function AppShell() {
                   <button className="drawer-act" onClick={markAllNotifs}>علامت‌گذاری همه به‌عنوان خوانده‌شده</button>
                 ) : null}
                 {notifications === null ? (
-                  <div className="dcard-empty">در حال بارگذاری…</div>
+                  <div className="dcard-empty"><SkeletonRows count={3} height={36} /></div>
                 ) : notifications.length === 0 ? (
                   <div className="dcard-empty">اعلانی وجود ندارد.</div>
                 ) : (
@@ -294,7 +295,7 @@ export function AppShell() {
                   </button>
                 </div>
                 {mentions === null ? (
-                  <div className="dcard-empty">در حال بارگذاری…</div>
+                  <div className="dcard-empty"><SkeletonRows count={3} height={36} /></div>
                 ) : mentions.length === 0 ? (
                   <div className="dcard-empty">منشنی وجود ندارد.</div>
                 ) : (

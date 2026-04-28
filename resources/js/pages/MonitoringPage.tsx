@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api, type Envelope } from '@/lib/api';
 import { Icon } from '@/components/Icon';
+import { SkeletonRows } from '@/components/Skeleton';
 import { faNum, faRelative } from '@/lib/format';
 
 interface Overview {
@@ -97,7 +98,7 @@ function OverviewTab({ onDenied }: { onDenied: () => void }) {
       .catch((err) => { if (err?.response?.status === 403) onDenied(); });
   }, [onDenied]);
 
-  if (!data) return <div className="dcard-empty">در حال بارگذاری…</div>;
+  if (!data) return <SkeletonRows count={6} height={48} />;
 
   const kpis: { k: string; v: number }[] = [
     { k: 'پیام (۳۰ روز)', v: data.messages_30d },
@@ -133,7 +134,7 @@ function MembersTab() {
   return (
     <div className="mon-body">
       {rows === null ? (
-        <div className="dcard-empty">در حال بارگذاری…</div>
+        <SkeletonRows count={4} height={42} />
       ) : rows.length === 0 ? (
         <div className="dcard-empty">عضوی یافت نشد.</div>
       ) : (
@@ -174,7 +175,7 @@ function ProjectsTab() {
   return (
     <div className="mon-body">
       {rows === null ? (
-        <div className="dcard-empty">در حال بارگذاری…</div>
+        <SkeletonRows count={4} height={42} />
       ) : rows.length === 0 ? (
         <div className="dcard-empty">پروژه‌ای یافت نشد.</div>
       ) : (
@@ -228,7 +229,7 @@ function TasksTab() {
         </select>
       </div>
       {rows === null ? (
-        <div className="dcard-empty">در حال بارگذاری…</div>
+        <SkeletonRows count={4} height={42} />
       ) : rows.length === 0 ? (
         <div className="dcard-empty">وظیفه‌ای یافت نشد.</div>
       ) : (

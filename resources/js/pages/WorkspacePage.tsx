@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { api, apiError, type Envelope } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
+import { SkeletonRows } from '@/components/Skeleton';
 import { faNum, initials } from '@/lib/format';
 
 type Tab = 'general' | 'members' | 'invite' | 'removed' | 'permissions' | 'positions';
@@ -322,7 +323,7 @@ function MembersTab({ members, reload, flash }: { members: Member[] | null; relo
       flash(apiError(e), true);
     }
   }
-  if (members === null) return <div className="dcard-empty">در حال بارگذاری…</div>;
+  if (members === null) return <SkeletonRows count={5} height={48} />;
   return (
     <div className="scard">
       <h3>اعضای میزکار <span style={{ fontFamily: 'var(--mono)', fontSize: 10, color: 'var(--ink-3)', fontWeight: 400 }}>{faNum(members.length)} عضو</span></h3>
@@ -410,7 +411,7 @@ function RemovedTab({ removed, onRestored, flash }: {
       flash(apiError(e), true);
     }
   }
-  if (removed === null) return <div className="dcard-empty">در حال بارگذاری…</div>;
+  if (removed === null) return <SkeletonRows count={4} height={48} />;
   return (
     <div className="scard">
       <h3>اعضای حذف‌شده <span style={{ fontFamily: 'var(--mono)', fontSize: 10, color: 'var(--ink-3)', fontWeight: 400 }}>مستندات آنان حفظ شده است</span></h3>
@@ -451,7 +452,7 @@ function PermissionsTab({ members, reload, flash }: {
     }
   }
 
-  if (members === null) return <div className="dcard-empty">در حال بارگذاری…</div>;
+  if (members === null) return <SkeletonRows count={5} height={48} />;
   const member = members.find((m) => m.id === selected) ?? null;
 
   return (
@@ -519,7 +520,7 @@ function PositionsTab({ positions, reload, flash }: {
         </div>
       </form>
       {positions === null ? (
-        <div className="dcard-empty">در حال بارگذاری…</div>
+        <SkeletonRows count={4} height={48} />
       ) : positions.length === 0 ? (
         <div className="dcard-empty">سمتی تعریف نشده است.</div>
       ) : (

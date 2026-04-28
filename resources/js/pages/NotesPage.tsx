@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { api, apiError, type Envelope } from '@/lib/api';
 import { Icon } from '@/components/Icon';
+import { SkeletonRows } from '@/components/Skeleton';
 
 interface ChecklistItem { id: number; text: string; is_done: boolean; position: number }
 interface Note {
@@ -132,7 +133,7 @@ export function NotesPage() {
       </div>
 
       {notes === null ? (
-        <div className="dcard-empty">در حال بارگذاری…</div>
+        <SkeletonRows count={5} height={56} />
       ) : notes.length === 0 ? (
         <div className="dcard-empty">یادداشتی یافت نشد.</div>
       ) : (

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { api, apiError, type Envelope } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { Icon } from '@/components/Icon';
+import { SkeletonRows } from '@/components/Skeleton';
 import { faRelative, initials } from '@/lib/format';
 
 interface Person { id: number; full_name: string }
@@ -110,7 +111,7 @@ export function LettersPage() {
         </div>
         <div className="lt-list">
           {letters === null ? (
-            <div className="dcard-empty">در حال بارگذاری…</div>
+            <SkeletonRows count={5} height={56} />
           ) : letters.length === 0 ? (
             <div className="dcard-empty">نامه‌ای وجود ندارد.</div>
           ) : (
@@ -137,7 +138,7 @@ export function LettersPage() {
         {!selectedId ? (
           <div className="lt-empty">یک نامه را برای مشاهده انتخاب کنید.</div>
         ) : letter === null ? (
-          <div className="lt-empty">در حال بارگذاری…</div>
+          <div className="lt-empty"><SkeletonRows count={3} height={42} /></div>
         ) : (
           <>
             <div className="lv-toolbar">

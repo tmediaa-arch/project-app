@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { api, apiError, type Envelope } from '@/lib/api';
 import { Icon } from '@/components/Icon';
+import { SkeletonRows } from '@/components/Skeleton';
 import { faNum, faRelative } from '@/lib/format';
 
 interface ImportJob {
@@ -68,7 +69,7 @@ export function ImportPage() {
           </div>
 
           {jobs === null ? (
-            <div className="dcard-empty">در حال بارگذاری…</div>
+            <SkeletonRows count={4} height={46} />
           ) : jobs.length === 0 ? (
             <div className="dcard-empty">هنوز کارِ ورودی ثبت نشده است.</div>
           ) : (

@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { api, apiError, type Envelope } from '@/lib/api';
 import { Icon } from '@/components/Icon';
+import { JalaliDatePicker } from '@/components/JalaliDatePicker';
+import { SkeletonRows } from '@/components/Skeleton';
 import { faNum, faDueLabel, faRelative, initials } from '@/lib/format';
 
 interface Assignee { id: number; full_name: string }
@@ -307,7 +309,7 @@ function TaskDrawer({ taskId, onClose, onChanged, flash }: {
         </div>
         <div className="drawer-body">
           {task === null ? (
-            <div className="dcard-empty">در حال بارگذاری…</div>
+            <SkeletonRows count={6} height={52} />
           ) : (
             <>
               {editing ? (
@@ -327,7 +329,11 @@ function TaskDrawer({ taskId, onClose, onChanged, flash }: {
                   />
                   <div className="td-frow" style={{ marginTop: 8 }}>
                     <span className="fk">سررسید</span>
-                    <input type="date" value={form.due_at} onChange={(e) => setForm({ ...form, due_at: e.target.value })} />
+                    <JalaliDatePicker
+                      value={form.due_at || null}
+                      onChange={(iso) => setForm({ ...form, due_at: iso ?? '' })}
+                      placeholder="انتخابِ سررسید"
+                    />
                   </div>
                   <div className="td-frow">
                     <span className="fk">وزن</span>

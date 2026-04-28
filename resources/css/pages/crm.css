@@ -1,0 +1,153 @@
+/*
+ | پروندهٔ مشتری — CRM
+ |
+ | سبکِ ویژهٔ صفحهٔ CRM که از پروتوتایپ‌های پوشهٔ design/desktop/crm.html
+ | و crm-customer.html برداشت شده است. کلاس‌های مشترک (modtab*، dtable*،
+ | info-grid، sec-in) همچنان در app.css هستند.
+ */
+
+.crm{padding-bottom:60px}
+.crm-empty-state{padding:50px 16px;text-align:center;color:var(--ink-3);font-size:13px}
+
+/* سربرگِ صفحهٔ CRM */
+.page-h{background:var(--paper);border-bottom:1px solid var(--rule);padding:13px 24px 0}
+.page-h .crumb{font-family:var(--mono);font-size:10px;color:var(--ink-3);text-transform:uppercase;
+  letter-spacing:.05em;display:flex;gap:7px;margin-bottom:7px}
+.page-h .crumb .sep{color:var(--ink-4)}
+.page-h .h1row{display:flex;align-items:flex-end;gap:14px;padding-bottom:12px;flex-wrap:wrap}
+.page-h h1{font-size:22px;font-weight:600;letter-spacing:-.01em}
+.page-h .sub{font-family:var(--mono);font-size:11px;color:var(--ink-3)}
+.page-h .sub b{color:var(--ink-2)}
+.page-h .ph-acts{display:flex;gap:6px;margin-inline-start:auto;flex-wrap:wrap}
+
+/* نوارِ ابزارِ زیر تب‌ها */
+.toolbar2{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 24px;
+  background:var(--paper);border-bottom:1px solid var(--rule)}
+.tb-search{display:flex;align-items:center;gap:8px;border:1px solid var(--rule);background:var(--paper-2);
+  padding:5px 10px;width:280px;max-width:100%}
+.tb-search input{border:none;background:transparent;outline:none;font-size:12.5px;flex:1;
+  font-family:var(--sans);color:var(--ink)}
+.lchip{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border:1px solid var(--rule);
+  background:var(--paper);font-size:12px;cursor:pointer}
+.lchip .d{width:8px;height:8px;border-radius:50%}
+.lchip.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+
+/* شبکهٔ کارت‌های مشتری */
+.grid-cust{padding:18px 24px;display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
+.ccard{border:1px solid var(--rule);background:var(--paper);text-decoration:none;color:inherit;
+  display:block;cursor:pointer}
+.ccard:hover{border-color:var(--ink-3)}
+.cc-top{display:flex;gap:11px;padding:14px 14px 10px}
+.cc-av{width:46px;height:46px;background:var(--accent-soft);color:var(--accent-ink);
+  display:grid;place-items:center;font-weight:600;font-size:15px;flex:0 0 auto}
+.cc-nm{font-size:15px;font-weight:600}
+.cc-brand{font-family:var(--mono);font-size:10.5px;color:var(--ink-3);margin-top:3px}
+.cc-labels{display:flex;gap:5px;flex-wrap:wrap;padding:0 14px 10px}
+.ctag{font-family:var(--mono);font-size:9.5px;padding:1px 7px;border:1px solid var(--rule);
+  display:inline-flex;align-items:center;gap:4px;background:var(--paper)}
+.ctag .d{width:6px;height:6px;border-radius:50%}
+.cc-foot{display:flex;align-items:center;justify-content:space-between;padding:9px 14px;
+  border-top:1px solid var(--rule-soft);background:var(--paper-2);
+  font-family:var(--mono);font-size:10px;color:var(--ink-3)}
+.cc-foot .ppl{display:flex}
+.cc-foot .ppl .av{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--paper);
+  display:grid;place-items:center;font-size:8.5px;font-weight:600;margin-inline-start:-6px;
+  background:var(--accent-soft);color:var(--accent-ink)}
+.cc-foot .ppl .av:first-child{margin:0}
+.cc-foot .cstat{display:flex;gap:11px}
+.cc-foot .cstat span{display:inline-flex;align-items:center;gap:4px}
+
+/* تبِ برچسب‌ها */
+.label-grid{padding:18px 24px;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.label-card{border:1px solid var(--rule);background:var(--paper);padding:13px 15px;cursor:pointer}
+.label-card:hover{border-color:var(--ink-3)}
+.label-card.dashed{border-style:dashed;color:var(--ink-3)}
+.label-card .lc-top{display:flex;align-items:center;gap:9px}
+.label-card .lc-d{width:14px;height:14px;border-radius:50%}
+.label-card .lc-nm{font-size:14px;font-weight:600;flex:1}
+.label-card .lc-cnt{font-family:var(--mono);font-size:11px;color:var(--ink-3);margin-top:8px}
+
+/* مانیتورینگِ فروش / مالی */
+.mon-wrap{padding:20px 24px 50px;max-width:1000px}
+.mon-banner{border:1px solid var(--ink);background:var(--paper);padding:16px 20px;
+  display:flex;align-items:center;gap:20px;margin-bottom:16px;flex-wrap:wrap}
+.mon-banner .mb-k{font-family:var(--mono);font-size:11px;color:var(--ink-3);text-transform:uppercase}
+.mon-banner .mb-v{font-family:var(--mono);font-size:28px;font-weight:600;margin-top:6px}
+.mon-banner .mb-v small{font-size:13px;color:var(--ink-3)}
+.mon-stats{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--rule);
+  background:var(--paper);margin-bottom:16px}
+.mon-stats .ms{padding:13px 15px;border-inline-start:1px solid var(--rule)}
+.mon-stats .ms:first-child{border-inline-start:none}
+.mon-stats .ms .k{font-family:var(--mono);font-size:10px;color:var(--ink-3);text-transform:uppercase}
+.mon-stats .ms .v{font-family:var(--mono);font-size:19px;font-weight:600;margin-top:6px}
+.mon-stats .ms.ok .v{color:oklch(0.45 0.10 150)}
+.mon-stats .ms.warn .v{color:var(--warn)}
+
+.opp-cols{grid-template-columns:1fr 130px 80px 120px 120px}
+.fin-cols{grid-template-columns:1fr 130px 90px 90px 110px}
+.prob{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:11px}
+.prob .pbar{width:42px;height:5px;background:var(--paper-sunk);border:1px solid var(--rule);position:relative}
+.prob .pbar i{position:absolute;inset-block:0;inset-inline-start:0;background:var(--accent)}
+.kpill{font-family:var(--mono);font-size:9.5px;padding:1px 7px;border:1px solid var(--rule);
+  background:var(--paper-2);display:inline-flex;gap:5px;align-items:center}
+.kpill .d{width:6px;height:6px;border-radius:50%}
+
+/* جزئیاتِ پرونده (بازنشانیِ صفحه از app.css به این‌جا) */
+.crm-detail{padding:0 0 60px}
+.cd-head{display:flex;gap:14px;align-items:flex-start;padding:18px 24px;background:var(--paper);
+  border-bottom:1px solid var(--rule)}
+.cd-av{width:54px;height:54px;background:var(--accent-soft);color:var(--accent-ink);
+  display:grid;place-items:center;font-weight:600;font-size:18px;flex:0 0 auto}
+.cd-h-main{flex:1;min-width:0}
+.cd-h-main h1{font-size:19px;font-weight:600;letter-spacing:-.005em}
+.cd-h-main .cd-sub{font-family:var(--mono);font-size:11px;color:var(--ink-3);margin-top:4px}
+.cd-acts{display:flex;gap:6px}
+.cd-body{padding:20px 24px;max-width:880px}
+.cd-sec{background:var(--paper);border:1px solid var(--rule);margin-bottom:14px}
+.cd-sec h3{font-size:13px;font-weight:600;padding:11px 16px;border-bottom:1px solid var(--rule-soft)}
+.cd-sec .sec-in{padding:14px 16px}
+
+.crm-line{display:flex;align-items:center;gap:9px;padding:6px 0;font-size:12.5px;
+  border-bottom:1px solid var(--rule-soft)}
+.crm-line:last-child{border-bottom:none}
+.crm-line .cl-x{margin-inline-start:auto;border:none;background:transparent;cursor:pointer;color:var(--ink-4);padding:2px}
+.crm-line .cl-x:hover{color:var(--warn)}
+.crm-line .cl-lbl{font-family:var(--mono);font-size:9.5px;color:var(--ink-3);
+  border:1px solid var(--rule);padding:0 5px}
+.crm-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:14px}
+.crm-stat{border:1px solid var(--rule);background:var(--paper);padding:12px 14px}
+.crm-stat .cs-k{font-family:var(--mono);font-size:9.5px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.04em}
+.crm-stat .cs-v{font-size:18px;font-weight:600;margin-top:5px}
+.crm-row-form{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.crm-row-form input,.crm-row-form select,.crm-row-form textarea{border:1px solid var(--rule);
+  padding:8px 10px;font-family:var(--sans);font-size:12.5px;outline:none;color:var(--ink);background:var(--paper)}
+.crm-row-form input:focus{border-color:var(--ink)}
+.crm-status{font-family:var(--mono);font-size:9px;padding:1px 6px;border:1px solid var(--rule);
+  background:var(--paper-2);color:var(--ink-2)}
+
+/* فرمِ ایجادِ پرونده — چینش فشرده برای مودال */
+.mbox.mbox-wide{width:640px;max-width:92vw}
+.fld.fld2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.fld.fld3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:14px}
+.fld.fld2>div,.fld.fld3>div{margin:0}
+.collapse-h{display:flex;align-items:center;gap:8px;padding:9px 14px;background:var(--paper-2);
+  border:1px solid var(--rule-soft);cursor:pointer;font-size:12px;font-weight:500;color:var(--ink-2);margin-bottom:12px}
+.collapse-h:hover{color:var(--ink)}
+
+/* فرمِ ویرایشِ کارتِ اطلاعات */
+.cd-edit-grid{display:flex;flex-direction:column;gap:10px}
+.cd-edit-grid input,.cd-edit-grid textarea{border:1px solid var(--rule);background:var(--paper-2);
+  padding:8px 11px;font-family:var(--sans);font-size:13px;outline:none;color:var(--ink);width:100%}
+.cd-edit-grid textarea{min-height:70px;resize:vertical}
+.cd-edit-foot{display:flex;gap:8px;justify-content:flex-end}
+.cd-edit-trigger{margin-top:12px;text-align:left}
+
+@media (max-width:760px){
+  .page-h{padding:11px 14px 0}
+  .grid-cust,.label-grid{padding:14px}
+  .mon-wrap{padding:14px 14px 40px}
+  .cd-body{padding:14px}
+  .mon-stats{grid-template-columns:repeat(2,1fr)}
+  .mon-stats .ms{border-top:1px solid var(--rule)}
+  .mon-stats .ms:nth-child(-n+2){border-top:none}
+}

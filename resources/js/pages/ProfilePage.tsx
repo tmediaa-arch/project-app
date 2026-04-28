@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { api, apiError, type Envelope } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { Icon } from '@/components/Icon';
+import { SkeletonRows } from '@/components/Skeleton';
 import { faRelative, initials } from '@/lib/format';
 
 type Tab = 'general' | 'security' | 'email';
@@ -250,7 +251,7 @@ export function ProfilePage() {
           <div className="scard">
             <h3>سابقهٔ ورود</h3>
             {history === null ? (
-              <div className="dcard-empty">در حال بارگذاری…</div>
+              <SkeletonRows count={4} height={40} />
             ) : history.length === 0 ? (
               <div className="dcard-empty">سابقه‌ای ثبت نشده است.</div>
             ) : (
