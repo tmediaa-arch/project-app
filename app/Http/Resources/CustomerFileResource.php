@@ -32,6 +32,23 @@ class CustomerFileResource extends JsonResource
             'representatives' => $this->whenLoaded('representatives', fn () => $this->representatives->map(fn ($r): array => [
                 'id' => $r->id, 'name' => $r->name, 'phone' => $r->phone, 'role' => $r->role,
             ])),
+            'labels' => $this->whenLoaded('labels', fn () => $this->labels->map(fn ($l): array => [
+                'id' => $l->id, 'name' => $l->name, 'color' => $l->color,
+            ])->values()),
+            'members' => $this->whenLoaded('members', fn () => $this->members->map(fn ($u): array => [
+                'id' => $u->id,
+                'full_name' => trim(($u->first_name ?? '') . ' ' . ($u->last_name ?? '')),
+                'role' => $u->pivot->role ?? null,
+            ])->values()),
+            'creator' => $this->whenLoaded('creator', fn (): ?array => $this->creator ? [
+                'id' => $this->creator->id,
+                'full_name' => trim(($this->creator->first_name ?? '') . ' ' . ($this->creator->last_name ?? '')),
+            ] : null),
+            'conversation_id' => $this->whenLoaded('conversation', fn () => $this->conversation?->id),
+            'phone_numbers_count' => $this->whenCounted('phoneNumbers'),
+            'call_reports_count' => $this->whenCounted('callReports'),
+            'sales_opportunities_count' => $this->whenCounted('salesOpportunities'),
+            'financial_documents_count' => $this->whenCounted('financialDocuments'),
             'created_at' => $this->created_at?->toIso8601String(),
         ];
     }

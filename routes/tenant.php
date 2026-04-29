@@ -224,6 +224,13 @@ Route::prefix('api/v1')
             // پروندهٔ مشتریان (CRM)
             // پروندهٔ مشتری — مهمان به CRM دسترسی ندارد (§۶.۶).
             Route::middleware('not-guest')->group(function (): void {
+                // برچسب‌های پرونده (سراسری در میزکار) — پیش از مسیرهای پرونده تا با
+                // {customerFile} اشتباه نشود.
+                Route::get('customer-files-labels', [CustomerFileController::class, 'labels']);
+                Route::post('customer-files-labels', [CustomerFileController::class, 'storeLabel']);
+                Route::put('customer-files-labels/{label}', [CustomerFileController::class, 'updateLabel']);
+                Route::delete('customer-files-labels/{label}', [CustomerFileController::class, 'destroyLabel']);
+
                 Route::get('customer-files', [CustomerFileController::class, 'index']);
                 Route::post('customer-files', [CustomerFileController::class, 'store']);
                 Route::get('customer-files/{customerFile}', [CustomerFileController::class, 'show']);
@@ -239,6 +246,8 @@ Route::prefix('api/v1')
                 Route::delete('customer-files/{customerFile}/phone-numbers/{phone}', [CustomerFileController::class, 'deletePhone']);
                 Route::post('customer-files/{customerFile}/representatives', [CustomerFileController::class, 'addRepresentative']);
                 Route::delete('customer-files/{customerFile}/representatives/{representative}', [CustomerFileController::class, 'deleteRepresentative']);
+                Route::post('customer-files/{customerFile}/labels', [CustomerFileController::class, 'attachLabel']);
+                Route::delete('customer-files/{customerFile}/labels/{label}', [CustomerFileController::class, 'detachLabel']);
             });
 
             // ورود داده

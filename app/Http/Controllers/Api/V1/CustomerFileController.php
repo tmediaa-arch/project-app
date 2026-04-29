@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Resources\CustomerFileResource;
 use App\Models\Tenant\CustomerFile;
+use App\Models\Tenant\Label;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -37,6 +38,9 @@ class CustomerFileController extends ApiController
                 $term = '%' . $request->string('search') . '%';
                 $q->where(fn ($w) => $w->where('customer_name', 'like', $term)->orWhere('business_name', 'like', $term));
             })
+            ->when($request->filled('label_id'), fn ($q) => $q->whereHas('labels', fn ($l) => $l->where('labels.id', $request->integer('label_id'))))
+            ->with(['labels', 'members'])
+            ->withCount(['phoneNumbers', 'salesOpportunities', 'financialDocuments'])
             ->latest()
             ->paginate(20);
 
@@ -97,7 +101,8 @@ class CustomerFileController extends ApiController
         $this->authorizeCrm();
 
         return $this->ok('جزئیاتِ پرونده.', CustomerFileResource::make(
-            $customerFile->load('phoneNumbers', 'representatives'),
+            $customerFile->load(['phoneNumbers', 'representatives', 'labels', 'members', 'creator', 'conversation'])
+                ->loadCount(['callReports', 'salesOpportunities', 'financialDocuments']),
         ));
     }
 
@@ -360,6 +365,118 @@ class CustomerFileController extends ApiController
         $customerFile->representatives()->findOrFail($representative)->delete();
 
         return $this->ok('نماینده حذف شد.');
+    }
+
+    /**
+     * فهرستِ برچسب‌های پروندهٔ مشتری (سراسری در میزکار)
+     *
+     * @response 200 {"success":true,"message":"برچسب‌های پرونده.","data":[{"id":1,"name":"مشتری کلیدی","color":"#e74c3c"}]}
+     */
+    public function labels(): JsonResponse
+    {
+        $this->authorizeCrm();
+
+        $labels = Label::query()
+            ->where('scope', 'customer_file')
+            ->withCount(['customerFiles'])
+            ->orderBy('name')
+            ->get(['id', 'name', 'color']);
+
+        return $this->ok('برچسب‌های پرونده.', $labels);
+    }
+
+    /**
+     * ساختِ برچسبِ پروندهٔ تازه
+     *
+     * @bodyParam name string required عنوانِ برچسب. Example: مشتری کلیدی
+     * @bodyParam color string رنگِ HEX. Example: #e74c3c
+     *
+     * @response 201 {"success":true,"message":"برچسب ساخته شد.","data":{"id":1,"name":"مشتری کلیدی","color":"#e74c3c"}}
+     */
+    public function storeLabel(Request $request): JsonResponse
+    {
+        $this->authorizeCrm();
+
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'color' => ['nullable', 'string', 'max:32'],
+        ]);
+
+        $label = Label::create([
+            'name' => $data['name'],
+            'color' => $data['color'] ?? '#64748b',
+            'scope' => 'customer_file',
+            'owner_id' => null,
+        ]);
+
+        return $this->created('برچسب ساخته شد.', $label->only(['id', 'name', 'color']));
+    }
+
+    /**
+     * ویرایشِ برچسب
+     *
+     * @urlParam label integer required شناسهٔ برچسب. Example: 1
+     */
+    public function updateLabel(Request $request, Label $label): JsonResponse
+    {
+        $this->authorizeCrm();
+        abort_unless($label->scope === 'customer_file', 404, 'برچسبِ پروندهٔ مشتری یافت نشد.');
+
+        $data = $request->validate([
+            'name' => ['sometimes', 'string', 'max:255'],
+            'color' => ['sometimes', 'string', 'max:32'],
+        ]);
+
+        $label->update($data);
+
+        return $this->ok('برچسب به‌روزرسانی شد.', $label->only(['id', 'name', 'color']));
+    }
+
+    /**
+     * حذفِ برچسب
+     *
+     * @urlParam label integer required شناسهٔ برچسب. Example: 1
+     */
+    public function destroyLabel(Label $label): JsonResponse
+    {
+        $this->authorizeCrm();
+        abort_unless($label->scope === 'customer_file', 404, 'برچسبِ پروندهٔ مشتری یافت نشد.');
+
+        $label->delete();
+
+        return $this->ok('برچسب حذف شد.');
+    }
+
+    /**
+     * اتصالِ برچسب به پروندهٔ مشتری
+     *
+     * @urlParam customerFile integer required شناسهٔ پرونده. Example: 1
+     * @bodyParam label_id integer required شناسهٔ برچسب. Example: 2
+     */
+    public function attachLabel(Request $request, CustomerFile $customerFile): JsonResponse
+    {
+        $this->authorizeCrm();
+
+        $data = $request->validate(['label_id' => ['required', 'integer']]);
+        $label = Label::where('scope', 'customer_file')->findOrFail($data['label_id']);
+
+        $customerFile->labels()->syncWithoutDetaching([$label->id]);
+
+        return $this->ok('برچسب به پرونده افزوده شد.');
+    }
+
+    /**
+     * حذفِ اتصالِ برچسب از پرونده
+     *
+     * @urlParam customerFile integer required شناسهٔ پرونده. Example: 1
+     * @urlParam label integer required شناسهٔ برچسب. Example: 2
+     */
+    public function detachLabel(CustomerFile $customerFile, int $label): JsonResponse
+    {
+        $this->authorizeCrm();
+        $customerFile->labels()->detach($label);
+
+        return $this->ok('برچسب از پرونده حذف شد.');
     }
 
     /** بررسیِ مجوزِ دسترسی به ماژولِ CRM. */
