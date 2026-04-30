@@ -15,6 +15,7 @@ import { TasksPage } from '@/pages/TasksPage';
 import { ChatPage } from '@/pages/ChatPage';
 import { NotesPage } from '@/pages/NotesPage';
 import { LettersPage } from '@/pages/LettersPage';
+import { SecretariatPage } from '@/pages/SecretariatPage';
 import { MeetingsPage } from '@/pages/MeetingsPage';
 import { CrmPage } from '@/pages/CrmPage';
 import { MonitoringPage } from '@/pages/MonitoringPage';
@@ -70,6 +71,7 @@ export function AppRouter() {
             element={<Suspense fallback={<Loading />}><CalendarPage /></Suspense>}
           />
           <Route path="letters" element={<LettersPage />} />
+          <Route path="secretariat" element={<SecretariatPage />} />
           <Route path="meetings" element={<MeetingsPage />} />
           <Route path="notes" element={<NotesPage />} />
           <Route path="crm" element={<CrmPage />} />

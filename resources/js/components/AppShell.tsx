@@ -30,6 +30,7 @@ const NAV: Array<{ section: string; items: NavItem[] }> = [
     section: 'رسمی',
     items: [
       { to: '/letters', icon: 'letters', label: 'نامه‌ها', blockedForGuests: true },
+      { to: '/secretariat', icon: 'archive', label: 'دبیرخانه', blockedForGuests: true },
       { to: '/meetings', icon: 'meetings', label: 'صورتجلسه‌ها' },
       { to: '/notes', icon: 'notes', label: 'یادداشت‌ها' },
     ],

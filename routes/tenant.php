@@ -23,6 +23,7 @@ use App\Http\Controllers\Api\V1\PositionController;
 use App\Http\Controllers\Api\V1\ProfileController;
 use App\Http\Controllers\Api\V1\ProjectController;
 use App\Http\Controllers\Api\V1\ProjectGroupController;
+use App\Http\Controllers\Api\V1\SecretariatController;
 use App\Http\Controllers\Api\V1\TaskController;
 use App\Http\Controllers\Api\V1\WorkspaceController;
 use Illuminate\Http\Request;
@@ -207,6 +208,13 @@ Route::prefix('api/v1')
                 Route::post('letters/{letter}/forward', [LetterController::class, 'forward']);
                 Route::post('letters/{letter}/paraphs', [LetterController::class, 'addParaph']);
                 Route::post('letters/{letter}/archive', [LetterController::class, 'archive']);
+
+                // دبیرخانه — ثبت و شماره‌گذاریِ نامه‌ها.
+                Route::get('secretariat', [SecretariatController::class, 'index']);
+                Route::get('secretariat/stats', [SecretariatController::class, 'stats']);
+                Route::get('secretariat/series', [SecretariatController::class, 'series']);
+                Route::post('secretariat/series', [SecretariatController::class, 'storeSeries']);
+                Route::post('secretariat/register', [SecretariatController::class, 'register']);
             });
 
             // یادداشت‌ها
