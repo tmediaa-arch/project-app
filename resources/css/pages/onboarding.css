@@ -1,0 +1,59 @@
+/*
+ | آشنایی اولیه — مطابق design/desktop/onboarding.html و mobile/onboarding.html
+ |
+ | کارتِ مرکزی روی صفحه با پس‌زمینهٔ تار، ۹ گام با ناوبریِ نقطه‌ای.
+ */
+
+.ob-root{position:fixed;inset:0;z-index:200;background:rgba(16,13,32,.55);
+  display:grid;place-items:center;padding:24px;backdrop-filter:blur(4px)}
+.ob-card{background:var(--paper);border:1px solid var(--ink);width:520px;max-width:100%;
+  box-shadow:0 30px 80px -20px rgba(0,0,0,.45);display:flex;flex-direction:column}
+
+.ob-cap{display:flex;align-items:center;gap:9px;padding:13px 18px;border-bottom:1px solid var(--rule);
+  background:var(--paper-2);font-family:var(--sans)}
+.ob-cap .lg{width:22px;height:22px;background:var(--ink);position:relative;flex:0 0 auto}
+.ob-cap .lg::after{content:"";position:absolute;inset:4px;background:var(--paper)}
+.ob-cap .nm{font-weight:600;font-size:14px}
+.ob-cap .pre{margin-inline-start:auto;font-family:var(--mono);font-size:10px;color:var(--ink-3);
+  text-transform:uppercase;letter-spacing:.05em}
+
+.ob-body{padding:30px 28px 16px;display:flex;flex-direction:column;gap:18px;min-height:330px}
+
+.obhero{display:flex;align-items:center;gap:14px}
+.obtag{font-family:var(--mono);font-size:9.5px;padding:3px 9px;border:1px solid var(--rule);
+  background:var(--paper-2);color:var(--ink-3);text-transform:uppercase;letter-spacing:.05em}
+.obicon{width:64px;height:64px;background:var(--accent-soft);color:var(--accent-ink);
+  display:grid;place-items:center;margin-inline-start:auto}
+
+.obtext h2{font-size:22px;font-weight:600;letter-spacing:-.01em;margin:0 0 8px}
+.obtext p{font-size:13.5px;color:var(--ink-2);line-height:1.85;margin:0 0 14px}
+.obfeat{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.obfeat li{display:flex;align-items:center;gap:9px;font-size:12.5px;color:var(--ink-2)}
+.obfeat li svg{color:var(--ok);flex:0 0 auto}
+
+.obnav{display:flex;gap:8px;margin-top:auto;padding-top:14px}
+.obbtn{height:34px;padding:0 14px;border:1px solid var(--ink);background:var(--ink);color:var(--paper);
+  font-family:var(--sans);font-size:12.5px;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
+.obbtn:hover{background:var(--accent);border-color:var(--accent)}
+.obbtn.ghost{background:transparent;color:var(--ink);border-color:var(--rule)}
+.obbtn.ghost:hover{background:var(--paper-2);border-color:var(--ink)}
+.obbtn:disabled{opacity:.5;cursor:not-allowed}
+.obnav .obbtn:last-child{margin-inline-start:auto}
+
+.ob-foot{padding:11px 18px 14px;border-top:1px solid var(--rule);display:flex;align-items:center;gap:10px;
+  background:var(--paper-2)}
+.ob-dots{display:flex;gap:6px}
+.obdot{width:8px;height:8px;border-radius:50%;background:var(--rule-strong);cursor:pointer;transition:all .15s}
+.obdot:hover{background:var(--ink-3)}
+.obdot.on{background:var(--ink);width:20px;border-radius:4px}
+.ob-skip{margin-inline-start:auto;font-family:var(--mono);font-size:10px;color:var(--ink-3);
+  cursor:pointer;background:none;border:none;text-decoration:underline}
+.ob-skip:hover{color:var(--ink)}
+
+@media (max-width:560px){
+  .ob-root{padding:14px}
+  .ob-body{padding:22px 20px 12px;min-height:280px}
+  .obtext h2{font-size:18px}
+  .obtext p{font-size:13px}
+  .obicon{width:52px;height:52px}
+}

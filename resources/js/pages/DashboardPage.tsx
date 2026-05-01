@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { api, apiError, type Envelope } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { Icon } from '@/components/Icon';
+import { hasCompletedOnboarding } from '@/pages/OnboardingPage';
 import { faNum, faRelative, faDueLabel, isBirthdayToday, initials } from '@/lib/format';
 
 interface DashTask {
@@ -89,16 +91,21 @@ function TaskRow({ task }: { task: DashTask }) {
 }
 
 export function DashboardPage() {
+  const navigate = useNavigate();
   const { user } = useAuth();
   const [data, setData] = useState<DashData | null>(null);
   const [error, setError] = useState('');
 
   useEffect(() => {
+    if (!hasCompletedOnboarding()) {
+      navigate('/onboarding', { replace: true });
+      return;
+    }
     api
       .get<Envelope<DashData>>('/dashboard')
       .then((res) => setData(res.data.data ?? null))
       .catch((err) => setError(apiError(err)));
-  }, []);
+  }, [navigate]);
 
   if (error) {
     return <div className="dash"><div className="anotice warn">{error}</div></div>;

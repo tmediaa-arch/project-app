@@ -20,6 +20,7 @@ import { MeetingsPage } from '@/pages/MeetingsPage';
 import { CrmPage } from '@/pages/CrmPage';
 import { MonitoringPage } from '@/pages/MonitoringPage';
 import { ImportPage } from '@/pages/ImportPage';
+import { OnboardingPage } from '@/pages/OnboardingPage';
 
 // تقویم با FullCalendar سنگین است؛ به‌صورتِ Lazy بارگذاری می‌شود.
 const CalendarPage = lazy(() =>
@@ -58,6 +59,8 @@ export function AppRouter() {
         <Route path="/two-factor" element={<GuestOnly><TwoFactorPage /></GuestOnly>} />
         <Route path="/forgot-password" element={<GuestOnly><ForgotPasswordPage /></GuestOnly>} />
         <Route path="/invitations/:token" element={<AcceptInvitationPage />} />
+
+        <Route path="/onboarding" element={<RequireAuth><OnboardingPage /></RequireAuth>} />
 
         <Route element={<RequireAuth><AppShell /></RequireAuth>}>
           <Route index element={<DashboardPage />} />
