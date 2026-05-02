@@ -359,8 +359,14 @@ function ProjectSettingsModal({ project, onClose, onSaved }: {
   onSaved: () => void;
 }) {
   const initial = project.advanced_settings ?? {};
+  const [section, setSection] = useState<'general' | 'advanced' | 'lifecycle'>('general');
+  const [title, setTitle] = useState(project.title);
+  const [color, setColor] = useState(project.color);
   const [weightedTasks, setWeightedTasks] = useState(Boolean(initial.weighted_tasks_enabled));
   const [weightedProgress, setWeightedProgress] = useState(Boolean(initial.weighted_progress_enabled));
+  const [ganttEnabled, setGanttEnabled] = useState((initial as Record<string, unknown>).gantt_enabled !== false);
+  const [restrictTaskCreate, setRestrictTaskCreate] = useState(Boolean((initial as Record<string, unknown>).restrict_task_create));
+  const [editAdminsOnly, setEditAdminsOnly] = useState(Boolean((initial as Record<string, unknown>).edit_admins_only));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
@@ -370,10 +376,15 @@ function ProjectSettingsModal({ project, onClose, onSaved }: {
     setBusy(true);
     try {
       await api.put(`/projects/${project.id}`, {
+        title,
+        color,
         advanced_settings: {
           ...initial,
           weighted_tasks_enabled: weightedTasks,
           weighted_progress_enabled: weightedTasks && weightedProgress,
+          gantt_enabled: ganttEnabled,
+          restrict_task_create: restrictTaskCreate,
+          edit_admins_only: editAdminsOnly,
         },
       });
       onSaved();
@@ -384,37 +395,103 @@ function ProjectSettingsModal({ project, onClose, onSaved }: {
     }
   }
 
+  async function archive(): Promise<void> {
+    if (!window.confirm('این پروژه آرشیو شود؟ تمامِ وظایفِ آن همچنان قابلِ مشاهده هستند ولی پروژه از فهرستِ فعال‌ها جدا می‌شود.')) return;
+    try {
+      await api.post(`/projects/${project.id}/archive`);
+      onSaved();
+    } catch (err) {
+      setError(apiError(err));
+    }
+  }
+
   return (
     <div className="mov" onClick={onClose}>
-      <form className="mbox" onClick={(e) => e.stopPropagation()} onSubmit={submit}>
-        <div className="mbox-h"><h3>تنظیمات پیشرفتهٔ پروژه</h3></div>
+      <form className="mbox ps-modal" onClick={(e) => e.stopPropagation()} onSubmit={submit}>
+        <div className="mbox-h"><h3>تنظیمات پروژه</h3></div>
+        <div className="ps-tabs">
+          <button type="button" className={section === 'general' ? 'ps-tab on' : 'ps-tab'} onClick={() => setSection('general')}>
+            <Icon name="settings" size={12} />اطلاعاتِ کلی
+          </button>
+          <button type="button" className={section === 'advanced' ? 'ps-tab on' : 'ps-tab'} onClick={() => setSection('advanced')}>
+            <Icon name="check" size={12} />تنظیمات پیشرفته
+          </button>
+          <button type="button" className={section === 'lifecycle' ? 'ps-tab on' : 'ps-tab'} onClick={() => setSection('lifecycle')}>
+            <Icon name="archive" size={12} />چرخهٔ حیات
+          </button>
+        </div>
         <div className="mbox-b">
           {error ? <div className="anotice warn">{error}</div> : null}
-          <label className="ckline" style={{ display: 'flex', gap: 8, padding: '7px 0', cursor: 'pointer' }}>
-            <input type="checkbox" checked={weightedTasks} onChange={(e) => setWeightedTasks(e.target.checked)} />
-            <span>وظایف دارای وزن هستند</span>
-          </label>
-          <label
-            className="ckline"
-            style={{ display: 'flex', gap: 8, padding: '7px 0', cursor: weightedTasks ? 'pointer' : 'not-allowed', opacity: weightedTasks ? 1 : 0.5 }}
-          >
-            <input
-              type="checkbox"
-              checked={weightedTasks && weightedProgress}
-              disabled={!weightedTasks}
-              onChange={(e) => setWeightedProgress(e.target.checked)}
-            />
-            <span>نمایش پیشرفت بر مبنای وزن</span>
-          </label>
-          <p style={{ fontSize: 11, color: 'var(--ink-3)', marginTop: 8, lineHeight: 1.7 }}>
-            با فعال‌شدنِ هر دو گزینه، درصدِ پیشرفتِ پروژه با الگوریتمِ پیشرفتِ وزنی محاسبه می‌شود
-            (§۳.۷ مدل دامنه).
-          </p>
+          {section === 'general' ? (
+            <>
+              <div className="fld"><label>عنوانِ پروژه</label>
+                <input type="text" value={title} onChange={(e) => setTitle(e.target.value)} required /></div>
+              <div className="fld"><label>رنگِ پروژه</label>
+                <input type="color" value={color} onChange={(e) => setColor(e.target.value)}
+                  style={{ width: 80, height: 32, padding: 0, border: '1px solid var(--rule)' }} /></div>
+              <p style={{ fontSize: 11, color: 'var(--ink-3)', marginTop: 8, lineHeight: 1.7 }}>
+                نوعِ پروژه («ساده» یا «پیشرفته») با تب «تنظیمات پیشرفته» به یک‌سو قفل می‌شود.
+              </p>
+            </>
+          ) : null}
+
+          {section === 'advanced' ? (
+            <>
+              <h4 className="ps-h">پیشرفتِ وزنی (§۳.۷ مدل دامنه)</h4>
+              <label className="ckline ps-line">
+                <input type="checkbox" checked={weightedTasks} onChange={(e) => setWeightedTasks(e.target.checked)} />
+                <span>وظایفِ پروژه دارای وزن هستند</span>
+              </label>
+              <label className="ckline ps-line" style={{ opacity: weightedTasks ? 1 : 0.5 }}>
+                <input type="checkbox" disabled={!weightedTasks}
+                  checked={weightedTasks && weightedProgress}
+                  onChange={(e) => setWeightedProgress(e.target.checked)} />
+                <span>نمایشِ پیشرفت بر مبنای وزن</span>
+              </label>
+              <h4 className="ps-h">فعال‌سازیِ ماژول‌ها</h4>
+              <label className="ckline ps-line">
+                <input type="checkbox" checked={ganttEnabled} onChange={(e) => setGanttEnabled(e.target.checked)} />
+                <span>گانت‌چارت برای این پروژه</span>
+              </label>
+              <h4 className="ps-h">قواعدِ ایجاد و ویرایشِ وظیفه</h4>
+              <label className="ckline ps-line">
+                <input type="checkbox" checked={restrictTaskCreate} onChange={(e) => setRestrictTaskCreate(e.target.checked)} />
+                <span>فقط مدیرانِ پروژه می‌توانند وظیفه ایجاد کنند</span>
+              </label>
+              <label className="ckline ps-line">
+                <input type="checkbox" checked={editAdminsOnly} onChange={(e) => setEditAdminsOnly(e.target.checked)} />
+                <span>وظایف فقط برای مدیران قابلِ ویرایش باشند</span>
+              </label>
+            </>
+          ) : null}
+
+          {section === 'lifecycle' ? (
+            <>
+              <h4 className="ps-h">وضعیتِ کنونی</h4>
+              <p style={{ fontSize: 12.5, color: 'var(--ink-2)', lineHeight: 1.85 }}>
+                این پروژه <b>{project.status === 'archived' ? 'آرشیو' : 'فعال'}</b> است.
+              </p>
+              {project.status === 'active' ? (
+                <>
+                  <h4 className="ps-h">آرشیو پروژه</h4>
+                  <p style={{ fontSize: 12, color: 'var(--ink-3)', lineHeight: 1.85, marginBottom: 12 }}>
+                    آرشیو پروژه آن را از فهرستِ فعال‌ها جدا می‌کند ولی وظایف و گفتگوها قابلِ
+                    مشاهده باقی می‌مانند. آرشیو در هر زمان قابلِ برگشت است.
+                  </p>
+                  <button type="button" className="btn"
+                    style={{ color: 'var(--warn)', borderColor: 'color-mix(in oklch,var(--warn),transparent 60%)' }}
+                    onClick={archive}>
+                    <Icon name="archive" size={12} />آرشیوِ پروژه
+                  </button>
+                </>
+              ) : null}
+            </>
+          ) : null}
         </div>
         <div className="mbox-f">
           <button type="button" className="btn" onClick={onClose}>انصراف</button>
           <button type="submit" className="btn primary" disabled={busy}>
-            {busy ? 'در حال ذخیره…' : 'ذخیره'}
+            {busy ? 'در حال ذخیره…' : 'ذخیرهٔ تغییرات'}
           </button>
         </div>
       </form>
