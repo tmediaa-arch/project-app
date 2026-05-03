@@ -161,6 +161,7 @@ function ChatThread({ conversation, title, onBack, flash }: {
   const [text, setText] = useState('');
   const [sending, setSending] = useState(false);
   const [pollOpen, setPollOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [recording, setRecording] = useState(false);
   const [recSeconds, setRecSeconds] = useState(0);
   const [pinned, setPinned] = useState<Message | null>(conversation.pinned_message ?? null);
@@ -392,6 +393,11 @@ function ChatThread({ conversation, title, onBack, flash }: {
           <Icon name="phone" size={13} />
         </button>
         <button className="btn-sm" onClick={() => setPollOpen(true)}>نظرسنجی</button>
+        {conversation.type !== 'direct' ? (
+          <button className="btn-sm" onClick={() => setSettingsOpen(true)} title="تنظیمات گروه">
+            <Icon name="settings" size={13} />
+          </button>
+        ) : null}
       </div>
       {pinned ? (
         <div className="chat-pinned">
@@ -497,6 +503,14 @@ function ChatThread({ conversation, title, onBack, flash }: {
           </button>
         </form>
       )}
+      {settingsOpen ? (
+        <GroupSettingsModal
+          conversation={conversation}
+          onClose={() => setSettingsOpen(false)}
+          onSaved={() => { setSettingsOpen(false); flash('گفتگو به‌روزرسانی شد.'); }}
+          flash={flash}
+        />
+      ) : null}
       {pollOpen ? (
         <CreatePollModal
           conversationId={conversation.id}
@@ -821,6 +835,66 @@ function NewConversationModal({ onClose, onCreated }: { onClose: () => void; onC
           <button type="button" className="btn" onClick={onClose}>انصراف</button>
           <button type="submit" className="btn primary" disabled={busy || picked.length === 0}>
             {busy ? 'در حال ساخت…' : 'ساخت گفتگو'}
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+}
+
+function GroupSettingsModal({ conversation, onClose, onSaved, flash }: {
+  conversation: Conversation;
+  onClose: () => void;
+  onSaved: () => void;
+  flash: (t: string) => void;
+}) {
+  const [title, setTitle] = useState(conversation.title ?? '');
+  const [busy, setBusy] = useState(false);
+
+  async function save(e: FormEvent): Promise<void> {
+    e.preventDefault();
+    if (!title.trim()) return;
+    setBusy(true);
+    try {
+      await api.put(`/conversations/${conversation.id}`, { title: title.trim() });
+      onSaved();
+    } catch (err) {
+      flash(apiError(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="mov" onClick={onClose}>
+      <form className="mbox" onClick={(e) => e.stopPropagation()} onSubmit={save}>
+        <div className="mbox-h">
+          <h3>تنظیمات {conversation.type === 'channel' ? 'کانال' : 'گروه'}</h3>
+        </div>
+        <div className="mbox-b">
+          <div className="fld"><label>عنوان</label>
+            <input type="text" value={title} onChange={(e) => setTitle(e.target.value)} required /></div>
+          <div className="fld" style={{ marginBottom: 0 }}>
+            <label>اعضا</label>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 6 }}>
+              {(conversation.members ?? []).map((m) => (
+                <span key={m.id} className="ctag" style={{ background: 'var(--paper-2)' }}>
+                  {m.full_name}
+                </span>
+              ))}
+              {(conversation.members ?? []).length === 0 ? (
+                <span style={{ color: 'var(--ink-4)', fontSize: 11.5 }}>عضوی نیست.</span>
+              ) : null}
+            </div>
+            <p style={{ fontSize: 11, color: 'var(--ink-3)', marginTop: 8, lineHeight: 1.7 }}>
+              برای افزودن/حذفِ عضو از نوارِ بالای گفتگو استفاده کنید.
+            </p>
+          </div>
+        </div>
+        <div className="mbox-f">
+          <button type="button" className="btn" onClick={onClose}>انصراف</button>
+          <button type="submit" className="btn primary" disabled={busy || !title.trim()}>
+            {busy ? 'در حال ذخیره…' : 'ذخیره'}
           </button>
         </div>
       </form>

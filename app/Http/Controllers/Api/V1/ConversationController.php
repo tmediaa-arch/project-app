@@ -88,6 +88,30 @@ class ConversationController extends ApiController
     }
 
     /**
+     * ویرایشِ گفتگو
+     *
+     * فقط عنوان (و آیکن) را برای گروه/کانال تغییر می‌دهد. نوع و سازنده
+     * تغییرناپذیرند.
+     *
+     * @urlParam conversation integer required شناسهٔ گفتگو. Example: 1
+     * @bodyParam title string عنوانِ تازه. Example: تیمِ بازطراحی
+     *
+     * @response 200 {"success":true,"message":"گفتگو به‌روزرسانی شد."}
+     */
+    public function update(Request $request, Conversation $conversation): JsonResponse
+    {
+        $this->authorizeMember($conversation);
+
+        $data = $request->validate([
+            'title' => ['sometimes', 'nullable', 'string', 'max:255'],
+        ]);
+
+        $conversation->update($data);
+
+        return $this->ok('گفتگو به‌روزرسانی شد.', ConversationResource::make($conversation->load('members')));
+    }
+
+    /**
      * نمایشِ یک گفتگو
      *
      * @urlParam conversation integer required شناسهٔ گفتگو. Example: 1
