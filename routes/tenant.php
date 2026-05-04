@@ -162,6 +162,8 @@ Route::prefix('api/v1')
             Route::get('tasks/{task}/checklist', [TaskController::class, 'checklist']);
             Route::post('tasks/{task}/checklist', [TaskController::class, 'addChecklistItem']);
             Route::put('tasks/{task}/checklist/{item}', [TaskController::class, 'toggleChecklistItem']);
+            Route::post('tasks/{task}/recurrence', [TaskController::class, 'setRecurrence']);
+            Route::delete('tasks/{task}/recurrence', [TaskController::class, 'clearRecurrence']);
 
             // گفتگوها و پیام‌ها
             Route::get('conversations', [ConversationController::class, 'index']);

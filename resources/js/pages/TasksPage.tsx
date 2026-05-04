@@ -6,6 +6,13 @@ import { SkeletonRows } from '@/components/Skeleton';
 import { faNum, faDueLabel, faRelative, initials } from '@/lib/format';
 
 interface Assignee { id: number; full_name: string }
+interface RecurrenceInfo {
+  frequency: 'daily' | 'weekly' | 'monthly' | 'custom';
+  interval: number;
+  end_condition: 'never' | 'count' | 'date';
+  end_count: number | null;
+  end_date: string | null;
+}
 interface Task {
   id: number;
   project_id: number;
@@ -17,7 +24,12 @@ interface Task {
   due_at: string | null;
   assignees?: Assignee[];
   project?: { id: number; title: string; color: string } | null;
+  recurrence?: RecurrenceInfo | null;
 }
+
+const FREQ_LABEL: Record<RecurrenceInfo['frequency'], string> = {
+  daily: 'روزانه', weekly: 'هفتگی', monthly: 'ماهانه', custom: 'سفارشی',
+};
 interface ProjectLite { id: number; title: string; color: string }
 interface ChecklistItem { id: number; text: string; is_done: boolean }
 interface Report { id: number; body: string; author?: { full_name: string }; created_at: string | null }
@@ -199,6 +211,7 @@ function TaskDrawer({ taskId, onClose, onChanged, flash }: {
   const [newReport, setNewReport] = useState('');
   const [editing, setEditing] = useState(false);
   const [form, setForm] = useState({ title: '', description: '', due_at: '', weight: '', progress_percent: '0' });
+  const [recurFor, setRecurFor] = useState<Task | null>(null);
   const [members, setMembers] = useState<Assignee[]>([]);
   const [assignOpen, setAssignOpen] = useState(false);
   const [picked, setPicked] = useState<number[]>([]);
@@ -371,6 +384,23 @@ function TaskDrawer({ taskId, onClose, onChanged, flash }: {
                     {task.weight ? <div className="td-frow"><span className="fk">وزن</span><span>{faNum(task.weight)}</span></div> : null}
                     <div className="td-frow"><span className="fk">انجام‌دهنده</span>
                       <span>{(task.assignees ?? []).map((a) => a.full_name).join('، ') || '—'}</span></div>
+                    <div className="td-frow">
+                      <span className="fk">تکرار خودکار</span>
+                      <span>
+                        {task.recurrence ? (
+                          <>
+                            {FREQ_LABEL[task.recurrence.frequency]}
+                            {task.recurrence.interval > 1 ? ` · هر ${faNum(task.recurrence.interval)} بار` : ''}
+                          </>
+                        ) : (
+                          <span style={{ color: 'var(--ink-4)' }}>بدونِ تکرار</span>
+                        )}
+                        <button className="btn-sm" style={{ marginInlineStart: 8 }}
+                          onClick={() => setRecurFor(task)}>
+                          {task.recurrence ? 'ویرایش' : 'تنظیم'}
+                        </button>
+                      </span>
+                    </div>
                     <div style={{ marginTop: 8 }}>
                       {assignOpen ? (
                         <div style={{ border: '1px solid var(--rule)', padding: 8 }}>
@@ -440,6 +470,14 @@ function TaskDrawer({ taskId, onClose, onChanged, flash }: {
           )}
         </div>
       </aside>
+      {recurFor ? (
+        <RecurrenceModal
+          task={recurFor}
+          onClose={() => setRecurFor(null)}
+          onSaved={() => { setRecurFor(null); onChanged(); }}
+          flash={flash}
+        />
+      ) : null}
     </>
   );
 }
@@ -535,6 +573,93 @@ function NewTaskModal({ projects, onClose, onCreated }: {
           <button type="button" className="btn" onClick={onClose}>انصراف</button>
           <button type="submit" className="btn primary" disabled={busy || !projectId || !title.trim()}>
             {busy ? 'در حال ساخت…' : 'ثبت وظیفه'}
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+}
+
+function RecurrenceModal({ task, onClose, onSaved, flash }: {
+  task: Task;
+  onClose: () => void;
+  onSaved: () => void;
+  flash: (text: string, warn?: boolean) => void;
+}) {
+  const current = task.recurrence;
+  const [frequency, setFrequency] = useState<RecurrenceInfo['frequency']>(current?.frequency ?? 'weekly');
+  const [interval, setIntervalValue] = useState(String(current?.interval ?? 1));
+  const [endCondition, setEndCondition] = useState<RecurrenceInfo['end_condition']>(current?.end_condition ?? 'never');
+  const [endCount, setEndCount] = useState(current?.end_count ? String(current.end_count) : '10');
+  const [endDate, setEndDate] = useState<string | null>(current?.end_date ?? null);
+  const [busy, setBusy] = useState(false);
+
+  async function save(e: FormEvent): Promise<void> {
+    e.preventDefault();
+    setBusy(true);
+    try {
+      await api.post(`/tasks/${task.id}/recurrence`, {
+        frequency,
+        interval: Number(interval) || 1,
+        end_condition: endCondition,
+        end_count: endCondition === 'count' ? Number(endCount) : null,
+        end_date: endCondition === 'date' ? endDate : null,
+      });
+      flash('قاعدهٔ تکرار ذخیره شد.');
+      onSaved();
+    } catch (err) { flash(apiError(err), true); }
+    finally { setBusy(false); }
+  }
+
+  async function clearRule(): Promise<void> {
+    if (!window.confirm('قاعدهٔ تکرار حذف شود؟')) return;
+    try {
+      await api.delete(`/tasks/${task.id}/recurrence`);
+      flash('قاعدهٔ تکرار حذف شد.');
+      onSaved();
+    } catch (err) { flash(apiError(err), true); }
+  }
+
+  return (
+    <div className="mov" onClick={onClose}>
+      <form className="mbox" onClick={(e) => e.stopPropagation()} onSubmit={save}>
+        <div className="mbox-h"><h3>تکرارِ خودکارِ وظیفه</h3></div>
+        <div className="mbox-b">
+          <div className="fld"><label>الگوی تکرار</label>
+            <select value={frequency} onChange={(e) => setFrequency(e.target.value as RecurrenceInfo['frequency'])}>
+              {(Object.keys(FREQ_LABEL) as RecurrenceInfo['frequency'][]).map((k) =>
+                <option key={k} value={k}>{FREQ_LABEL[k]}</option>
+              )}
+            </select>
+          </div>
+          <div className="fld"><label>فاصلهٔ تکرار (هر N بار)</label>
+            <input type="number" min={1} max={365} value={interval} onChange={(e) => setIntervalValue(e.target.value)} /></div>
+          <div className="fld"><label>شرطِ پایان</label>
+            <select value={endCondition} onChange={(e) => setEndCondition(e.target.value as RecurrenceInfo['end_condition'])}>
+              <option value="never">بی‌پایان</option>
+              <option value="count">بعد از تعدادِ مشخص</option>
+              <option value="date">تا تاریخِ مشخص</option>
+            </select>
+          </div>
+          {endCondition === 'count' ? (
+            <div className="fld"><label>تعدادِ تکرار</label>
+              <input type="number" min={1} value={endCount} onChange={(e) => setEndCount(e.target.value)} /></div>
+          ) : null}
+          {endCondition === 'date' ? (
+            <div className="fld"><label>تاریخِ پایان</label>
+              <JalaliDatePicker value={endDate} onChange={setEndDate} placeholder="تاریخِ پایانِ تکرار" /></div>
+          ) : null}
+        </div>
+        <div className="mbox-f">
+          {current ? (
+            <button type="button" className="btn"
+              style={{ color: 'var(--warn)', borderColor: 'color-mix(in oklch,var(--warn),transparent 60%)' }}
+              onClick={clearRule}>حذفِ تکرار</button>
+          ) : null}
+          <span style={{ flex: 1 }} />
+          <button type="button" className="btn" onClick={onClose}>انصراف</button>
+          <button type="submit" className="btn primary" disabled={busy}>
+            {busy ? 'در حال ذخیره…' : 'ذخیره'}
           </button>
         </div>
       </form>

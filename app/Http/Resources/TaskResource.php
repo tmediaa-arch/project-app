@@ -33,6 +33,13 @@ class TaskResource extends JsonResource
             'creator' => UserSummaryResource::make($this->whenLoaded('creator')),
             'assignees' => UserSummaryResource::collection($this->whenLoaded('assignees')),
             'project' => ProjectResource::make($this->whenLoaded('project')),
+            'recurrence' => $this->whenLoaded('recurrenceRule', fn (): ?array => $this->recurrenceRule ? [
+                'frequency' => $this->recurrenceRule->frequency,
+                'interval' => (int) $this->recurrenceRule->interval,
+                'end_condition' => $this->recurrenceRule->end_condition,
+                'end_count' => $this->recurrenceRule->end_count !== null ? (int) $this->recurrenceRule->end_count : null,
+                'end_date' => $this->recurrenceRule->end_date?->toIso8601String(),
+            ] : null),
             'created_at' => $this->created_at?->toIso8601String(),
         ];
     }

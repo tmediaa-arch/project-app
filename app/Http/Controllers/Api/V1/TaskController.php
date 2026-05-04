@@ -41,7 +41,7 @@ class TaskController extends ApiController
                 $request->boolean('mine'),
                 fn ($q) => $q->whereHas('assignees', fn ($a) => $a->where('users.id', auth('api')->id())),
             )
-            ->with(['creator', 'assignees', 'project'])
+            ->with(['creator', 'assignees', 'project', 'recurrenceRule'])
             ->latest()
             ->paginate(50);
 
@@ -355,6 +355,58 @@ class TaskController extends ApiController
         }
 
         return $this->ok('ردیفِ چک‌لیست به‌روزرسانی شد.');
+    }
+
+    /**
+     * تنظیمِ قاعدهٔ تکرارِ خودکار برای وظیفه
+     *
+     * یک قاعدهٔ تکرار برای وظیفه می‌سازد یا به‌روز می‌کند. هر وظیفه فقط
+     * یک قاعدهٔ تکرار دارد (یک‌به‌یک).
+     *
+     * @urlParam task integer required شناسهٔ وظیفه. Example: 1
+     * @bodyParam frequency string required الگوی تکرار (daily/weekly/monthly/custom). Example: weekly
+     * @bodyParam interval integer فاصلهٔ تکرار (پیش‌فرض ۱). Example: 1
+     * @bodyParam end_condition string شرطِ پایان (never/count/date). Example: count
+     * @bodyParam end_count integer تعدادِ تکرار تا پایان. Example: 10
+     * @bodyParam end_date string تاریخِ پایان. Example: 2026-06-30
+     *
+     * @response 200 {"success":true,"message":"قاعدهٔ تکرار ذخیره شد."}
+     */
+    public function setRecurrence(Request $request, Task $task): JsonResponse
+    {
+        $this->authorizeTask($task);
+
+        $data = $request->validate([
+            'frequency' => ['required', 'in:daily,weekly,monthly,custom'],
+            'interval' => ['nullable', 'integer', 'min:1', 'max:365'],
+            'end_condition' => ['nullable', 'in:never,count,date'],
+            'end_count' => ['nullable', 'integer', 'min:1'],
+            'end_date' => ['nullable', 'date'],
+        ]);
+
+        $task->recurrenceRule()->updateOrCreate(
+            ['task_id' => $task->id],
+            [
+                'frequency' => $data['frequency'],
+                'interval' => $data['interval'] ?? 1,
+                'end_condition' => $data['end_condition'] ?? 'never',
+                'end_count' => $data['end_count'] ?? null,
+                'end_date' => $data['end_date'] ?? null,
+            ],
+        );
+
+        return $this->ok('قاعدهٔ تکرار ذخیره شد.');
+    }
+
+    /**
+     * حذفِ قاعدهٔ تکرارِ وظیفه
+     */
+    public function clearRecurrence(Task $task): JsonResponse
+    {
+        $this->authorizeTask($task);
+        $task->recurrenceRule()->delete();
+
+        return $this->ok('قاعدهٔ تکرار حذف شد.');
     }
 
     /** بررسیِ دسترسیِ کاربر به وظیفه از طریقِ عضویت در پروژهٔ آن. */
