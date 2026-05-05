@@ -170,6 +170,11 @@ Route::prefix('api/v1')
             Route::post('conversations', [ConversationController::class, 'store']);
             Route::get('conversations/{conversation}', [ConversationController::class, 'show']);
             Route::put('conversations/{conversation}', [ConversationController::class, 'update']);
+            Route::get('conversations/{conversation}/attachments', [ConversationController::class, 'attachments']);
+            Route::put('conversations/{conversation}/notifications', [ConversationController::class, 'setNotifications']);
+            Route::post('conversations/{conversation}/members', [ConversationController::class, 'addMember']);
+            Route::put('conversations/{conversation}/members/{user}/role', [ConversationController::class, 'setMemberRole']);
+            Route::delete('conversations/{conversation}/members/{user}', [ConversationController::class, 'removeMember']);
             Route::post('conversations/{conversation}/call', [ConversationController::class, 'call']);
             Route::get('conversations/{conversation}/messages', [MessageController::class, 'index']);
             Route::post('conversations/{conversation}/messages', [MessageController::class, 'store']);

@@ -842,21 +842,50 @@ function NewConversationModal({ onClose, onCreated }: { onClose: () => void; onC
   );
 }
 
+interface GalleryAttachment {
+  url: string;
+  mime_type: string | null;
+  size_bytes: number;
+}
+interface GalleryMessage {
+  id: number;
+  type: string;
+  body: string;
+  sender?: { id: number; full_name: string };
+  attachment?: GalleryAttachment | null;
+  created_at: string | null;
+}
+
+type GsSection = 'general' | 'members' | 'media' | 'notifications';
+
 function GroupSettingsModal({ conversation, onClose, onSaved, flash }: {
   conversation: Conversation;
   onClose: () => void;
   onSaved: () => void;
   flash: (t: string) => void;
 }) {
+  const { user } = useAuth();
+  const [section, setSection] = useState<GsSection>('general');
   const [title, setTitle] = useState(conversation.title ?? '');
+  const [members, setMembers] = useState<Member[]>(conversation.members ?? []);
+  const [memberRoles, setMemberRoles] = useState<Record<number, string>>({});
+  const [notifEnabled, setNotifEnabled] = useState(true);
+  const [media, setMedia] = useState<GalleryMessage[] | null>(null);
   const [busy, setBusy] = useState(false);
 
-  async function save(e: FormEvent): Promise<void> {
+  useEffect(() => {
+    api.get<Envelope<GalleryMessage[]>>(`/conversations/${conversation.id}/attachments`)
+      .then((r) => setMedia(r.data.data ?? []))
+      .catch(() => setMedia([]));
+  }, [conversation.id]);
+
+  async function saveTitle(e: FormEvent): Promise<void> {
     e.preventDefault();
     if (!title.trim()) return;
     setBusy(true);
     try {
       await api.put(`/conversations/${conversation.id}`, { title: title.trim() });
+      flash('عنوان به‌روزرسانی شد.');
       onSaved();
     } catch (err) {
       flash(apiError(err));
@@ -865,39 +894,142 @@ function GroupSettingsModal({ conversation, onClose, onSaved, flash }: {
     }
   }
 
+  async function changeRole(uid: number, role: 'admin' | 'member'): Promise<void> {
+    try {
+      await api.put(`/conversations/${conversation.id}/members/${uid}/role`, { role });
+      setMemberRoles((s) => ({ ...s, [uid]: role }));
+      flash('نقشِ عضو تغییر کرد.');
+    } catch (err) { flash(apiError(err)); }
+  }
+
+  async function removeMember(uid: number): Promise<void> {
+    if (!window.confirm('این عضو از گفتگو حذف شود؟')) return;
+    try {
+      await api.delete(`/conversations/${conversation.id}/members/${uid}`);
+      setMembers((s) => s.filter((m) => m.id !== uid));
+      flash('عضو حذف شد.');
+    } catch (err) { flash(apiError(err)); }
+  }
+
+  async function toggleNotifications(): Promise<void> {
+    const next = !notifEnabled;
+    setNotifEnabled(next);
+    try {
+      await api.put(`/conversations/${conversation.id}/notifications`, { notifications_enabled: next });
+    } catch (err) {
+      setNotifEnabled(!next);
+      flash(apiError(err));
+    }
+  }
+
+  const isAdmin = user?.role === 'owner' || user?.role === 'admin' || conversation.my_role === 'admin';
+
   return (
     <div className="mov" onClick={onClose}>
-      <form className="mbox" onClick={(e) => e.stopPropagation()} onSubmit={save}>
+      <div className="mbox ps-modal" onClick={(e) => e.stopPropagation()}>
         <div className="mbox-h">
           <h3>تنظیمات {conversation.type === 'channel' ? 'کانال' : 'گروه'}</h3>
         </div>
-        <div className="mbox-b">
-          <div className="fld"><label>عنوان</label>
-            <input type="text" value={title} onChange={(e) => setTitle(e.target.value)} required /></div>
-          <div className="fld" style={{ marginBottom: 0 }}>
-            <label>اعضا</label>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 6 }}>
-              {(conversation.members ?? []).map((m) => (
-                <span key={m.id} className="ctag" style={{ background: 'var(--paper-2)' }}>
-                  {m.full_name}
-                </span>
-              ))}
-              {(conversation.members ?? []).length === 0 ? (
-                <span style={{ color: 'var(--ink-4)', fontSize: 11.5 }}>عضوی نیست.</span>
-              ) : null}
-            </div>
-            <p style={{ fontSize: 11, color: 'var(--ink-3)', marginTop: 8, lineHeight: 1.7 }}>
-              برای افزودن/حذفِ عضو از نوارِ بالای گفتگو استفاده کنید.
-            </p>
-          </div>
-        </div>
-        <div className="mbox-f">
-          <button type="button" className="btn" onClick={onClose}>انصراف</button>
-          <button type="submit" className="btn primary" disabled={busy || !title.trim()}>
-            {busy ? 'در حال ذخیره…' : 'ذخیره'}
+        <div className="ps-tabs">
+          <button type="button" className={section === 'general' ? 'ps-tab on' : 'ps-tab'} onClick={() => setSection('general')}>
+            <Icon name="settings" size={12} />عمومی
+          </button>
+          <button type="button" className={section === 'members' ? 'ps-tab on' : 'ps-tab'} onClick={() => setSection('members')}>
+            <Icon name="crm" size={12} />اعضا
+          </button>
+          <button type="button" className={section === 'media' ? 'ps-tab on' : 'ps-tab'} onClick={() => setSection('media')}>
+            <Icon name="import" size={12} />رسانه
+          </button>
+          <button type="button" className={section === 'notifications' ? 'ps-tab on' : 'ps-tab'} onClick={() => setSection('notifications')}>
+            <Icon name="bell" size={12} />اعلان‌ها
           </button>
         </div>
-      </form>
+        <div className="mbox-b">
+          {section === 'general' ? (
+            <form onSubmit={saveTitle}>
+              <div className="fld"><label>عنوانِ گفتگو</label>
+                <input type="text" value={title} onChange={(e) => setTitle(e.target.value)} required /></div>
+              <div style={{ marginTop: 12, textAlign: 'left' }}>
+                <button type="submit" className="btn primary" disabled={busy || !title.trim()}>
+                  {busy ? 'در حال ذخیره…' : 'ذخیرهٔ عنوان'}
+                </button>
+              </div>
+            </form>
+          ) : null}
+
+          {section === 'members' ? (
+            <>
+              {members.length === 0 ? (
+                <div className="dcard-empty">عضوی نیست.</div>
+              ) : members.map((m) => {
+                const role = memberRoles[m.id] ?? 'member';
+                return (
+                  <div key={m.id} className="msg-actions" style={{ opacity: 1, padding: '8px 0', borderBottom: '1px solid var(--rule-soft)', justifyContent: 'flex-start' }}>
+                    <span style={{ flex: 1, fontSize: 13 }}>{m.full_name}</span>
+                    {isAdmin && m.id !== user?.id ? (
+                      <>
+                        <select value={role} onChange={(e) => changeRole(m.id, e.target.value as 'admin' | 'member')}
+                          style={{ border: '1px solid var(--rule)', padding: '3px 6px', fontSize: 11 }}>
+                          <option value="member">عضو</option>
+                          <option value="admin">ادمین</option>
+                        </select>
+                        <button onClick={() => removeMember(m.id)} title="حذفِ عضو">
+                          <Icon name="trash" size={12} />
+                        </button>
+                      </>
+                    ) : (
+                      <span style={{ fontFamily: 'var(--mono)', fontSize: 10, color: 'var(--ink-3)' }}>
+                        {role === 'admin' ? 'ادمین' : 'عضو'}
+                      </span>
+                    )}
+                  </div>
+                );
+              })}
+            </>
+          ) : null}
+
+          {section === 'media' ? (
+            <>
+              {media === null ? (
+                <SkeletonRows count={4} height={48} />
+              ) : media.length === 0 ? (
+                <div className="dcard-empty">پیوستی در این گفتگو نیست.</div>
+              ) : (
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: 8 }}>
+                  {media.map((m) => (
+                    <a key={m.id} href={m.attachment?.url ?? '#'} target="_blank" rel="noreferrer"
+                      style={{ display: 'block', border: '1px solid var(--rule)', padding: 8, fontSize: 11.5, textDecoration: 'none', color: 'inherit', background: 'var(--paper-2)' }}>
+                      <div style={{ fontFamily: 'var(--mono)', fontSize: 9.5, color: 'var(--ink-4)', marginBottom: 4 }}>
+                        {m.type === 'voice' ? 'پیامِ صوتی' : 'پیوست'}
+                      </div>
+                      <div style={{ fontWeight: 600, marginBottom: 4 }}>{m.sender?.full_name ?? 'کاربر'}</div>
+                      <div style={{ color: 'var(--ink-3)', fontSize: 10.5 }}>{faRelative(m.created_at)}</div>
+                      {m.type === 'voice' && m.attachment ? (
+                        <audio src={m.attachment.url} controls style={{ width: '100%', marginTop: 6, height: 28 }} />
+                      ) : null}
+                    </a>
+                  ))}
+                </div>
+              )}
+            </>
+          ) : null}
+
+          {section === 'notifications' ? (
+            <>
+              <p style={{ fontSize: 12.5, color: 'var(--ink-2)', lineHeight: 1.85 }}>
+                وضعیتِ دریافتِ اعلانِ این گفتگو برای شما تنظیم می‌شود.
+              </p>
+              <label className="ckline ps-line" style={{ marginTop: 12 }}>
+                <input type="checkbox" checked={notifEnabled} onChange={toggleNotifications} />
+                <span>اعلانِ پیام‌های این گفتگو فعال باشد</span>
+              </label>
+            </>
+          ) : null}
+        </div>
+        <div className="mbox-f">
+          <button type="button" className="btn" onClick={onClose}>بستن</button>
+        </div>
+      </div>
     </div>
   );
 }

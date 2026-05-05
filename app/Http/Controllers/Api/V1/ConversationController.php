@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Events\MessageSent;
 use App\Http\Resources\ConversationResource;
+use App\Http\Resources\MessageResource;
 use App\Models\Tenant\Conversation;
 use App\Models\Tenant\OnlineMeeting;
 use App\Services\AlocomService;
@@ -196,6 +197,122 @@ class ConversationController extends ApiController
         }
 
         return $this->ok('لینکِ ورود به تماس آماده است.', ['link' => $link]);
+    }
+
+    /**
+     * تغییرِ نقشِ یک عضو در گفتگو
+     *
+     * فقط ادمینِ گفتگو/کانال یا مدیرِ میزکار می‌تواند نقش را تغییر دهد.
+     *
+     * @urlParam conversation integer required شناسهٔ گفتگو. Example: 1
+     * @urlParam user integer required شناسهٔ عضو. Example: 4
+     * @bodyParam role string required نقشِ تازه (admin/member). Example: admin
+     */
+    public function setMemberRole(Request $request, Conversation $conversation, int $user): JsonResponse
+    {
+        $this->authorizeMember($conversation);
+        $this->authorizeManageMembers($conversation);
+
+        $data = $request->validate([
+            'role' => ['required', 'in:admin,member'],
+        ]);
+
+        $exists = $conversation->conversationMembers()
+            ->where('user_id', $user)
+            ->update(['role' => $data['role']]);
+
+        abort_if($exists === 0, 404, 'این کاربر عضوِ این گفتگو نیست.');
+
+        return $this->ok('نقشِ عضو به‌روزرسانی شد.');
+    }
+
+    /**
+     * افزودنِ عضو به گفتگو
+     */
+    public function addMember(Request $request, Conversation $conversation): JsonResponse
+    {
+        $this->authorizeMember($conversation);
+        $this->authorizeManageMembers($conversation);
+
+        $data = $request->validate(['user_id' => ['required', 'integer']]);
+
+        $already = $conversation->conversationMembers()->where('user_id', $data['user_id'])->exists();
+        abort_if($already, 422, 'این کاربر پیش‌تر عضو است.');
+
+        $conversation->conversationMembers()->create([
+            'user_id' => $data['user_id'],
+            'role' => 'member',
+            'joined_at' => now(),
+        ]);
+
+        return $this->created('عضو افزوده شد.');
+    }
+
+    /**
+     * حذفِ عضو از گفتگو
+     */
+    public function removeMember(Conversation $conversation, int $user): JsonResponse
+    {
+        $this->authorizeMember($conversation);
+        $this->authorizeManageMembers($conversation);
+
+        $conversation->conversationMembers()->where('user_id', $user)->delete();
+
+        return $this->ok('عضو حذف شد.');
+    }
+
+    /**
+     * تنظیمِ اعلانِ کاربرِ جاری برای این گفتگو
+     *
+     * @bodyParam notifications_enabled boolean required Example: false
+     */
+    public function setNotifications(Request $request, Conversation $conversation): JsonResponse
+    {
+        $this->authorizeMember($conversation);
+
+        $data = $request->validate([
+            'notifications_enabled' => ['required', 'boolean'],
+        ]);
+
+        $conversation->conversationMembers()
+            ->where('user_id', auth('api')->id())
+            ->update(['notifications_enabled' => $data['notifications_enabled']]);
+
+        return $this->ok('تنظیمِ اعلان به‌روزرسانی شد.');
+    }
+
+    /**
+     * گالریِ پیوست‌های گفتگو
+     *
+     * فهرستِ پیام‌های دارای ضمیمه — برای نمای رسانه/فایل‌های گفتگو.
+     */
+    public function attachments(Conversation $conversation): JsonResponse
+    {
+        $this->authorizeMember($conversation);
+
+        $messages = $conversation->messages()
+            ->whereHas('attachments')
+            ->with(['sender', 'attachments'])
+            ->latest()
+            ->limit(60)
+            ->get();
+
+        return $this->ok('پیوست‌های گفتگو.', MessageResource::collection($messages)->resolve());
+    }
+
+    /** اطمینان از این‌که کاربرِ جاری اجازهٔ مدیریت اعضای گفتگو را دارد. */
+    private function authorizeManageMembers(Conversation $conversation): void
+    {
+        $user = auth('api')->user();
+        if (in_array($user->role, ['owner', 'admin'], true)) {
+            return;
+        }
+        $isCreator = $conversation->creator_id === $user->id;
+        $isAdmin = $conversation->members()
+            ->whereKey($user->id)
+            ->wherePivot('role', 'admin')
+            ->exists();
+        abort_unless($isCreator || $isAdmin, 403, 'برای مدیریتِ اعضای این گفتگو دسترسی ندارید.');
     }
 
     /** بررسیِ عضویتِ کاربرِ جاری در گفتگو. */
