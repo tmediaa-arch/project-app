@@ -157,6 +157,11 @@ Route::prefix('api/v1')
             Route::delete('tasks/{task}', [TaskController::class, 'destroy']);
             Route::post('tasks/{task}/complete', [TaskController::class, 'complete']);
             Route::post('tasks/{task}/assignees', [TaskController::class, 'assign']);
+            Route::delete('tasks/{task}/assignees/{user}', [TaskController::class, 'unassign']);
+            Route::post('tasks/{task}/reopen', [TaskController::class, 'reopen']);
+            Route::post('tasks/{task}/save-as-template', [TaskController::class, 'saveAsTemplate']);
+            Route::get('tasks/{task}/history', [TaskController::class, 'history']);
+            Route::get('task-templates', [TaskController::class, 'templates']);
             Route::get('tasks/{task}/reports', [TaskController::class, 'reports']);
             Route::post('tasks/{task}/reports', [TaskController::class, 'addReport']);
             Route::get('tasks/{task}/checklist', [TaskController::class, 'checklist']);

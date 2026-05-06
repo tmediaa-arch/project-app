@@ -66,7 +66,7 @@ class TaskController extends ApiController
     {
         $data = $request->validate([
             'project_id' => ['required', 'integer'],
-            'title' => ['required', 'string', 'max:255'],
+            'title' => ['sometimes', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
             'board_column_id' => ['nullable', 'integer'],
             'phase_id' => ['nullable', 'integer'],
@@ -75,7 +75,21 @@ class TaskController extends ApiController
             'weight' => ['nullable', 'numeric'],
             'assignee_ids' => ['nullable', 'array'],
             'assignee_ids.*' => ['integer'],
+            'from_template_id' => ['nullable', 'integer'],
         ]);
+
+        // اگر from_template_id داده شد، فیلدهای از‌قلم‌افتاده را از الگو می‌گیریم.
+        if (! empty($data['from_template_id'])) {
+            $template = Task::where('id', $data['from_template_id'])->where('is_template', true)->first();
+            if ($template !== null) {
+                $data['title'] ??= $template->title;
+                $data['description'] ??= $template->description;
+                $data['weight'] ??= $template->weight;
+                $data['phase_id'] ??= $template->phase_id;
+            }
+        }
+
+        abort_if(empty($data['title']), 422, 'عنوانِ وظیفه الزامی است.');
 
         $project = Project::findOrFail($data['project_id']);
         $this->authorizeProject($project);
@@ -195,6 +209,8 @@ class TaskController extends ApiController
             'progress_percent' => 100,
             'completed_at' => now(),
         ]);
+
+        $this->logActivity($task, 'completed', 'وظیفه تکمیل شد.');
 
         return $this->ok('وظیفه تکمیل شد.', TaskResource::make($task));
     }
@@ -407,6 +423,133 @@ class TaskController extends ApiController
         $task->recurrenceRule()->delete();
 
         return $this->ok('قاعدهٔ تکرار حذف شد.');
+    }
+
+    /**
+     * بازگشاییِ وظیفهٔ تکمیل‌شده
+     *
+     * وضعیتِ active را برمی‌گرداند و درصدِ پیشرفت را به ۵۰٪ تنظیم می‌کند.
+     */
+    public function reopen(Task $task): JsonResponse
+    {
+        $this->authorizeTask($task);
+        abort_unless($task->state === 'completed', 422, 'فقط وظیفهٔ تکمیل‌شده قابلِ بازگشایی است.');
+
+        $task->update([
+            'state' => 'active',
+            'progress_percent' => 50,
+            'completed_at' => null,
+        ]);
+
+        $this->logActivity($task, 'reopened', 'وظیفه بازگشایی شد.');
+
+        return $this->ok('وظیفه بازگشایی شد.', TaskResource::make($task));
+    }
+
+    /**
+     * ذخیرهٔ وظیفهٔ جاری به‌عنوانِ الگو
+     *
+     * @bodyParam title string عنوانِ الگو (اختیاری — پیش‌فرض عنوانِ وظیفه).
+     */
+    public function saveAsTemplate(Request $request, Task $task): JsonResponse
+    {
+        $this->authorizeTask($task);
+
+        $title = $request->input('title') ?? $task->title;
+
+        $template = Task::create([
+            'project_id' => $task->project_id,
+            'creator_id' => auth('api')->id(),
+            'phase_id' => $task->phase_id,
+            'title' => $title,
+            'description' => $task->description,
+            'weight' => $task->weight,
+            'state' => 'unassigned',
+            'is_template' => true,
+        ]);
+
+        return $this->created('الگو ذخیره شد.', TaskResource::make($template));
+    }
+
+    /**
+     * فهرستِ الگوهای وظیفه
+     *
+     * @queryParam project_id integer فیلتر بر اساس پروژه. Example: 1
+     */
+    public function templates(Request $request): JsonResponse
+    {
+        $projectIds = auth('api')->user()->projects()->pluck('projects.id');
+
+        $templates = Task::query()
+            ->where('is_template', true)
+            ->whereIn('project_id', $projectIds)
+            ->when($request->filled('project_id'), fn ($q) => $q->where('project_id', $request->integer('project_id')))
+            ->with(['project', 'creator'])
+            ->latest()
+            ->limit(100)
+            ->get();
+
+        return $this->ok('الگوهای وظیفه.', TaskResource::collection($templates)->resolve());
+    }
+
+    /**
+     * سابقهٔ تغییراتِ وظیفه
+     *
+     * @urlParam task integer required شناسهٔ وظیفه. Example: 1
+     */
+    public function history(Task $task): JsonResponse
+    {
+        $this->authorizeTask($task);
+
+        $logs = $task->activityLogs()
+            ->with('actor')
+            ->latest('created_at')
+            ->limit(50)
+            ->get()
+            ->map(fn ($log): array => [
+                'id' => $log->id,
+                'action' => $log->action,
+                'description' => $log->description,
+                'changes' => $log->changes,
+                'is_revertable' => (bool) $log->is_revertable,
+                'created_at' => $log->created_at?->toIso8601String(),
+                'actor' => $log->actor ? [
+                    'id' => $log->actor->id,
+                    'full_name' => trim(($log->actor->first_name ?? '') . ' ' . ($log->actor->last_name ?? '')),
+                ] : null,
+            ])
+            ->all();
+
+        return $this->ok('سابقهٔ وظیفه.', $logs);
+    }
+
+    /**
+     * حذفِ یک انجام‌دهنده/تأییدکننده از وظیفه
+     */
+    public function unassign(Task $task, int $user): JsonResponse
+    {
+        $this->authorizeTask($task);
+        $task->taskAssignees()->where('user_id', $user)->delete();
+
+        $remaining = $task->taskAssignees()->where('role', 'assignee')->count();
+        if ($remaining === 0 && $task->state === 'active') {
+            $task->update(['state' => 'unassigned']);
+        }
+
+        return $this->ok('انجام‌دهنده حذف شد.');
+    }
+
+    /** درجِ یک رکوردِ ActivityLog برای وظیفه. */
+    private function logActivity(Task $task, string $action, ?string $description = null, array $changes = []): void
+    {
+        $task->activityLogs()->create([
+            'actor_id' => auth('api')->id(),
+            'action' => $action,
+            'description' => $description,
+            'changes' => $changes ?: null,
+            'is_revertable' => false,
+            'created_at' => now(),
+        ]);
     }
 
     /** بررسیِ دسترسیِ کاربر به وظیفه از طریقِ عضویت در پروژهٔ آن. */

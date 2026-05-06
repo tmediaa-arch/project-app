@@ -33,6 +33,15 @@ const FREQ_LABEL: Record<RecurrenceInfo['frequency'], string> = {
 interface ProjectLite { id: number; title: string; color: string }
 interface ChecklistItem { id: number; text: string; is_done: boolean }
 interface Report { id: number; body: string; author?: { full_name: string }; created_at: string | null }
+interface HistoryEntry {
+  id: number;
+  action: string;
+  description: string | null;
+  changes: Record<string, unknown> | null;
+  is_revertable: boolean;
+  created_at: string | null;
+  actor: { id: number; full_name: string } | null;
+}
 
 type Bucket = 'late' | 'today' | 'tomorrow' | 'week' | 'later' | 'none' | 'done';
 const BUCKET_LABEL: Record<Bucket, string> = {
@@ -212,6 +221,8 @@ function TaskDrawer({ taskId, onClose, onChanged, flash }: {
   const [editing, setEditing] = useState(false);
   const [form, setForm] = useState({ title: '', description: '', due_at: '', weight: '', progress_percent: '0' });
   const [recurFor, setRecurFor] = useState<Task | null>(null);
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [history, setHistory] = useState<HistoryEntry[] | null>(null);
   const [members, setMembers] = useState<Assignee[]>([]);
   const [assignOpen, setAssignOpen] = useState(false);
   const [picked, setPicked] = useState<number[]>([]);
@@ -306,6 +317,32 @@ function TaskDrawer({ taskId, onClose, onChanged, flash }: {
       flash('وظیفه تکمیل شد.');
     } catch (e) { flash(apiError(e), true); }
   }
+
+  async function reopen(): Promise<void> {
+    try {
+      await api.post(`/tasks/${taskId}/reopen`);
+      reload();
+      onChanged();
+      flash('وظیفه بازگشایی شد.');
+    } catch (e) { flash(apiError(e), true); }
+  }
+
+  async function saveAsTemplate(): Promise<void> {
+    if (!task) return;
+    const title = window.prompt('عنوانِ الگو', task.title);
+    if (title === null) return;
+    try {
+      await api.post(`/tasks/${taskId}/save-as-template`, { title: title.trim() || task.title });
+      flash('الگو ذخیره شد.');
+    } catch (e) { flash(apiError(e), true); }
+  }
+
+  useEffect(() => {
+    if (!historyOpen || history !== null) return;
+    api.get<Envelope<HistoryEntry[]>>(`/tasks/${taskId}/history`)
+      .then((r) => setHistory(r.data.data ?? []))
+      .catch(() => setHistory([]));
+  }, [historyOpen, history, taskId]);
 
   const STATE_LABEL: Record<string, string> = {
     unassigned: 'بدون انجام‌دهنده', active: 'جاری',
@@ -460,12 +497,48 @@ function TaskDrawer({ taskId, onClose, onChanged, flash }: {
                 </form>
               </div>
               {task.state !== 'completed' ? (
-                <div className="td-sec" style={{ borderBottom: 'none' }}>
+                <div className="td-sec" style={{ borderBottom: 'none', display: 'flex', flexDirection: 'column', gap: 8 }}>
                   <button className="btn primary" style={{ width: '100%', justifyContent: 'center' }} onClick={() => void complete()}>
                     <Icon name="tasks" size={13} />علامت‌گذاری به‌عنوان تکمیل‌شده
                   </button>
+                  <button className="btn" style={{ width: '100%', justifyContent: 'center' }} onClick={() => void saveAsTemplate()}>
+                    <Icon name="copy" size={12} />ذخیره به‌عنوان الگو
+                  </button>
                 </div>
-              ) : null}
+              ) : (
+                <div className="td-sec" style={{ borderBottom: 'none' }}>
+                  <button className="btn primary" style={{ width: '100%', justifyContent: 'center' }} onClick={() => void reopen()}>
+                    <Icon name="restore" size={13} />بازگشاییِ وظیفه
+                  </button>
+                </div>
+              )}
+              <div className="td-sec" style={{ borderBottom: 'none' }}>
+                <div className="td-frow" style={{ alignItems: 'center', cursor: 'pointer' }} onClick={() => setHistoryOpen((v) => !v)}>
+                  <span className="fk">سابقهٔ تغییرات</span>
+                  <span style={{ fontFamily: 'var(--mono)', fontSize: 10, color: 'var(--ink-3)' }}>
+                    {history === null ? '—' : faNum(history.length)}
+                  </span>
+                  <Icon name="caret" size={12} />
+                </div>
+                {historyOpen ? (
+                  history === null ? (
+                    <SkeletonRows count={2} height={28} />
+                  ) : history.length === 0 ? (
+                    <div style={{ fontSize: 11, color: 'var(--ink-4)', padding: '4px 0' }}>هنوز رخدادی ثبت نشده.</div>
+                  ) : (
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 5, marginTop: 6 }}>
+                      {history.map((h) => (
+                        <div key={h.id} style={{ fontSize: 11.5, color: 'var(--ink-2)', display: 'flex', gap: 6 }}>
+                          <span style={{ flex: 1 }}>{h.description ?? h.action}</span>
+                          <span style={{ fontFamily: 'var(--mono)', fontSize: 9.5, color: 'var(--ink-4)' }}>
+                            {h.created_at ? faRelative(h.created_at) : ''}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  )
+                ) : null}
+              </div>
             </>
           )}
         </div>
@@ -494,29 +567,56 @@ function NewTaskModal({ projects, onClose, onCreated }: {
   const [weight, setWeight] = useState('');
   const [members, setMembers] = useState<Assignee[]>([]);
   const [assignees, setAssignees] = useState<number[]>([]);
+  const [approverId, setApproverId] = useState<number | ''>('');
+  const [templates, setTemplates] = useState<Task[]>([]);
+  const [fromTemplate, setFromTemplate] = useState<number | ''>('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
   useEffect(() => {
-    if (!projectId) { setMembers([]); setAssignees([]); return; }
+    if (!projectId) { setMembers([]); setAssignees([]); setApproverId(''); return; }
     api.get<Envelope<Assignee[]>>(`/projects/${projectId}/members`)
       .then((r) => setMembers(r.data.data ?? []))
       .catch(() => setMembers([]));
   }, [projectId]);
+
+  useEffect(() => {
+    api.get<Envelope<Task[]>>('/task-templates')
+      .then((r) => setTemplates(r.data.data ?? []))
+      .catch(() => setTemplates([]));
+  }, []);
+
+  function applyTemplate(id: number): void {
+    setFromTemplate(id);
+    const t = templates.find((x) => x.id === id);
+    if (t) {
+      if (!title) setTitle(t.title);
+      if (!description && t.description) setDescription(t.description);
+      if (!weight && t.weight) setWeight(String(t.weight));
+      if (!projectId) setProjectId(String(t.project_id));
+    }
+  }
 
   async function submit(e: FormEvent): Promise<void> {
     e.preventDefault();
     setError('');
     setBusy(true);
     try {
-      await api.post('/tasks', {
+      const r = await api.post<Envelope<Task>>('/tasks', {
         project_id: Number(projectId),
+        from_template_id: fromTemplate || undefined,
         title,
         description: description || null,
         due_at: dueAt || null,
         weight: weight ? Number(weight) : null,
         assignee_ids: assignees,
       });
+      const created = r.data.data;
+      if (created && approverId) {
+        try {
+          await api.post(`/tasks/${created.id}/assignees`, { user_ids: [approverId], role: 'approver' });
+        } catch { /* ignored — task is created */ }
+      }
       onCreated();
     } catch (err) {
       setError(apiError(err));
@@ -547,26 +647,44 @@ function NewTaskModal({ projects, onClose, onCreated }: {
             <div><label>وزن</label>
               <input type="text" value={weight} onChange={(e) => setWeight(e.target.value)} placeholder="۳" /></div>
           </div>
-          {members.length > 0 ? (
-            <div className="fld" style={{ marginBottom: 0 }}>
-              <label>انجام‌دهندگان</label>
-              {members.map((m) => (
-                <label className="ckline" key={m.id}>
-                  <input
-                    type="checkbox"
-                    checked={assignees.includes(m.id)}
-                    onChange={(e) => setAssignees((a) =>
-                      e.target.checked ? [...a, m.id] : a.filter((x) => x !== m.id))}
-                  />
-                  <span style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
-                    <span className="av-c" style={{ width: 22, height: 22, fontSize: 8, background: 'var(--paper-sunk)' }}>
-                      {initials(m.full_name)}
-                    </span>
-                    {m.full_name}
-                  </span>
-                </label>
-              ))}
+          {templates.length > 0 ? (
+            <div className="fld">
+              <label>ساخت از الگو</label>
+              <select className="wsel" value={fromTemplate} onChange={(e) => e.target.value ? applyTemplate(Number(e.target.value)) : setFromTemplate('')}>
+                <option value="">— بدون الگو —</option>
+                {templates.map((t) => <option key={t.id} value={t.id}>{t.title}</option>)}
+              </select>
             </div>
+          ) : null}
+          {members.length > 0 ? (
+            <>
+              <div className="fld">
+                <label>انجام‌دهندگان (می‌تواند چندنفره باشد)</label>
+                {members.map((m) => (
+                  <label className="ckline" key={m.id}>
+                    <input
+                      type="checkbox"
+                      checked={assignees.includes(m.id)}
+                      onChange={(e) => setAssignees((a) =>
+                        e.target.checked ? [...a, m.id] : a.filter((x) => x !== m.id))}
+                    />
+                    <span style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
+                      <span className="av-c" style={{ width: 22, height: 22, fontSize: 8, background: 'var(--paper-sunk)' }}>
+                        {initials(m.full_name)}
+                      </span>
+                      {m.full_name}
+                    </span>
+                  </label>
+                ))}
+              </div>
+              <div className="fld" style={{ marginBottom: 0 }}>
+                <label>تأییدکنندهٔ نهایی (اختیاری)</label>
+                <select className="wsel" value={approverId} onChange={(e) => setApproverId(e.target.value ? Number(e.target.value) : '')}>
+                  <option value="">— بدون تأییدکننده —</option>
+                  {members.map((m) => <option key={m.id} value={m.id}>{m.full_name}</option>)}
+                </select>
+              </div>
+            </>
           ) : null}
         </div>
         <div className="mbox-f">
