@@ -359,7 +359,19 @@ function ProjectSettingsModal({ project, onClose, onSaved }: {
   onSaved: () => void;
 }) {
   const initial = project.advanced_settings ?? {};
-  const [section, setSection] = useState<'general' | 'advanced' | 'lifecycle'>('general');
+  const [section, setSection] = useState<'general' | 'advanced' | 'copy' | 'meeting' | 'lifecycle'>('general');
+  // Copy wizard
+  const [copyStep, setCopyStep] = useState(1);
+  const [copyTitle, setCopyTitle] = useState(`${project.title} — کپی`);
+  const [copyIncludePhases, setCopyIncludePhases] = useState(true);
+  const [copyIncludeBoardColumns, setCopyIncludeBoardColumns] = useState(true);
+  const [copyIncludeTasks, setCopyIncludeTasks] = useState(false);
+  const [copyIncludeMembers, setCopyIncludeMembers] = useState(true);
+  const [copyBusy, setCopyBusy] = useState(false);
+  // Meeting lobby
+  const [mediaState, setMediaState] = useState<'idle' | 'checking' | 'ok' | 'denied'>('idle');
+  const [hasMic, setHasMic] = useState(false);
+  const [hasCam, setHasCam] = useState(false);
   const [title, setTitle] = useState(project.title);
   const [color, setColor] = useState(project.color);
   const [weightedTasks, setWeightedTasks] = useState(Boolean(initial.weighted_tasks_enabled));
@@ -416,6 +428,12 @@ function ProjectSettingsModal({ project, onClose, onSaved }: {
           <button type="button" className={section === 'advanced' ? 'ps-tab on' : 'ps-tab'} onClick={() => setSection('advanced')}>
             <Icon name="check" size={12} />تنظیمات پیشرفته
           </button>
+          <button type="button" className={section === 'copy' ? 'ps-tab on' : 'ps-tab'} onClick={() => { setSection('copy'); setCopyStep(1); }}>
+            <Icon name="copy" size={12} />کپیِ پروژه
+          </button>
+          <button type="button" className={section === 'meeting' ? 'ps-tab on' : 'ps-tab'} onClick={() => setSection('meeting')}>
+            <Icon name="phone" size={12} />جلسهٔ آنلاین
+          </button>
           <button type="button" className={section === 'lifecycle' ? 'ps-tab on' : 'ps-tab'} onClick={() => setSection('lifecycle')}>
             <Icon name="archive" size={12} />چرخهٔ حیات
           </button>
@@ -462,6 +480,129 @@ function ProjectSettingsModal({ project, onClose, onSaved }: {
                 <input type="checkbox" checked={editAdminsOnly} onChange={(e) => setEditAdminsOnly(e.target.checked)} />
                 <span>وظایف فقط برای مدیران قابلِ ویرایش باشند</span>
               </label>
+            </>
+          ) : null}
+
+          {section === 'copy' ? (
+            <>
+              <h4 className="ps-h">گامِ {copyStep === 1 ? '۱' : copyStep === 2 ? '۲' : copyStep === 3 ? '۳' : '۴'} از ۴</h4>
+              {copyStep === 1 ? (
+                <>
+                  <div className="fld"><label>عنوانِ پروژهٔ کپی</label>
+                    <input type="text" value={copyTitle} onChange={(e) => setCopyTitle(e.target.value)} required /></div>
+                  <p style={{ fontSize: 11.5, color: 'var(--ink-3)', lineHeight: 1.85 }}>
+                    یک نسخهٔ تازه از این پروژه ساخته می‌شود. در گام‌های بعد عناصرِ کپی‌شدنی را انتخاب می‌کنید.
+                  </p>
+                </>
+              ) : null}
+              {copyStep === 2 ? (
+                <>
+                  <h4 className="ps-h">انتخابِ عناصرِ ساختاری</h4>
+                  <label className="ckline ps-line">
+                    <input type="checkbox" checked={copyIncludePhases} onChange={(e) => setCopyIncludePhases(e.target.checked)} />
+                    <span>فازهای گانت</span>
+                  </label>
+                  <label className="ckline ps-line">
+                    <input type="checkbox" checked={copyIncludeBoardColumns} onChange={(e) => setCopyIncludeBoardColumns(e.target.checked)} />
+                    <span>ستون‌های بُرد</span>
+                  </label>
+                </>
+              ) : null}
+              {copyStep === 3 ? (
+                <>
+                  <h4 className="ps-h">محتوا و اعضا</h4>
+                  <label className="ckline ps-line">
+                    <input type="checkbox" checked={copyIncludeTasks} onChange={(e) => setCopyIncludeTasks(e.target.checked)} />
+                    <span>وظایفِ پروژه (با وضعیتِ «بدونِ انجام‌دهنده» در کپی)</span>
+                  </label>
+                  <label className="ckline ps-line">
+                    <input type="checkbox" checked={copyIncludeMembers} onChange={(e) => setCopyIncludeMembers(e.target.checked)} />
+                    <span>اعضای پروژه</span>
+                  </label>
+                </>
+              ) : null}
+              {copyStep === 4 ? (
+                <>
+                  <h4 className="ps-h">تأییدِ نهایی</h4>
+                  <div style={{ fontSize: 12.5, color: 'var(--ink-2)', lineHeight: 1.95 }}>
+                    کپیِ پروژه با نام <b>{copyTitle}</b> ساخته می‌شود شاملِ:
+                    <ul style={{ marginTop: 8, paddingInlineStart: 18 }}>
+                      <li>تنظیماتِ پایه (رنگ، توضیحات، تنظیماتِ پیشرفته)</li>
+                      {copyIncludePhases ? <li>فازهای گانت</li> : null}
+                      {copyIncludeBoardColumns ? <li>ستون‌های بُرد</li> : null}
+                      {copyIncludeTasks ? <li>وظایف</li> : null}
+                      {copyIncludeMembers ? <li>اعضای پروژه</li> : null}
+                    </ul>
+                  </div>
+                </>
+              ) : null}
+              <div style={{ display: 'flex', gap: 8, marginTop: 14 }}>
+                {copyStep > 1 ? (
+                  <button type="button" className="btn" onClick={() => setCopyStep(copyStep - 1)}>گامِ قبل</button>
+                ) : null}
+                <span style={{ flex: 1 }} />
+                {copyStep < 4 ? (
+                  <button type="button" className="btn primary" onClick={() => setCopyStep(copyStep + 1)} disabled={!copyTitle.trim()}>
+                    گامِ بعد
+                  </button>
+                ) : (
+                  <button type="button" className="btn primary" disabled={copyBusy} onClick={async () => {
+                    setCopyBusy(true);
+                    try {
+                      await api.post(`/projects/${project.id}/copy`, {
+                        title: copyTitle,
+                        include_phases: copyIncludePhases,
+                        include_board_columns: copyIncludeBoardColumns,
+                        include_tasks: copyIncludeTasks,
+                        include_members: copyIncludeMembers,
+                      });
+                      setError('');
+                      onSaved();
+                    } catch (err) { setError(apiError(err)); }
+                    finally { setCopyBusy(false); }
+                  }}>
+                    {copyBusy ? 'در حال ساخت…' : 'ساختِ کپی'}
+                  </button>
+                )}
+              </div>
+            </>
+          ) : null}
+
+          {section === 'meeting' ? (
+            <>
+              <h4 className="ps-h">پیش‌نمایش — بررسیِ دستگاه</h4>
+              <p style={{ fontSize: 12.5, color: 'var(--ink-2)', lineHeight: 1.85 }}>
+                پیش از پیوستن به جلسهٔ تصویری، دسترسیِ میکروفون و دوربین را آزمایش کنید.
+              </p>
+              <div style={{ display: 'flex', gap: 8, marginTop: 12, flexWrap: 'wrap' }}>
+                <button type="button" className="btn" disabled={mediaState === 'checking'} onClick={async () => {
+                  setMediaState('checking');
+                  try {
+                    const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: true });
+                    setHasMic(stream.getAudioTracks().length > 0);
+                    setHasCam(stream.getVideoTracks().length > 0);
+                    stream.getTracks().forEach((t) => t.stop());
+                    setMediaState('ok');
+                  } catch {
+                    setMediaState('denied');
+                  }
+                }}>
+                  <Icon name="phone" size={12} />آزمونِ میکروفون و دوربین
+                </button>
+                {mediaState === 'ok' ? (
+                  <span className="crm-status" style={{ color: 'var(--ok)' }}>
+                    {hasMic ? '✓ میکروفون' : '— میکروفون'} · {hasCam ? '✓ دوربین' : '— دوربین'}
+                  </span>
+                ) : null}
+                {mediaState === 'denied' ? (
+                  <span className="crm-status" style={{ color: 'var(--warn)' }}>دسترسی رد شد یا دستگاهی متصل نیست.</span>
+                ) : null}
+              </div>
+              <h4 className="ps-h">اتاقِ تماس</h4>
+              <p style={{ fontSize: 12, color: 'var(--ink-3)', lineHeight: 1.85 }}>
+                تماسِ تصویریِ گروه از طریقِ کانالِ چتِ پروژه آغاز می‌شود (سرویسِ الوکام).
+                برای شروعِ تماس به نمای چتِ این پروژه بروید و از سربرگ گفتگو دکمهٔ تماس را بزنید.
+              </p>
             </>
           ) : null}
 

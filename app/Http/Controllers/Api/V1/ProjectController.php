@@ -242,6 +242,97 @@ class ProjectController extends ApiController
     }
 
     /** بررسیِ مدیر‌بودنِ کاربرِ جاری در پروژه. */
+    /**
+     * کپیِ یک پروژه به یک پروژهٔ تازه
+     *
+     * عناصرِ انتخابی (فازها، ستون‌های بُرد، وظایف، اعضا) کپی می‌شوند.
+     *
+     * @bodyParam title string required عنوانِ پروژهٔ تازه. Example: کپی از پروژه ملت
+     * @bodyParam include_phases boolean کپیِ فازها. Example: true
+     * @bodyParam include_board_columns boolean کپیِ ستون‌های بُرد. Example: true
+     * @bodyParam include_tasks boolean کپیِ وظایف. Example: false
+     * @bodyParam include_members boolean کپیِ اعضا. Example: true
+     */
+    public function copy(Request $request, Project $project): JsonResponse
+    {
+        $this->authorizeManager($project);
+
+        $data = $request->validate([
+            'title' => ['required', 'string', 'max:255'],
+            'include_phases' => ['nullable', 'boolean'],
+            'include_board_columns' => ['nullable', 'boolean'],
+            'include_tasks' => ['nullable', 'boolean'],
+            'include_members' => ['nullable', 'boolean'],
+        ]);
+
+        $copy = Project::create([
+            'title' => $data['title'],
+            'description' => $project->description,
+            'color' => $project->color,
+            'type' => $project->type,
+            'status' => 'active',
+            'creator_id' => auth('api')->id(),
+            'advanced_settings' => $project->advanced_settings,
+        ]);
+
+        // ایجادکننده عضوِ مدیرِ پروژهٔ کپی است.
+        $copy->projectMembers()->create([
+            'user_id' => auth('api')->id(),
+            'role' => 'manager',
+            'joined_at' => now(),
+        ]);
+
+        $phaseMap = [];
+        if (! empty($data['include_phases'])) {
+            foreach ($project->phases as $phase) {
+                $newPhase = $copy->phases()->create([
+                    'title' => $phase->title,
+                    'color' => $phase->color,
+                    'position' => $phase->position,
+                ]);
+                $phaseMap[$phase->id] = $newPhase->id;
+            }
+        }
+
+        if (! empty($data['include_board_columns'])) {
+            $board = $copy->board()->firstOrCreate([], []);
+            foreach ($project->board?->columns ?? [] as $column) {
+                $board->columns()->create([
+                    'title' => $column->title,
+                    'position' => $column->position,
+                    'is_done_column' => $column->is_done_column,
+                ]);
+            }
+        }
+
+        if (! empty($data['include_tasks'])) {
+            foreach ($project->tasks as $task) {
+                $copy->tasks()->create([
+                    'creator_id' => auth('api')->id(),
+                    'title' => $task->title,
+                    'description' => $task->description,
+                    'phase_id' => $phaseMap[$task->phase_id] ?? null,
+                    'weight' => $task->weight,
+                    'state' => 'unassigned',
+                ]);
+            }
+        }
+
+        if (! empty($data['include_members'])) {
+            foreach ($project->projectMembers as $member) {
+                if ($member->user_id === auth('api')->id()) {
+                    continue;
+                }
+                $copy->projectMembers()->firstOrCreate(
+                    ['user_id' => $member->user_id],
+                    ['role' => $member->role, 'joined_at' => now()],
+                );
+            }
+        }
+
+        return $this->created('پروژه کپی شد.', ['id' => $copy->id, 'title' => $copy->title]);
+    }
+
     private function authorizeManager(Project $project): void
     {
         abort_unless(
