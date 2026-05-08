@@ -44,6 +44,7 @@ const TYPE_LABEL: Record<string, string> = { inbound: 'وارده', outbound: '�
 export function SecretariatPage() {
   const [items, setItems] = useState<RegistryItem[] | null>(null);
   const [stats, setStats] = useState<Stats | null>(null);
+  const [seriesList, setSeriesList] = useState<SeriesItem[]>([]);
   const [tab, setTab] = useState<Tab>('all');
   const [search, setSearch] = useState('');
   const [denied, setDenied] = useState(false);
@@ -77,7 +78,14 @@ export function SecretariatPage() {
       .catch(() => setStats(null));
   }, []);
 
+  const loadSeries = useCallback(() => {
+    api.get<Envelope<SeriesItem[]>>('/secretariat/series')
+      .then((r) => setSeriesList(r.data.data ?? []))
+      .catch(() => setSeriesList([]));
+  }, []);
+
   useEffect(loadStats, [loadStats]);
+  useEffect(loadSeries, [loadSeries]);
   useEffect(() => {
     const t = window.setTimeout(load, search ? 300 : 0);
     return () => window.clearTimeout(t);
@@ -170,7 +178,8 @@ export function SecretariatPage() {
         </div>
       </div>
 
-      <div className="table-wrap">
+      <div className="sec-body">
+        <div className="sec-main"><div className="table-wrap">
         {items === null ? (
           <SkeletonRows count={6} height={42} />
         ) : items.length === 0 ? (
@@ -270,10 +279,73 @@ export function SecretariatPage() {
             </tbody>
           </table>
         )}
+        </div></div>
+        <aside className="sec-side">
+          <div className="reserve-card">
+            <div className="rk">شمارهٔ بعدی برای رزرو</div>
+            <div className="rv">{stats?.next_number ?? '—'}</div>
+            <div className="rm">برای ثبتِ نامهٔ بعدی این شماره اختصاص می‌یابد.</div>
+          </div>
+
+          <div className="side-card">
+            <h3>سری‌های شماره‌گذاری <button className="btn-sm" onClick={() => setSeriesOpen(true)} title="مدیریت">+</button></h3>
+            {seriesList.length === 0 ? (
+              <div style={{ fontSize: 11.5, color: 'var(--ink-4)' }}>سری‌ای تعریف نشده است.</div>
+            ) : (
+              seriesList.slice(0, 5).map((s) => (
+                <div key={s.id} className="ser-row">
+                  <span className="ser-num">{s.prefix ?? ''}{faNum(s.next_number)}{s.suffix ?? ''}</span>
+                  <span className="ser-type">{TYPE_LABEL[s.type] ?? s.type}</span>
+                </div>
+              ))
+            )}
+          </div>
+
+          <div className="side-card">
+            <h3>چک‌لیستِ تأیید پیش از ثبت</h3>
+            <div className={'checkitem ' + (items && items.length > 0 ? 'on' : '')}>
+              <span className="ck"><Icon name="check" size={9} /></span>
+              <span className="ck-tx">بازخوانیِ موضوع و فرستنده</span>
+            </div>
+            <div className="checkitem on">
+              <span className="ck"><Icon name="check" size={9} /></span>
+              <span className="ck-tx">بررسیِ پیوست‌های ضروری</span>
+            </div>
+            <div className="checkitem on">
+              <span className="ck"><Icon name="check" size={9} /></span>
+              <span className="ck-tx">تطبیقِ سری و نوع ثبت (وارده/صادره)</span>
+            </div>
+            <div className="checkitem">
+              <span className="ck"><Icon name="check" size={9} /></span>
+              <span className="ck-tx">تأییدِ نهایی توسطِ دبیر و درجِ تاریخِ ثبت</span>
+            </div>
+          </div>
+
+          <div className="side-card">
+            <h3>سابقهٔ ثبت‌های اخیر <span className="meta">{faNum(items?.filter((i) => i.status === 'registered').length ?? 0)}</span></h3>
+            {items === null ? (
+              <SkeletonRows count={3} height={28} />
+            ) : items.filter((i) => i.status === 'registered').length === 0 ? (
+              <div style={{ fontSize: 11.5, color: 'var(--ink-4)' }}>ثبتی نیست.</div>
+            ) : (
+              items.filter((i) => i.status === 'registered').slice(0, 6).map((it, idx) => (
+                <div key={idx} className="history-row">
+                  <span className="h-num">{it.number}</span>
+                  <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                    {it.letter?.subject ?? '—'}
+                  </span>
+                  <span className="h-date">
+                    {it.registered_at ? new Date(it.registered_at).toLocaleDateString('fa-IR', { month: 'numeric', day: 'numeric' }) : '—'}
+                  </span>
+                </div>
+              ))
+            )}
+          </div>
+        </aside>
       </div>
 
       {seriesOpen ? (
-        <SeriesManagerModal onClose={() => setSeriesOpen(false)} onSaved={() => { setSeriesOpen(false); loadStats(); }} flash={flash} />
+        <SeriesManagerModal onClose={() => setSeriesOpen(false)} onSaved={() => { setSeriesOpen(false); loadStats(); loadSeries(); }} flash={flash} />
       ) : null}
       {registerFor && registerFor.letter ? (
         <RegisterLetterModal
