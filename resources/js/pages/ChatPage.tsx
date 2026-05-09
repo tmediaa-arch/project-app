@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
+import React, { useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { api, apiError, type Envelope } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { echo } from '@/lib/echo';
@@ -16,6 +16,8 @@ interface Message {
   edited_at: string | null;
   sender?: { id: number; full_name: string };
   attachment?: { url: string; mime_type: string | null; size_bytes: number } | null;
+  reply_to_id?: number | null;
+  reply_to?: { id: number; body: string; type: string; sender_name: string | null } | null;
   created_at: string | null;
 }
 interface Conversation {
@@ -45,6 +47,31 @@ interface Poll {
 }
 
 const TYPE_LABEL: Record<string, string> = { direct: 'شخصی', group: 'گروه', channel: 'کانال' };
+
+const EMOJI_LIST = [
+  '😀', '😁', '😂', '🤣', '😊', '😍', '😎', '🤔',
+  '😢', '😭', '😡', '😱', '😴', '🤝', '👍', '👎',
+  '👌', '🙏', '👏', '🔥', '💯', '❤️', '🎉', '✨',
+  '🚀', '⭐', '☑️', '⏰', '📌', '📎', '✏️', '📞',
+];
+
+function sameDay(a: string | null, b: string | null): boolean {
+  if (!a || !b) return false;
+  const da = new Date(a); const db = new Date(b);
+  return da.getFullYear() === db.getFullYear()
+    && da.getMonth() === db.getMonth()
+    && da.getDate() === db.getDate();
+}
+
+function formatDateLabel(iso: string | null): string {
+  if (!iso) return '';
+  const d = new Date(iso);
+  const today = new Date();
+  const yest = new Date(); yest.setDate(today.getDate() - 1);
+  if (d.toDateString() === today.toDateString()) return 'امروز';
+  if (d.toDateString() === yest.toDateString()) return 'دیروز';
+  return d.toLocaleDateString('fa-IR', { day: 'numeric', month: 'long', year: 'numeric' });
+}
 
 export function ChatPage() {
   const { user } = useAuth();
@@ -172,13 +199,27 @@ function ChatThread({ conversation, title, onBack, flash }: {
       .filter((r) => r.user_id !== user?.id)
       .reduce((max, r) => Math.max(max, r.last_read_message_id ?? 0), 0),
   );
+  const [replyingTo, setReplyingTo] = useState<Message | null>(null);
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [editText, setEditText] = useState('');
+  const [emojiOpen, setEmojiOpen] = useState(false);
+  const [mentionOpen, setMentionOpen] = useState(false);
+  const [mentionFilter, setMentionFilter] = useState('');
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [typingUsers, setTypingUsers] = useState<{ id: number; name: string }[]>([]);
   const endRef = useRef<HTMLDivElement | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const imgInputRef = useRef<HTMLInputElement | null>(null);
+  const composerRef = useRef<HTMLInputElement | null>(null);
   const recorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
   const streamRef = useRef<MediaStream | null>(null);
   const timerRef = useRef<number | null>(null);
   const recStartRef = useRef<number>(0);
   const lastMarkedRef = useRef(0);
+  const lastTypingRef = useRef(0);
+  const presenceChannelRef = useRef<{ whisper: (e: string, p: unknown) => void } | null>(null);
 
   const canPost =
     conversation.type !== 'channel' ||
@@ -188,10 +229,12 @@ function ChatThread({ conversation, title, onBack, flash }: {
 
   const load = useCallback(() => {
     api
-      .get<Envelope<Message[]>>(`/conversations/${conversation.id}/messages`)
+      .get<Envelope<Message[]>>(`/conversations/${conversation.id}/messages`, {
+        params: searchQuery ? { q: searchQuery } : undefined,
+      })
       .then((r) => setMessages((r.data.data ?? []).slice().reverse()))
       .catch(() => setMessages([]));
-  }, [conversation.id]);
+  }, [conversation.id, searchQuery]);
 
   const loadPolls = useCallback(() => {
     api
@@ -229,17 +272,38 @@ function ChatThread({ conversation, title, onBack, flash }: {
     return () => { client.leave(channel); };
   }, [conversation.channel, appendMessage, user?.id]);
 
-  // پیوستن به کانالِ حضور — نمایشِ کاربرانِ آنلاین.
+  // پیوستن به کانالِ حضور — نمایشِ کاربرانِ آنلاین + typing.
   useEffect(() => {
     const client = echo;
     const channel = conversation.presence_channel;
     if (!client || !channel) return;
-    client.join(channel)
+    const ch = client.join(channel)
       .here((users: { id: number }[]) => setOnlineIds(users.map((u) => u.id)))
       .joining((u: { id: number }) => setOnlineIds((prev) => (prev.includes(u.id) ? prev : [...prev, u.id])))
-      .leaving((u: { id: number }) => setOnlineIds((prev) => prev.filter((id) => id !== u.id)));
-    return () => { client.leave(channel); };
-  }, [conversation.presence_channel]);
+      .leaving((u: { id: number }) => setOnlineIds((prev) => prev.filter((id) => id !== u.id)))
+      .listenForWhisper('typing', (e: { id: number; name: string }) => {
+        if (e.id === user?.id) return;
+        setTypingUsers((prev) => {
+          if (prev.some((t) => t.id === e.id)) return prev;
+          return [...prev, e];
+        });
+        window.setTimeout(() => {
+          setTypingUsers((prev) => prev.filter((t) => t.id !== e.id));
+        }, 3000);
+      });
+    presenceChannelRef.current = ch as { whisper: (e: string, p: unknown) => void };
+    return () => { client.leave(channel); presenceChannelRef.current = null; };
+  }, [conversation.presence_channel, user?.id]);
+
+  function emitTyping(): void {
+    const now = Date.now();
+    if (now - lastTypingRef.current < 1800) return;
+    lastTypingRef.current = now;
+    presenceChannelRef.current?.whisper('typing', {
+      id: user?.id ?? 0,
+      name: user?.full_name ?? '',
+    });
+  }
 
   // علامت‌گذاریِ آخرین پیامِ دریافتی به‌عنوان خوانده‌شده.
   useEffect(() => {
@@ -257,15 +321,71 @@ function ChatThread({ conversation, title, onBack, flash }: {
     try {
       const r = await api.post<Envelope<Message>>(
         `/conversations/${conversation.id}/messages`,
-        { body: text, type: 'text' },
+        {
+          body: text,
+          type: 'text',
+          reply_to_id: replyingTo?.id ?? null,
+        },
       );
       setText('');
+      setReplyingTo(null);
       if (r.data.data) appendMessage(r.data.data);
     } catch (err) {
       flash(apiError(err));
     } finally {
       setSending(false);
     }
+  }
+
+  async function startEdit(m: Message): Promise<void> {
+    setEditingId(m.id);
+    setEditText(m.body);
+  }
+
+  async function saveEdit(): Promise<void> {
+    if (editingId === null || !editText.trim()) return;
+    try {
+      const r = await api.put<Envelope<Message>>(
+        `/conversations/${conversation.id}/messages/${editingId}`,
+        { body: editText },
+      );
+      if (r.data.data) {
+        const updated = r.data.data;
+        setMessages((prev) => (prev ?? []).map((x) => (x.id === updated.id ? updated : x)));
+      }
+      setEditingId(null);
+      setEditText('');
+    } catch (err) {
+      flash(apiError(err));
+    }
+  }
+
+  async function uploadAttachment(file: File): Promise<void> {
+    const fd = new FormData();
+    fd.append('file', file);
+    if (replyingTo) fd.append('reply_to_id', String(replyingTo.id));
+    try {
+      const r = await api.post<Envelope<Message>>(
+        `/conversations/${conversation.id}/attachments`,
+        fd,
+      );
+      if (r.data.data) appendMessage(r.data.data);
+      setReplyingTo(null);
+    } catch (err) {
+      flash(apiError(err));
+    }
+  }
+
+  function onPickFile(e: React.ChangeEvent<HTMLInputElement>): void {
+    const file = e.target.files?.[0];
+    if (file) void uploadAttachment(file);
+    e.target.value = '';
+  }
+
+  function insertEmoji(emoji: string): void {
+    setText((t) => t + emoji);
+    setEmojiOpen(false);
+    composerRef.current?.focus();
   }
 
   async function startCall(): Promise<void> {
@@ -392,6 +512,9 @@ function ChatThread({ conversation, title, onBack, flash }: {
         <button className="btn-sm" onClick={startCall} title="تماس صوتی/تصویری">
           <Icon name="phone" size={13} />
         </button>
+        <button className={searchOpen ? 'btn-sm on' : 'btn-sm'} onClick={() => setSearchOpen((v) => !v)} title="جستجو در گفتگو">
+          <Icon name="search" size={13} />
+        </button>
         <button className="btn-sm" onClick={() => setPollOpen(true)}>نظرسنجی</button>
         {conversation.type !== 'direct' ? (
           <button className="btn-sm" onClick={() => setSettingsOpen(true)} title="تنظیمات گروه">
@@ -399,6 +522,22 @@ function ChatThread({ conversation, title, onBack, flash }: {
           </button>
         ) : null}
       </div>
+      {searchOpen ? (
+        <div className="chat-search">
+          <Icon name="search" size={13} />
+          <input
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="جستجو در پیام‌های این گفتگو…"
+            autoFocus
+          />
+          {searchQuery ? (
+            <button className="btn-sm" onClick={() => setSearchQuery('')} title="پاک‌کردنِ جستجو">
+              <Icon name="close" size={12} />
+            </button>
+          ) : null}
+        </div>
+      ) : null}
       {pinned ? (
         <div className="chat-pinned">
           <Icon name="pin" size={12} />
@@ -422,60 +561,133 @@ function ChatThread({ conversation, title, onBack, flash }: {
         {messages === null ? (
           <SkeletonRows count={5} height={48} />
         ) : messages.length === 0 ? (
-          <div className="dcard-empty">هنوز پیامی در این گفتگو نیست.</div>
+          <div className="dcard-empty">{searchQuery ? 'پیامی با این عبارت یافت نشد.' : 'هنوز پیامی در این گفتگو نیست.'}</div>
         ) : (
-          messages.map((m) => {
+          messages.map((m, i) => {
+            const prev = i > 0 ? messages[i - 1] : null;
+            const showDateSep = !prev || !sameDay(prev.created_at, m.created_at);
+            const dateSepEl = showDateSep ? (
+              <div className="msg-date-sep" key={`d-${m.id}`}>
+                <span className="dlbl">{formatDateLabel(m.created_at)}</span>
+              </div>
+            ) : null;
             if (m.type === 'call') {
               return (
-                <div key={m.id} className="msg-call">
-                  <Icon name="phone" size={13} />
-                  <span>{m.body}</span>
-                  <button className="btn-sm" onClick={startCall}>پیوستن به تماس</button>
-                </div>
+                <React.Fragment key={`m-${m.id}`}>
+                  {dateSepEl}
+                  <div className="msg-call">
+                    <Icon name="phone" size={13} />
+                    <span>{m.body}</span>
+                    <button className="btn-sm" onClick={startCall}>پیوستن به تماس</button>
+                  </div>
+                </React.Fragment>
               );
             }
             const own = m.sender?.id === user?.id;
             const canDelete = own || user?.role === 'owner' || user?.role === 'admin';
+            const canEdit = own && othersLastRead < m.id;
+            const isImage = m.type === 'image' && m.attachment;
+            const isVideo = m.type === 'video' && m.attachment;
+            const isFile = m.type === 'file' && m.attachment;
             return (
-              <div key={m.id} className={own ? 'msg own' : 'msg'}>
-                <span className={`msg-av${m.sender && onlineIds.includes(m.sender.id) ? ' online' : ''}`}>
-                  {initials(m.sender?.full_name ?? '؟')}
-                </span>
-                <div className="msg-b">
-                  <div className="msg-meta">
-                    {m.sender?.full_name ?? 'کاربر'} · {faRelative(m.created_at)}
-                    {m.edited_at ? <span className="msg-edited">ویرایش‌شده</span> : null}
-                  </div>
-                  {m.type === 'voice' && m.attachment ? (
-                    <div className="msg-body">
-                      <audio controls className="msg-audio" src={m.attachment.url} />
+              <React.Fragment key={`m-${m.id}`}>
+                {dateSepEl}
+                <div className={own ? 'msg own anim-fade-up' : 'msg anim-fade-up'}>
+                  <span className={`msg-av${m.sender && onlineIds.includes(m.sender.id) ? ' online' : ''}`}>
+                    {initials(m.sender?.full_name ?? '؟')}
+                  </span>
+                  <div className="msg-b">
+                    <div className="msg-meta">
+                      {m.sender?.full_name ?? 'کاربر'} · {faRelative(m.created_at)}
+                      {m.edited_at ? <span className="msg-edited">ویرایش‌شده</span> : null}
                     </div>
-                  ) : (
-                    <div className="msg-body">{m.body}</div>
-                  )}
-                  {own && othersLastRead >= m.id ? (
-                    <div className="msg-seen"><Icon name="check" size={10} /> دیده شد</div>
-                  ) : null}
-                </div>
-                <div className="msg-actions">
-                  <button type="button" title="سنجاق" onClick={() => pinMessage(m)}>
-                    <Icon name="pin" size={12} />
-                  </button>
-                  <button type="button" title="تبدیل به وظیفه" onClick={() => setTaskFor(m)}>
-                    <Icon name="tasks" size={12} />
-                  </button>
-                  {canDelete ? (
-                    <button type="button" title="حذف" onClick={() => deleteMessage(m)}>
-                      <Icon name="trash" size={12} />
+                    {m.reply_to ? (
+                      <div className="msg-quote">
+                        <div className="mq-x">
+                          <div className="mq-name">{m.reply_to.sender_name ?? 'کاربر'}</div>
+                          <div className="mq-body">{m.reply_to.type === 'voice' ? 'پیامِ صوتی' : m.reply_to.body}</div>
+                        </div>
+                      </div>
+                    ) : null}
+                    {editingId === m.id ? (
+                      <form className="msg-edit-form" onSubmit={(e) => { e.preventDefault(); void saveEdit(); }}>
+                        <input value={editText} onChange={(e) => setEditText(e.target.value)} autoFocus />
+                        <button type="submit" title="ذخیره"><Icon name="check" size={13} /></button>
+                        <button type="button" title="لغو" onClick={() => { setEditingId(null); setEditText(''); }}>
+                          <Icon name="close" size={13} />
+                        </button>
+                      </form>
+                    ) : m.type === 'voice' && m.attachment ? (
+                      <div className="msg-body">
+                        <audio controls className="msg-audio" src={m.attachment.url} />
+                      </div>
+                    ) : (
+                      <div className="msg-body">
+                        {m.body}
+                        {isImage && m.attachment ? (
+                          <img src={m.attachment.url} alt={m.body} className="msg-attach-img" />
+                        ) : null}
+                        {isVideo && m.attachment ? (
+                          <video src={m.attachment.url} className="msg-attach-vid" controls />
+                        ) : null}
+                        {isFile && m.attachment ? (
+                          <a href={m.attachment.url} target="_blank" rel="noreferrer" className="msg-attach-link">
+                            <Icon name="paperclip" size={12} />
+                            {m.body || 'فایل'}
+                          </a>
+                        ) : null}
+                      </div>
+                    )}
+                    {own && othersLastRead >= m.id ? (
+                      <div className="msg-seen"><Icon name="check" size={10} /> دیده شد</div>
+                    ) : null}
+                  </div>
+                  <div className="msg-actions">
+                    <button type="button" title="پاسخ" onClick={() => { setReplyingTo(m); composerRef.current?.focus(); }}>
+                      <Icon name="reply" size={12} />
                     </button>
-                  ) : null}
+                    {canEdit ? (
+                      <button type="button" title="ویرایش" onClick={() => void startEdit(m)}>
+                        <Icon name="edit" size={12} />
+                      </button>
+                    ) : null}
+                    <button type="button" title="سنجاق" onClick={() => pinMessage(m)}>
+                      <Icon name="pin" size={12} />
+                    </button>
+                    <button type="button" title="تبدیل به وظیفه" onClick={() => setTaskFor(m)}>
+                      <Icon name="tasks" size={12} />
+                    </button>
+                    {canDelete ? (
+                      <button type="button" title="حذف" onClick={() => deleteMessage(m)}>
+                        <Icon name="trash" size={12} />
+                      </button>
+                    ) : null}
+                  </div>
                 </div>
-              </div>
+              </React.Fragment>
             );
           })
         )}
         <div ref={endRef} />
+        {typingUsers.length > 0 ? (
+          <div className="typing-row">
+            <span className="anim-typing"><i /><i /><i /></span>
+            <span>{typingUsers.map((t) => t.name).join('، ')} در حال نوشتن…</span>
+          </div>
+        ) : null}
       </div>
+      {replyingTo && !recording ? (
+        <div className="reply-bar">
+          <div className="rb-bar" />
+          <div className="rb-x">
+            <span className="rb-lbl">پاسخ به {replyingTo.sender?.full_name ?? 'کاربر'}</span>
+            <span className="rb-body">{replyingTo.type === 'voice' ? 'پیامِ صوتی' : replyingTo.body}</span>
+          </div>
+          <button className="rb-close anim-press" onClick={() => setReplyingTo(null)} title="انصراف">
+            <Icon name="close" size={12} />
+          </button>
+        </div>
+      ) : null}
       {!canPost ? (
         <div className="chat-composer readonly">فقط مدیرانِ کانال می‌توانند در این کانال پیام بفرستند.</div>
       ) : recording ? (
@@ -494,13 +706,95 @@ function ChatThread({ conversation, title, onBack, flash }: {
         </div>
       ) : (
         <form className="chat-composer" onSubmit={send}>
-          <input value={text} onChange={(e) => setText(e.target.value)} placeholder="پیام خود را بنویسید…" />
+          <div className="composer-tools">
+            <button type="button" title="پیوستِ فایل" onClick={() => fileInputRef.current?.click()}>
+              <Icon name="paperclip" size={15} />
+            </button>
+            <button type="button" title="تصویر/ویدئو" onClick={() => imgInputRef.current?.click()}>
+              <Icon name="image" size={15} />
+            </button>
+            <button type="button" title="ایموجی" className={emojiOpen ? 'on' : ''}
+              onClick={() => { setEmojiOpen((v) => !v); setMentionOpen(false); }}>
+              <Icon name="smile" size={15} />
+            </button>
+            {conversation.type !== 'direct' ? (
+              <button type="button" title="منشن" className={mentionOpen ? 'on' : ''}
+                onClick={() => {
+                  if (!mentionOpen) {
+                    setMentionFilter('');
+                    setText((t) => (t.endsWith('@') ? t : t + '@'));
+                  }
+                  setMentionOpen((v) => !v);
+                  setEmojiOpen(false);
+                  composerRef.current?.focus();
+                }}>
+                <Icon name="at" size={15} />
+              </button>
+            ) : null}
+          </div>
+          <input
+            ref={composerRef}
+            value={text}
+            onChange={(e) => {
+              const v = e.target.value;
+              setText(v);
+              emitTyping();
+              const lastAt = v.lastIndexOf('@');
+              if (lastAt >= 0 && conversation.type !== 'direct') {
+                const afterAt = v.slice(lastAt + 1);
+                if (!afterAt.includes(' ')) {
+                  setMentionFilter(afterAt);
+                  setMentionOpen(true);
+                } else {
+                  setMentionOpen(false);
+                }
+              } else {
+                setMentionOpen(false);
+              }
+            }}
+            onKeyDown={(e: KeyboardEvent<HTMLInputElement>) => {
+              if (e.key === 'Escape') {
+                setReplyingTo(null);
+                setEmojiOpen(false);
+                setMentionOpen(false);
+              }
+            }}
+            placeholder={replyingTo ? `پاسخ به ${replyingTo.sender?.full_name ?? ''}…` : 'پیام خود را بنویسید…'}
+          />
+          <input type="file" ref={fileInputRef} onChange={onPickFile} style={{ display: 'none' }}
+            accept=".pdf,.doc,.docx,.xls,.xlsx,.txt,.zip,.csv" />
+          <input type="file" ref={imgInputRef} onChange={onPickFile} style={{ display: 'none' }}
+            accept="image/*,video/*" />
           <button type="button" className="cmic" onClick={startRecording} title="پیامِ صوتی">
             <Icon name="mic" size={15} />
           </button>
           <button className="csend" type="submit" disabled={sending || !text.trim()}>
             <Icon name="caret" size={14} />
           </button>
+          {emojiOpen ? (
+            <div className="emoji-pop">
+              {EMOJI_LIST.map((e) => (
+                <button key={e} type="button" onClick={() => insertEmoji(e)}>{e}</button>
+              ))}
+            </div>
+          ) : null}
+          {mentionOpen ? (
+            <MentionPopover
+              members={conversation.members ?? []}
+              currentUserId={user?.id ?? 0}
+              filter={mentionFilter}
+              onPick={(name) => {
+                setText((t) => {
+                  const lastAt = t.lastIndexOf('@');
+                  if (lastAt < 0) return t + '@' + name + ' ';
+                  return t.slice(0, lastAt) + '@' + name + ' ';
+                });
+                setMentionOpen(false);
+                composerRef.current?.focus();
+              }}
+              onClose={() => setMentionOpen(false)}
+            />
+          ) : null}
         </form>
       )}
       {settingsOpen ? (
@@ -527,6 +821,38 @@ function ChatThread({ conversation, title, onBack, flash }: {
         />
       ) : null}
     </>
+  );
+}
+
+function MentionPopover({ members, currentUserId, filter, onPick, onClose }: {
+  members: Member[];
+  currentUserId: number;
+  filter: string;
+  onPick: (name: string) => void;
+  onClose: () => void;
+}) {
+  const filtered = members
+    .filter((m) => m.id !== currentUserId)
+    .filter((m) => !filter || m.full_name.toLowerCase().includes(filter.toLowerCase()));
+
+  useEffect(() => {
+    const onEsc = (e: globalThis.KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    document.addEventListener('keydown', onEsc);
+    return () => document.removeEventListener('keydown', onEsc);
+  }, [onClose]);
+
+  return (
+    <div className="mention-pop">
+      <div className="mp-h">منشن — {filtered.length} عضو</div>
+      {filtered.length === 0 ? (
+        <div className="mp-empty">عضو مطابقی یافت نشد.</div>
+      ) : filtered.map((m) => (
+        <div className="mp-r" key={m.id} onClick={() => onPick(m.full_name.replace(/\s+/g, '_'))}>
+          <span className="av">{initials(m.full_name)}</span>
+          <span>{m.full_name}</span>
+        </div>
+      ))}
+    </div>
   );
 }
 

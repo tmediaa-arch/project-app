@@ -1,0 +1,102 @@
+/*
+ | تنظیماتِ میزکار — استایلِ تب‌های دامنه، سفیدبرچسب و مالی.
+ */
+
+/* ───────── کارتِ طرحِ فعلی (plan-card) ───────── */
+.plan-card{display:flex;align-items:center;gap:14px;border:1px solid var(--rule);
+  background:var(--paper-2);padding:13px 15px;margin-bottom:10px}
+.plan-card .pc-ic{width:40px;height:40px;background:var(--accent-soft);color:var(--accent-ink);
+  display:grid;place-items:center;flex:0 0 auto}
+.plan-card .pc-x{flex:1;min-width:0}
+.plan-card .pc-nm{font-size:14px;font-weight:600}
+.plan-card .pc-m{font-family:var(--mono);font-size:10px;color:var(--ink-3);margin-top:3px}
+.plan-card .pc-tag{font-family:var(--mono);font-size:10px;background:var(--accent);
+  color:var(--paper);padding:3px 9px;flex:0 0 auto}
+
+/* ───────── نوار فضای ذخیره‌سازی ───────── */
+.storage{margin-top:10px}
+.storage > label{display:block;font-family:var(--mono);font-size:10px;text-transform:uppercase;
+  color:var(--ink-3);margin-bottom:7px}
+.st-bar{height:6px;background:var(--paper-sunk);border:1px solid var(--rule);position:relative}
+.st-bar i{position:absolute;inset-block:0;inset-inline-start:0;background:var(--accent);
+  transition:width 400ms ease}
+.st-x{display:flex;justify-content:space-between;font-family:var(--mono);font-size:9.5px;
+  color:var(--ink-3);margin-top:6px}
+
+/* ───────── دامنه ───────── */
+.dom-row{display:flex;align-items:stretch;border:1px solid var(--rule);background:var(--paper-2)}
+.dom-row input{flex:1;border:none;background:transparent;outline:none;padding:9px 11px;
+  font-size:13px;font-family:var(--sans);color:var(--ink)}
+.dom-row .dom-suffix{padding:0 11px;font-family:var(--mono);font-size:12px;color:var(--ink-3);
+  border-inline-start:1px solid var(--rule);display:flex;align-items:center;background:var(--paper-sunk)}
+.dom-row:focus-within{border-color:var(--ink)}
+
+.dom-status{display:flex;align-items:center;gap:7px;padding:8px 11px;font-size:11.5px;
+  margin-top:10px;background:var(--paper-2);border:1px solid var(--rule);color:var(--ink-2)}
+.dom-status.ok{background:var(--ok-soft);border-color:color-mix(in oklch,var(--ok),transparent 70%);
+  color:oklch(0.40 0.10 150)}
+.dom-status.warn{background:var(--warn-soft);border-color:color-mix(in oklch,var(--warn),transparent 65%);
+  color:var(--warn)}
+
+.dom-intro{font-size:12px;color:var(--ink-2);line-height:1.75;margin-bottom:12px;padding:9px 11px;
+  background:var(--paper-2);border-inline-start:2px solid var(--rule)}
+
+.dns-box{margin-top:14px;border:1px solid var(--rule);background:var(--paper-2)}
+.dns-box h5{font-size:12px;font-weight:600;padding:9px 12px;border-bottom:1px solid var(--rule-soft)}
+.dns-rec{display:grid;grid-template-columns:80px 100px 1fr;gap:11px;padding:9px 12px;
+  border-bottom:1px solid var(--rule-soft);font-family:var(--mono);font-size:11px;align-items:center}
+.dns-rec:last-child{border-bottom:none}
+.dns-rec .rt{color:var(--accent-ink);font-weight:600}
+.dns-rec .rk{color:var(--ink-2)}
+.dns-rec .rv{color:var(--ink);word-break:break-all}
+
+.row-edit{display:flex;gap:8px}
+.row-edit input{flex:1;border:1px solid var(--rule);background:var(--paper-2);padding:9px 11px;
+  font-family:var(--sans);font-size:13px;outline:none;color:var(--ink)}
+.row-edit input:focus{border-color:var(--ink)}
+
+/* ───────── سفیدبرچسب ───────── */
+.plan-note{display:flex;gap:8px;padding:10px 12px;background:var(--accent-soft);
+  border:1px solid color-mix(in oklch,var(--accent),transparent 72%);font-size:11.5px;
+  color:var(--accent-ink);line-height:1.7;margin-bottom:16px}
+.plan-note svg{flex:0 0 auto;margin-top:2px}
+
+.wl-up{display:flex;align-items:center;gap:10px}
+.wl-ph{width:54px;height:54px;background:var(--paper-2);border:1px dashed var(--rule-strong);
+  display:grid;place-items:center;color:var(--ink-3);flex:0 0 auto}
+.wl-ph.fav{width:32px;height:32px}
+.wl-ph img{width:100%;height:100%;object-fit:cover}
+
+.wl-sw{display:flex;gap:9px;flex-wrap:wrap}
+.swb{width:30px;height:30px;border-radius:50%;border:1px solid var(--rule);cursor:pointer;
+  position:relative;padding:0;transition:transform 160ms ease}
+.swb:hover{transform:scale(1.1)}
+.swb.on{outline:2px solid var(--ink);outline-offset:2px}
+
+.wl-bg{height:120px;border:1px solid var(--rule);position:relative;display:flex;align-items:flex-end;
+  justify-content:flex-end;padding:9px}
+.wl-bgb{background:rgba(0,0,0,.6);color:#fff;border-color:transparent}
+.wl-bgb:hover{background:rgba(0,0,0,.75)}
+
+/* ───────── مالی ───────── */
+.plan-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.plan-opt{border:1px solid var(--rule);background:var(--paper);padding:15px;
+  transition:border-color 200ms ease, box-shadow 200ms ease}
+.plan-opt:hover{box-shadow:0 6px 20px -10px rgba(0,0,0,.12)}
+.plan-opt.cur{border-color:var(--ink);border-width:2px}
+.plan-opt .po-nm{font-size:15px;font-weight:600}
+.plan-opt .po-pr{font-family:var(--mono);font-size:20px;font-weight:600;margin:8px 0}
+.plan-opt .po-pr small{font-size:11px;color:var(--ink-3)}
+.plan-opt ul{margin:10px 0;padding-inline-start:16px;font-size:12px;color:var(--ink-2);line-height:1.95}
+.plan-opt ul li::marker{color:var(--ink-4)}
+
+/* ───────── ردیف خطر (حذف میزکار) ───────── */
+.danger-row{display:flex;align-items:center;gap:11px;padding:12px 14px;border:1px solid var(--warn);
+  background:var(--warn-soft);color:var(--warn);margin-bottom:16px}
+.danger-row .dx{flex:1;line-height:1.6}
+.danger-row .dx b{font-weight:600;color:var(--warn)}
+.danger-row .dx span{display:block;font-family:var(--mono);font-size:10px;color:var(--ink-3);margin-top:2px}
+
+@media (max-width:760px){
+  .plan-grid{grid-template-columns:1fr}
+}

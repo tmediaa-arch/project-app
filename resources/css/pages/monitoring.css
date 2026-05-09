@@ -1,0 +1,176 @@
+/*
+ | مانیتورینگ تیم — نمودارها، donut و overlay مانیتورینگ کاربر.
+ */
+
+/* ───────── راه‌سرفصلِ صفحه ───────── */
+.mon{display:flex;flex-direction:column;height:100%;background:var(--bg)}
+.mon-head{padding:14px 24px;border-bottom:1px solid var(--rule);background:var(--paper)}
+.mon-head h1{font-size:20px;font-weight:600;letter-spacing:-.01em}
+.mon-head .sub{font-family:var(--mono);font-size:10px;color:var(--ink-3);margin-top:5px}
+.mon-note{display:flex;align-items:center;gap:8px;padding:10px 24px;background:var(--accent-soft);
+  color:var(--accent-ink);border-bottom:1px solid color-mix(in oklch,var(--accent),transparent 75%);
+  font-size:11.5px;line-height:1.7}
+
+/* تب‌های ماژول */
+.modtabs{display:flex;background:var(--paper);border-bottom:1px solid var(--rule);overflow-x:auto}
+.modtab{display:inline-flex;align-items:center;gap:6px;padding:10px 14px;font-size:12.5px;
+  color:var(--ink-2);background:none;border:none;border-bottom:2px solid transparent;
+  margin-bottom:-1px;white-space:nowrap;cursor:pointer;font-family:var(--sans);
+  transition:color 160ms ease, border-color 160ms ease}
+.modtab:hover{color:var(--ink)}
+.modtab.on{color:var(--ink);font-weight:600;border-bottom-color:var(--ink)}
+
+.mon-body{flex:1;overflow-y:auto;padding:18px 24px 50px}
+
+/* KPI نوار */
+.kpi-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+.kpi{border:1px solid var(--rule);background:var(--paper);padding:13px 14px;
+  transition:transform 200ms ease, box-shadow 200ms ease}
+.kpi:hover{transform:translateY(-2px);box-shadow:0 8px 22px -10px rgba(0,0,0,.10)}
+.kpi .k{font-family:var(--mono);font-size:10px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.04em}
+.kpi .v{font-family:var(--mono);font-size:26px;font-weight:600;line-height:1;margin-top:8px}
+.kpi .d{font-family:var(--mono);font-size:9.5px;color:var(--ink-4);margin-top:7px}
+.kpi .d.up{color:oklch(0.45 0.10 150)}
+.kpi .d.warn{color:var(--warn)}
+
+/* شبکهٔ نمودارها */
+.mon-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px}
+.chartc{border:1px solid var(--rule);background:var(--paper);
+  animation: anim-fade-up 260ms ease both}
+.chartc.wide{grid-column:1/-1}
+.chartc > h3{font-size:13px;font-weight:600;padding:11px 15px;border-bottom:1px solid var(--rule-soft);
+  display:flex;justify-content:space-between;align-items:baseline}
+.chartc > h3 .rng{font-family:var(--mono);font-size:9.5px;color:var(--ink-3);font-weight:400}
+.chartc .ch-in{padding:14px 15px}
+
+/* نمودارِ میله‌ای */
+.bars{display:flex;align-items:flex-end;gap:3px;height:96px}
+.bars.tall{height:130px}
+.bars .b{flex:1;background:var(--accent);min-height:3px;
+  animation: bar-grow 600ms cubic-bezier(.2,.85,.4,1) both;
+  transform-origin:bottom}
+.bars .b.alt{background:var(--accent-soft)}
+.bars .b.ok{background:var(--ok)}
+@keyframes bar-grow {
+  from { transform: scaleY(0.05); opacity: 0.5; }
+  to   { transform: scaleY(1); opacity: 1; }
+}
+.bars-x{display:flex;justify-content:space-between;font-family:var(--mono);font-size:9px;
+  color:var(--ink-4);margin-top:7px}
+
+/* Donut */
+.donut-row{display:flex;align-items:center;gap:22px}
+.donut{width:120px;height:120px;border-radius:50%;flex:0 0 auto;position:relative;
+  animation: anim-scale-in 360ms cubic-bezier(.2,.85,.4,1.2) both}
+.donut::after{content:"";position:absolute;inset:24px;background:var(--paper);border-radius:50%}
+.donut .dc{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--mono);
+  font-weight:600;font-size:20px;z-index:1}
+.legend{display:flex;flex-direction:column;gap:8px;flex:1}
+.legend .li{display:flex;align-items:center;gap:8px;font-size:12px}
+.legend .li .sw{width:11px;height:11px;flex:0 0 auto}
+.legend .li .lv{margin-inline-start:auto;font-family:var(--mono);font-size:11px;color:var(--ink-2)}
+
+/* لیستِ نوارِ پیشرفت پروژه‌ها */
+.pbar-list{display:flex;flex-direction:column;gap:11px}
+.pbl{display:grid;grid-template-columns:140px 1fr 50px;gap:11px;align-items:center;font-size:12px}
+.pbl .pn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pbl .pt{height:8px;background:var(--paper-sunk);border:1px solid var(--rule);position:relative;overflow:hidden}
+.pbl .pt i{position:absolute;inset-block:0;inset-inline-start:0;background:var(--accent);
+  animation: bar-fill 600ms ease both}
+.pbl .pt i.late{background:var(--warn)}
+.pbl .pt i.ok{background:var(--ok)}
+.pbl .pp{font-family:var(--mono);font-size:11px;text-align:end}
+@keyframes bar-fill {
+  from { width: 0 !important; }
+}
+
+/* فهرست اعضا (mrow) */
+.mlist{background:var(--paper);border:1px solid var(--rule);margin-bottom:18px}
+.mlist .mrow2{display:grid;grid-template-columns:38px 1fr 80px 80px 80px 80px 30px;gap:12px;
+  padding:12px 18px;border-bottom:1px solid var(--rule-soft);align-items:center;font-size:12.5px;
+  cursor:pointer;transition:background 160ms ease}
+.mlist .mrow2:hover{background:var(--paper-2)}
+.mlist .mrow2.head{background:var(--paper-2);font-family:var(--mono);font-size:9.5px;
+  color:var(--ink-3);text-transform:uppercase;letter-spacing:.04em;cursor:default}
+.mlist .mrow2 .mav2{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;
+  font-weight:600;font-size:12px;background:var(--paper-sunk);color:var(--ink-2);border:1px solid var(--rule)}
+.mlist .mrow2 .mn2{font-weight:600;display:flex;align-items:center;gap:6px}
+.mlist .mrow2 .mp2{font-family:var(--mono);font-size:9.5px;color:var(--ink-3);margin-top:2px}
+.mlist .mrow2 .mc2{font-family:var(--mono);font-size:13px;text-align:center}
+.pres-dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex:0 0 auto}
+.pres-dot.on{background:var(--ok)}
+.pres-dot.off{background:var(--ink-4)}
+
+/* فیلتر نوار */
+.fbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 0;margin-bottom:14px}
+.fsel{display:flex;align-items:center;gap:7px;border:1px solid var(--rule);background:var(--paper);
+  padding:6px 10px;font-size:12px;cursor:pointer;font-family:var(--sans);color:var(--ink-2);
+  transition:border-color 160ms ease, background 160ms ease}
+.fsel:hover{border-color:var(--ink-3);background:var(--paper-2)}
+.fsel.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.fsel .fk{font-family:var(--mono);font-size:9.5px;color:var(--ink-3)}
+.fsel.on .fk{color:var(--paper)}
+.fsel b{font-weight:500}
+.fcount{margin-inline-start:auto;font-family:var(--mono);font-size:10.5px;color:var(--ink-3)}
+
+/* جدولِ داده */
+.dtable{border:1px solid var(--rule);background:var(--paper)}
+.dth,.dtr{display:grid;align-items:center}
+.dth{padding:9px 14px;border-bottom:1px solid var(--rule);background:var(--paper-2);
+  font-family:var(--mono);font-size:9.5px;color:var(--ink-3);text-transform:uppercase}
+.dtr{padding:11px 14px;border-bottom:1px solid var(--rule-soft);font-size:12.5px;
+  transition:background 160ms ease}
+.dtr:last-child{border-bottom:none}
+.dtr:hover{background:var(--paper-2)}
+
+.spill{font-family:var(--mono);font-size:9.5px;padding:2px 8px;display:inline-flex;align-items:center;gap:5px}
+.spill .d{width:6px;height:6px;flex:0 0 auto}
+.spill.done{background:var(--ok-soft);color:oklch(0.42 0.10 150)}.spill.done .d{background:var(--ok)}
+.spill.prog{background:var(--accent-soft);color:var(--accent-ink)}.spill.prog .d{background:var(--accent)}
+.spill.late{background:var(--warn-soft);color:var(--warn)}.spill.late .d{background:var(--warn)}
+.spill.wait{background:var(--paper-sunk);color:var(--ink-3)}.spill.wait .d{background:var(--ink-4)}
+
+/* نوار پیشرفت ساده (mon-bar) */
+.mon-bar{flex:1;height:6px;background:var(--paper-sunk);border:1px solid var(--rule);
+  position:relative;overflow:hidden}
+.mon-bar > span{position:absolute;inset-block:0;inset-inline-start:0;background:var(--accent);
+  animation: bar-fill 600ms ease both}
+
+.mon-presence{font-family:var(--mono);font-size:9.5px;padding:2px 7px;background:var(--paper-sunk);
+  color:var(--ink-3);display:inline-flex;align-items:center;gap:5px}
+.mon-presence.online{background:var(--ok-soft);color:oklch(0.40 0.10 150)}
+.mon-presence.online::before{content:"";width:6px;height:6px;background:var(--ok);border-radius:50%}
+
+/* User-monitoring overlay (drawer) */
+.um-overlay{position:fixed;inset:0;z-index:60;background:rgba(16,13,32,.46);
+  animation: anim-overlay-in 200ms ease forwards}
+.um-card{position:fixed;inset-block:0;inset-inline-end:0;width:460px;max-width:92vw;background:var(--paper);
+  border-inline-start:1px solid var(--ink);z-index:61;display:flex;flex-direction:column;
+  animation: anim-drawer-in-right 260ms cubic-bezier(.2,.85,.4,1) forwards}
+.um-head{display:flex;align-items:center;gap:12px;padding:16px 18px;border-bottom:1px solid var(--rule)}
+.um-head .av-big{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;
+  font-weight:600;font-size:15px;background:var(--accent);color:#fff;flex:0 0 auto}
+.um-head .un{font-size:15px;font-weight:600}
+.um-head .ur{font-family:var(--mono);font-size:10px;color:var(--ink-3);margin-top:3px}
+.um-head .um-x{margin-inline-start:auto;width:30px;height:30px;border:1px solid transparent;
+  background:transparent;color:var(--ink-3);display:grid;place-items:center;cursor:pointer}
+.um-head .um-x:hover{border-color:var(--rule);color:var(--ink)}
+
+.um-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--rule);
+  border:1px solid var(--rule);margin:14px 18px}
+.um-cell{background:var(--paper);padding:11px 13px}
+.um-cell .k{font-family:var(--mono);font-size:9.5px;color:var(--ink-3);text-transform:uppercase}
+.um-cell .v{font-family:var(--mono);font-size:19px;font-weight:600;margin-top:5px}
+.um-sec{padding:13px 18px;border-top:1px solid var(--rule-soft)}
+.um-sec h4{font-family:var(--mono);font-size:10px;text-transform:uppercase;color:var(--ink-3);
+  margin-bottom:10px}
+
+@media (max-width:760px){
+  .mon-grid{grid-template-columns:1fr}
+  .kpi-strip{grid-template-columns:1fr 1fr}
+  .mlist .mrow2{grid-template-columns:38px 1fr 60px 60px}
+  .mlist .mrow2 > span:nth-child(5),
+  .mlist .mrow2 > span:nth-child(6),
+  .mlist .mrow2 > span:nth-child(7){display:none}
+  .um-card{width:100vw}
+}

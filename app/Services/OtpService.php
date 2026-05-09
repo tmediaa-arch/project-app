@@ -76,4 +76,28 @@ class OtpService
 
         return true;
     }
+
+    /**
+     * راستی‌آزمایی بدونِ مصرفِ کد — برای پیش‌بررسی در فلوی wizard.
+     *
+     * کد همچنان معتبر می‌ماند و در مرحلهٔ بعد با verify() مصرف خواهد شد.
+     */
+    public function verifyWithoutConsume(string $mobile, string $purpose, string $code): bool
+    {
+        $record = ActivationCode::query()
+            ->where('mobile', $mobile)
+            ->where('purpose', $purpose)
+            ->whereNull('consumed_at')
+            ->where('expires_at', '>', now())
+            ->latest()
+            ->first();
+
+        if ($record === null || ! Hash::check($code, $record->code_hash)) {
+            $record?->increment('attempts');
+
+            return false;
+        }
+
+        return true;
+    }
 }

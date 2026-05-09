@@ -20,6 +20,20 @@ class MessageResource extends JsonResource
             'type' => $this->type,
             'body' => $this->body,
             'reply_to_id' => $this->reply_to_id,
+            'reply_to' => $this->whenLoaded('replyTo', function (): ?array {
+                if (! $this->replyTo) {
+                    return null;
+                }
+
+                return [
+                    'id' => $this->replyTo->id,
+                    'body' => $this->replyTo->body,
+                    'type' => $this->replyTo->type,
+                    'sender_name' => $this->replyTo->sender
+                        ? trim(($this->replyTo->sender->first_name ?? '') . ' ' . ($this->replyTo->sender->last_name ?? ''))
+                        : null,
+                ];
+            }),
             'forwarded_from_id' => $this->forwarded_from_id,
             'edited_at' => $this->edited_at?->toIso8601String(),
             'sender' => UserSummaryResource::make($this->whenLoaded('sender')),

@@ -187,6 +187,37 @@ class WorkspaceController extends ApiController
         );
     }
 
+    /**
+     * درخواستِ ارتقای طرحِ میزکار
+     *
+     * مالکِ میزکار درخواستِ ارتقا به طرحِ جدید را برای مدیر سامانه ثبت می‌کند.
+     * مدیر سامانه پس از صدور فاکتور و تأییدِ پرداخت، طرح را در پنلِ خود تغییر می‌دهد.
+     *
+     * @bodyParam plan string required طرحِ موردِ درخواست. Example: pro
+     *
+     * @response 201 {"success":true,"message":"درخواستِ ارتقای طرح ثبت شد."}
+     */
+    public function requestUpgrade(Request $request): JsonResponse
+    {
+        $current = auth('api')->user();
+        abort_unless($current?->role === 'owner', 403, 'تنها مالکِ میزکار می‌تواند طرح را تغییر دهد.');
+
+        $data = $request->validate([
+            'plan' => ['required', 'string', 'in:free,pro'],
+        ]);
+
+        $profile = WorkspaceProfile::firstOrFail();
+        $settings = $profile->settings ?? [];
+        $settings['billing'] = array_merge($settings['billing'] ?? [], [
+            'pending_upgrade_plan' => $data['plan'],
+            'pending_upgrade_at' => now()->toIso8601String(),
+            'pending_upgrade_by' => $current->id,
+        ]);
+        $profile->update(['settings' => $settings]);
+
+        return $this->created('درخواستِ ارتقای طرح ثبت شد.');
+    }
+
     /** بررسیِ مالک/مدیر بودنِ کاربرِ جاری. */
     private function authorizeManager(): void
     {

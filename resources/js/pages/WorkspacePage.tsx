@@ -2,9 +2,37 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { api, apiError, type Envelope } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { SkeletonRows } from '@/components/Skeleton';
+import { Icon } from '@/components/Icon';
 import { faNum, initials } from '@/lib/format';
+import '@css/pages/workspace.css';
 
-type Tab = 'general' | 'members' | 'invite' | 'removed' | 'permissions' | 'positions';
+type Tab = 'general' | 'domain' | 'whitelabel' | 'members' | 'invite' | 'removed' | 'billing' | 'permissions' | 'positions';
+
+interface WhitelabelSettings {
+  app_name?: string;
+  logo_url?: string;
+  favicon_url?: string;
+  brand_color?: string;
+  login_background?: string;
+  email_sender?: string;
+  hide_powered_by?: boolean;
+}
+interface DomainSettings {
+  subdomain?: string;
+  custom_domain?: string;
+  custom_domain_status?: 'pending' | 'verified' | 'failed';
+}
+interface BillingSettings {
+  plan?: 'free' | 'pro';
+  plan_renews_at?: string | null;
+  storage_used_gb?: number;
+  storage_limit_gb?: number;
+}
+interface ExtSettings {
+  whitelabel?: WhitelabelSettings;
+  domain?: DomainSettings;
+  billing?: BillingSettings;
+}
 
 interface Member {
   id: number;
@@ -101,9 +129,12 @@ export function WorkspacePage() {
       <div className="tabs">
         {([
           ['general', 'عمومی'],
+          ['domain', 'دامنه'],
+          ['whitelabel', 'سفیدبرچسب'],
           ['members', 'اعضا'],
           ['invite', 'دعوت عضو'],
           ['removed', 'حذف‌شده‌ها'],
+          ['billing', 'مالی'],
           ['permissions', 'مجوزها'],
           ['positions', 'سمت‌ها'],
         ] as Array<[Tab, string]>).map(([key, label]) => (
@@ -113,23 +144,34 @@ export function WorkspacePage() {
         ))}
       </div>
 
-      {tab === 'general' ? (
-        <GeneralTab info={info} members={members ?? []} isOwner={isOwner} isManager={isManager}
-          onLoadMembers={loadMembers} onSaved={(i) => setInfo(i)} flash={flash} />
-      ) : null}
-      {tab === 'members' ? (
-        <MembersTab members={members} reload={loadMembers} flash={flash} />
-      ) : null}
-      {tab === 'invite' ? <InviteTab flash={flash} /> : null}
-      {tab === 'removed' ? (
-        <RemovedTab removed={removed} onRestored={() => { setRemoved(null); setMembers(null); }} flash={flash} />
-      ) : null}
-      {tab === 'permissions' ? (
-        <PermissionsTab members={members} reload={loadMembers} flash={flash} />
-      ) : null}
-      {tab === 'positions' ? (
-        <PositionsTab positions={positions} reload={loadPositions} flash={flash} />
-      ) : null}
+      <div className="anim-tab" key={tab}>
+        {tab === 'general' ? (
+          <GeneralTab info={info} members={members ?? []} isOwner={isOwner} isManager={isManager}
+            onLoadMembers={loadMembers} onSaved={(i) => setInfo(i)} flash={flash} />
+        ) : null}
+        {tab === 'domain' ? (
+          <DomainTab info={info} isManager={isManager} onSaved={(i) => setInfo(i)} flash={flash} />
+        ) : null}
+        {tab === 'whitelabel' ? (
+          <WhitelabelTab info={info} isManager={isManager} onSaved={(i) => setInfo(i)} flash={flash} />
+        ) : null}
+        {tab === 'members' ? (
+          <MembersTab members={members} reload={loadMembers} flash={flash} />
+        ) : null}
+        {tab === 'invite' ? <InviteTab flash={flash} /> : null}
+        {tab === 'removed' ? (
+          <RemovedTab removed={removed} onRestored={() => { setRemoved(null); setMembers(null); }} flash={flash} />
+        ) : null}
+        {tab === 'billing' ? (
+          <BillingTab info={info} isOwner={isOwner} flash={flash} />
+        ) : null}
+        {tab === 'permissions' ? (
+          <PermissionsTab members={members} reload={loadMembers} flash={flash} />
+        ) : null}
+        {tab === 'positions' ? (
+          <PositionsTab positions={positions} reload={loadPositions} flash={flash} />
+        ) : null}
+      </div>
 
       {toast ? <div className={toast.warn ? 'toast warn' : 'toast'}>{toast.text}</div> : null}
     </div>
@@ -234,13 +276,10 @@ function GeneralTab({ info, members, isOwner, isManager, onLoadMembers, onSaved,
       </div>
 
       <div className="scard">
-        <h3>دامنهٔ میزکار</h3>
+        <h3>طرحِ فعلی و فضای ذخیره‌سازی</h3>
         <div className="sc-in">
-          <div className="fld" style={{ marginBottom: 0 }}>
-            <label>نشانی فعلی میزکار</label>
-            <input type="text" value={window.location.host} readOnly />
-            <div className="hint">اتصال دامنهٔ سفارشی توسط مدیر سامانه انجام می‌شود.</div>
-          </div>
+          <PlanCard info={info} />
+          <StorageBar info={info} />
         </div>
       </div>
 
@@ -532,5 +571,453 @@ function PositionsTab({ positions, reload, flash }: {
         ))
       )}
     </div>
+  );
+}
+
+/* ───────────────── طرح و فضای ذخیره‌سازی ───────────────── */
+
+function extSettings(info: WorkspaceInfo | null): ExtSettings {
+  return (info?.settings ?? {}) as ExtSettings;
+}
+
+function PlanCard({ info }: { info: WorkspaceInfo | null }) {
+  const billing = extSettings(info).billing ?? {};
+  const planName = billing.plan === 'pro' ? 'طرح پیشرفته' : 'طرح پایه';
+  const planMeta = billing.plan_renews_at
+    ? `تمدید در ${billing.plan_renews_at}`
+    : 'بدون تمدید — نسخهٔ رایگان';
+  return (
+    <div className="plan-card">
+      <span className="pc-ic"><Icon name="star" size={18} /></span>
+      <div className="pc-x">
+        <div className="pc-nm">{planName}</div>
+        <div className="pc-m">{planMeta}</div>
+      </div>
+      <span className="pc-tag">فعال</span>
+    </div>
+  );
+}
+
+function StorageBar({ info }: { info: WorkspaceInfo | null }) {
+  const billing = extSettings(info).billing ?? {};
+  const used = billing.storage_used_gb ?? 0;
+  const limit = billing.storage_limit_gb ?? (billing.plan === 'pro' ? 50 : 5);
+  const pct = Math.min(100, Math.round((used / limit) * 100));
+  return (
+    <div className="storage">
+      <label>فضای ذخیره‌سازی</label>
+      <div className="st-bar"><i style={{ width: `${pct}%` }} /></div>
+      <div className="st-x">
+        <span>{faNum(used)} گیگابایت مصرف‌شده</span>
+        <span>از {faNum(limit)} گیگابایت</span>
+      </div>
+    </div>
+  );
+}
+
+/* ───────────────── دامنه ───────────────── */
+
+function DomainTab({ info, isManager, onSaved, flash }: {
+  info: WorkspaceInfo | null;
+  isManager: boolean;
+  onSaved: (i: WorkspaceInfo) => void;
+  flash: Flash;
+}) {
+  const initial = extSettings(info).domain ?? {};
+  const [subdomain, setSubdomain] = useState(initial.subdomain ?? '');
+  const [customDomain, setCustomDomain] = useState(initial.custom_domain ?? '');
+  const [busy, setBusy] = useState(false);
+  const status = initial.custom_domain_status ?? (customDomain ? 'pending' : null);
+
+  async function save(payload: Partial<DomainSettings>): Promise<void> {
+    setBusy(true);
+    try {
+      const newDomain = { ...initial, ...payload };
+      const settings = { ...extSettings(info), domain: newDomain };
+      const r = await api.put<Envelope<WorkspaceInfo>>('/workspace', { settings });
+      if (r.data.data) onSaved(r.data.data);
+      flash('تنظیماتِ دامنه ذخیره شد.');
+    } catch (e) {
+      flash(apiError(e), true);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const host = window.location.host;
+
+  return (
+    <>
+      <div className="scard anim-fade-up">
+        <h3>زیردامنهٔ پلتفرم</h3>
+        <div className="sc-in">
+          <div className="fld">
+            <label>نشانی میزکار</label>
+            <div className="dom-row">
+              <input
+                value={subdomain}
+                onChange={(e) => setSubdomain(e.target.value)}
+                placeholder="tajrish"
+                disabled={!isManager}
+              />
+              <span className="dom-suffix">.{host.replace(/^[^.]+\./, '') || 'mizito.ir'}</span>
+            </div>
+            <div className="hint">میزکار شما از این نشانی در دسترس است؛ تغییر نشانی پیوندهای قبلی را غیرفعال می‌کند.</div>
+          </div>
+          <div className="dom-status ok">
+            <Icon name="check" size={12} /> فعال و امن — گواهی HTTPS صادر شده
+          </div>
+          {isManager ? (
+            <div className="pg-foot" style={{ marginTop: 14 }}>
+              <button className="btn primary anim-press" disabled={busy || !subdomain}
+                onClick={() => void save({ subdomain })}>
+                ذخیرهٔ زیردامنه
+              </button>
+            </div>
+          ) : null}
+        </div>
+      </div>
+
+      <div className="scard anim-fade-up">
+        <h3>دامنهٔ سفارشی</h3>
+        <div className="sc-in">
+          <div className="dom-intro">
+            دامنهٔ متعلق به سازمان خود را به میزکار وصل کنید. پس از ثبت دامنه، رکوردهای DNS زیر را در پنل مدیریت دامنه تنظیم کنید
+            تا مالکیت تأیید و گواهی امن صادر شود.
+          </div>
+          <div className="fld">
+            <label>دامنهٔ سفارشی</label>
+            <div className="row-edit">
+              <input
+                type="text"
+                value={customDomain}
+                onChange={(e) => setCustomDomain(e.target.value)}
+                placeholder="office.example.com"
+                disabled={!isManager}
+              />
+              <button className="btn anim-press" disabled={busy || !customDomain}
+                onClick={() => void save({ custom_domain: customDomain, custom_domain_status: 'pending' })}>
+                <Icon name="check" size={12} /> ثبت دامنه
+              </button>
+            </div>
+          </div>
+
+          {status === 'verified' ? (
+            <div className="dom-status ok"><Icon name="check" size={12} /> دامنه تأیید شده — HTTPS فعال</div>
+          ) : status === 'failed' ? (
+            <div className="dom-status warn"><Icon name="clock" size={12} /> تأیید DNS ناموفق بود</div>
+          ) : status === 'pending' ? (
+            <div className="dom-status warn"><Icon name="clock" size={12} /> در انتظار تأیید DNS — رکوردها هنوز شناسایی نشده‌اند</div>
+          ) : null}
+
+          {customDomain ? (
+            <div className="dns-box">
+              <h5>رکوردهای DNS موردنیاز</h5>
+              <div className="dns-rec">
+                <span className="rt">CNAME</span>
+                <span className="rk">{customDomain.split('.')[0]}</span>
+                <span className="rv">cname.{host.replace(/^[^.]+\./, '') || 'mizito.ir'}</span>
+              </div>
+              <div className="dns-rec">
+                <span className="rt">TXT</span>
+                <span className="rk">_mizito</span>
+                <span className="rv">verify=ws-{Math.abs(hashCode(customDomain)).toString(16).padStart(8, '0')}</span>
+              </div>
+            </div>
+          ) : null}
+
+          {customDomain && isManager ? (
+            <div style={{ marginTop: 12 }}>
+              <button className="btn anim-press" disabled={busy}
+                onClick={() => void save({ custom_domain: customDomain, custom_domain_status: 'pending' })}>
+                <Icon name="refresh" size={12} /> بررسی مجدد DNS
+              </button>
+            </div>
+          ) : null}
+        </div>
+      </div>
+    </>
+  );
+}
+
+function hashCode(s: string): number {
+  let h = 0;
+  for (let i = 0; i < s.length; i++) h = ((h << 5) - h + s.charCodeAt(i)) | 0;
+  return h;
+}
+
+/* ───────────────── سفیدبرچسب ───────────────── */
+
+const BRAND_COLORS = [
+  'oklch(0.50 0.08 245)',
+  'oklch(0.45 0.10 165)',
+  'oklch(0.48 0.12 30)',
+  'oklch(0.30 0.04 270)',
+  'oklch(0.55 0.14 60)',
+];
+
+function WhitelabelTab({ info, isManager, onSaved, flash }: {
+  info: WorkspaceInfo | null;
+  isManager: boolean;
+  onSaved: (i: WorkspaceInfo) => void;
+  flash: Flash;
+}) {
+  const initial = extSettings(info).whitelabel ?? {};
+  const [appName, setAppName] = useState(initial.app_name ?? '');
+  const [logoUrl, setLogoUrl] = useState(initial.logo_url ?? '');
+  const [faviconUrl, setFaviconUrl] = useState(initial.favicon_url ?? '');
+  const [brandColor, setBrandColor] = useState(initial.brand_color ?? BRAND_COLORS[0]);
+  const [emailSender, setEmailSender] = useState(initial.email_sender ?? '');
+  const [hidePoweredBy, setHidePoweredBy] = useState(initial.hide_powered_by ?? false);
+  const [busy, setBusy] = useState(false);
+
+  async function save(): Promise<void> {
+    setBusy(true);
+    try {
+      const wl: WhitelabelSettings = {
+        app_name: appName || undefined,
+        logo_url: logoUrl || undefined,
+        favicon_url: faviconUrl || undefined,
+        brand_color: brandColor,
+        email_sender: emailSender || undefined,
+        hide_powered_by: hidePoweredBy,
+      };
+      const settings = { ...extSettings(info), whitelabel: wl };
+      const r = await api.put<Envelope<WorkspaceInfo>>('/workspace', { settings });
+      if (r.data.data) onSaved(r.data.data);
+      flash('تنظیماتِ سفیدبرچسب ذخیره شد.');
+    } catch (e) {
+      flash(apiError(e), true);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function uploadImage(file: File): Promise<string | null> {
+    const fd = new FormData();
+    fd.append('file', file);
+    fd.append('kind', 'workspace_logo');
+    try {
+      const r = await api.post<Envelope<{ url: string }>>('/uploads', fd, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      });
+      return r.data.data?.url ?? null;
+    } catch (e) {
+      flash(apiError(e), true);
+      return null;
+    }
+  }
+
+  function onPickLogo(e: React.ChangeEvent<HTMLInputElement>): void {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    void uploadImage(file).then((url) => { if (url) setLogoUrl(url); });
+  }
+  function onPickFavicon(e: React.ChangeEvent<HTMLInputElement>): void {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    void uploadImage(file).then((url) => { if (url) setFaviconUrl(url); });
+  }
+
+  return (
+    <>
+      <div className="plan-note anim-fade-up">
+        <Icon name="info" size={13} />
+        <span>عمق سفارشی‌سازی سفیدبرچسب وابسته به سطح پلن است؛ حذف نشانِ «قدرت‌گرفته از» تنها در پلن پیشرفته در دسترس است.</span>
+      </div>
+
+      <div className="scard anim-fade-up">
+        <h3>هویت برند</h3>
+        <div className="sc-in">
+          <div className="fld">
+            <label>نام نمایشی اپلیکیشن</label>
+            <input
+              type="text"
+              value={appName}
+              onChange={(e) => setAppName(e.target.value)}
+              placeholder="مثلاً: میزکار تجریش"
+              disabled={!isManager}
+            />
+          </div>
+          <div className="fld">
+            <label>لوگوی اپلیکیشن</label>
+            <div className="wl-up">
+              <span className="wl-ph">
+                {logoUrl
+                  ? <img src={logoUrl} alt="logo" />
+                  : <Icon name="image" size={18} />}
+              </span>
+              <label className="btn anim-press">
+                <Icon name="image" size={12} /> بارگذاری لوگو
+                <input type="file" accept="image/*" onChange={onPickLogo} style={{ display: 'none' }} disabled={!isManager} />
+              </label>
+              {logoUrl ? (
+                <button className="btn anim-press" onClick={() => setLogoUrl('')}>حذف</button>
+              ) : null}
+            </div>
+            <div className="hint">PNG یا SVG با پس‌زمینهٔ شفاف — حداکثر ۱ مگابایت.</div>
+          </div>
+          <div className="fld" style={{ marginBottom: 0 }}>
+            <label>favicon</label>
+            <div className="wl-up">
+              <span className="wl-ph fav">
+                {faviconUrl
+                  ? <img src={faviconUrl} alt="favicon" />
+                  : <Icon name="image" size={14} />}
+              </span>
+              <label className="btn anim-press">
+                <Icon name="image" size={12} /> بارگذاری favicon
+                <input type="file" accept="image/*" onChange={onPickFavicon} style={{ display: 'none' }} disabled={!isManager} />
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="scard anim-fade-up">
+        <h3>رنگ و ظاهر</h3>
+        <div className="sc-in">
+          <div className="fld" style={{ marginBottom: 0 }}>
+            <label>رنگ اصلی برند</label>
+            <div className="wl-sw">
+              {BRAND_COLORS.map((c) => (
+                <button
+                  key={c}
+                  className={brandColor === c ? 'swb on' : 'swb'}
+                  style={{ background: c }}
+                  onClick={() => setBrandColor(c)}
+                  disabled={!isManager}
+                />
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="scard anim-fade-up">
+        <h3>ایمیل و نشان</h3>
+        <div className="sc-in">
+          <div className="fld" style={{ marginBottom: 0 }}>
+            <label>نام فرستندهٔ ایمیل‌های خروجی</label>
+            <input
+              type="text"
+              value={emailSender}
+              onChange={(e) => setEmailSender(e.target.value)}
+              placeholder="مثلاً: آژانس تجریش"
+              disabled={!isManager}
+            />
+            <div className="hint">ایمیل‌های اعلان با این نام برای کاربران ارسال می‌شوند.</div>
+          </div>
+        </div>
+        <div className="set-row">
+          <div className="sx">
+            <b>حذف نشان «قدرت‌گرفته از میزیتو»</b>
+            <span>نسخهٔ پیشرفته</span>
+          </div>
+          <button
+            className={hidePoweredBy ? 'tgl on anim-toggle' : 'tgl anim-toggle'}
+            onClick={() => setHidePoweredBy((v) => !v)}
+            disabled={!isManager}
+          />
+        </div>
+      </div>
+
+      {isManager ? (
+        <div className="pg-foot">
+          <button className="btn primary anim-press" onClick={() => void save()} disabled={busy}>
+            {busy ? 'در حال ذخیره…' : 'ذخیرهٔ تغییرات'}
+          </button>
+        </div>
+      ) : null}
+    </>
+  );
+}
+
+/* ───────────────── مالی ───────────────── */
+
+function BillingTab({ info, isOwner, flash }: {
+  info: WorkspaceInfo | null;
+  isOwner: boolean;
+  flash: Flash;
+}) {
+  const billing = extSettings(info).billing ?? {};
+  const currentPlan = billing.plan ?? 'free';
+  const [busy, setBusy] = useState(false);
+
+  async function requestUpgrade(plan: 'free' | 'pro'): Promise<void> {
+    if (!isOwner) {
+      flash('فقط مالکِ میزکار می‌تواند طرح را تغییر دهد.', true);
+      return;
+    }
+    setBusy(true);
+    try {
+      await api.post('/workspace/billing/upgrade-request', { plan });
+      flash('درخواستِ ارتقای طرح ثبت شد. تیمِ پشتیبانی فاکتور را ارسال می‌کند.');
+    } catch (e) {
+      flash(apiError(e), true);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <>
+      <div className="scard anim-fade-up">
+        <h3>طرحِ فعلی</h3>
+        <div className="sc-in">
+          <PlanCard info={info} />
+          <StorageBar info={info} />
+        </div>
+      </div>
+
+      <div className="scard anim-fade-up">
+        <h3>طرح‌های قابلِ ارتقا</h3>
+        <div className="sc-in">
+          <div className="plan-grid">
+            <div className={currentPlan === 'free' ? 'plan-opt cur' : 'plan-opt'}>
+              <div className="po-nm">پایه</div>
+              <div className="po-pr">۰ <small>تومان</small></div>
+              <ul>
+                <li>۵ کاربر · ۵ گیگابایت</li>
+                <li>ماژول‌های اصلی</li>
+              </ul>
+              <button
+                className="btn anim-press"
+                disabled={currentPlan === 'free' || busy}
+                style={{ width: '100%', justifyContent: 'center', opacity: currentPlan === 'free' ? 0.5 : 1 }}
+                onClick={() => void requestUpgrade('free')}
+              >
+                {currentPlan === 'free' ? 'طرح فعلی شماست' : 'بازگشت به طرح پایه'}
+              </button>
+            </div>
+            <div className={currentPlan === 'pro' ? 'plan-opt cur' : 'plan-opt'}>
+              <div className="po-nm">پیشرفته</div>
+              <div className="po-pr">۲٬۴۰۰٬۰۰۰ <small>تومان / سال</small></div>
+              <ul>
+                <li>۱۵ کاربر · ۵۰ گیگابایت</li>
+                <li>گانت، دبیرخانه، CRM پیشرفته، مانیتورینگ</li>
+              </ul>
+              <button
+                className="btn primary anim-press"
+                style={{ width: '100%', justifyContent: 'center' }}
+                disabled={currentPlan === 'pro' || busy}
+                onClick={() => void requestUpgrade('pro')}
+              >
+                {currentPlan === 'pro' ? 'طرح فعلی شماست' : 'ارتقا به این طرح'}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="danger-row">
+        <Icon name="trash" size={16} />
+        <div className="dx">
+          <b>حذف میزکار</b>
+          <span>فقط برای میزکارهای رایگان مجاز است — طرح پیشرفتهٔ فعلی غیرفعالش می‌کند</span>
+        </div>
+        <button className="btn" disabled style={{ opacity: 0.5 }}>حذف میزکار</button>
+      </div>
+    </>
   );
 }

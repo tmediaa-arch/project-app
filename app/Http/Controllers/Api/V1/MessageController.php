@@ -36,12 +36,17 @@ class MessageController extends ApiController
      *
      * @response 200 {"success":true,"message":"پیام‌های گفتگو.","data":[{"id":10,"type":"text","body":"سلام","sender":{"id":2,"full_name":"سارا"}}],"meta":{"current_page":1,"last_page":1,"per_page":30,"total":1}}
      */
-    public function index(Conversation $conversation): JsonResponse
+    public function index(Request $request, Conversation $conversation): JsonResponse
     {
         $this->authorizeMember($conversation);
 
         $messages = $conversation->messages()
-            ->with('sender', 'attachments')
+            ->with('sender', 'attachments', 'replyTo.sender')
+            ->when($request->filled('q'), function ($query) use ($request): void {
+                $term = '%' . trim((string) $request->string('q')) . '%';
+                $query->where('body', 'like', $term);
+            })
+            ->when($request->filled('type'), fn ($q) => $q->where('type', $request->string('type')))
             ->latest()
             ->paginate(30);
 
@@ -141,6 +146,67 @@ class MessageController extends ApiController
         }
 
         return $this->created('پیامِ صوتی ارسال شد.', MessageResource::make($message->load('sender', 'attachments')));
+    }
+
+    /**
+     * ارسالِ پیام با پیوستِ فایل/تصویر
+     *
+     * @urlParam conversation integer required شناسهٔ گفتگو. Example: 1
+     * @bodyParam file file required فایل (تصویر/ویدئو/داک).
+     * @bodyParam body string کپشن.
+     * @bodyParam reply_to_id integer پاسخ به پیام.
+     *
+     * @response 201 {"success":true,"message":"پیوست ارسال شد."}
+     */
+    public function storeAttachment(Request $request, Conversation $conversation): JsonResponse
+    {
+        $this->authorizeMember($conversation);
+        $this->authorizeCanPost($conversation);
+
+        $data = $request->validate([
+            'file' => ['required', 'file', 'max:20480'],
+            'body' => ['nullable', 'string'],
+            'reply_to_id' => ['nullable', 'integer'],
+        ]);
+
+        $file = $request->file('file');
+        $mime = $file->getClientMimeType();
+        $type = match (true) {
+            str_starts_with($mime, 'image/') => 'image',
+            str_starts_with($mime, 'video/') => 'video',
+            str_starts_with($mime, 'audio/') => 'voice',
+            default => 'file',
+        };
+
+        $path = $file->store('chat-attachments', 'public');
+
+        $message = $conversation->messages()->create([
+            'sender_id' => auth('api')->id(),
+            'type' => $type,
+            'body' => $data['body'] ?? $file->getClientOriginalName(),
+            'reply_to_id' => $data['reply_to_id'] ?? null,
+        ]);
+
+        $message->attachments()->create([
+            'uploader_id' => auth('api')->id(),
+            'disk' => 'public',
+            'path' => $path,
+            'original_name' => $file->getClientOriginalName() ?: 'file',
+            'mime_type' => $mime,
+            'size_bytes' => $file->getSize() ?: 0,
+        ]);
+
+        $conversation->conversationMembers()
+            ->where('user_id', auth('api')->id())
+            ->update(['last_read_message_id' => $message->id]);
+
+        try {
+            broadcast(new MessageSent($message->load('sender', 'attachments', 'replyTo.sender')));
+        } catch (Throwable $e) {
+            report($e);
+        }
+
+        return $this->created('پیوست ارسال شد.', MessageResource::make($message->load('sender', 'attachments', 'replyTo.sender')));
     }
 
     /**

@@ -97,8 +97,34 @@ button{cursor:pointer}
 .anotice.warn{background:var(--warn-soft);border-color:color-mix(in oklch,var(--warn),transparent 65%);color:var(--warn)}
 .anotice b{font-family:var(--mono);font-weight:500}
 
-.acount{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--ink-3)}
+.acount{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--ink-3);
+  padding:6px 11px;border:1px solid var(--rule-soft);background:var(--paper-2)}
 .acount .cd{font-family:var(--mono);color:var(--ink)}
+
+/* signup wizard — افزودنیِ گروه‌ها و دعوت همکار */
+.agroup{display:flex;align-items:center;gap:7px;font-family:var(--mono);font-size:10px;
+  text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3);
+  padding:6px 0;border-bottom:1px solid var(--rule-soft);margin-bottom:8px}
+.agroup-c{margin-inline-start:auto;font-family:var(--mono);font-size:9px;color:var(--ink-4)}
+.invrow{display:flex;gap:8px;margin-bottom:8px;align-items:stretch;
+  animation: anim-fade-up 220ms ease both}
+.invdel{width:36px;border:1px solid var(--rule);background:var(--paper);
+  display:grid;place-items:center;color:var(--ink-3);cursor:pointer}
+.invdel:hover{color:var(--warn);border-color:color-mix(in oklch,var(--warn),transparent 55%)}
+.addinv{display:inline-flex;align-items:center;gap:6px;padding:7px 13px;
+  border:1px dashed var(--rule-strong);background:transparent;color:var(--ink-2);
+  font-size:12px;cursor:pointer;width:100%;justify-content:center;margin-bottom:10px;
+  font-family:var(--sans)}
+.addinv:hover{border-color:var(--ink);color:var(--ink);background:var(--paper-2)}
+
+/* مودال پذیرشِ دعوت */
+.acceptav{width:54px;height:54px;background:var(--accent-soft);color:var(--accent-ink);
+  display:grid;place-items:center;border-radius:50%;margin:0 auto;
+  animation: anim-scale-in 360ms cubic-bezier(.2,.85,.4,1.2) both}
+.rolepill{font-family:var(--mono);font-size:10px;background:var(--accent-soft);
+  color:var(--accent-ink);padding:2px 8px;border:1px solid color-mix(in oklch,var(--accent),transparent 65%);
+  display:inline-block;margin-inline-start:4px}
+.modalfoot{display:flex;gap:8px;padding:14px 22px;border-top:1px solid var(--rule);background:var(--paper-2)}
 
 /* ───────── full-screen states ───────── */
 .screen-center{min-height:100%;display:grid;place-items:center;padding:40px 20px;text-align:center}

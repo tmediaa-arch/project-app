@@ -4,6 +4,7 @@ import { api, apiError, type Envelope } from '@/lib/api';
 import { useAuth, type User } from '@/lib/auth';
 import { AuthShell } from '@/components/AuthShell';
 import { OtpInput } from '@/components/OtpInput';
+import { Countdown } from '@/components/Countdown';
 
 interface TokenPayload {
   access_token: string;
@@ -43,6 +44,14 @@ export function TwoFactorPage() {
     }
   }
 
+  async function resend(): Promise<void> {
+    try {
+      await api.post('/auth/resend-otp', { mobile, purpose: 'two_factor' });
+    } catch (err) {
+      setError(apiError(err));
+    }
+  }
+
   return (
     <AuthShell
       pre="امنیت"
@@ -65,7 +74,8 @@ export function TwoFactorPage() {
           </label>
           <OtpInput value={code} onChange={setCode} />
         </div>
-        <button className="abtn" type="submit" disabled={busy || code.length < 6}>
+        <Countdown seconds={120} onResend={resend} />
+        <button className="abtn anim-press" type="submit" disabled={busy || code.length < 6}>
           {busy ? 'در حال بررسی…' : 'ورود به داشبورد'}
         </button>
       </form>

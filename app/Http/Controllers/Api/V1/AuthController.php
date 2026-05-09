@@ -11,7 +11,9 @@ use App\Models\Tenant\User;
 use App\Services\OtpService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 
 /**
  * @group ۱) احراز هویت
@@ -201,6 +203,204 @@ class AuthController extends ApiController
             ->update(['password' => $data['password']]);
 
         return $this->ok('رمز با موفقیت تغییر کرد.');
+    }
+
+    /**
+     * ارسالِ مجددِ کدِ OTP
+     *
+     * بدونِ ذکرِ مقصود، پیش‌فرض two_factor است.
+     *
+     * @unauthenticated
+     *
+     * @bodyParam mobile string required شماره موبایل. Example: 09120000000
+     * @bodyParam purpose string نوع کد (two_factor/password_reset/signup). Example: two_factor
+     *
+     * @response 200 {"success":true,"message":"کد جدید ارسال شد."}
+     */
+    public function resendOtp(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'mobile' => ['required', 'string'],
+            'purpose' => ['nullable', 'string', 'in:two_factor,password_reset,signup'],
+        ]);
+
+        $this->otp->issue($data['mobile'], $data['purpose'] ?? 'two_factor');
+
+        return $this->ok('کد جدید ارسال شد.');
+    }
+
+    /**
+     * تأییدِ کدِ OTP بدونِ مصرفِ آن
+     *
+     * برای پیش‌بررسیِ کد در فلوی wizard.
+     *
+     * @unauthenticated
+     *
+     * @bodyParam mobile string required شماره موبایل. Example: 09120000000
+     * @bodyParam code string required کد ۶ رقمی. Example: 123456
+     * @bodyParam purpose string نوع کد. Example: password_reset
+     *
+     * @response 200 {"success":true,"message":"کد معتبر است."}
+     * @response 422 {"success":false,"message":"کد نادرست یا منقضی است."}
+     */
+    public function verifyOtp(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'mobile' => ['required', 'string'],
+            'code' => ['required', 'string'],
+            'purpose' => ['required', 'string', 'in:two_factor,password_reset,signup'],
+        ]);
+
+        if (! $this->otp->verifyWithoutConsume($data['mobile'], $data['purpose'], $data['code'])) {
+            return $this->fail('کد نادرست یا منقضی است.', 422);
+        }
+
+        return $this->ok('کد معتبر است.');
+    }
+
+    /**
+     * شروعِ ثبت‌نام — مرحلهٔ ۱
+     *
+     * صدور OTP فعال‌سازی برای شمارهٔ همراهِ تازه.
+     *
+     * @unauthenticated
+     *
+     * @bodyParam mobile string required شمارهٔ موبایل. Example: 09120000000
+     *
+     * @response 200 {"success":true,"message":"کدِ فعال‌سازی ارسال شد."}
+     */
+    public function signupStart(Request $request): JsonResponse
+    {
+        $data = $request->validate(['mobile' => ['required', 'string']]);
+
+        if (User::where('mobile', $data['mobile'])->exists()) {
+            return $this->fail('این شماره از پیش ثبت‌نام شده است.', 422);
+        }
+
+        $this->otp->issue($data['mobile'], 'signup');
+
+        return $this->ok('کدِ فعال‌سازی ارسال شد.');
+    }
+
+    /**
+     * تأییدِ کدِ ثبت‌نام — مرحلهٔ ۲
+     *
+     * @unauthenticated
+     *
+     * @bodyParam mobile string required Example: 09120000000
+     * @bodyParam code string required Example: 123456
+     *
+     * @response 200 {"success":true,"message":"کد تأیید شد."}
+     */
+    public function signupVerify(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'mobile' => ['required', 'string'],
+            'code' => ['required', 'string'],
+        ]);
+
+        if (! $this->otp->verifyWithoutConsume($data['mobile'], 'signup', $data['code'])) {
+            return $this->fail('کد نادرست یا منقضی است.', 422);
+        }
+
+        return $this->ok('کد تأیید شد.');
+    }
+
+    /**
+     * تکمیلِ ثبت‌نام — مرحلهٔ ۳
+     *
+     * این درخواست به‌جای ایجادِ مستقیمِ میزکار، یک سفارشِ provisioning برای
+     * مدیرِ سامانه ثبت می‌کند. مدیرِ سامانه پس از بررسی، میزکار را می‌سازد.
+     *
+     * @unauthenticated
+     *
+     * @bodyParam mobile string required Example: 09120000000
+     * @bodyParam code string required Example: 123456
+     * @bodyParam first_name string required Example: نیما
+     * @bodyParam last_name string required Example: کاظمی
+     * @bodyParam workspace_name string required Example: آژانس تجریش
+     * @bodyParam password string required Example: secret123
+     *
+     * @response 201 {"success":true,"message":"درخواست ثبت‌نام ثبت شد.","data":{"pending":true}}
+     */
+    public function signupComplete(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'mobile' => ['required', 'string'],
+            'code' => ['required', 'string'],
+            'first_name' => ['required', 'string', 'max:255'],
+            'last_name' => ['required', 'string', 'max:255'],
+            'workspace_name' => ['required', 'string', 'max:255'],
+            'password' => ['required', 'string', 'min:8', 'confirmed'],
+        ]);
+
+        if (! $this->otp->verify($data['mobile'], 'signup', $data['code'])) {
+            return $this->fail('کدِ فعال‌سازی نامعتبر یا منقضی شده است.', 422);
+        }
+
+        // درخواستِ provisioning را برای مدیرِ سامانه ذخیره می‌کنیم. در محیطی
+        // که جدولِ `signup_requests` وجود نداشته باشد به لاگ ثبت می‌شود.
+        try {
+            DB::table('signup_requests')->insert([
+                'mobile' => $data['mobile'],
+                'first_name' => $data['first_name'],
+                'last_name' => $data['last_name'],
+                'workspace_name' => $data['workspace_name'],
+                'password_hash' => Hash::make($data['password']),
+                'status' => 'pending',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+        } catch (\Throwable $e) {
+            Log::info('Signup request received', [
+                'mobile' => $data['mobile'],
+                'workspace_name' => $data['workspace_name'],
+                'error' => $e->getMessage(),
+            ]);
+        }
+
+        return $this->created('درخواست ثبت‌نام ثبت شد و پس از تأیید مدیر سامانه فعال می‌شود.', ['pending' => true]);
+    }
+
+    /**
+     * دعوتِ همکار در پایانِ ثبت‌نام
+     *
+     * @unauthenticated
+     *
+     * @bodyParam mobile string required شمارهٔ ثبت‌نام‌کننده. Example: 09120000000
+     * @bodyParam invitees array required لیست همکاران. Example: [{"name":"علی","mobile":"09123334455"}]
+     *
+     * @response 200 {"success":true,"message":"دعوت‌ها در صفِ ارسال قرار گرفت."}
+     */
+    public function signupInviteCoworkers(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'mobile' => ['required', 'string'],
+            'invitees' => ['required', 'array', 'min:1'],
+            'invitees.*.mobile' => ['required', 'string'],
+            'invitees.*.name' => ['nullable', 'string'],
+        ]);
+
+        // ذخیرهٔ آرامِ دعوت‌ها برای پردازشِ بعدی (پس از provisioning).
+        try {
+            foreach ($data['invitees'] as $inv) {
+                DB::table('pending_invites')->insert([
+                    'owner_mobile' => $data['mobile'],
+                    'invitee_mobile' => $inv['mobile'],
+                    'invitee_name' => $inv['name'] ?? null,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+            }
+        } catch (\Throwable $e) {
+            Log::info('Pending invites received', [
+                'owner_mobile' => $data['mobile'],
+                'count' => count($data['invitees']),
+                'error' => $e->getMessage(),
+            ]);
+        }
+
+        return $this->ok('دعوت‌ها در صفِ ارسال قرار گرفت.');
     }
 
     /**

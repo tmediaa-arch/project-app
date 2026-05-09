@@ -5,6 +5,7 @@ import { useAuth } from '@/lib/auth';
 import { Icon } from '@/components/Icon';
 import { SkeletonRows } from '@/components/Skeleton';
 import { faRelative, initials } from '@/lib/format';
+import '@css/components/animations.css';
 
 interface NavItem {
   to: string;

@@ -57,6 +57,12 @@ Route::prefix('api/v1')
             Route::post('two-factor', [AuthController::class, 'twoFactor']);
             Route::post('forgot-password', [AuthController::class, 'forgotPassword']);
             Route::post('reset-password', [AuthController::class, 'resetPassword']);
+            Route::post('resend-otp', [AuthController::class, 'resendOtp']);
+            Route::post('verify-otp', [AuthController::class, 'verifyOtp']);
+            Route::post('signup/start', [AuthController::class, 'signupStart']);
+            Route::post('signup/verify', [AuthController::class, 'signupVerify']);
+            Route::post('signup/complete', [AuthController::class, 'signupComplete']);
+            Route::post('signup/invite-coworkers', [AuthController::class, 'signupInviteCoworkers']);
             Route::get('invitations/{token}', [AuthController::class, 'showInvitation']);
             Route::post('invitations/{token}/accept', [AuthController::class, 'acceptInvitation']);
         });
@@ -94,7 +100,11 @@ Route::prefix('api/v1')
                 Route::post('substitution', [WorkspaceController::class, 'substitution']);
                 Route::get('members', [WorkspaceController::class, 'members']);
                 Route::get('positions', [WorkspaceController::class, 'positions']);
+                Route::post('billing/upgrade-request', [WorkspaceController::class, 'requestUpgrade']);
             });
+
+            // بارگذاریِ تصاویرِ متفرقه (لوگو، favicon، آواتار)
+            Route::post('uploads', [\App\Http\Controllers\Api\V1\UploadController::class, 'store']);
 
             // مدیریتِ اعضا
             Route::prefix('members')->group(function (): void {
@@ -185,6 +195,7 @@ Route::prefix('api/v1')
             Route::get('conversations/{conversation}/messages', [MessageController::class, 'index']);
             Route::post('conversations/{conversation}/messages', [MessageController::class, 'store']);
             Route::post('conversations/{conversation}/voice', [MessageController::class, 'storeVoice']);
+            Route::post('conversations/{conversation}/attachments', [MessageController::class, 'storeAttachment']);
             Route::put('conversations/{conversation}/messages/{message}', [MessageController::class, 'update']);
             Route::delete('conversations/{conversation}/messages/{message}', [MessageController::class, 'destroy']);
             Route::post('conversations/{conversation}/messages/{message}/read', [MessageController::class, 'markRead']);
@@ -285,8 +296,13 @@ Route::prefix('api/v1')
             Route::prefix('monitoring')->middleware('not-guest')->group(function (): void {
                 Route::get('overview', [MonitoringController::class, 'overview']);
                 Route::get('members', [MonitoringController::class, 'members']);
+                Route::get('members/{user}', [MonitoringController::class, 'memberDetail']);
                 Route::get('projects', [MonitoringController::class, 'projects']);
                 Route::get('tasks', [MonitoringController::class, 'tasks']);
+                Route::get('customers', [MonitoringController::class, 'customers']);
+                Route::get('meetings', [MonitoringController::class, 'meetings']);
+                Route::get('chart', [MonitoringController::class, 'chart']);
+                Route::get('tasks-donut', [MonitoringController::class, 'tasksDonut']);
             });
 
             // دستیار و منشن‌ها

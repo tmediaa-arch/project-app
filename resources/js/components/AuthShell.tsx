@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import '@css/components/animations.css';
 
 interface AuthShellProps {
   pre: string;

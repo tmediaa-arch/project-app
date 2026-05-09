@@ -49,7 +49,10 @@ export function LoginPage() {
       desc="با شمارهٔ همراه و رمز عبور وارد میزکار خود شوید."
       footer={
         <span style={{ fontFamily: 'var(--mono)', fontSize: '10px' }}>
-          حساب کاربری توسط مدیر سامانه یا دعوت‌نامه ساخته می‌شود.
+          حساب کاربری ندارید؟
+          <button type="button" className="alink" style={{ marginInlineStart: 6 }} onClick={() => navigate('/signup')}>
+            ساختِ حسابِ جدید
+          </button>
         </span>
       }
     >
@@ -94,7 +97,7 @@ export function LoginPage() {
             کلمهٔ عبور را فراموش کرده‌ام؟
           </button>
         </div>
-        <button className="abtn" type="submit" disabled={busy}>
+        <button className="abtn anim-press" type="submit" disabled={busy}>
           {busy ? 'در حال ورود…' : 'ورود به میزکار'}
         </button>
       </form>

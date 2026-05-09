@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { api, apiError } from '@/lib/api';
 import { AuthShell, Stepper } from '@/components/AuthShell';
 import { OtpInput } from '@/components/OtpInput';
+import { Countdown } from '@/components/Countdown';
 
 /** بازیابی رمز — سه مرحله: شماره → کد → رمز جدید. */
 export function ForgotPasswordPage() {
@@ -29,10 +30,26 @@ export function ForgotPasswordPage() {
     }
   }
 
-  function confirmCode(e: FormEvent): void {
+  async function confirmCode(e: FormEvent): Promise<void> {
     e.preventDefault();
     setError('');
-    setStep(3);
+    setBusy(true);
+    try {
+      await api.post('/auth/verify-otp', { mobile, code, purpose: 'password_reset' });
+      setStep(3);
+    } catch (err) {
+      setError(apiError(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function resendCode(): Promise<void> {
+    try {
+      await api.post('/auth/forgot-password', { mobile });
+    } catch (err) {
+      setError(apiError(err));
+    }
   }
 
   async function resetPassword(e: FormEvent): Promise<void> {
@@ -103,7 +120,7 @@ export function ForgotPasswordPage() {
 
       {step === 2 ? (
         <form className="abody" onSubmit={confirmCode}>
-          <div className="anotice ok">کد بازیابی پیامک شد.</div>
+          <div className="anotice ok">کد بازیابی به شمارهٔ <b>{mobile}</b> پیامک شد.</div>
           {error ? <div className="anotice warn">{error}</div> : null}
           <div className="afield">
             <label>
@@ -111,8 +128,9 @@ export function ForgotPasswordPage() {
             </label>
             <OtpInput value={code} onChange={setCode} />
           </div>
-          <button className="abtn" type="submit" disabled={code.length < 6}>
-            تأیید کد
+          <Countdown seconds={120} onResend={resendCode} />
+          <button className="abtn anim-press" type="submit" disabled={code.length < 6 || busy}>
+            {busy ? 'در حال بررسی…' : 'تأیید کد'}
           </button>
         </form>
       ) : null}
