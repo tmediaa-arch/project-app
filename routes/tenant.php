@@ -88,6 +88,8 @@ Route::prefix('api/v1')
                 Route::post('avatar', [ProfileController::class, 'updateAvatar']);
                 Route::put('two-factor', [ProfileController::class, 'toggleTwoFactor']);
                 Route::get('login-history', [ProfileController::class, 'loginHistory']);
+                Route::get('sessions', [ProfileController::class, 'sessions']);
+                Route::delete('sessions/{session}', [ProfileController::class, 'destroySession']);
                 Route::post('mobile/request', [ProfileController::class, 'requestMobileChange']);
                 Route::post('mobile/confirm', [ProfileController::class, 'confirmMobileChange']);
             });
@@ -222,6 +224,7 @@ Route::prefix('api/v1')
             Route::put('meetings/{meetingMinute}/participants/{participant}/attendance', [MeetingController::class, 'setAttendance']);
             Route::post('meetings/{meetingMinute}/participants/{participant}/sign', [MeetingController::class, 'sign']);
             Route::post('meetings/{meetingMinute}/send-for-signature', [MeetingController::class, 'sendForSignature']);
+            Route::post('meetings/{meetingMinute}/sms', [MeetingController::class, 'sendSms']);
             Route::post('online-meetings', [MeetingController::class, 'startOnline']);
 
             // نامه‌ها و مکاتبات — مهمان به این بخش دسترسی ندارد (§۶.۶).
@@ -253,6 +256,13 @@ Route::prefix('api/v1')
             Route::post('notes/{note}/checklist', [NoteController::class, 'addChecklistItem']);
             Route::put('notes/{note}/checklist/{item}', [NoteController::class, 'updateChecklistItem']);
             Route::delete('notes/{note}/checklist/{item}', [NoteController::class, 'deleteChecklistItem']);
+            Route::post('notes/{note}/image', [NoteController::class, 'uploadImage']);
+            Route::delete('notes/{note}/image', [NoteController::class, 'removeImage']);
+            Route::post('notes/{note}/labels', [NoteController::class, 'attachLabel']);
+            Route::delete('notes/{note}/labels/{label}', [NoteController::class, 'detachLabel']);
+            Route::get('note-labels', [NoteController::class, 'listLabels']);
+            Route::post('note-labels', [NoteController::class, 'storeLabel']);
+            Route::delete('note-labels/{label}', [NoteController::class, 'destroyLabel']);
 
             // پروندهٔ مشتریان (CRM)
             // پروندهٔ مشتری — مهمان به CRM دسترسی ندارد (§۶.۶).

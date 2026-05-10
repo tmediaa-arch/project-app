@@ -120,4 +120,40 @@ class KavenegarSmsService
             'cost' => (int) ($entry['cost'] ?? 0),
         ];
     }
+
+    /**
+     * ارسالِ پیامِ متنی ساده (sms/send).
+     *
+     * در محیطِ توسعه (بدونِ کلید) فقط در لاگ ثبت می‌شود تا توسعه نشکند.
+     *
+     * @return array{messageid:int|string|null, status:int}
+     */
+    public function send(string $receptor, string $message): array
+    {
+        if (! $this->isConfigured()) {
+            \Illuminate\Support\Facades\Log::info("SMS (dev): to={$receptor} body={$message}");
+
+            return ['messageid' => null, 'status' => 200];
+        }
+
+        $url = rtrim((string) config('services.kavenegar.base_url'), '/')
+            . '/v1/' . config('services.kavenegar.api_key') . '/sms/send.json';
+
+        try {
+            $response = Http::asForm()
+                ->timeout((int) config('services.kavenegar.timeout', 10))
+                ->post($url, ['receptor' => $receptor, 'message' => $message]);
+        } catch (Throwable $e) {
+            report($e);
+            throw new HttpException(502, 'اتصال به سرویسِ پیامک ناموفق بود.');
+        }
+
+        $body = $response->json();
+        $status = (int) ($body['return']['status'] ?? 0);
+
+        return [
+            'messageid' => $body['entries'][0]['messageid'] ?? null,
+            'status' => $status,
+        ];
+    }
 }

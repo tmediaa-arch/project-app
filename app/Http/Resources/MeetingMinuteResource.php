@@ -43,6 +43,7 @@ class MeetingMinuteResource extends JsonResource
                 'external_phone' => $p->external_phone,
                 'role' => $p->role,
                 'attendance_status' => $p->attendance_status,
+                'attendance_note' => $p->attendance_note,
                 'signed_at' => $p->signed_at?->toIso8601String(),
             ])),
             'reports' => $this->whenLoaded('reports', fn () => $this->reports->map(fn ($r): array => [

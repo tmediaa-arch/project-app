@@ -26,6 +26,68 @@ class NoteController extends ApiController
      *
      * @response 200 {"success":true,"message":"فهرستِ یادداشت‌ها.","data":[{"id":1,"title":"یادداشتِ نمونه","state":"active"}],"meta":{"current_page":1,"last_page":1,"per_page":20,"total":1}}
      */
+    /**
+     * فهرستِ برچسب‌های یادداشتِ کاربرِ جاری
+     *
+     * @response 200 {"success":true,"message":"برچسب‌های یادداشت.","data":[{"id":1,"title":"کار","color":"#fbbf24"}]}
+     */
+    public function listLabels(): JsonResponse
+    {
+        $labels = \App\Models\Tenant\Label::query()
+            ->where('owner_id', auth('api')->id())
+            ->where('scope', 'note')
+            ->orderBy('title')
+            ->get(['id', 'title', 'color']);
+
+        return $this->ok('برچسب‌های یادداشت.', $labels);
+    }
+
+    /**
+     * ساختِ برچسبِ یادداشت
+     *
+     * @bodyParam title string required Example: کار
+     * @bodyParam color string رنگِ HEX. Example: #fbbf24
+     *
+     * @response 201 {"success":true,"message":"برچسب ساخته شد."}
+     */
+    public function storeLabel(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'title' => ['required', 'string', 'max:60'],
+            'color' => ['nullable', 'string', 'max:9'],
+        ]);
+
+        $label = \App\Models\Tenant\Label::create([
+            'owner_id' => auth('api')->id(),
+            'scope' => 'note',
+            'title' => $data['title'],
+            'color' => $data['color'] ?? '#a3a3a3',
+        ]);
+
+        return $this->created('برچسب ساخته شد.', [
+            'id' => $label->id,
+            'title' => $label->title,
+            'color' => $label->color,
+        ]);
+    }
+
+    /**
+     * حذفِ برچسبِ یادداشت
+     *
+     * @response 200 {"success":true,"message":"برچسب حذف شد."}
+     */
+    public function destroyLabel(int $label): JsonResponse
+    {
+        $row = \App\Models\Tenant\Label::where('owner_id', auth('api')->id())
+            ->where('scope', 'note')
+            ->where('id', $label)
+            ->firstOrFail();
+
+        $row->delete();
+
+        return $this->ok('برچسب حذف شد.');
+    }
+
     public function index(Request $request): JsonResponse
     {
         $state = $request->string('state')->toString() ?: 'active';
@@ -38,11 +100,79 @@ class NoteController extends ApiController
                 $term = '%' . $request->string('search') . '%';
                 $q->where(fn ($w) => $w->where('title', 'like', $term)->orWhere('body', 'like', $term));
             })
-            ->with('checklistItems')
+            ->when($request->filled('label_id'), function ($q) use ($request): void {
+                $q->whereHas('labels', fn ($l) => $l->where('labels.id', $request->integer('label_id')));
+            })
+            ->with(['checklistItems', 'labels'])
             ->latest()
             ->paginate(20);
 
         return $this->paginated('فهرستِ یادداشت‌ها.', $notes, NoteResource::collection($notes));
+    }
+
+    /**
+     * بارگذاریِ تصویرِ یادداشت
+     *
+     * @urlParam note integer required شناسهٔ یادداشت. Example: 1
+     * @bodyParam file file required فایلِ تصویری.
+     *
+     * @response 200 {"success":true,"message":"تصویر بارگذاری شد."}
+     */
+    public function uploadImage(Request $request, Note $note): JsonResponse
+    {
+        $this->authorizeOwner($note);
+        $request->validate(['file' => ['required', 'file', 'mimes:png,jpg,jpeg,webp', 'max:5120']]);
+        $path = $request->file('file')->store('notes', 'public');
+        $note->update(['image_path' => $path]);
+
+        return $this->ok('تصویر بارگذاری شد.', NoteResource::make($note->load('checklistItems', 'labels')));
+    }
+
+    /**
+     * حذفِ تصویرِ یادداشت
+     *
+     * @urlParam note integer required Example: 1
+     *
+     * @response 200 {"success":true,"message":"تصویر حذف شد."}
+     */
+    public function removeImage(Note $note): JsonResponse
+    {
+        $this->authorizeOwner($note);
+        if ($note->image_path) {
+            \Illuminate\Support\Facades\Storage::disk('public')->delete($note->image_path);
+        }
+        $note->update(['image_path' => null]);
+
+        return $this->ok('تصویر حذف شد.', NoteResource::make($note->load('checklistItems', 'labels')));
+    }
+
+    /**
+     * اتصالِ برچسب به یادداشت
+     *
+     * @bodyParam label_id integer required Example: 5
+     *
+     * @response 200 {"success":true,"message":"برچسب اضافه شد."}
+     */
+    public function attachLabel(Request $request, Note $note): JsonResponse
+    {
+        $this->authorizeOwner($note);
+        $data = $request->validate(['label_id' => ['required', 'integer']]);
+        $note->labels()->syncWithoutDetaching([$data['label_id']]);
+
+        return $this->ok('برچسب اضافه شد.', NoteResource::make($note->load('checklistItems', 'labels')));
+    }
+
+    /**
+     * جداکردنِ برچسب از یادداشت
+     *
+     * @response 200 {"success":true,"message":"برچسب حذف شد."}
+     */
+    public function detachLabel(Note $note, int $label): JsonResponse
+    {
+        $this->authorizeOwner($note);
+        $note->labels()->detach($label);
+
+        return $this->ok('برچسب حذف شد.', NoteResource::make($note->load('checklistItems', 'labels')));
     }
 
     /**

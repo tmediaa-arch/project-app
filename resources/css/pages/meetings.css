@@ -30,3 +30,75 @@
 .mreport{padding:8px 0;border-bottom:1px solid var(--rule-soft)}
 .mrp-meta{font-family:var(--mono);font-size:9.5px;color:var(--ink-4);margin-bottom:3px}
 .mrp-body{font-size:12.5px;color:var(--ink-2);white-space:pre-wrap}
+
+/* ────────── تب‌های نمایِ جلسه ────────── */
+.mtabs{display:flex;background:var(--paper);border-bottom:1px solid var(--rule);overflow-x:auto;padding:0 18px}
+.mtab{display:inline-flex;align-items:center;gap:6px;padding:10px 13px;font-size:12.5px;
+  color:var(--ink-2);background:none;border:none;border-bottom:2px solid transparent;
+  margin-bottom:-1px;white-space:nowrap;cursor:pointer;font-family:var(--sans);
+  transition:color 160ms ease, border-color 160ms ease}
+.mtab:hover{color:var(--ink)}
+.mtab.on{color:var(--ink);font-weight:600;border-bottom-color:var(--ink)}
+.mtab .cnt{font-family:var(--mono);font-size:9.5px;background:var(--paper-2);
+  color:var(--ink-3);padding:1px 6px;border:1px solid var(--rule);margin-inline-start:3px}
+.mtab.on .cnt{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+
+/* ────────── حضور و غیاب ────────── */
+.att-row{display:grid;grid-template-columns:38px 1fr auto 1fr;gap:11px;align-items:center;
+  padding:9px 0;border-bottom:1px solid var(--rule-soft);
+  animation: anim-fade-up 220ms ease both}
+.att-row:last-child{border-bottom:none}
+.att-row .mav{width:38px;height:38px;border-radius:50%;background:var(--paper-sunk);
+  border:1px solid var(--rule);display:grid;place-items:center;font-size:11px;font-weight:600;
+  color:var(--ink-2)}
+.att-row .att-x .att-nm{font-size:12.5px;font-weight:600}
+.att-row .att-x .att-rl{font-family:var(--mono);font-size:9.5px;color:var(--ink-3);margin-top:2px}
+.att-toggle{display:inline-flex;border:1px solid var(--rule);overflow:hidden}
+.att-toggle button{padding:6px 12px;font-size:11.5px;background:var(--paper);border:none;
+  border-inline-start:1px solid var(--rule);color:var(--ink-3);cursor:pointer;
+  transition:background 160ms ease, color 160ms ease}
+.att-toggle button:first-child{border-inline-start:none}
+.att-toggle button.on-p{background:var(--ok);color:#fff}
+.att-toggle button.on-a{background:var(--warn);color:#fff}
+.att-note{border:1px solid var(--rule);background:var(--paper-2);padding:7px 9px;
+  font-size:12px;outline:none;font-family:var(--sans);color:var(--ink)}
+.att-note:focus{border-color:var(--ink);background:var(--paper)}
+
+/* ────────── SMS ────────── */
+.sms-area textarea{font-family:var(--sans)}
+
+/* ────────── ثبت نهایی ────────── */
+.notice{display:flex;align-items:flex-start;gap:8px;padding:10px 12px;background:var(--accent-soft);
+  border:1px solid color-mix(in oklch,var(--accent),transparent 72%);color:var(--accent-ink);
+  font-size:11.5px;line-height:1.7;margin-bottom:14px}
+.notice.warn{background:var(--warn-soft);border-color:color-mix(in oklch,var(--warn),transparent 65%);
+  color:var(--warn)}
+.notice svg{flex:0 0 auto;margin-top:2px}
+
+.sign-board{display:flex;align-items:center;gap:16px;padding:14px 16px;background:var(--paper-2);
+  border:1px solid var(--rule);margin-bottom:14px}
+.sign-ring{width:74px;height:74px;border-radius:50%;background:var(--paper);
+  border:3px solid var(--accent);display:grid;place-items:center;flex:0 0 auto;
+  font-family:var(--mono);font-weight:600;font-size:14px;
+  animation: anim-scale-in 360ms cubic-bezier(.2,.85,.4,1.2) both}
+.sign-ring .sr-n{font-size:14px}
+.sign-prog{flex:1;min-width:0}
+.sign-prog .bar-c{height:8px;background:var(--paper-sunk);border:1px solid var(--rule);
+  margin-top:8px;position:relative;overflow:hidden}
+.sign-prog .bar-c i{position:absolute;inset-block:0;inset-inline-start:0;background:var(--accent);
+  animation: bar-fill 600ms ease both}
+
+.sign-list{display:flex;flex-wrap:wrap;gap:7px;padding-top:6px}
+.sign-chip{display:inline-flex;align-items:center;gap:6px;padding:4px 11px 4px 4px;
+  background:var(--paper-2);border:1px solid var(--rule);font-size:11.5px;color:var(--ink-2);
+  transition:background 200ms ease, border-color 200ms ease}
+.sign-chip .mav.s22{width:22px;height:22px;border-radius:50%;background:var(--accent);
+  color:#fff;display:grid;place-items:center;font-size:9px;font-weight:600}
+.sign-chip.signed{background:var(--ok-soft);border-color:color-mix(in oklch,var(--ok),transparent 65%);
+  color:oklch(0.40 0.10 150)}
+.sign-chip.signed .mav.s22{background:var(--ok)}
+
+/* انیمیشن fill برای bar-c */
+@keyframes bar-fill {
+  from { width: 0 !important; }
+}

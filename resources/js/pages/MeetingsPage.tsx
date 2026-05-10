@@ -4,7 +4,7 @@ import { useAuth } from '@/lib/auth';
 import { Icon } from '@/components/Icon';
 import { JalaliDatePicker } from '@/components/JalaliDatePicker';
 import { SkeletonRows } from '@/components/Skeleton';
-import { faRelative } from '@/lib/format';
+import { faNum, faRelative, initials } from '@/lib/format';
 import '@css/pages/meetings.css';
 
 interface Person { id: number; full_name: string }
@@ -17,6 +17,7 @@ interface Participant {
   external_phone: string | null;
   role: string;
   attendance_status: 'pending' | 'present' | 'absent';
+  attendance_note?: string | null;
   signed_at: string | null;
 }
 interface Report { id: number; body: string; author: string | null; created_at: string | null }
@@ -160,6 +161,8 @@ export function MeetingsPage() {
   );
 }
 
+type MVTab = 'info' | 'members' | 'reso' | 'att' | 'reports' | 'sms' | 'final';
+
 function MeetingView({ meeting, onBack, onChanged, flash }: {
   meeting: Meeting;
   onBack: () => void;
@@ -171,6 +174,7 @@ function MeetingView({ meeting, onBack, onChanged, flash }: {
   const [editBody, setEditBody] = useState(false);
   const [body, setBody] = useState(meeting.body ?? '');
   const [busy, setBusy] = useState(false);
+  const [activeTab, setActiveTab] = useState<MVTab>('reso');
   const locked = Boolean(meeting.is_locked);
   const isAdvanced = meeting.type === 'advanced';
 
@@ -260,61 +264,103 @@ function MeetingView({ meeting, onBack, onChanged, flash }: {
           </div>
         ) : null}
       </div>
-      <div className="mv-body">
+      <nav className="mtabs anim-stagger">
+        {(([
+          ['info', 'اطلاعات جلسه', 'letters'],
+          ['members', 'اعضا', 'crm', meeting.participants?.length ?? 0],
+          ['reso', 'مصوبات', 'check', meeting.resolutions?.length ?? 0],
+          ...(isAdvanced ? [
+            ['att', 'حضور و غیاب', 'crm'],
+            ['reports', 'گزارشات', 'monitor'],
+            ['sms', 'پیامک به اعضا', 'chat'],
+            ['final', 'ثبت نهایی', 'flag'],
+          ] as Array<[MVTab, string, string]> : []),
+        ]) as Array<[MVTab, string, string, number?]>).map(([key, label, icon, cnt]) => (
+          <button
+            key={key}
+            className={activeTab === key ? 'mtab on' : 'mtab'}
+            onClick={() => setActiveTab(key)}
+          >
+            <Icon name={icon} size={13} />
+            {label}
+            {typeof cnt === 'number' && cnt > 0 ? <span className="cnt">{cnt}</span> : null}
+          </button>
+        ))}
+      </nav>
+
+      <div className="mv-body anim-tab" key={activeTab}>
         <div className="mv-doc">
-          {(meeting.agenda_items ?? []).length > 0 ? (
-            <div className="mv-sec">
-              <h3>دستور جلسه</h3>
-              <div className="sec-in">
-                {(meeting.agenda_items ?? []).map((a, i) => (
-                  <div className="agenda-li" key={a.id}>
-                    <span className="an">{i + 1}.</span>
-                    <span>{a.text}</span>
+          {activeTab === 'info' ? (
+            <>
+              {(meeting.agenda_items ?? []).length > 0 ? (
+                <div className="mv-sec">
+                  <h3>دستورِ جلسه</h3>
+                  <div className="sec-in">
+                    {(meeting.agenda_items ?? []).map((a, i) => (
+                      <div className="agenda-li" key={a.id}>
+                        <span className="an">{i + 1}.</span>
+                        <span>{a.text}</span>
+                      </div>
+                    ))}
                   </div>
-                ))}
+                </div>
+              ) : null}
+              <div className="mv-sec">
+                <h3>
+                  متنِ جلسه
+                  {!editBody && !locked ? (
+                    <button className="sh-act" onClick={() => { setBody(meeting.body ?? ''); setEditBody(true); }}>ویرایش</button>
+                  ) : null}
+                </h3>
+                <div className="sec-in">
+                  {editBody ? (
+                    <>
+                      <textarea
+                        value={body}
+                        onChange={(e) => setBody(e.target.value)}
+                        style={{ width: '100%', minHeight: 120, border: '1px solid var(--rule)', padding: 10, fontFamily: 'var(--sans)', fontSize: 13, outline: 'none', resize: 'vertical' }}
+                      />
+                      <div style={{ display: 'flex', gap: 8, marginTop: 8, justifyContent: 'flex-end' }}>
+                        <button className="btn anim-press" onClick={() => setEditBody(false)}>انصراف</button>
+                        <button className="btn primary anim-press" disabled={busy} onClick={saveBody}>ذخیره</button>
+                      </div>
+                    </>
+                  ) : (
+                    <div className="agenda-text">{meeting.body || 'متنی ثبت نشده است.'}</div>
+                  )}
+                </div>
               </div>
-            </div>
+            </>
           ) : null}
 
-          <div className="mv-sec">
-            <h3>
-              متن جلسه
-              {!editBody && !locked ? (
-                <button className="sh-act" onClick={() => { setBody(meeting.body ?? ''); setEditBody(true); }}>ویرایش</button>
-              ) : null}
-            </h3>
-            <div className="sec-in">
-              {editBody ? (
-                <>
-                  <textarea
-                    value={body}
-                    onChange={(e) => setBody(e.target.value)}
-                    style={{ width: '100%', minHeight: 120, border: '1px solid var(--rule)', padding: 10, fontFamily: 'var(--sans)', fontSize: 13, outline: 'none', resize: 'vertical' }}
-                  />
-                  <div style={{ display: 'flex', gap: 8, marginTop: 8, justifyContent: 'flex-end' }}>
-                    <button className="btn" onClick={() => setEditBody(false)}>انصراف</button>
-                    <button className="btn primary" disabled={busy} onClick={saveBody}>ذخیره</button>
-                  </div>
-                </>
-              ) : (
-                <div className="agenda-text">{meeting.body || 'متنی ثبت نشده است.'}</div>
-              )}
-            </div>
-          </div>
+          {activeTab === 'members' ? (
+            <ParticipantsSection
+              meeting={meeting}
+              members={members}
+              currentUserId={user?.id ?? 0}
+              onChanged={onChanged}
+              flash={flash}
+            />
+          ) : null}
 
-          <ResolutionsSection meeting={meeting} members={members} locked={locked} onChanged={onChanged} flash={flash} />
+          {activeTab === 'reso' ? (
+            <ResolutionsSection meeting={meeting} members={members} locked={locked} onChanged={onChanged} flash={flash} />
+          ) : null}
 
-          {isAdvanced ? (
-            <>
-              <ParticipantsSection
-                meeting={meeting}
-                members={members}
-                currentUserId={user?.id ?? 0}
-                onChanged={onChanged}
-                flash={flash}
-              />
-              <ReportsSection meeting={meeting} onChanged={onChanged} flash={flash} />
-            </>
+          {activeTab === 'att' && isAdvanced ? (
+            <AttendanceSection meeting={meeting} onChanged={onChanged} flash={flash} />
+          ) : null}
+
+          {activeTab === 'reports' && isAdvanced ? (
+            <ReportsSection meeting={meeting} onChanged={onChanged} flash={flash} />
+          ) : null}
+
+          {activeTab === 'sms' && isAdvanced ? (
+            <SmsSection meeting={meeting} flash={flash} />
+          ) : null}
+
+          {activeTab === 'final' && isAdvanced ? (
+            <FinalSection meeting={meeting} onChanged={onChanged} flash={flash} sendForSignature={sendForSignature} busy={busy} />
           ) : null}
         </div>
       </div>
@@ -518,6 +564,196 @@ function ParticipantsSection({ meeting, members, currentUserId, onChanged, flash
         )}
       </div>
     </div>
+  );
+}
+
+function AttendanceSection({ meeting, onChanged, flash }: {
+  meeting: Meeting;
+  onChanged: () => void;
+  flash: (t: string) => void;
+}) {
+  const list = meeting.participants ?? [];
+  const [notes, setNotes] = useState<Record<number, string>>(
+    () => Object.fromEntries(list.map((p) => [p.id, p.attendance_note ?? ''])),
+  );
+
+  const present = list.filter((p) => p.attendance_status === 'present').length;
+  const absent = list.filter((p) => p.attendance_status === 'absent').length;
+
+  async function setStatus(participantId: number, status: 'present' | 'absent'): Promise<void> {
+    try {
+      await api.put(`/meetings/${meeting.id}/participants/${participantId}/attendance`, {
+        attendance_status: status,
+      });
+      onChanged();
+    } catch (e) {
+      flash(apiError(e));
+    }
+  }
+
+  async function saveNote(participantId: number): Promise<void> {
+    try {
+      await api.put(`/meetings/${meeting.id}/participants/${participantId}/attendance`, {
+        attendance_status: list.find((p) => p.id === participantId)?.attendance_status ?? 'pending',
+        attendance_note: notes[participantId] ?? '',
+      });
+      flash('یادداشتِ حضور ذخیره شد.');
+    } catch (e) {
+      flash(apiError(e));
+    }
+  }
+
+  return (
+    <div className="mv-sec">
+      <h3>
+        حضور و غیاب
+        <span className="sh-act">{faNum(present)} حاضر · {faNum(absent)} غایب</span>
+      </h3>
+      <div className="sec-in anim-stagger">
+        {list.length === 0 ? (
+          <div className="dcard-empty" style={{ padding: '6px 0' }}>شرکت‌کننده‌ای تعریف نشده است.</div>
+        ) : list.map((p) => (
+          <div className="att-row" key={p.id}>
+            <span className="mav">{initials(p.name ?? '؟')}</span>
+            <div className="att-x">
+              <div className="att-nm">{p.name ?? '—'}</div>
+              <div className="att-rl">{ROLE_LABEL[p.role] ?? p.role}</div>
+            </div>
+            <div className="att-toggle anim-toggle">
+              <button
+                type="button"
+                className={p.attendance_status === 'present' ? 'on-p' : ''}
+                onClick={() => void setStatus(p.id, 'present')}
+              >
+                حاضر
+              </button>
+              <button
+                type="button"
+                className={p.attendance_status === 'absent' ? 'on-a' : ''}
+                onClick={() => void setStatus(p.id, 'absent')}
+              >
+                غایب
+              </button>
+            </div>
+            <input
+              className="att-note"
+              placeholder="توضیحِ حضور/عذر…"
+              value={notes[p.id] ?? ''}
+              onChange={(e) => setNotes((m) => ({ ...m, [p.id]: e.target.value }))}
+              onBlur={() => void saveNote(p.id)}
+            />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function SmsSection({ meeting, flash }: { meeting: Meeting; flash: (t: string) => void }) {
+  const [body, setBody] = useState('با تشکر از حضور شما در جلسهٔ هماهنگی. مصوبات جلسه پس از امضا ابلاغ خواهد شد.');
+  const [busy, setBusy] = useState(false);
+  const recipients = (meeting.participants ?? []).length;
+
+  async function send(): Promise<void> {
+    if (!body.trim()) return;
+    setBusy(true);
+    try {
+      const r = await api.post<Envelope<{ sent: number }>>(`/meetings/${meeting.id}/sms`, { body });
+      flash(`پیامک به ${faNum(r.data.data?.sent ?? 0)} عضو ارسال شد.`);
+    } catch (e) {
+      flash(apiError(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="mv-sec">
+      <h3>پیامک به اعضا</h3>
+      <div className="sec-in sms-area">
+        <textarea
+          value={body}
+          onChange={(e) => setBody(e.target.value)}
+          placeholder="متنِ پیامک…"
+          rows={4}
+          style={{ width: '100%', border: '1px solid var(--rule)', padding: 10, fontFamily: 'var(--sans)', fontSize: 13, outline: 'none', resize: 'vertical' }}
+        />
+        <div style={{ marginTop: 9, display: 'flex', alignItems: 'center', gap: 10 }}>
+          <span style={{ fontFamily: 'var(--mono)', fontSize: 10, color: 'var(--ink-3)' }}>
+            گیرندگان: {faNum(recipients)} عضو
+          </span>
+          <span style={{ flex: 1 }} />
+          <button className="btn primary anim-press" disabled={busy || !body.trim() || recipients === 0} onClick={() => void send()}>
+            <Icon name="send" size={12} /> {busy ? 'در حال ارسال…' : 'ارسالِ پیامک'}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function FinalSection({ meeting, sendForSignature, busy }: {
+  meeting: Meeting;
+  onChanged: () => void;
+  flash: (t: string) => void;
+  sendForSignature: () => Promise<void>;
+  busy: boolean;
+}) {
+  const sig = meeting.signature_progress;
+  const total = sig?.total ?? (meeting.participants?.length ?? 0);
+  const signed = sig?.signed ?? 0;
+  const needed = sig?.needed ?? Math.ceil(total / 2) + 1;
+  const pct = total > 0 ? Math.round((signed / total) * 100) : 0;
+
+  return (
+    <>
+      <div className="notice warn">
+        <Icon name="flag" size={14} />
+        <span>
+          پس از ارسال برای امضا، صورتجلسه قفلِ ویرایش می‌شود. با رسیدنِ امضاها به «نصف به‌علاوهٔ یک»،
+          صورتجلسه عملیاتی و مصوبات ابلاغ می‌شوند.
+        </span>
+      </div>
+
+      <div className="mv-sec">
+        <h3>وضعیتِ امضا</h3>
+        <div className="sec-in">
+          <div className="sign-board">
+            <div className="sign-ring">
+              <span className="sr-n">{faNum(signed)} / {faNum(total)}</span>
+            </div>
+            <div className="sign-prog">
+              <div style={{ fontSize: 12, color: 'var(--ink-2)' }}>
+                {meeting.state === 'draft' ? <>هنوز برای امضا ارسال نشده — حدِ نصابِ لازم: <b>{faNum(needed)} امضا</b></>
+                  : meeting.state === 'signing' ? <>در حالِ جمع‌آوریِ امضا — حدِ نصاب: <b>{faNum(needed)} امضا</b></>
+                    : meeting.state === 'operational' ? <>عملیاتی شده — مصوبات ابلاغ شد.</>
+                      : <>—</>}
+              </div>
+              <div className="bar-c"><i style={{ width: `${pct}%` }} /></div>
+            </div>
+          </div>
+
+          <div className="sign-list anim-stagger">
+            {(meeting.participants ?? []).map((p) => (
+              <span className={p.signed_at ? 'sign-chip signed' : 'sign-chip'} key={p.id}>
+                <span className="mav s22">{initials(p.name ?? '؟')}</span>
+                {p.name}
+                {p.signed_at ? <Icon name="check" size={11} /> : null}
+              </span>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {meeting.state === 'draft' || meeting.state === 'in_session' ? (
+        <div style={{ textAlign: 'center', padding: 6 }}>
+          <button className="btn primary anim-press" style={{ height: 36, padding: '0 20px' }}
+            disabled={busy} onClick={() => void sendForSignature()}>
+            <Icon name="flag" size={12} /> ارسال جهتِ امضا
+          </button>
+        </div>
+      ) : null}
+    </>
   );
 }
 

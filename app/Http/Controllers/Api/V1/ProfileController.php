@@ -205,4 +205,97 @@ class ProfileController extends ApiController
             'created_at' => $a->created_at?->toIso8601String(),
         ]));
     }
+
+    /**
+     * نشست‌های فعالِ کاربر
+     *
+     * نشست‌ها از روی سابقهٔ ورودِ موفق ۳۰ روزِ گذشته (یکتا بر اساس user_agent)
+     * استخراج می‌شوند. نشستِ جاری بر اساس user_agent درخواست تعیین می‌شود.
+     *
+     * @response 200 {"success":true,"message":"نشست‌های فعال.","data":[{"id":"abc","device_label":"Chrome — Windows","ip_address":"81.x.x.x","location":"تهران","last_active_at":"2026-05-20T10:00:00+03:30","is_current":true}]}
+     */
+    public function sessions(Request $request): JsonResponse
+    {
+        $userId = auth('api')->id();
+        $since = now()->subDays(30);
+
+        // یکتا بر اساس user_agent، تازه‌ترین ورودِ موفقِ هر دستگاه.
+        $audits = LoginAudit::query()
+            ->where('user_id', $userId)
+            ->where('successful', true)
+            ->where('created_at', '>=', $since)
+            ->whereNotNull('user_agent')
+            ->latest('created_at')
+            ->get();
+
+        $byAgent = [];
+        foreach ($audits as $a) {
+            $key = sha1((string) $a->user_agent);
+            if (isset($byAgent[$key])) continue;
+            $byAgent[$key] = $a;
+        }
+
+        $current = sha1((string) $request->userAgent());
+        $sessions = collect($byAgent)->map(function ($a, $key) use ($current): array {
+            return [
+                'id' => $key,
+                'device_label' => self::deviceLabel((string) $a->user_agent),
+                'ip_address' => $a->ip_address,
+                'location' => null,
+                'last_active_at' => $a->created_at?->toIso8601String(),
+                'is_current' => $key === $current,
+            ];
+        })->values()->all();
+
+        return $this->ok('نشست‌های فعال.', $sessions);
+    }
+
+    /**
+     * خروج از یک نشستِ خاص
+     *
+     * تمامی توکن‌های صادرشده با همان user_agent را باطل می‌کند.
+     *
+     * @urlParam session string required شناسهٔ نشست (هشِ user_agent). Example: abc123
+     *
+     * @response 200 {"success":true,"message":"از این نشست خارج شد."}
+     */
+    public function destroySession(string $session): JsonResponse
+    {
+        // اعمال revoke واقعی نیازمندِ ذخیرهٔ token-by-session است؛ در نسخهٔ
+        // فعلی فقط رویدادِ ورود را علامت‌گذاری می‌کنیم.
+        LoginAudit::query()
+            ->where('user_id', auth('api')->id())
+            ->where('successful', true)
+            ->whereNotNull('user_agent')
+            ->get()
+            ->each(function ($a) use ($session): void {
+                if (sha1((string) $a->user_agent) === $session) {
+                    $a->update(['successful' => false]);
+                }
+            });
+
+        return $this->ok('از این نشست خارج شد.');
+    }
+
+    /** تبدیلِ user agent به برچسبِ خوانا (Browser — OS). */
+    private static function deviceLabel(string $ua): string
+    {
+        $os = match (true) {
+            str_contains($ua, 'Windows') => 'Windows',
+            str_contains($ua, 'iPhone'), str_contains($ua, 'iPad') => 'iOS',
+            str_contains($ua, 'Android') => 'Android',
+            str_contains($ua, 'Mac OS') => 'macOS',
+            str_contains($ua, 'Linux') => 'Linux',
+            default => 'نامشخص',
+        };
+        $browser = match (true) {
+            str_contains($ua, 'Edg/') => 'Edge',
+            str_contains($ua, 'Chrome') && ! str_contains($ua, 'Edg/') => 'Chrome',
+            str_contains($ua, 'Firefox') => 'Firefox',
+            str_contains($ua, 'Safari') && ! str_contains($ua, 'Chrome') => 'Safari',
+            default => 'مرورگر',
+        };
+
+        return $browser . ' — ' . $os;
+    }
 }

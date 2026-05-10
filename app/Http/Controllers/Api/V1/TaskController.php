@@ -41,6 +41,13 @@ class TaskController extends ApiController
                 $request->boolean('mine'),
                 fn ($q) => $q->whereHas('assignees', fn ($a) => $a->where('users.id', auth('api')->id())),
             )
+            ->when(
+                $request->boolean('delegated'),
+                // وظایفی که خودِ کاربر ساخته اما شخصِ دیگری مسئولِ آن است.
+                fn ($q) => $q->where('creator_id', auth('api')->id())
+                    ->whereDoesntHave('assignees', fn ($a) => $a->where('users.id', auth('api')->id()))
+                    ->whereHas('assignees'),
+            )
             ->with(['creator', 'assignees', 'project', 'recurrenceRule'])
             ->latest()
             ->paginate(50);

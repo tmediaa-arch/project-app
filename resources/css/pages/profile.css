@@ -1,0 +1,31 @@
+/*
+ | تنظیماتِ پروفایل — کارت‌های اقدامِ سریع (ptile) و نشست‌های فعال.
+ */
+
+.ptile-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.ptile-group{display:flex;gap:10px;flex:1;flex-wrap:wrap}
+.ptile{flex:1;min-width:200px;border:1px solid var(--rule);background:var(--paper);
+  padding:12px 14px;display:flex;align-items:center;gap:11px;cursor:pointer;
+  text-align:start;font-family:var(--sans);color:var(--ink);
+  transition:border-color 200ms ease, box-shadow 200ms ease, transform 200ms ease}
+.ptile:hover{border-color:var(--ink-3);box-shadow:0 6px 18px -10px rgba(0,0,0,.10);transform:translateY(-1px)}
+.ptile .pt-ic{width:34px;height:34px;border:1px solid var(--rule);display:grid;place-items:center;
+  color:var(--ink-2);flex:0 0 auto}
+.ptile .pt-t{display:flex;flex-direction:column;gap:2px}
+.ptile .pt-t b{font-size:12.5px;font-weight:600}
+.ptile .pt-t span{font-family:var(--mono);font-size:9px;color:var(--ink-3)}
+.ptile.danger{border-color:color-mix(in oklch,var(--warn),transparent 65%);color:var(--warn)}
+.ptile.danger .pt-ic{color:var(--warn);border-color:color-mix(in oklch,var(--warn),transparent 65%)}
+.ptile.danger:hover{border-color:var(--warn);background:var(--warn-soft)}
+
+/* نشست‌های فعال */
+.sess-row{display:flex;align-items:center;gap:11px;padding:11px 15px;border-bottom:1px solid var(--rule-soft)}
+.sess-row:last-child{border-bottom:none}
+.sess-row .si{width:28px;height:28px;border:1px solid var(--rule);background:var(--paper-2);
+  display:grid;place-items:center;color:var(--ink-3);flex:0 0 auto}
+.sess-row .sx{flex:1;min-width:0}
+.sess-row .sn{font-weight:600;font-size:12.5px}
+.sess-row .sm{font-family:var(--mono);font-size:9.5px;color:var(--ink-3);margin-top:2px}
+.sess-row .cur{font-family:var(--mono);font-size:10px;background:var(--accent-soft);
+  color:var(--accent-ink);padding:3px 9px;border:1px solid color-mix(in oklch,var(--accent),transparent 72%);
+  flex:0 0 auto}

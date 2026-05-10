@@ -20,11 +20,19 @@ class NoteResource extends JsonResource
             'color' => $this->color,
             'state' => $this->state,
             'image_path' => $this->image_path,
+            'image_url' => $this->image_path
+                ? \Illuminate\Support\Facades\Storage::disk('public')->url($this->image_path)
+                : null,
             'checklist_items' => $this->whenLoaded('checklistItems', fn () => $this->checklistItems->map(fn ($item): array => [
                 'id' => $item->id,
                 'text' => $item->text,
                 'is_done' => (bool) $item->is_done,
                 'position' => $item->position,
+            ])),
+            'labels' => $this->whenLoaded('labels', fn () => $this->labels->map(fn ($l): array => [
+                'id' => $l->id,
+                'title' => $l->title,
+                'color' => $l->color,
             ])),
             'created_at' => $this->created_at?->toIso8601String(),
         ];

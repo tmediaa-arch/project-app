@@ -287,6 +287,7 @@ class MeetingController extends ApiController
 
         $data = $request->validate([
             'attendance_status' => ['required', 'in:pending,present,absent'],
+            'attendance_note' => ['nullable', 'string', 'max:255'],
         ]);
 
         $participant->update($data);
@@ -370,6 +371,41 @@ class MeetingController extends ApiController
         return $this->ok('صورتجلسه برای امضا ارسال شد.', MeetingMinuteResource::make(
             $meetingMinute->load('participants.user', 'resolutions'),
         ));
+    }
+
+    /**
+     * ارسالِ پیامکِ گروهی به اعضای جلسه
+     *
+     * @urlParam meeting_minute integer required شناسهٔ صورتجلسه. Example: 1
+     * @bodyParam body string required متنِ پیامک. Example: با تشکر از حضور شما.
+     *
+     * @response 200 {"success":true,"message":"پیامک به اعضا ارسال شد.","data":{"sent":5}}
+     */
+    public function sendSms(Request $request, MeetingMinute $meetingMinute, \App\Services\KavenegarSmsService $sms): JsonResponse
+    {
+        $this->authorizeManage($meetingMinute);
+
+        $data = $request->validate(['body' => ['required', 'string', 'max:480']]);
+
+        $recipients = $meetingMinute->participants()
+            ->with('user')
+            ->get()
+            ->map(fn ($p) => $p->external_phone ?: ($p->user->mobile ?? null))
+            ->filter()
+            ->unique()
+            ->values();
+
+        $sent = 0;
+        foreach ($recipients as $mobile) {
+            try {
+                $sms->send((string) $mobile, $data['body']);
+                $sent++;
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        }
+
+        return $this->ok('پیامک به اعضا ارسال شد.', ['sent' => $sent]);
     }
 
     /**

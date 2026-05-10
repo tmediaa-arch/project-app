@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { api, apiError, type Envelope } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { Icon } from '@/components/Icon';
 import { SkeletonRows } from '@/components/Skeleton';
 import { faRelative, initials } from '@/lib/format';
+import '@css/pages/profile.css';
 
 type Tab = 'general' | 'security' | 'email';
 
@@ -23,10 +25,24 @@ interface LoginAudit {
   created_at: string | null;
 }
 
+interface ActiveSession {
+  id: string;
+  device_label: string;
+  ip_address: string | null;
+  location: string | null;
+  last_active_at: string | null;
+  is_current: boolean;
+}
+
 export function ProfilePage() {
-  const { user, refreshUser } = useAuth();
+  const { user, refreshUser, logout } = useAuth();
+  const navigate = useNavigate();
   const [tab, setTab] = useState<Tab>('general');
   const [toast, setToast] = useState<{ text: string; warn?: boolean } | null>(null);
+  const [muteUntil, setMuteUntil] = useState<string | null>(
+    () => window.localStorage.getItem('notifications.muted_until'),
+  );
+  const [sessions, setSessions] = useState<ActiveSession[] | null>(null);
 
   // فیلدهای فرمِ هویت
   const [firstName, setFirstName] = useState('');
@@ -62,6 +78,47 @@ export function ProfilePage() {
       .then((res) => setHistory(res.data.data ?? []))
       .catch(() => setHistory([]));
   }, [tab, history]);
+
+  useEffect(() => {
+    if (tab !== 'security' || sessions !== null) return;
+    api
+      .get<Envelope<ActiveSession[]>>('/profile/sessions')
+      .then((res) => setSessions(res.data.data ?? []))
+      .catch(() => setSessions([]));
+  }, [tab, sessions]);
+
+  async function revokeSession(s: ActiveSession): Promise<void> {
+    if (s.is_current) {
+      flash('برای خروج از این نشست از گزینهٔ «خروج از حساب» استفاده کنید.', true);
+      return;
+    }
+    try {
+      await api.delete(`/profile/sessions/${s.id}`);
+      setSessions((arr) => (arr ?? []).filter((x) => x.id !== s.id));
+      flash('از این دستگاه خارج شد.');
+    } catch (err) {
+      flash(apiError(err), true);
+    }
+  }
+
+  function muteNotifications(hours: number): void {
+    const until = new Date(Date.now() + hours * 3600 * 1000).toISOString();
+    window.localStorage.setItem('notifications.muted_until', until);
+    setMuteUntil(until);
+    flash(`نوتیفیکیشن‌ها برای ${hours} ساعت موقتاً قطع شد.`);
+  }
+
+  function resumeNotifications(): void {
+    window.localStorage.removeItem('notifications.muted_until');
+    setMuteUntil(null);
+    flash('نوتیفیکیشن‌ها مجدداً فعال شد.');
+  }
+
+  async function handleLogout(): Promise<void> {
+    if (!window.confirm('از حسابِ کاربری خارج می‌شوید؟')) return;
+    await logout();
+    navigate('/login', { replace: true });
+  }
 
   function flash(text: string, warn = false): void {
     setToast({ text, warn });
@@ -134,6 +191,42 @@ export function ProfilePage() {
       <div className="pg-head">
         <h1>تنظیمات پروفایل</h1>
         <div className="sub">{user.full_name} · {user.mobile}</div>
+      </div>
+
+      <div className="ptile-row anim-stagger">
+        {muteUntil && new Date(muteUntil) > new Date() ? (
+          <button className="ptile anim-press" onClick={resumeNotifications}>
+            <span className="pt-ic"><Icon name="bell" size={16} /></span>
+            <div className="pt-t">
+              <b>ازسرگیریِ نوتیفیکیشن</b>
+              <span>تا {faRelative(muteUntil)} قطع است</span>
+            </div>
+          </button>
+        ) : (
+          <div className="ptile-group">
+            <button className="ptile anim-press" onClick={() => muteNotifications(1)}>
+              <span className="pt-ic"><Icon name="bell" size={16} /></span>
+              <div className="pt-t">
+                <b>توقفِ نوتیفیکیشن</b>
+                <span>یک ساعت</span>
+              </div>
+            </button>
+            <button className="ptile anim-press" onClick={() => muteNotifications(8)}>
+              <span className="pt-ic"><Icon name="clock" size={16} /></span>
+              <div className="pt-t">
+                <b>سکوتِ امروز</b>
+                <span>۸ ساعت</span>
+              </div>
+            </button>
+          </div>
+        )}
+        <button className="ptile danger anim-press" onClick={() => void handleLogout()}>
+          <span className="pt-ic"><Icon name="logout" size={16} /></span>
+          <div className="pt-t">
+            <b>خروج از حساب</b>
+            <span>پایانِ نشستِ فعلی</span>
+          </div>
+        </button>
       </div>
 
       <div className="tabs">
@@ -249,19 +342,47 @@ export function ProfilePage() {
             </div>
           </div>
           <div className="scard">
+            <h3>نشست‌های فعال</h3>
+            {sessions === null ? (
+              <SkeletonRows count={3} height={48} />
+            ) : sessions.length === 0 ? (
+              <div className="dcard-empty">نشستِ فعالی شناسایی نشد.</div>
+            ) : (
+              <div className="anim-stagger">
+                {sessions.map((s) => (
+                  <div className="sess-row" key={s.id}>
+                    <span className="si"><Icon name={s.device_label.toLowerCase().includes('android') || s.device_label.toLowerCase().includes('ios') ? 'phone' : 'monitor'} size={14} /></span>
+                    <div className="sx">
+                      <div className="sn">{s.device_label}</div>
+                      <div className="sm">{s.location ?? '—'} · {s.is_current ? 'هم‌اکنون فعال' : faRelative(s.last_active_at)}</div>
+                    </div>
+                    {s.is_current ? (
+                      <span className="cur">این نشست</span>
+                    ) : (
+                      <button className="btn anim-press" onClick={() => void revokeSession(s)}>خروج</button>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div className="scard">
             <h3>سابقهٔ ورود</h3>
             {history === null ? (
               <SkeletonRows count={4} height={40} />
             ) : history.length === 0 ? (
               <div className="dcard-empty">سابقه‌ای ثبت نشده است.</div>
             ) : (
-              history.map((h) => (
-                <div className="hist-row" key={h.id}>
-                  <span className={h.successful ? 'hi' : 'hi fail'} />
-                  <span>{h.successful ? 'ورود موفق' : 'تلاش ناموفق'} · {h.ip_address ?? '—'}</span>
-                  <span className="hm">{faRelative(h.created_at)}</span>
-                </div>
-              ))
+              <div className="anim-stagger">
+                {history.map((h) => (
+                  <div className="hist-row" key={h.id}>
+                    <span className={h.successful ? 'hi' : 'hi fail'} />
+                    <span>{h.successful ? 'ورود موفق' : 'تلاش ناموفق'} · {h.ip_address ?? '—'}</span>
+                    <span className="hm">{faRelative(h.created_at)}</span>
+                  </div>
+                ))}
+              </div>
             )}
           </div>
         </>

@@ -62,10 +62,14 @@ function bucketOf(task: Task): Bucket {
   return 'later';
 }
 
+type Scope = 'mine' | 'all' | 'delegated';
+type ViewMode = 'list' | 'calendar';
+
 export function TasksPage() {
   const [tasks, setTasks] = useState<Task[] | null>(null);
   const [projects, setProjects] = useState<ProjectLite[]>([]);
-  const [mine, setMine] = useState(true);
+  const [scope, setScope] = useState<Scope>('mine');
+  const [view, setView] = useState<ViewMode>('list');
   const [projectFilter, setProjectFilter] = useState('');
   const [createOpen, setCreateOpen] = useState(false);
   const [openTask, setOpenTask] = useState<number | null>(null);
@@ -79,13 +83,14 @@ export function TasksPage() {
   const load = useCallback(() => {
     setTasks(null);
     const params: Record<string, string | boolean> = {};
-    if (mine) params.mine = true;
+    if (scope === 'mine') params.mine = true;
+    if (scope === 'delegated') params.delegated = true;
     if (projectFilter) params.project_id = projectFilter;
     api
       .get<Envelope<Task[]>>('/tasks', { params })
       .then((r) => setTasks(r.data.data ?? []))
       .catch((e) => { flash(apiError(e), true); setTasks([]); });
-  }, [mine, projectFilter]);
+  }, [scope, projectFilter]);
 
   useEffect(load, [load]);
   useEffect(() => {
@@ -142,15 +147,23 @@ export function TasksPage() {
 
       <div className="toolbar-row">
         <div className="seg">
-          <button className={mine ? 'on' : ''} onClick={() => setMine(true)}>کارهای من</button>
-          <button className={!mine ? 'on' : ''} onClick={() => setMine(false)}>همهٔ پروژه‌ها</button>
+          <button className={scope === 'mine' ? 'on' : ''} onClick={() => setScope('mine')}>کارهای من</button>
+          <button className={scope === 'delegated' ? 'on' : ''} onClick={() => setScope('delegated')}>پیگیری از دیگران</button>
+          <button className={scope === 'all' ? 'on' : ''} onClick={() => setScope('all')}>همه</button>
         </div>
         <select className="wsel" style={{ width: 'auto' }} value={projectFilter} onChange={(e) => setProjectFilter(e.target.value)}>
           <option value="">همهٔ پروژه‌ها</option>
           {projects.map((p) => <option key={p.id} value={p.id}>{p.title}</option>)}
         </select>
-        <div style={{ flex: 1 }} />
-        <button className="btn primary" onClick={() => setCreateOpen(true)}>
+        <div className="seg" style={{ marginInlineStart: 'auto' }}>
+          <button className={view === 'list' ? 'on' : ''} onClick={() => setView('list')} title="نمای فهرست">
+            <Icon name="list" size={13} />
+          </button>
+          <button className={view === 'calendar' ? 'on' : ''} onClick={() => setView('calendar')} title="نمای تقویم">
+            <Icon name="calendar" size={13} />
+          </button>
+        </div>
+        <button className="btn primary anim-press" onClick={() => setCreateOpen(true)}>
           <Icon name="plus" size={12} />وظیفهٔ جدید
         </button>
       </div>
@@ -158,37 +171,41 @@ export function TasksPage() {
       {tasks === null ? (
         <div className="screen-center"><div className="spinner" /></div>
       ) : tasks.length === 0 ? (
-        <div className="dcard-empty">وظیفه‌ای در این نما وجود ندارد.</div>
+        <div className="dcard-empty">{scope === 'delegated' ? 'وظیفه‌ای که از دیگران پیگیری می‌کنید یافت نشد.' : 'وظیفه‌ای در این نما وجود ندارد.'}</div>
+      ) : view === 'calendar' ? (
+        <TasksCalendarView tasks={tasks} onOpen={setOpenTask} />
       ) : (
-        <div className="scard" style={{ padding: 0 }}>
+        <div className="scard anim-tab" style={{ padding: 0 }} key={scope}>
           {BUCKET_ORDER.filter((b) => (grouped.get(b)?.length ?? 0) > 0).map((b) => (
             <div key={b}>
               <div className={b === 'late' ? 'tg-h late' : 'tg-h'}>
                 <h2>{BUCKET_LABEL[b]}</h2>
                 <span className="gc">{faNum(grouped.get(b)?.length ?? 0)} وظیفه</span>
               </div>
-              {(grouped.get(b) ?? []).map((t) => (
-                <div className={t.state === 'completed' ? 'trow2 done' : 'trow2'} key={t.id}>
-                  <span
-                    className={t.state === 'completed' ? 'cbox done' : 'cbox'}
-                    onClick={() => void complete(t)}
-                  />
-                  <div className="tx2" onClick={() => setOpenTask(t.id)}>
-                    <div className="tt2">{t.title}</div>
-                    <div className="tm2">
-                      {t.project ? (
-                        <span className="pj">
-                          <span className="pd" style={{ background: t.project.color }} />
-                          {t.project.title}
-                        </span>
-                      ) : null}
-                      {t.weight ? <span>وزن {faNum(t.weight)}</span> : null}
-                      {(t.assignees ?? []).length > 0 ? <span>{faNum((t.assignees ?? []).length)} انجام‌دهنده</span> : null}
+              <div className="anim-stagger">
+                {(grouped.get(b) ?? []).map((t) => (
+                  <div className={t.state === 'completed' ? 'trow2 done' : 'trow2'} key={t.id}>
+                    <span
+                      className={t.state === 'completed' ? 'cbox done' : 'cbox'}
+                      onClick={() => void complete(t)}
+                    />
+                    <div className="tx2" onClick={() => setOpenTask(t.id)}>
+                      <div className="tt2">{t.title}</div>
+                      <div className="tm2">
+                        {t.project ? (
+                          <span className="pj">
+                            <span className="pd" style={{ background: t.project.color }} />
+                            {t.project.title}
+                          </span>
+                        ) : null}
+                        {t.weight ? <span>وزن {faNum(t.weight)}</span> : null}
+                        {(t.assignees ?? []).length > 0 ? <span>{faNum((t.assignees ?? []).length)} انجام‌دهنده</span> : null}
+                      </div>
                     </div>
+                    <span className={b === 'late' ? 'tdue2 late' : 'tdue2'}>{faDueLabel(t.due_at)}</span>
                   </div>
-                  <span className={b === 'late' ? 'tdue2 late' : 'tdue2'}>{faDueLabel(t.due_at)}</span>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
           ))}
         </div>
@@ -203,6 +220,96 @@ export function TasksPage() {
           onChanged={() => load()} flash={flash} />
       ) : null}
       {toast ? <div className={toast.warn ? 'toast warn' : 'toast'}>{toast.text}</div> : null}
+    </div>
+  );
+}
+
+function TasksCalendarView({ tasks, onOpen }: { tasks: Task[]; onOpen: (id: number) => void }) {
+  const [cursor, setCursor] = useState(() => {
+    const d = new Date();
+    return new Date(d.getFullYear(), d.getMonth(), 1);
+  });
+
+  const grouped = useMemo(() => {
+    const map = new Map<string, Task[]>();
+    for (const t of tasks) {
+      if (!t.due_at) continue;
+      const key = new Date(t.due_at).toISOString().slice(0, 10);
+      const arr = map.get(key) ?? [];
+      arr.push(t);
+      map.set(key, arr);
+    }
+    return map;
+  }, [tasks]);
+
+  const monthLabel = cursor.toLocaleDateString('fa-IR', { month: 'long', year: 'numeric' });
+  const year = cursor.getFullYear();
+  const month = cursor.getMonth();
+  const firstDay = new Date(year, month, 1);
+  const startWeekday = firstDay.getDay(); // 0=Sun
+  // RTL: start on Saturday (6 in JS Date)
+  const offsetSat = (startWeekday - 6 + 7) % 7;
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const totalCells = Math.ceil((offsetSat + daysInMonth) / 7) * 7;
+
+  function nav(delta: number): void {
+    setCursor((d) => new Date(d.getFullYear(), d.getMonth() + delta, 1));
+  }
+
+  return (
+    <div className="tasks-cal anim-fade-in">
+      <div className="tc-head">
+        <button className="btn anim-press" onClick={() => nav(-1)} title="ماهِ قبل">
+          <Icon name="caret" size={12} /> ماهِ قبل
+        </button>
+        <h2>{monthLabel}</h2>
+        <button className="btn anim-press" onClick={() => nav(1)} title="ماهِ بعد">
+          ماهِ بعد <Icon name="caret" size={12} />
+        </button>
+        <button className="btn anim-press" onClick={() => setCursor(new Date(new Date().getFullYear(), new Date().getMonth(), 1))}>
+          امروز
+        </button>
+      </div>
+      <div className="tc-week">
+        {['شنبه', '۱شنبه', '۲شنبه', '۳شنبه', '۴شنبه', '۵شنبه', 'جمعه'].map((d) => (
+          <div className="tc-w" key={d}>{d}</div>
+        ))}
+      </div>
+      <div className="tc-grid">
+        {Array.from({ length: totalCells }).map((_, idx) => {
+          const dayNum = idx - offsetSat + 1;
+          const inMonth = dayNum >= 1 && dayNum <= daysInMonth;
+          const cellDate = inMonth ? new Date(year, month, dayNum) : null;
+          const key = cellDate ? cellDate.toISOString().slice(0, 10) : '';
+          const dayTasks = key ? grouped.get(key) ?? [] : [];
+          const isToday = cellDate?.toDateString() === new Date().toDateString();
+          return (
+            <div className={`tc-cell${inMonth ? '' : ' out'}${isToday ? ' today' : ''}`} key={idx}>
+              {inMonth ? (
+                <>
+                  <div className="tc-d">{faNum(dayNum)}</div>
+                  <div className="tc-evts">
+                    {dayTasks.slice(0, 3).map((t) => (
+                      <div
+                        key={t.id}
+                        className={`tc-e ${t.state === 'completed' ? 'done' : ''}`}
+                        style={{ borderInlineStartColor: t.project?.color }}
+                        onClick={() => onOpen(t.id)}
+                        title={t.title}
+                      >
+                        {t.title}
+                      </div>
+                    ))}
+                    {dayTasks.length > 3 ? (
+                      <div className="tc-more">+ {faNum(dayTasks.length - 3)} وظیفهٔ دیگر</div>
+                    ) : null}
+                  </div>
+                </>
+              ) : null}
+            </div>
+          );
+        })}
+      </div>
     </div>
   );
 }
