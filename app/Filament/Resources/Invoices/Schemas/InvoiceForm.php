@@ -1,0 +1,82 @@
+<?php
+
+namespace App\Filament\Resources\Invoices\Schemas;
+
+use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\DateTimePicker;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TextInput;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Schema;
+
+/**
+ * فرمِ فاکتور — صدور و ویرایشِ فاکتور بابتِ اشتراک.
+ */
+class InvoiceForm
+{
+    public static function configure(Schema $schema): Schema
+    {
+        return $schema
+            ->components([
+                Section::make('مستأجر و اشتراک')
+                    ->columns(2)
+                    ->components([
+                        Select::make('tenant_id')
+                            ->label('مستأجر')
+                            ->relationship('tenant', 'name')
+                            ->searchable()
+                            ->preload()
+                            ->required(),
+                        Select::make('subscription_id')
+                            ->label('اشتراکِ مرتبط')
+                            ->relationship('subscription', 'license_key')
+                            ->searchable()
+                            ->preload(),
+                    ]),
+
+                Section::make('شناسه و مبلغ')
+                    ->columns(3)
+                    ->components([
+                        TextInput::make('number')
+                            ->label('شمارهٔ فاکتور')
+                            ->required()
+                            ->unique(ignoreRecord: true)
+                            ->default(fn (): string => 'INV-' . now()->format('Ymd') . '-' . strtoupper(substr(bin2hex(random_bytes(3)), 0, 5))),
+                        TextInput::make('amount')
+                            ->label('مبلغ')
+                            ->required()
+                            ->numeric()
+                            ->minValue(0),
+                        Select::make('currency')
+                            ->label('واحد پول')
+                            ->options(['IRR' => 'ریال (IRR)', 'IRT' => 'تومان (IRT)', 'USD' => 'دلار (USD)'])
+                            ->default('IRR')
+                            ->required(),
+                    ]),
+
+                Section::make('وضعیت و تاریخ‌ها')
+                    ->columns(4)
+                    ->components([
+                        Select::make('status')
+                            ->label('وضعیت')
+                            ->options([
+                                'draft' => 'پیش‌نویس',
+                                'issued' => 'صادرشده',
+                                'paid' => 'پرداخت‌شده',
+                                'overdue' => 'سررسید گذشته',
+                                'void' => 'باطل‌شده',
+                            ])
+                            ->default('issued')
+                            ->required(),
+                        DatePicker::make('issued_at')
+                            ->label('تاریخ صدور')
+                            ->default(now())
+                            ->required(),
+                        DatePicker::make('due_at')
+                            ->label('مهلت پرداخت'),
+                        DateTimePicker::make('paid_at')
+                            ->label('زمان تسویه'),
+                    ]),
+            ]);
+    }
+}

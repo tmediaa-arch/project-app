@@ -338,18 +338,16 @@ class AuthController extends ApiController
             return $this->fail('کدِ فعال‌سازی نامعتبر یا منقضی شده است.', 422);
         }
 
-        // درخواستِ provisioning را برای مدیرِ سامانه ذخیره می‌کنیم. در محیطی
-        // که جدولِ `signup_requests` وجود نداشته باشد به لاگ ثبت می‌شود.
+        // درخواستِ provisioning را در پایگاه‌دادهٔ مرکزی ثبت می‌کنیم تا
+        // مدیرِ سامانه آن را در پنلِ خود مشاهده و تأمین کند.
         try {
-            DB::table('signup_requests')->insert([
+            \App\Models\Central\SignupRequest::create([
                 'mobile' => $data['mobile'],
                 'first_name' => $data['first_name'],
                 'last_name' => $data['last_name'],
                 'workspace_name' => $data['workspace_name'],
                 'password_hash' => Hash::make($data['password']),
                 'status' => 'pending',
-                'created_at' => now(),
-                'updated_at' => now(),
             ]);
         } catch (\Throwable $e) {
             Log::info('Signup request received', [
@@ -381,10 +379,11 @@ class AuthController extends ApiController
             'invitees.*.name' => ['nullable', 'string'],
         ]);
 
-        // ذخیرهٔ آرامِ دعوت‌ها برای پردازشِ بعدی (پس از provisioning).
+        // ذخیرهٔ آرامِ دعوت‌ها در پایگاه‌دادهٔ مرکزی برای پردازشِ بعدی (پس از provisioning).
+        $centralConnection = config('tenancy.database.central_connection');
         try {
             foreach ($data['invitees'] as $inv) {
-                DB::table('pending_invites')->insert([
+                DB::connection($centralConnection)->table('pending_invites')->insert([
                     'owner_mobile' => $data['mobile'],
                     'invitee_mobile' => $inv['mobile'],
                     'invitee_name' => $inv['name'] ?? null,

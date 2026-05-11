@@ -102,7 +102,14 @@ Route::prefix('api/v1')
                 Route::post('substitution', [WorkspaceController::class, 'substitution']);
                 Route::get('members', [WorkspaceController::class, 'members']);
                 Route::get('positions', [WorkspaceController::class, 'positions']);
-                Route::post('billing/upgrade-request', [WorkspaceController::class, 'requestUpgrade']);
+            });
+
+            // صورت‌حسابِ میزکار — فقط مالک.
+            Route::prefix('billing')->group(function (): void {
+                Route::get('summary', [\App\Http\Controllers\Api\V1\BillingController::class, 'summary']);
+                Route::get('invoices', [\App\Http\Controllers\Api\V1\BillingController::class, 'invoices']);
+                Route::get('payments', [\App\Http\Controllers\Api\V1\BillingController::class, 'payments']);
+                Route::post('upgrade-request', [\App\Http\Controllers\Api\V1\BillingController::class, 'requestUpgrade']);
             });
 
             // بارگذاریِ تصاویرِ متفرقه (لوگو، favicon، آواتار)
@@ -148,12 +155,14 @@ Route::prefix('api/v1')
             Route::put('projects/{project}/board/columns/{column}', [BoardController::class, 'updateColumn']);
             Route::delete('projects/{project}/board/columns/{column}', [BoardController::class, 'destroyColumn']);
 
-            // گانتِ پروژه
-            Route::get('projects/{project}/gantt', [GanttController::class, 'show']);
-            Route::post('projects/{project}/gantt/phases', [GanttController::class, 'storePhase']);
-            Route::put('projects/{project}/gantt/tasks/{task}', [GanttController::class, 'rescheduleTask']);
-            Route::post('projects/{project}/gantt/dependencies', [GanttController::class, 'storeDependency']);
-            Route::delete('projects/{project}/gantt/dependencies/{dependency}', [GanttController::class, 'destroyDependency']);
+            // گانتِ پروژه — نیازمندِ پلنِ دارای ویژگیِ gantt.
+            Route::middleware('plan.feature:gantt')->group(function (): void {
+                Route::get('projects/{project}/gantt', [GanttController::class, 'show']);
+                Route::post('projects/{project}/gantt/phases', [GanttController::class, 'storePhase']);
+                Route::put('projects/{project}/gantt/tasks/{task}', [GanttController::class, 'rescheduleTask']);
+                Route::post('projects/{project}/gantt/dependencies', [GanttController::class, 'storeDependency']);
+                Route::delete('projects/{project}/gantt/dependencies/{dependency}', [GanttController::class, 'destroyDependency']);
+            });
 
             // گروه‌بندیِ پروژه‌ها
             Route::get('project-groups', [ProjectGroupController::class, 'index']);
@@ -225,7 +234,10 @@ Route::prefix('api/v1')
             Route::post('meetings/{meetingMinute}/participants/{participant}/sign', [MeetingController::class, 'sign']);
             Route::post('meetings/{meetingMinute}/send-for-signature', [MeetingController::class, 'sendForSignature']);
             Route::post('meetings/{meetingMinute}/sms', [MeetingController::class, 'sendSms']);
-            Route::post('online-meetings', [MeetingController::class, 'startOnline']);
+            // جلسهٔ آنلاین — نیازمندِ پلنِ دارای ویژگیِ online_meeting.
+            Route::middleware('plan.feature:online_meeting')->group(function (): void {
+                Route::post('online-meetings', [MeetingController::class, 'startOnline']);
+            });
 
             // نامه‌ها و مکاتبات — مهمان به این بخش دسترسی ندارد (§۶.۶).
             Route::middleware('not-guest')->group(function (): void {
@@ -237,12 +249,14 @@ Route::prefix('api/v1')
                 Route::post('letters/{letter}/paraphs', [LetterController::class, 'addParaph']);
                 Route::post('letters/{letter}/archive', [LetterController::class, 'archive']);
 
-                // دبیرخانه — ثبت و شماره‌گذاریِ نامه‌ها.
-                Route::get('secretariat', [SecretariatController::class, 'index']);
-                Route::get('secretariat/stats', [SecretariatController::class, 'stats']);
-                Route::get('secretariat/series', [SecretariatController::class, 'series']);
-                Route::post('secretariat/series', [SecretariatController::class, 'storeSeries']);
-                Route::post('secretariat/register', [SecretariatController::class, 'register']);
+                // دبیرخانه — ثبت و شماره‌گذاریِ نامه‌ها (نیازمندِ ویژگیِ secretariat).
+                Route::middleware('plan.feature:secretariat')->group(function (): void {
+                    Route::get('secretariat', [SecretariatController::class, 'index']);
+                    Route::get('secretariat/stats', [SecretariatController::class, 'stats']);
+                    Route::get('secretariat/series', [SecretariatController::class, 'series']);
+                    Route::post('secretariat/series', [SecretariatController::class, 'storeSeries']);
+                    Route::post('secretariat/register', [SecretariatController::class, 'register']);
+                });
             });
 
             // یادداشت‌ها
@@ -283,8 +297,11 @@ Route::prefix('api/v1')
                 Route::post('customer-files/{customerFile}/call-reports', [CustomerFileController::class, 'storeCallReport']);
                 Route::get('customer-files/{customerFile}/opportunities', [CustomerFileController::class, 'opportunities']);
                 Route::post('customer-files/{customerFile}/opportunities', [CustomerFileController::class, 'storeOpportunity']);
-                Route::get('customer-files/{customerFile}/financial-documents', [CustomerFileController::class, 'financialDocuments']);
-                Route::post('customer-files/{customerFile}/financial-documents', [CustomerFileController::class, 'storeFinancialDocument']);
+                // ماژولِ مالیِ CRM — نیازمندِ ویژگیِ crm_finance.
+                Route::middleware('plan.feature:crm_finance')->group(function (): void {
+                    Route::get('customer-files/{customerFile}/financial-documents', [CustomerFileController::class, 'financialDocuments']);
+                    Route::post('customer-files/{customerFile}/financial-documents', [CustomerFileController::class, 'storeFinancialDocument']);
+                });
                 Route::post('customer-files/{customerFile}/phone-numbers', [CustomerFileController::class, 'addPhone']);
                 Route::delete('customer-files/{customerFile}/phone-numbers/{phone}', [CustomerFileController::class, 'deletePhone']);
                 Route::post('customer-files/{customerFile}/representatives', [CustomerFileController::class, 'addRepresentative']);
@@ -301,9 +318,8 @@ Route::prefix('api/v1')
                 Route::get('imports/{importJob}', [ImportController::class, 'show']);
             });
 
-            // مانیتورینگ تیم
-            // مانیتورینگ — مهمان دسترسی ندارد (§۶.۶).
-            Route::prefix('monitoring')->middleware('not-guest')->group(function (): void {
+            // مانیتورینگ تیم — مهمان دسترسی ندارد و پلن باید ویژگیِ monitoring را داشته باشد.
+            Route::prefix('monitoring')->middleware(['not-guest', 'plan.feature:monitoring'])->group(function (): void {
                 Route::get('overview', [MonitoringController::class, 'overview']);
                 Route::get('members', [MonitoringController::class, 'members']);
                 Route::get('members/{user}', [MonitoringController::class, 'memberDetail']);

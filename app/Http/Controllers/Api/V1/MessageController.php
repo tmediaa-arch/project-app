@@ -12,6 +12,7 @@ use App\Models\Tenant\Conversation;
 use App\Models\Tenant\Message;
 use App\Models\Tenant\Project;
 use App\Models\Tenant\Task;
+use App\Services\PlanFeatureService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -107,7 +108,7 @@ class MessageController extends ApiController
      *
      * @response 201 {"success":true,"message":"پیامِ صوتی ارسال شد.","data":{"id":12,"type":"voice"}}
      */
-    public function storeVoice(Request $request, Conversation $conversation): JsonResponse
+    public function storeVoice(Request $request, Conversation $conversation, PlanFeatureService $plans): JsonResponse
     {
         $this->authorizeMember($conversation);
         $this->authorizeCanPost($conversation);
@@ -118,7 +119,14 @@ class MessageController extends ApiController
         ]);
 
         $file = $request->file('file');
+        $size = (int) ($file?->getSize() ?: 0);
+
+        if (! $plans->canAddBytes($size)) {
+            return $this->fail('سهمیهٔ ذخیره‌سازیِ پلن پر است.', 402);
+        }
+
         $path = $file->store('voice-messages', 'public');
+        $plans->incrementStorage($size);
 
         $message = $conversation->messages()->create([
             'sender_id' => auth('api')->id(),
@@ -158,7 +166,7 @@ class MessageController extends ApiController
      *
      * @response 201 {"success":true,"message":"پیوست ارسال شد."}
      */
-    public function storeAttachment(Request $request, Conversation $conversation): JsonResponse
+    public function storeAttachment(Request $request, Conversation $conversation, PlanFeatureService $plans): JsonResponse
     {
         $this->authorizeMember($conversation);
         $this->authorizeCanPost($conversation);
@@ -170,7 +178,13 @@ class MessageController extends ApiController
         ]);
 
         $file = $request->file('file');
+        $size = (int) ($file?->getSize() ?: 0);
         $mime = $file->getClientMimeType();
+
+        if (! $plans->canAddBytes($size)) {
+            return $this->fail('سهمیهٔ ذخیره‌سازیِ پلن پر است.', 402);
+        }
+
         $type = match (true) {
             str_starts_with($mime, 'image/') => 'image',
             str_starts_with($mime, 'video/') => 'video',
@@ -179,6 +193,7 @@ class MessageController extends ApiController
         };
 
         $path = $file->store('chat-attachments', 'public');
+        $plans->incrementStorage($size);
 
         $message = $conversation->messages()->create([
             'sender_id' => auth('api')->id(),

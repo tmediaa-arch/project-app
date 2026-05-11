@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\BlockGuests;
+use App\Http\Middleware\EnsurePlanFeature;
 use App\Http\Middleware\EnsureTokenMatchesTenant;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
@@ -25,6 +26,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'tenant.token' => EnsureTokenMatchesTenant::class,
             'not-guest' => BlockGuests::class,
+            'plan.feature' => EnsurePlanFeature::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

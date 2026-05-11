@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { api, apiError, type Envelope } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { SkeletonRows } from '@/components/Skeleton';
@@ -935,24 +935,133 @@ function WhitelabelTab({ info, isManager, onSaved, flash }: {
 
 /* ───────────────── مالی ───────────────── */
 
-function BillingTab({ info, isOwner, flash }: {
+interface BillingPlan {
+  id: number;
+  name: string;
+  slug: string;
+  tier: number;
+  price: number;
+  currency: string;
+  billing_cycle: 'monthly' | 'yearly';
+  user_limit?: number;
+  storage_quota_bytes?: number;
+  feature_flags?: Record<string, boolean>;
+  is_current?: boolean;
+}
+interface BillingSubscription {
+  id: number;
+  license_key: string;
+  status: string;
+  starts_at: string | null;
+  expires_at: string | null;
+  cancelled_at: string | null;
+}
+interface BillingUsage {
+  user_count: number;
+  user_limit: number;
+  storage_used_bytes: number;
+  storage_quota_bytes: number;
+}
+interface BillingSummary {
+  plan: BillingPlan | null;
+  subscription: BillingSubscription | null;
+  usage: BillingUsage;
+  available_plans: BillingPlan[];
+}
+interface BillingInvoice {
+  id: number;
+  number: string;
+  amount: number;
+  currency: string;
+  status: 'draft' | 'issued' | 'paid' | 'overdue' | 'void';
+  issued_at: string | null;
+  due_at: string | null;
+  paid_at: string | null;
+}
+interface BillingPayment {
+  id: number;
+  invoice_id: number;
+  amount: number;
+  method: 'gateway' | 'card_transfer' | 'manual';
+  reference: string | null;
+  paid_at: string | null;
+}
+
+const FEATURE_LABELS: Record<string, string> = {
+  gantt: 'گانت',
+  secretariat: 'دبیرخانه',
+  online_meeting: 'جلسهٔ آنلاین',
+  crm_finance: 'CRM مالی',
+  advanced_meeting: 'صورت‌جلسهٔ پیشرفته',
+  guests: 'کاربر مهمان',
+  white_label: 'سفیدبرچسب',
+  custom_domain: 'دامنهٔ سفارشی',
+  monitoring: 'مانیتورینگ',
+};
+
+const INVOICE_STATUS_LABEL: Record<BillingInvoice['status'], string> = {
+  draft: 'پیش‌نویس',
+  issued: 'صادرشده',
+  paid: 'پرداخت‌شده',
+  overdue: 'سررسید گذشته',
+  void: 'باطل',
+};
+
+const PAY_METHOD_LABEL: Record<BillingPayment['method'], string> = {
+  gateway: 'درگاهِ آنلاین',
+  card_transfer: 'کارت‌به‌کارت',
+  manual: 'دستی/نقد',
+};
+
+function formatBytes(b: number): string {
+  if (b < 1024) return `${faNum(b)} بایت`;
+  if (b < 1024 * 1024) return `${faNum((b / 1024).toFixed(1))} کیلوبایت`;
+  if (b < 1024 * 1024 * 1024) return `${faNum((b / 1024 / 1024).toFixed(1))} مگابایت`;
+  return `${faNum((b / 1024 / 1024 / 1024).toFixed(2))} گیگابایت`;
+}
+
+function formatPrice(amount: number, currency: string): string {
+  if (currency === 'IRR') {
+    const toman = amount / 10;
+    return `${faNum(Math.round(toman).toLocaleString('en-US'))} تومان`;
+  }
+  return `${faNum(amount.toLocaleString('en-US'))} ${currency}`;
+}
+
+function BillingTab({ isOwner, flash }: {
   info: WorkspaceInfo | null;
   isOwner: boolean;
   flash: Flash;
 }) {
-  const billing = extSettings(info).billing ?? {};
-  const currentPlan = billing.plan ?? 'free';
+  const [summary, setSummary] = useState<BillingSummary | null>(null);
+  const [invoices, setInvoices] = useState<BillingInvoice[] | null>(null);
+  const [payments, setPayments] = useState<BillingPayment[] | null>(null);
   const [busy, setBusy] = useState(false);
 
-  async function requestUpgrade(plan: 'free' | 'pro'): Promise<void> {
+  const loadAll = useCallback(() => {
+    api.get<Envelope<BillingSummary>>('/billing/summary')
+      .then((r) => setSummary(r.data.data ?? null))
+      .catch((e) => { flash(apiError(e), true); setSummary(null); });
+    api.get<Envelope<BillingInvoice[]>>('/billing/invoices')
+      .then((r) => setInvoices(r.data.data ?? []))
+      .catch(() => setInvoices([]));
+    api.get<Envelope<BillingPayment[]>>('/billing/payments')
+      .then((r) => setPayments(r.data.data ?? []))
+      .catch(() => setPayments([]));
+  }, [flash]);
+
+  useEffect(loadAll, [loadAll]);
+
+  async function requestUpgrade(slug: string): Promise<void> {
     if (!isOwner) {
-      flash('فقط مالکِ میزکار می‌تواند طرح را تغییر دهد.', true);
+      flash('فقط مالکِ میزکار می‌تواند پلن را تغییر دهد.', true);
       return;
     }
     setBusy(true);
     try {
-      await api.post('/workspace/billing/upgrade-request', { plan });
-      flash('درخواستِ ارتقای طرح ثبت شد. تیمِ پشتیبانی فاکتور را ارسال می‌کند.');
+      await api.post('/billing/upgrade-request', { plan_slug: slug });
+      flash('فاکتور برای پلنِ تازه صادر شد. پس از پرداخت، پلنِ شما فعال می‌شود.');
+      loadAll();
     } catch (e) {
       flash(apiError(e), true);
     } finally {
@@ -960,63 +1069,141 @@ function BillingTab({ info, isOwner, flash }: {
     }
   }
 
+  if (summary === null) {
+    return <SkeletonRows count={5} height={56} />;
+  }
+
+  const usage = summary.usage;
+  const userPct = usage.user_limit > 0 ? Math.min(100, Math.round((usage.user_count / usage.user_limit) * 100)) : 0;
+  const storagePct = usage.storage_quota_bytes > 0
+    ? Math.min(100, Math.round((usage.storage_used_bytes / usage.storage_quota_bytes) * 100))
+    : 0;
+
   return (
     <>
       <div className="scard anim-fade-up">
-        <h3>طرحِ فعلی</h3>
+        <h3>پلنِ فعلی و مصرف</h3>
         <div className="sc-in">
-          <PlanCard info={info} />
-          <StorageBar info={info} />
-        </div>
-      </div>
+          {summary.plan ? (
+            <div className="plan-card">
+              <span className="pc-ic"><Icon name="star" size={18} /></span>
+              <div className="pc-x">
+                <div className="pc-nm">{summary.plan.name} — {summary.plan.billing_cycle === 'yearly' ? 'سالانه' : 'ماهانه'}</div>
+                <div className="pc-m">
+                  {summary.subscription?.expires_at
+                    ? `تمدید تا ${new Date(summary.subscription.expires_at).toLocaleDateString('fa-IR')}`
+                    : 'بدون تمدیدِ خودکار'}
+                </div>
+              </div>
+              <span className="pc-tag">{summary.subscription?.status === 'active' ? 'فعال' : (summary.subscription?.status ?? '—')}</span>
+            </div>
+          ) : (
+            <div className="anotice warn">هیچ پلنی برای میزکار شما تخصیص نیافته است. با مدیر سامانه تماس بگیرید.</div>
+          )}
 
-      <div className="scard anim-fade-up">
-        <h3>طرح‌های قابلِ ارتقا</h3>
-        <div className="sc-in">
-          <div className="plan-grid">
-            <div className={currentPlan === 'free' ? 'plan-opt cur' : 'plan-opt'}>
-              <div className="po-nm">پایه</div>
-              <div className="po-pr">۰ <small>تومان</small></div>
-              <ul>
-                <li>۵ کاربر · ۵ گیگابایت</li>
-                <li>ماژول‌های اصلی</li>
-              </ul>
-              <button
-                className="btn anim-press"
-                disabled={currentPlan === 'free' || busy}
-                style={{ width: '100%', justifyContent: 'center', opacity: currentPlan === 'free' ? 0.5 : 1 }}
-                onClick={() => void requestUpgrade('free')}
-              >
-                {currentPlan === 'free' ? 'طرح فعلی شماست' : 'بازگشت به طرح پایه'}
-              </button>
-            </div>
-            <div className={currentPlan === 'pro' ? 'plan-opt cur' : 'plan-opt'}>
-              <div className="po-nm">پیشرفته</div>
-              <div className="po-pr">۲٬۴۰۰٬۰۰۰ <small>تومان / سال</small></div>
-              <ul>
-                <li>۱۵ کاربر · ۵۰ گیگابایت</li>
-                <li>گانت، دبیرخانه، CRM پیشرفته، مانیتورینگ</li>
-              </ul>
-              <button
-                className="btn primary anim-press"
-                style={{ width: '100%', justifyContent: 'center' }}
-                disabled={currentPlan === 'pro' || busy}
-                onClick={() => void requestUpgrade('pro')}
-              >
-                {currentPlan === 'pro' ? 'طرح فعلی شماست' : 'ارتقا به این طرح'}
-              </button>
-            </div>
+          <div className="storage" style={{ marginTop: 14 }}>
+            <label>مصرفِ کاربر — {faNum(usage.user_count)} از {faNum(usage.user_limit)}</label>
+            <div className="st-bar"><i style={{ width: `${userPct}%`, background: userPct > 80 ? 'var(--warn)' : 'var(--accent)' }} /></div>
+          </div>
+
+          <div className="storage" style={{ marginTop: 14 }}>
+            <label>فضای ذخیره‌سازی — {formatBytes(usage.storage_used_bytes)} از {formatBytes(usage.storage_quota_bytes)}</label>
+            <div className="st-bar"><i style={{ width: `${storagePct}%`, background: storagePct > 80 ? 'var(--warn)' : 'var(--accent)' }} /></div>
           </div>
         </div>
       </div>
 
-      <div className="danger-row">
-        <Icon name="trash" size={16} />
-        <div className="dx">
-          <b>حذف میزکار</b>
-          <span>فقط برای میزکارهای رایگان مجاز است — طرح پیشرفتهٔ فعلی غیرفعالش می‌کند</span>
+      {summary.available_plans.length > 0 ? (
+        <div className="scard anim-fade-up">
+          <h3>پلن‌های قابلِ ارتقا</h3>
+          <div className="sc-in">
+            <div className="plan-grid">
+              {summary.available_plans.map((p) => {
+                const features = Object.entries(p.feature_flags ?? {})
+                  .filter(([, on]) => on)
+                  .map(([k]) => FEATURE_LABELS[k] ?? k);
+                return (
+                  <div key={p.id} className={p.is_current ? 'plan-opt cur' : 'plan-opt'}>
+                    <div className="po-nm">{p.name}</div>
+                    <div className="po-pr">
+                      {formatPrice(p.price, p.currency)}{' '}
+                      <small>/ {p.billing_cycle === 'yearly' ? 'سال' : 'ماه'}</small>
+                    </div>
+                    <ul>
+                      <li>{faNum(p.user_limit ?? 0)} کاربر · {formatBytes(p.storage_quota_bytes ?? 0)}</li>
+                      {features.length > 0 ? <li>{features.join('، ')}</li> : null}
+                    </ul>
+                    <button
+                      className={p.is_current ? 'btn anim-press' : 'btn primary anim-press'}
+                      style={{ width: '100%', justifyContent: 'center', opacity: p.is_current ? 0.5 : 1 }}
+                      disabled={p.is_current || busy || !isOwner}
+                      onClick={() => void requestUpgrade(p.slug)}
+                    >
+                      {p.is_current ? 'پلنِ فعلیِ شماست' : 'ارتقا به این پلن'}
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
         </div>
-        <button className="btn" disabled style={{ opacity: 0.5 }}>حذف میزکار</button>
+      ) : null}
+
+      <div className="scard anim-fade-up">
+        <h3>فاکتورها</h3>
+        {invoices === null ? (
+          <SkeletonRows count={3} height={44} />
+        ) : invoices.length === 0 ? (
+          <div className="dcard-empty">فاکتوری ثبت نشده است.</div>
+        ) : (
+          <div className="hist-row" style={{ display: 'grid', gridTemplateColumns: '120px 1fr 120px 120px', padding: '10px 15px', background: 'var(--paper-2)', borderBottom: '1px solid var(--rule)', fontFamily: 'var(--mono)', fontSize: 10, color: 'var(--ink-3)', textTransform: 'uppercase' }}>
+            <span>شماره</span>
+            <span>تاریخ صدور</span>
+            <span>مبلغ</span>
+            <span>وضعیت</span>
+          </div>
+        )}
+        {invoices?.map((inv) => (
+          <div className="hist-row" key={inv.id} style={{ gridTemplateColumns: '120px 1fr 120px 120px' }}>
+            <span style={{ fontFamily: 'var(--mono)' }}>{inv.number}</span>
+            <span style={{ fontFamily: 'var(--mono)', fontSize: 11 }}>
+              {inv.issued_at ? new Date(inv.issued_at).toLocaleDateString('fa-IR') : '—'}
+            </span>
+            <span>{formatPrice(inv.amount, inv.currency)}</span>
+            <span>
+              <span className={`spill ${inv.status === 'paid' ? 'done' : inv.status === 'overdue' ? 'late' : inv.status === 'void' ? 'wait' : 'prog'}`}>
+                <span className="d" />
+                {INVOICE_STATUS_LABEL[inv.status]}
+              </span>
+            </span>
+          </div>
+        ))}
+      </div>
+
+      <div className="scard anim-fade-up">
+        <h3>سابقهٔ پرداخت‌ها</h3>
+        {payments === null ? (
+          <SkeletonRows count={3} height={44} />
+        ) : payments.length === 0 ? (
+          <div className="dcard-empty">پرداختی ثبت نشده است.</div>
+        ) : (
+          <div className="hist-row" style={{ display: 'grid', gridTemplateColumns: '1fr 130px 130px 130px', padding: '10px 15px', background: 'var(--paper-2)', borderBottom: '1px solid var(--rule)', fontFamily: 'var(--mono)', fontSize: 10, color: 'var(--ink-3)', textTransform: 'uppercase' }}>
+            <span>مرجع/کدِ پیگیری</span>
+            <span>روش</span>
+            <span>مبلغ</span>
+            <span>زمان</span>
+          </div>
+        )}
+        {payments?.map((p) => (
+          <div className="hist-row" key={p.id} style={{ gridTemplateColumns: '1fr 130px 130px 130px' }}>
+            <span style={{ fontFamily: 'var(--mono)' }}>{p.reference ?? '—'}</span>
+            <span>{PAY_METHOD_LABEL[p.method]}</span>
+            <span>{formatPrice(p.amount, 'IRR')}</span>
+            <span style={{ fontFamily: 'var(--mono)', fontSize: 11 }}>
+              {p.paid_at ? new Date(p.paid_at).toLocaleString('fa-IR') : '—'}
+            </span>
+          </div>
+        ))}
       </div>
     </>
   );

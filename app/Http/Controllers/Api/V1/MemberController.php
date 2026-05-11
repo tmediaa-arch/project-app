@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Resources\UserSummaryResource;
 use App\Models\Tenant\Invitation;
 use App\Models\Tenant\User;
+use App\Services\PlanFeatureService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -31,7 +32,7 @@ class MemberController extends ApiController
      *
      * @response 201 {"success":true,"message":"دعوت‌نامه ساخته شد.","data":{"token":"...","mobile":"09120000001","type":"member"}}
      */
-    public function invite(Request $request): JsonResponse
+    public function invite(Request $request, PlanFeatureService $plans): JsonResponse
     {
         $this->authorizeManager();
 
@@ -39,6 +40,28 @@ class MemberController extends ApiController
             'mobile' => ['required', 'string'],
             'type' => ['nullable', 'in:member,guest'],
         ]);
+
+        // مهمان نیازمندِ ویژگیِ guests در پلن است.
+        if (($data['type'] ?? 'member') === 'guest' && ! $plans->hasFeature('guests')) {
+            return $this->fail('پلنِ فعلیِ میزکار از کاربرِ مهمان پشتیبانی نمی‌کند.', 402);
+        }
+
+        // سقفِ کاربرِ پلن — دعوت‌های در انتظار هم شمرده می‌شوند تا از سقف عبور نکنیم.
+        $pendingInvites = Invitation::where('status', 'pending')->count();
+        $projected = $plans->currentUserCount() + $pendingInvites + 1;
+        $limit = $plans->userLimit();
+        if ($limit > 0 && $projected > $limit) {
+            return response()->json([
+                'success' => false,
+                'message' => "سقفِ کاربرِ پلنِ فعلی ({$limit} کاربر) پر است. پیش از دعوت، پلنِ خود را ارتقا دهید.",
+                'data' => [
+                    'reason' => 'plan_user_limit_reached',
+                    'limit' => $limit,
+                    'current' => $plans->currentUserCount(),
+                    'pending' => $pendingInvites,
+                ],
+            ], 402);
+        }
 
         $invitation = Invitation::create([
             'mobile' => $data['mobile'],

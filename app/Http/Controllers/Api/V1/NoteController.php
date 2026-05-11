@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Resources\NoteResource;
 use App\Models\Tenant\Note;
+use App\Services\PlanFeatureService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -118,11 +119,26 @@ class NoteController extends ApiController
      *
      * @response 200 {"success":true,"message":"تصویر بارگذاری شد."}
      */
-    public function uploadImage(Request $request, Note $note): JsonResponse
+    public function uploadImage(Request $request, Note $note, PlanFeatureService $plans): JsonResponse
     {
         $this->authorizeOwner($note);
         $request->validate(['file' => ['required', 'file', 'mimes:png,jpg,jpeg,webp', 'max:5120']]);
-        $path = $request->file('file')->store('notes', 'public');
+
+        $file = $request->file('file');
+        $size = (int) ($file?->getSize() ?: 0);
+        if (! $plans->canAddBytes($size)) {
+            return $this->fail('سهمیهٔ ذخیره‌سازیِ پلن پر است.', 402);
+        }
+
+        // اگر تصویرِ قبلی وجود داشت، حجمش از شمارنده کسر می‌شود تا دوبار حساب نشود.
+        if ($note->image_path) {
+            $previousSize = (int) \Illuminate\Support\Facades\Storage::disk('public')->size($note->image_path);
+            \Illuminate\Support\Facades\Storage::disk('public')->delete($note->image_path);
+            $plans->decrementStorage($previousSize);
+        }
+
+        $path = $file->store('notes', 'public');
+        $plans->incrementStorage($size);
         $note->update(['image_path' => $path]);
 
         return $this->ok('تصویر بارگذاری شد.', NoteResource::make($note->load('checklistItems', 'labels')));
@@ -135,11 +151,13 @@ class NoteController extends ApiController
      *
      * @response 200 {"success":true,"message":"تصویر حذف شد."}
      */
-    public function removeImage(Note $note): JsonResponse
+    public function removeImage(Note $note, PlanFeatureService $plans): JsonResponse
     {
         $this->authorizeOwner($note);
         if ($note->image_path) {
+            $size = (int) \Illuminate\Support\Facades\Storage::disk('public')->size($note->image_path);
             \Illuminate\Support\Facades\Storage::disk('public')->delete($note->image_path);
+            $plans->decrementStorage($size);
         }
         $note->update(['image_path' => null]);
 
