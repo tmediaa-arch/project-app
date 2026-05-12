@@ -75,6 +75,24 @@ const MENTION_CONTEXT: Record<string, string> = {
   ProgressReport: 'در یک گزارش', Letter: 'در یک نامه',
 };
 
+interface SearchHit {
+  id: number;
+  title: string;
+  snippet?: string;
+  url: string;
+  project?: { id: number; title: string; color: string | null } | null;
+  color?: string | null;
+}
+interface SearchResults {
+  q: string;
+  tasks: SearchHit[];
+  projects: SearchHit[];
+  letters: SearchHit[];
+  notes: SearchHit[];
+  customer_files: SearchHit[];
+  users: SearchHit[];
+}
+
 function notifText(item: NotificationItem): string {
   return (
     item.title ??
@@ -86,7 +104,7 @@ function notifText(item: NotificationItem): string {
 }
 
 export function AppShell() {
-  const { user, logout } = useAuth();
+  const { user, logout, impersonation, endImpersonation } = useAuth();
   const navigate = useNavigate();
   const [navOpen, setNavOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
@@ -97,6 +115,10 @@ export function AppShell() {
   const [mentionFilter, setMentionFilter] = useState<'all' | 'unseen'>('all');
   const [badge, setBadge] = useState(0);
   const [workspace, setWorkspace] = useState<string>('');
+  const [searchQ, setSearchQ] = useState('');
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchResults, setSearchResults] = useState<SearchResults | null>(null);
+  const [searching, setSearching] = useState(false);
 
   useEffect(() => {
     api
@@ -104,6 +126,22 @@ export function AppShell() {
       .then((res) => setWorkspace(res.data.data?.display_name ?? res.data.data?.name ?? ''))
       .catch(() => setWorkspace(''));
   }, []);
+
+  // جستجوی سراسری — با debounce ۳۰۰ms.
+  useEffect(() => {
+    if (searchQ.trim().length < 2) {
+      setSearchResults(null);
+      return;
+    }
+    setSearching(true);
+    const t = window.setTimeout(() => {
+      api.get<Envelope<SearchResults>>('/search', { params: { q: searchQ } })
+        .then((r) => setSearchResults(r.data.data ?? null))
+        .catch(() => setSearchResults(null))
+        .finally(() => setSearching(false));
+    }, 300);
+    return () => window.clearTimeout(t);
+  }, [searchQ]);
 
   const refreshBadge = useCallback(() => {
     Promise.all([
@@ -157,6 +195,18 @@ export function AppShell() {
 
   return (
     <div className="shell">
+      {impersonation ? (
+        <div className="imp-bar anim-fade-up">
+          <Icon name="alert" size={14} />
+          <span className="imp-lbl">
+            ورود به‌جای مشتری توسطِ <b>{impersonation.admin_name ?? 'مدیر سامانه'}</b>
+            {impersonation.reason ? <> · دلیل: {impersonation.reason}</> : null}
+          </span>
+          <button className="imp-end anim-press" onClick={() => void endImpersonation()}>
+            <Icon name="logout" size={12} /> خروج از impersonation
+          </button>
+        </div>
+      ) : null}
       <header className="topbar">
         <button className="tbtn tmenu" onClick={() => setNavOpen((v) => !v)} aria-label="منو">
           <Icon name="menu" size={17} />
@@ -171,10 +221,27 @@ export function AppShell() {
             {workspace}
           </span>
         ) : null}
-        <div className="tsearch">
+        <div className="tsearch" onBlur={(e) => {
+          // پنل را فقط در صورت کلیک بیرونی ببند
+          if (!e.currentTarget.contains(e.relatedTarget as Node)) {
+            window.setTimeout(() => setSearchOpen(false), 150);
+          }
+        }}>
           <Icon name="search" size={14} />
-          <input placeholder="جستجوی سراسری در میزکار…" />
-          <span className="kbd">⌘ K</span>
+          <input
+            placeholder="جستجوی سراسری در میزکار…"
+            value={searchQ}
+            onChange={(e) => setSearchQ(e.target.value)}
+            onFocus={() => setSearchOpen(true)}
+            onKeyDown={(e) => { if (e.key === 'Escape') { setSearchOpen(false); e.currentTarget.blur(); } }}
+          />
+          {searching ? <span className="kbd">…</span> : <span className="kbd">ESC</span>}
+          {searchOpen && searchQ.length >= 2 ? (
+            <SearchDropdown
+              results={searchResults}
+              onPick={(url) => { setSearchOpen(false); setSearchQ(''); navigate(url); }}
+            />
+          ) : null}
         </div>
         <div className="tact">
           <button className="tbtn" onClick={() => setNotifOpen(true)} aria-label="اعلان‌ها">
@@ -321,6 +388,61 @@ export function AppShell() {
           </aside>
         </>
       ) : null}
+    </div>
+  );
+}
+
+interface SearchDropdownProps {
+  results: SearchResults | null;
+  onPick: (url: string) => void;
+}
+
+function SearchDropdown({ results, onPick }: SearchDropdownProps) {
+  if (!results) {
+    return (
+      <div className="tsearch-pop">
+        <div className="ts-empty">در حالِ جستجو…</div>
+      </div>
+    );
+  }
+  const total = results.tasks.length + results.projects.length + results.letters.length
+    + results.notes.length + results.customer_files.length + results.users.length;
+  if (total === 0) {
+    return (
+      <div className="tsearch-pop">
+        <div className="ts-empty">برای «{results.q}» نتیجه‌ای یافت نشد.</div>
+      </div>
+    );
+  }
+  const groups: Array<[string, SearchHit[], string]> = [
+    ['پروژه‌ها', results.projects, 'projects'],
+    ['وظایف', results.tasks, 'tasks'],
+    ['نامه‌ها', results.letters, 'letters'],
+    ['یادداشت‌ها', results.notes, 'notes'],
+    ['پرونده‌های مشتری', results.customer_files, 'crm'],
+    ['اعضا', results.users, 'users'],
+  ];
+  return (
+    <div className="tsearch-pop anim-scale-in">
+      {groups.map(([label, items, key]) => items.length === 0 ? null : (
+        <div className="ts-group" key={key}>
+          <div className="ts-h">{label} <span className="ts-c">{items.length}</span></div>
+          {items.map((h) => (
+            <div className="ts-hit" key={`${key}-${h.id}`} tabIndex={0}
+              onMouseDown={(e) => { e.preventDefault(); onPick(h.url); }}>
+              <div className="ts-t">
+                {h.project ? (
+                  <span className="ts-pd" style={{ background: h.project.color ?? 'var(--ink-4)' }} />
+                ) : h.color ? (
+                  <span className="ts-pd" style={{ background: h.color }} />
+                ) : null}
+                {h.title}
+              </div>
+              {h.snippet ? <div className="ts-s">{h.snippet}</div> : null}
+            </div>
+          ))}
+        </div>
+      ))}
     </div>
   );
 }

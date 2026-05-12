@@ -2,16 +2,23 @@
 
 namespace App\Filament\Resources\Tenants\Tables;
 
+use App\Models\Central\Tenant;
+use App\Services\PlatformAuditService;
+use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
+use Filament\Forms\Components\Textarea;
+use Filament\Notifications\Notification;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Support\Str;
 
 /**
- * جدولِ مستأجرها — نمایشِ پلن، وضعیت و شمارنده‌های denormalized
- * (تعداد کاربر، حجمِ ذخیره‌سازی، آخرین فعالیت).
+ * جدولِ مستأجرها — نمایشِ پلن، وضعیت، شمارنده‌های denormalized، و اکشن‌های
+ * مدیریتی (Impersonation، تعلیق، فعال‌سازی) با ثبتِ ممیزی.
  */
 class TenantsTable
 {
@@ -83,7 +90,92 @@ class TenantsTable
                     ->relationship('plan', 'name'),
             ])
             ->recordActions([
-                EditAction::make(),
+                Action::make('impersonate')
+                    ->label('ورود به‌جای مشتری')
+                    ->icon('heroicon-o-user-circle')
+                    ->color('warning')
+                    ->visible(fn (Tenant $r): bool => $r->status === 'active')
+                    ->schema([
+                        Textarea::make('reason')
+                            ->label('دلیلِ ورود — الزامی برای ممیزی')
+                            ->required()
+                            ->rows(2)
+                            ->maxLength(500),
+                    ])
+                    ->requiresConfirmation()
+                    ->modalDescription('ورود به‌جای مشتری ثبتِ ممیزی می‌شود و در نوار بالای میزکار قابلِ مشاهده است. لطفاً دلیل را با دقت بنویسید.')
+                    ->action(function (Tenant $r, array $data): void {
+                        // ساختِ یک توکنِ impersonation با TTL ۱۵ دقیقه‌ای.
+                        $token = 'imp_' . Str::random(48);
+                        $payload = [
+                            'admin_id' => auth()->id(),
+                            'admin_name' => auth()->user()?->name,
+                            'reason' => $data['reason'],
+                            'created_at' => now()->toIso8601String(),
+                            'expires_at' => now()->addMinutes(15)->toIso8601String(),
+                        ];
+                        cache()->put("impersonation.{$token}", $payload, now()->addMinutes(15));
+
+                        app(PlatformAuditService::class)->log(
+                            'impersonated',
+                            $r->id,
+                            $data['reason'],
+                            metadata: ['token_prefix' => substr($token, 0, 12) . '…'],
+                        );
+
+                        $domain = $r->domains()->first()?->domain;
+                        if (! $domain) {
+                            Notification::make()
+                                ->title('این مستأجر دامنه‌ای ندارد')
+                                ->danger()->send();
+                            return;
+                        }
+
+                        // پنجرهٔ جدید با توکنِ impersonation.
+                        $url = 'https://' . $domain . '/impersonate?token=' . $token;
+                        Notification::make()
+                            ->title('توکنِ ورود ساخته شد')
+                            ->body('در ۱۵ دقیقهٔ آینده معتبر است.')
+                            ->success()
+                            ->actions([
+                                \Filament\Notifications\Actions\Action::make('open')
+                                    ->label('بازکردن میزکار در تب تازه')
+                                    ->url($url, shouldOpenInNewTab: true),
+                            ])
+                            ->persistent()
+                            ->send();
+                    }),
+
+                Action::make('suspend')
+                    ->label('تعلیق')
+                    ->icon('heroicon-o-pause-circle')
+                    ->color('warning')
+                    ->visible(fn (Tenant $r): bool => $r->status === 'active')
+                    ->schema([
+                        Textarea::make('reason')->label('دلیل')->required()->rows(2)->maxLength(500),
+                    ])
+                    ->requiresConfirmation()
+                    ->action(function (Tenant $r, array $data): void {
+                        $r->update(['status' => 'suspended']);
+                        app(PlatformAuditService::class)->log('suspended_tenant', $r->id, $data['reason']);
+                        Notification::make()->title('میزکار معلق شد.')->warning()->send();
+                    }),
+
+                Action::make('activate')
+                    ->label('فعال‌سازی')
+                    ->icon('heroicon-o-play-circle')
+                    ->color('success')
+                    ->visible(fn (Tenant $r): bool => in_array($r->status, ['suspended', 'deactivated'], true))
+                    ->requiresConfirmation()
+                    ->action(function (Tenant $r): void {
+                        $r->update(['status' => 'active']);
+                        app(PlatformAuditService::class)->log('activated_tenant', $r->id);
+                        Notification::make()->title('میزکار فعال شد.')->success()->send();
+                    }),
+
+                ActionGroup::make([
+                    EditAction::make(),
+                ]),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([

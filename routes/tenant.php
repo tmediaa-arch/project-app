@@ -63,6 +63,7 @@ Route::prefix('api/v1')
             Route::post('signup/verify', [AuthController::class, 'signupVerify']);
             Route::post('signup/complete', [AuthController::class, 'signupComplete']);
             Route::post('signup/invite-coworkers', [AuthController::class, 'signupInviteCoworkers']);
+            Route::post('impersonate', [AuthController::class, 'impersonate']);
             Route::get('invitations/{token}', [AuthController::class, 'showInvitation']);
             Route::post('invitations/{token}/accept', [AuthController::class, 'acceptInvitation']);
         });
@@ -134,6 +135,7 @@ Route::prefix('api/v1')
 
             // داشبورد
             Route::get('dashboard', [DashboardController::class, 'index']);
+            Route::get('search', [\App\Http\Controllers\Api\V1\SearchController::class, 'index']);
 
             // تقویم — رویدادهای وظایف و صورتجلسه‌ها در بازهٔ زمانی.
             Route::get('calendar', [CalendarController::class, 'index']);

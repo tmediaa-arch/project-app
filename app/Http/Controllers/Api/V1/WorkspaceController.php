@@ -158,6 +158,7 @@ class WorkspaceController extends ApiController
 
         $members = User::query()
             ->where('status', 'active')
+            ->where(fn ($q) => $q->whereNull('is_bot')->orWhere('is_bot', false))
             // مهمان فقط اعضای دارای مجوزِ guest.access را می‌بیند (§۶.۶).
             ->when($caller?->role === 'guest', fn ($q) => $q
                 ->whereHas('permissionGrants', fn ($pg) => $pg->where('permission_key', 'guest.access')))

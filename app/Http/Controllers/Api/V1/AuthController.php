@@ -120,6 +120,48 @@ class AuthController extends ApiController
     }
 
     /**
+     * ورود به‌جای مشتری (Impersonation) — F-SA-6.
+     *
+     * توکنی که مدیر سامانه از پنل تولید کرده را به ازای اکانتِ مالکِ
+     * میزکار یک access_token صادر می‌کند. توکن یک‌بارمصرف است و در کش
+     * با TTL کوتاه نگه‌داری می‌شود.
+     *
+     * @unauthenticated
+     *
+     * @bodyParam token string required توکنِ صادرشده در پنلِ مدیر سامانه. Example: imp_a1b2c3
+     *
+     * @response 200 {"success":true,"message":"impersonation موفق بود.","data":{"access_token":"eyJ...","impersonated_by":{"admin_name":"مدیر","reason":"بررسی تیکت"}}}
+     */
+    public function impersonate(Request $request): JsonResponse
+    {
+        $data = $request->validate(['token' => ['required', 'string', 'starts_with:imp_']]);
+
+        $key = 'impersonation.' . $data['token'];
+        $payload = cache()->pull($key); // یک‌بارمصرف — پس از خواندن حذف می‌شود
+        if (! is_array($payload)) {
+            return $this->fail('توکنِ impersonation نامعتبر یا منقضی است.', 422);
+        }
+
+        // مالکِ میزکارِ جاری را برمی‌داریم.
+        $owner = User::where('role', 'owner')->where('status', 'active')->first();
+        if (! $owner) {
+            return $this->fail('این میزکار مالکِ فعالی ندارد.', 422);
+        }
+
+        $token = (string) auth('api')->login($owner);
+
+        return $this->ok('impersonation موفق بود.', array_merge(
+            $this->tokenPayload($token, $owner),
+            ['impersonated_by' => [
+                'admin_id' => $payload['admin_id'] ?? null,
+                'admin_name' => $payload['admin_name'] ?? null,
+                'reason' => $payload['reason'] ?? null,
+                'expires_at' => $payload['expires_at'] ?? null,
+            ]],
+        ));
+    }
+
+    /**
      * تازه‌سازیِ توکن
      *
      * صدورِ یک `access_token` تازه پیش از انقضای توکنِ جاری.

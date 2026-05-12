@@ -59,7 +59,9 @@ class MonitoringController extends ApiController
     {
         $this->authorizeMonitoring();
 
-        $members = User::where('status', 'active')->get()->map(fn (User $user): array => [
+        $members = User::where('status', 'active')
+            ->where(fn ($q) => $q->whereNull('is_bot')->orWhere('is_bot', false))
+            ->get()->map(fn (User $user): array => [
             'id' => $user->id,
             'full_name' => trim($user->first_name . ' ' . $user->last_name),
             'tasks_assigned' => $user->assignedTasks()->count(),

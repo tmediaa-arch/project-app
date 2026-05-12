@@ -7,6 +7,7 @@ import { TwoFactorPage } from '@/pages/auth/TwoFactorPage';
 import { ForgotPasswordPage } from '@/pages/auth/ForgotPasswordPage';
 import { AcceptInvitationPage } from '@/pages/auth/AcceptInvitationPage';
 import { SignupPage } from '@/pages/auth/SignupPage';
+import { ImpersonatePage } from '@/pages/auth/ImpersonatePage';
 import { DashboardPage } from '@/pages/DashboardPage';
 import { ProfilePage } from '@/pages/ProfilePage';
 import { WorkspacePage } from '@/pages/WorkspacePage';
@@ -61,6 +62,7 @@ export function AppRouter() {
         <Route path="/forgot-password" element={<GuestOnly><ForgotPasswordPage /></GuestOnly>} />
         <Route path="/signup" element={<GuestOnly><SignupPage /></GuestOnly>} />
         <Route path="/invitations/:token" element={<AcceptInvitationPage />} />
+        <Route path="/impersonate" element={<ImpersonatePage />} />
 
         <Route path="/onboarding" element={<RequireAuth><OnboardingPage /></RequireAuth>} />
 

@@ -5,7 +5,9 @@ namespace App\Filament\Resources\Tenants;
 use App\Filament\Resources\Tenants\Pages\CreateTenant;
 use App\Filament\Resources\Tenants\Pages\EditTenant;
 use App\Filament\Resources\Tenants\Pages\ListTenants;
+use App\Filament\Resources\Tenants\RelationManagers\AuditLogsRelationManager;
 use App\Filament\Resources\Tenants\RelationManagers\DomainsRelationManager;
+use App\Filament\Resources\Tenants\RelationManagers\InvoicesRelationManager;
 use App\Filament\Resources\Tenants\RelationManagers\SubscriptionsRelationManager;
 use App\Filament\Resources\Tenants\Schemas\TenantForm;
 use App\Filament\Resources\Tenants\Tables\TenantsTable;
@@ -70,6 +72,8 @@ class TenantResource extends Resource
         return [
             DomainsRelationManager::class,
             SubscriptionsRelationManager::class,
+            InvoicesRelationManager::class,
+            AuditLogsRelationManager::class,
         ];
     }
 
