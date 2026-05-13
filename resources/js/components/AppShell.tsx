@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { api, type Envelope } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
+import { useT } from '@/lib/i18n';
 import { Icon } from '@/components/Icon';
 import { SkeletonRows } from '@/components/Skeleton';
 import { faRelative, initials } from '@/lib/format';
@@ -10,44 +11,45 @@ import '@css/components/animations.css';
 interface NavItem {
   to: string;
   icon: string;
-  label: string;
+  /** کلیدِ ترجمه — در زمانِ render با t() حل می‌شود. */
+  labelKey: string;
   end?: boolean;
   /** اگر true، برای کاربرِ مهمان مخفی می‌شود (§۶.۶ نقش‌ها و دسترسی‌ها). */
   blockedForGuests?: boolean;
 }
 
-const NAV: Array<{ section: string; items: NavItem[] }> = [
+const NAV: Array<{ sectionKey: string; items: NavItem[] }> = [
   {
-    section: 'میزکار',
+    sectionKey: 'nav.section_workspace',
     items: [
-      { to: '/', icon: 'dashboard', label: 'داشبورد', end: true },
-      { to: '/chat', icon: 'chat', label: 'چت' },
-      { to: '/projects', icon: 'projects', label: 'پروژه‌ها' },
-      { to: '/tasks', icon: 'tasks', label: 'وظایف من' },
-      { to: '/calendar', icon: 'clock', label: 'تقویم' },
+      { to: '/', icon: 'dashboard', labelKey: 'nav.dashboard', end: true },
+      { to: '/chat', icon: 'chat', labelKey: 'nav.chat' },
+      { to: '/projects', icon: 'projects', labelKey: 'nav.projects' },
+      { to: '/tasks', icon: 'tasks', labelKey: 'nav.tasks' },
+      { to: '/calendar', icon: 'clock', labelKey: 'nav.calendar' },
     ],
   },
   {
-    section: 'رسمی',
+    sectionKey: 'nav.section_formal',
     items: [
-      { to: '/letters', icon: 'letters', label: 'نامه‌ها', blockedForGuests: true },
-      { to: '/secretariat', icon: 'archive', label: 'دبیرخانه', blockedForGuests: true },
-      { to: '/meetings', icon: 'meetings', label: 'صورتجلسه‌ها' },
-      { to: '/notes', icon: 'notes', label: 'یادداشت‌ها' },
+      { to: '/letters', icon: 'letters', labelKey: 'nav.letters', blockedForGuests: true },
+      { to: '/secretariat', icon: 'archive', labelKey: 'nav.secretariat', blockedForGuests: true },
+      { to: '/meetings', icon: 'meetings', labelKey: 'nav.meetings' },
+      { to: '/notes', icon: 'notes', labelKey: 'nav.notes' },
     ],
   },
   {
-    section: 'فروش و مدیریت',
+    sectionKey: 'nav.section_sales',
     items: [
-      { to: '/crm', icon: 'crm', label: 'پروندهٔ مشتریان', blockedForGuests: true },
-      { to: '/monitoring', icon: 'monitor', label: 'مانیتورینگ', blockedForGuests: true },
+      { to: '/crm', icon: 'crm', labelKey: 'nav.crm', blockedForGuests: true },
+      { to: '/monitoring', icon: 'monitor', labelKey: 'nav.monitoring', blockedForGuests: true },
     ],
   },
   {
-    section: 'حساب',
+    sectionKey: 'nav.section_account',
     items: [
-      { to: '/import', icon: 'import', label: 'ورود داده', blockedForGuests: true },
-      { to: '/settings', icon: 'settings', label: 'تنظیمات' },
+      { to: '/import', icon: 'import', labelKey: 'nav.import', blockedForGuests: true },
+      { to: '/settings', icon: 'settings', labelKey: 'nav.workspace' },
     ],
   },
 ];
@@ -105,6 +107,7 @@ function notifText(item: NotificationItem): string {
 
 export function AppShell() {
   const { user, logout, impersonation, endImpersonation } = useAuth();
+  const t = useT();
   const navigate = useNavigate();
   const [navOpen, setNavOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
@@ -229,7 +232,7 @@ export function AppShell() {
         }}>
           <Icon name="search" size={14} />
           <input
-            placeholder="جستجوی سراسری در میزکار…"
+            placeholder={t('common.search')}
             value={searchQ}
             onChange={(e) => setSearchQ(e.target.value)}
             onFocus={() => setSearchOpen(true)}
@@ -255,10 +258,10 @@ export function AppShell() {
             {accountOpen ? (
               <div className="acct-menu">
                 <button onClick={() => { setAccountOpen(false); navigate('/profile'); }}>
-                  تنظیمات پروفایل
+                  {t('profile.title')}
                 </button>
                 <button className="danger" onClick={() => void logout()}>
-                  خروج از حساب
+                  {t('profile.logout_action')}
                 </button>
               </div>
             ) : null}
@@ -275,8 +278,8 @@ export function AppShell() {
               : group.items;
             if (items.length === 0) return null;
             return (
-              <div className="nav-sec" key={group.section}>
-                <div className="nav-label">{group.section}</div>
+              <div className="nav-sec" key={group.sectionKey}>
+                <div className="nav-label">{t(group.sectionKey)}</div>
                 {items.map((item) => (
                   <NavLink
                     key={item.to}
@@ -286,7 +289,7 @@ export function AppShell() {
                     onClick={() => setNavOpen(false)}
                   >
                     <Icon name={item.icon} size={16} />
-                    <span>{item.label}</span>
+                    <span>{t(item.labelKey)}</span>
                   </NavLink>
                 ))}
               </div>
@@ -398,10 +401,11 @@ interface SearchDropdownProps {
 }
 
 function SearchDropdown({ results, onPick }: SearchDropdownProps) {
+  const t = useT();
   if (!results) {
     return (
       <div className="tsearch-pop">
-        <div className="ts-empty">در حالِ جستجو…</div>
+        <div className="ts-empty">{t('common.loading')}</div>
       </div>
     );
   }
@@ -410,17 +414,17 @@ function SearchDropdown({ results, onPick }: SearchDropdownProps) {
   if (total === 0) {
     return (
       <div className="tsearch-pop">
-        <div className="ts-empty">برای «{results.q}» نتیجه‌ای یافت نشد.</div>
+        <div className="ts-empty">{t('common.empty')}</div>
       </div>
     );
   }
   const groups: Array<[string, SearchHit[], string]> = [
-    ['پروژه‌ها', results.projects, 'projects'],
-    ['وظایف', results.tasks, 'tasks'],
-    ['نامه‌ها', results.letters, 'letters'],
-    ['یادداشت‌ها', results.notes, 'notes'],
-    ['پرونده‌های مشتری', results.customer_files, 'crm'],
-    ['اعضا', results.users, 'users'],
+    [t('nav.projects'), results.projects, 'projects'],
+    [t('nav.tasks'), results.tasks, 'tasks'],
+    [t('nav.letters'), results.letters, 'letters'],
+    [t('nav.notes'), results.notes, 'notes'],
+    [t('nav.crm'), results.customer_files, 'crm'],
+    [t('workspace.tab_members'), results.users, 'users'],
   ];
   return (
     <div className="tsearch-pop anim-scale-in">

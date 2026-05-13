@@ -51,6 +51,10 @@ Route::prefix('api/v1')
     ])
     ->group(function (): void {
 
+        // ---- ترجمه‌ها — عمومی، بدونِ احراز ----
+        Route::get('translations/{locale?}', [\App\Http\Controllers\Api\V1\TranslationController::class, 'show']);
+        Route::get('locales', [\App\Http\Controllers\Api\V1\TranslationController::class, 'locales']);
+
         // ---- احراز هویت — مسیرهای عمومی ----
         Route::prefix('auth')->group(function (): void {
             Route::post('login', [AuthController::class, 'login']);

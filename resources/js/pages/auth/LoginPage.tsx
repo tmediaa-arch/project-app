@@ -2,6 +2,7 @@ import { type FormEvent, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api, apiError, type Envelope } from '@/lib/api';
 import { useAuth, type User } from '@/lib/auth';
+import { useT } from '@/lib/i18n';
 import { AuthShell } from '@/components/AuthShell';
 
 interface LoginPayload {
@@ -13,6 +14,7 @@ interface LoginPayload {
 export function LoginPage() {
   const navigate = useNavigate();
   const { setSession } = useAuth();
+  const t = useT();
   const [mobile, setMobile] = useState('');
   const [password, setPassword] = useState('');
   const [remember, setRemember] = useState(true);
@@ -44,14 +46,14 @@ export function LoginPage() {
 
   return (
     <AuthShell
-      pre="ورود"
-      title="ورود به میزیتو"
-      desc="با شمارهٔ همراه و رمز عبور وارد میزکار خود شوید."
+      pre={t('auth.enter_account')}
+      title={t('auth.login_title')}
+      desc={t('auth.login_desc')}
       footer={
         <span style={{ fontFamily: 'var(--mono)', fontSize: '10px' }}>
-          حساب کاربری ندارید؟
+          {t('auth.no_account')}
           <button type="button" className="alink" style={{ marginInlineStart: 6 }} onClick={() => navigate('/signup')}>
-            ساختِ حسابِ جدید
+            {t('auth.sign_up')}
           </button>
         </span>
       }
@@ -60,7 +62,7 @@ export function LoginPage() {
         {error ? <div className="anotice warn">{error}</div> : null}
         <div className="afield">
           <label>
-            شماره همراه <span className="req">*</span>
+            {t('auth.mobile')} <span className="req">*</span>
           </label>
           <div className="ainput">
             <span className="pfx">+۹۸</span>
@@ -75,7 +77,7 @@ export function LoginPage() {
         </div>
         <div className="afield">
           <label>
-            کلمهٔ عبور <span className="req">*</span>
+            {t('auth.password')} <span className="req">*</span>
           </label>
           <div className="ainput">
             <input
@@ -91,14 +93,14 @@ export function LoginPage() {
         <div className="arow-between">
           <label className={remember ? 'acheck on' : 'acheck'} onClick={() => setRemember((v) => !v)}>
             <span className="cb" />
-            مرا به خاطر بسپار
+            {t('auth.remember_me')}
           </label>
           <button type="button" className="alink" onClick={() => navigate('/forgot-password')}>
-            کلمهٔ عبور را فراموش کرده‌ام؟
+            {t('auth.forgot')}
           </button>
         </div>
         <button className="abtn anim-press" type="submit" disabled={busy}>
-          {busy ? 'در حال ورود…' : 'ورود به میزکار'}
+          {busy ? t('auth.login_in_progress') : t('auth.login_btn')}
         </button>
       </form>
     </AuthShell>

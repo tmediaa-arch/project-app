@@ -56,6 +56,7 @@ class ProfileController extends ApiController
             'status_message' => ['sometimes', 'nullable', 'string', 'max:255'],
             'background_preference' => ['sometimes', 'nullable', 'string', 'max:255'],
             'background_shuffle' => ['sometimes', 'boolean'],
+            'locale' => ['sometimes', 'nullable', 'string', 'in:fa,en'],
         ]);
 
         $user = auth('api')->user();

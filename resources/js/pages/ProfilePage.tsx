@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api, apiError, type Envelope } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
+import { useI18n, type Locale } from '@/lib/i18n';
 import { Icon } from '@/components/Icon';
 import { SkeletonRows } from '@/components/Skeleton';
 import { faRelative, initials } from '@/lib/format';
@@ -321,6 +322,8 @@ export function ProfilePage() {
             </div>
           </div>
 
+          <LocaleSection />
+
           <div className="pg-foot">
             <button className="btn primary" onClick={() => void saveProfile()} disabled={savingProfile}>
               {savingProfile ? 'در حال ذخیره…' : 'ذخیرهٔ تغییرات'}
@@ -541,6 +544,49 @@ function MobileModal({ onClose, onDone }: { onClose: () => void; onDone: () => v
           </button>
         </div>
       </form>
+    </div>
+  );
+}
+
+interface LocaleOption { code: Locale; native: string }
+
+/**
+ * بخشِ انتخابِ زبانِ کاربر — در تبِ «عمومی» پروفایل.
+ *
+ * زبان‌های پشتیبانی‌شده از `/api/v1/locales` خوانده می‌شوند تا اگر در آینده
+ * زبانِ جدیدی اضافه شود، نیازی به تغییرِ فرانت نباشد.
+ */
+function LocaleSection() {
+  const { t, locale, setLocale } = useI18n();
+  const [options, setOptions] = useState<LocaleOption[]>([]);
+
+  useEffect(() => {
+    api.get<Envelope<LocaleOption[]>>('/locales')
+      .then((r) => setOptions(r.data.data ?? []))
+      .catch(() => setOptions([
+        { code: 'fa', native: 'فارسی' },
+        { code: 'en', native: 'English' },
+      ]));
+  }, []);
+
+  return (
+    <div className="scard">
+      <h3>{t('profile.title')} — {t('common.select')} زبان</h3>
+      <div className="sc-in">
+        <div className="rseg">
+          {options.map((o) => (
+            <button
+              key={o.code}
+              type="button"
+              className={locale === o.code ? 'on' : ''}
+              onClick={() => void setLocale(o.code)}
+            >
+              {o.native}
+            </button>
+          ))}
+        </div>
+        <div className="hint">{t('common.apply')} پس از انتخاب، رابطِ کاربری بلافاصله به‌روز می‌شود.</div>
+      </div>
     </div>
   );
 }

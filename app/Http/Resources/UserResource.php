@@ -22,6 +22,7 @@ class UserResource extends JsonResource
             'email' => $this->email,
             'role' => $this->role,
             'status' => $this->status,
+            'locale' => $this->locale ?? null,
             'avatar_path' => $this->avatar_path,
             'birthday' => $this->birthday?->toDateString(),
             'two_factor_enabled' => (bool) $this->two_factor_enabled,
