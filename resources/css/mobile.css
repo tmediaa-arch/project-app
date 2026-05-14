@@ -1,0 +1,187 @@
+/*
+ | استایلِ پایهٔ اپلیکیشنِ موبایل.
+ |
+ | تمامِ صفحاتِ resources/js/pages/mobile/* درونِ MobileShell می‌نشینند که این
+ | کلاس‌ها را به کار می‌برد. الگوهای کلیدی:
+ |   .m-app       کانتینرِ ۴۸۰px (در دکستاپ به مرکز)
+ |   .m-topbar    نوارِ بالای سیاه با لوگو + جستجو + اعلان + آواتار
+ |   .m-screen    ناحیهٔ scroll بدنه
+ |   .m-bnav      نوارِ پاییندنِ ۵-آیتمی
+ |   .m-sheet     پنجرهٔ پاپ‌آپِ از پایین (مثلِ Account یا Notif)
+ |   .m-fab       دکمهٔ floating
+ */
+
+:root {
+  --m-topbar-h: 52px;
+  --m-bnav-h: 58px;
+}
+
+.m-app{display:flex;flex-direction:column;height:100dvh;max-width:480px;margin:0 auto;
+  background:var(--bg);position:relative;overflow:hidden;
+  box-shadow:0 0 0 1px oklch(0.82 0.006 70)}
+
+/* ───────── topbar ───────── */
+.m-topbar{flex:0 0 var(--m-topbar-h);display:flex;align-items:center;gap:4px;padding:0 6px;
+  background:#000;color:oklch(0.98 0.005 80);border-bottom:1px solid #000;
+  z-index:20;position:relative}
+.m-tb-brand{display:flex;align-items:center;gap:8px;padding:0 6px;height:38px;
+  background:none;border:none;color:inherit;cursor:pointer}
+.m-tb-logo{width:21px;height:21px;background:#fff;position:relative;flex:0 0 auto}
+.m-tb-logo::after{content:"";position:absolute;inset:4px;background:#000}
+.m-tb-name{font-weight:600;font-size:14.5px;letter-spacing:-.005em;white-space:nowrap;color:#fff}
+.m-tb-name .lt{color:oklch(0.55 0.010 80);font-weight:400;font-size:10px;margin-inline-start:5px;
+  font-family:var(--mono)}
+.m-tb-back{width:38px;height:38px;display:grid;place-items:center;color:oklch(0.72 0.008 80);
+  background:none;border:none;cursor:pointer}
+.m-tb-back:active{background:oklch(0.18 0.010 250);color:#fff}
+.m-tb-ttl{display:flex;flex-direction:column;line-height:1.25;min-width:0;flex:1}
+.m-tb-ttl b{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff}
+.m-tb-ttl span{font-size:9.5px;color:oklch(0.55 0.010 80);font-family:var(--mono);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m-tb-sp{flex:1}
+.m-tb-btn{width:40px;height:40px;display:grid;place-items:center;color:oklch(0.72 0.008 80);
+  position:relative;border:1px solid transparent;background:none;cursor:pointer}
+.m-tb-btn:active{background:oklch(0.18 0.010 250);color:#fff}
+.m-tb-badge{position:absolute;top:5px;inset-inline-start:6px;min-width:14px;height:14px;padding:0 3px;
+  background:var(--warn);color:#fff;font-family:var(--mono);font-size:8.5px;
+  display:grid;place-items:center;border:1.5px solid #000;border-radius:7px}
+.m-tb-av{width:34px;height:34px;background:var(--accent);color:#fff;display:grid;place-items:center;
+  font-weight:600;font-size:10px;border:1px solid oklch(0.30 0.012 250);margin-inline-start:2px;cursor:pointer}
+
+/* ───────── screen ───────── */
+.m-screen{flex:1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+  background:var(--bg)}
+.m-screen.no-bnav{padding-bottom:env(safe-area-inset-bottom)}
+
+/* ───────── bottom nav ───────── */
+.m-bnav{flex:0 0 auto;display:flex;background:var(--paper);border-top:1px solid var(--rule);
+  padding-bottom:env(safe-area-inset-bottom);min-height:var(--m-bnav-h);z-index:20}
+.m-bnav a,.m-bnav button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:3px;padding:7px 2px 8px;color:var(--ink-3);font-size:10px;background:none;border:none;
+  border-top:2px solid transparent;cursor:pointer;transition:background 160ms ease, color 160ms ease}
+.m-bnav .bic{width:23px;height:23px;display:grid;place-items:center;position:relative}
+.m-bnav .blab{font-weight:500}
+.m-bnav .on{color:var(--accent-ink);border-top-color:var(--accent);background:var(--accent-soft)}
+.m-bnav .bn-badge{position:absolute;top:-3px;inset-inline-start:12px;min-width:14px;height:14px;
+  padding:0 3px;background:var(--warn);color:#fff;font-family:var(--mono);font-size:8px;
+  display:grid;place-items:center;border:1.5px solid var(--paper);border-radius:7px}
+.m-bnav a:active,.m-bnav button:active{background:var(--paper-2)}
+
+/* ───────── drawers / sheets ───────── */
+.m-drawer{position:absolute;inset:0;z-index:60}
+.m-drawer .ds-scrim{position:absolute;inset:0;background:oklch(0.12 0.01 270 / .55);
+  animation: m-scrim-in 200ms ease forwards}
+@keyframes m-scrim-in { from { opacity: 0; } to { opacity: 1; } }
+
+.m-sheet{position:absolute;inset-inline:0;bottom:0;max-height:90dvh;background:var(--paper);
+  border-top:1px solid var(--ink);display:flex;flex-direction:column;
+  animation: m-sheet-in 280ms cubic-bezier(.32,.72,.3,1) both}
+@keyframes m-sheet-in { from { transform: translateY(101%); } to { transform: translateY(0); } }
+
+.m-side{position:absolute;top:0;bottom:0;left:0;width:92%;max-width:432px;background:var(--paper);
+  border-right:1px solid var(--ink);display:flex;flex-direction:column;
+  animation: m-side-in 280ms cubic-bezier(.32,.72,.3,1) both}
+@keyframes m-side-in { from { transform: translateX(-101%); } to { transform: translateX(0); } }
+
+.m-dgrab{width:34px;height:4px;background:var(--rule-strong);border-radius:2px;
+  margin:8px auto 2px;flex:0 0 auto}
+.m-dhead{display:flex;align-items:center;gap:10px;padding:11px 14px;border-bottom:1px solid var(--rule);
+  flex:0 0 auto}
+.m-dhead h3{font-size:14.5px;font-weight:600;flex:1}
+.m-dhead .dh-pre{font-family:var(--mono);font-size:10px;color:var(--ink-3);text-transform:uppercase;
+  letter-spacing:.06em}
+.m-dclose{width:36px;height:36px;border:1px solid var(--rule);background:var(--paper);
+  display:grid;place-items:center;color:var(--ink-3);cursor:pointer}
+.m-dbody{overflow-y:auto;flex:1;min-height:0}
+
+/* ───────── FAB ───────── */
+.m-fab{position:absolute;bottom:calc(var(--m-bnav-h) + 14px + env(safe-area-inset-bottom));
+  inset-inline-end:18px;width:54px;height:54px;border-radius:50%;background:var(--ink);
+  color:var(--paper);display:grid;place-items:center;border:none;cursor:pointer;
+  box-shadow:0 12px 26px -8px rgba(0,0,0,.42);z-index:15;
+  animation: anim-scale-in 280ms cubic-bezier(.2,.85,.4,1.2) both}
+.m-fab:active{transform:scale(.96)}
+.m-fab.no-bnav{bottom:calc(18px + env(safe-area-inset-bottom))}
+
+/* ───────── کارت‌ها و بلوک‌های مشترکِ موبایل ───────── */
+.m-pad{padding:14px}
+.m-pad-h{padding:12px 14px}
+
+.m-section-h{display:flex;align-items:baseline;justify-content:space-between;
+  padding:14px 14px 8px;font-family:var(--mono);font-size:10px;
+  text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3)}
+.m-section-h .c{font-family:var(--mono);font-size:10px;color:var(--ink-4)}
+
+.m-list{background:var(--paper);border-block:1px solid var(--rule)}
+.m-list .m-row{display:flex;align-items:center;gap:11px;padding:12px 14px;
+  border-bottom:1px solid var(--rule-soft);cursor:pointer;
+  animation: anim-fade-up 240ms ease both}
+.m-list .m-row:last-child{border-bottom:none}
+.m-list .m-row:active{background:var(--paper-2)}
+.m-list .m-row .mr-ic{width:38px;height:38px;display:grid;place-items:center;flex:0 0 auto;
+  background:var(--paper-2);border:1px solid var(--rule);color:var(--ink-2)}
+.m-list .m-row .mr-x{flex:1;min-width:0}
+.m-list .m-row .mr-t{font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m-list .m-row .mr-s{font-size:11px;color:var(--ink-3);margin-top:2px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m-list .m-row .mr-r{font-family:var(--mono);font-size:9.5px;color:var(--ink-3);flex:0 0 auto}
+
+/* tabs افقیِ scroll-able زیر topbar */
+.m-tabs{display:flex;gap:0;background:var(--paper);border-bottom:1px solid var(--rule);
+  overflow-x:auto;padding:0 8px;-webkit-overflow-scrolling:touch}
+.m-tabs::-webkit-scrollbar{display:none}
+.m-tab{flex:0 0 auto;padding:11px 14px;font-size:12.5px;color:var(--ink-2);background:none;
+  border:none;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap;cursor:pointer}
+.m-tab.on{color:var(--ink);font-weight:600;border-bottom-color:var(--ink)}
+
+/* chips/segments */
+.m-chips{display:flex;gap:7px;padding:10px 14px;overflow-x:auto;background:var(--paper);
+  border-bottom:1px solid var(--rule-soft);-webkit-overflow-scrolling:touch}
+.m-chips::-webkit-scrollbar{display:none}
+.m-chip{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;
+  padding:6px 12px;font-size:11.5px;color:var(--ink-2);background:var(--paper);
+  border:1px solid var(--rule);cursor:pointer;font-family:var(--sans);
+  transition:background 160ms ease, color 160ms ease, border-color 160ms ease}
+.m-chip:active{background:var(--paper-2)}
+.m-chip.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+
+/* button styles رو موبایل */
+.m-btn{height:38px;padding:0 14px;border:1px solid var(--rule);background:var(--paper);
+  font-size:13px;color:var(--ink);display:inline-flex;align-items:center;gap:6px;
+  white-space:nowrap;flex:0 0 auto;cursor:pointer;font-family:var(--sans)}
+.m-btn:active{background:var(--paper-2)}
+.m-btn.primary{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.m-btn.block{width:100%;justify-content:center;height:42px;font-size:13.5px}
+.m-btn.sm{height:32px;padding:0 11px;font-size:11.5px}
+
+.m-icon-btn{width:36px;height:36px;border:1px solid var(--rule);background:var(--paper);
+  display:grid;place-items:center;color:var(--ink-2);flex:0 0 auto;cursor:pointer}
+.m-icon-btn:active{background:var(--paper-2)}
+
+/* empty state */
+.m-empty{padding:40px 24px;text-align:center;color:var(--ink-3);font-size:12.5px}
+.m-empty .ie{width:48px;height:48px;border:1px dashed var(--rule-strong);border-radius:50%;
+  display:grid;place-items:center;color:var(--ink-4);margin:0 auto 14px}
+
+/* form */
+.m-field{padding:12px 14px;background:var(--paper);border-bottom:1px solid var(--rule-soft)}
+.m-field label{display:block;font-family:var(--mono);font-size:9.5px;text-transform:uppercase;
+  color:var(--ink-3);margin-bottom:5px}
+.m-field input,.m-field textarea,.m-field select{width:100%;border:1px solid var(--rule);
+  background:var(--paper-2);padding:9px 11px;font-family:var(--sans);font-size:14px;
+  outline:none;color:var(--ink)}
+.m-field input:focus,.m-field textarea:focus,.m-field select:focus{border-color:var(--ink)}
+
+/* stat / KPI roof */
+.m-kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px}
+.m-kpi{background:var(--paper);border:1px solid var(--rule);padding:11px 12px;
+  animation: anim-fade-up 240ms ease both}
+.m-kpi .k{font-family:var(--mono);font-size:9.5px;color:var(--ink-3);text-transform:uppercase}
+.m-kpi .v{font-family:var(--mono);font-size:22px;font-weight:600;margin-top:6px}
+.m-kpi .d{font-family:var(--mono);font-size:9px;color:var(--ink-4);margin-top:4px}
+.m-kpi.warn .v{color:var(--warn)}
+
+/* در دکستاپ، اپلیکیشنِ موبایل با border نمایش داده می‌شود (برای تستِ visual) */
+@media (min-width: 760px) {
+  body:has(.m-app){background:oklch(0.90 0.006 70)}
+}

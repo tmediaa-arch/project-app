@@ -616,18 +616,27 @@ button{cursor:pointer}
   color:var(--paper);padding:10px 20px;font-size:12.5px;z-index:80;box-shadow:0 12px 30px -10px rgba(0,0,0,.4)}
 .toast.warn{background:var(--warn)}
 
+/* تبلت — sidenav به‌صورتِ drawer کشویی (نه bottom nav). */
+@media (max-width:1024px) and (min-width:760px) {
+  .shell-body{grid-template-columns:1fr}
+  .tmenu{display:grid}
+  .sidenav{position:fixed;inset-block:52px 0;inset-inline-start:0;width:260px;z-index:40;
+    transform:translateX(-101%);transition:transform .22s cubic-bezier(.32,.72,.3,1);
+    box-shadow:0 0 30px -10px rgba(0,0,0,.15)}
+  [dir=rtl] .sidenav{transform:translateX(101%)}
+  .sidenav.open{transform:none}
+  .sn-scrim.show{display:block;position:fixed;inset:52px 0 0;background:rgba(16,13,32,.4);
+    z-index:39;animation:sn-scrim-in .22s ease forwards}
+  @keyframes sn-scrim-in{from{opacity:0}to{opacity:1}}
+  .dgrid{grid-template-columns:1fr}
+  .dstats{grid-template-columns:1fr 1fr 1fr 1fr}
+  .tsearch{max-width:360px}
+}
+
+/* دکستاپِ کوچک‌تر از ۸۶۰px — نمی‌رسیم (موبایل گرفته)؛ نگه‌داری برای fld-grid. */
 @media (max-width:860px){
   .fld-grid{grid-template-columns:1fr}
   .pg{padding:14px}
-  .shell-body{grid-template-columns:1fr}
-  .tmenu{display:grid}
-  .tsearch{display:none}
-  .sidenav{position:fixed;inset-block:52px 0;inset-inline-start:0;width:248px;z-index:40;
-    transform:translateX(-101%);transition:transform .22s}
-  [dir=rtl] .sidenav{transform:translateX(101%)}
-  .sidenav.open{transform:none}
-  .sn-scrim.show{display:block;position:fixed;inset:52px 0 0;background:rgba(16,13,32,.4);z-index:39}
-  .dgrid{grid-template-columns:1fr}
   .dstats{grid-template-columns:1fr 1fr}
   .dash{padding:14px}
 }

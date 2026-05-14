@@ -1,13 +1,20 @@
-import { lazy, Suspense, type ReactNode } from 'react';
+import { lazy, Suspense, type ComponentType, type ReactNode } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { useAuth } from '@/lib/auth';
+import { useIsMobile } from '@/lib/device';
 import { AppShell } from '@/components/AppShell';
+import { MobileShell } from '@/components/MobileShell';
+
+// — Auth (مشترک desktop/mobile — صفحاتِ احراز هویت responsive هستند) —
 import { LoginPage } from '@/pages/auth/LoginPage';
 import { TwoFactorPage } from '@/pages/auth/TwoFactorPage';
 import { ForgotPasswordPage } from '@/pages/auth/ForgotPasswordPage';
 import { AcceptInvitationPage } from '@/pages/auth/AcceptInvitationPage';
 import { SignupPage } from '@/pages/auth/SignupPage';
 import { ImpersonatePage } from '@/pages/auth/ImpersonatePage';
+import { OnboardingPage } from '@/pages/OnboardingPage';
+
+// — Desktop pages —
 import { DashboardPage } from '@/pages/DashboardPage';
 import { ProfilePage } from '@/pages/ProfilePage';
 import { WorkspacePage } from '@/pages/WorkspacePage';
@@ -22,11 +29,29 @@ import { MeetingsPage } from '@/pages/MeetingsPage';
 import { CrmPage } from '@/pages/CrmPage';
 import { MonitoringPage } from '@/pages/MonitoringPage';
 import { ImportPage } from '@/pages/ImportPage';
-import { OnboardingPage } from '@/pages/OnboardingPage';
+
+// — Mobile pages —
+import { MDashboardPage } from '@/pages/mobile/MDashboardPage';
+import { MProfilePage } from '@/pages/mobile/MProfilePage';
+import { MWorkspacePage } from '@/pages/mobile/MWorkspacePage';
+import { MProjectsListPage } from '@/pages/mobile/MProjectsListPage';
+import { MProjectBoardPage } from '@/pages/mobile/MProjectBoardPage';
+import { MTasksPage } from '@/pages/mobile/MTasksPage';
+import { MChatPage } from '@/pages/mobile/MChatPage';
+import { MNotesPage } from '@/pages/mobile/MNotesPage';
+import { MLettersPage } from '@/pages/mobile/MLettersPage';
+import { MSecretariatPage } from '@/pages/mobile/MSecretariatPage';
+import { MMeetingsPage } from '@/pages/mobile/MMeetingsPage';
+import { MCrmPage } from '@/pages/mobile/MCrmPage';
+import { MMonitoringPage } from '@/pages/mobile/MMonitoringPage';
+import { MImportPage } from '@/pages/mobile/MImportPage';
 
 // تقویم با FullCalendar سنگین است؛ به‌صورتِ Lazy بارگذاری می‌شود.
 const CalendarPage = lazy(() =>
   import('@/pages/CalendarPage').then((m) => ({ default: m.CalendarPage })),
+);
+const MCalendarPage = lazy(() =>
+  import('@/pages/mobile/MCalendarPage').then((m) => ({ default: m.MCalendarPage })),
 );
 
 function Loading() {
@@ -53,6 +78,25 @@ function GuestOnly({ children }: { children: ReactNode }) {
   return <>{children}</>;
 }
 
+/**
+ * انتخابِ کامپوننتِ صفحه براساسِ کلاسِ دستگاه.
+ *
+ * استفاده: `<Picker desktop={DashboardPage} mobile={MDashboardPage} />`
+ */
+function Picker({ desktop: D, mobile: M }: {
+  desktop: ComponentType;
+  mobile: ComponentType;
+}) {
+  const isMobile = useIsMobile();
+  return isMobile ? <M /> : <D />;
+}
+
+/** انتخابِ شِل — AppShell برای desktop/tablet، MobileShell برای موبایل. */
+function ShellPicker() {
+  const isMobile = useIsMobile();
+  return isMobile ? <MobileShell /> : <AppShell />;
+}
+
 export function AppRouter() {
   return (
     <BrowserRouter>
@@ -66,25 +110,25 @@ export function AppRouter() {
 
         <Route path="/onboarding" element={<RequireAuth><OnboardingPage /></RequireAuth>} />
 
-        <Route element={<RequireAuth><AppShell /></RequireAuth>}>
-          <Route index element={<DashboardPage />} />
-          <Route path="profile" element={<ProfilePage />} />
-          <Route path="chat" element={<ChatPage />} />
-          <Route path="projects" element={<ProjectsListPage />} />
-          <Route path="projects/:id" element={<ProjectBoardPage />} />
-          <Route path="tasks" element={<TasksPage />} />
+        <Route element={<RequireAuth><ShellPicker /></RequireAuth>}>
+          <Route index element={<Picker desktop={DashboardPage} mobile={MDashboardPage} />} />
+          <Route path="profile" element={<Picker desktop={ProfilePage} mobile={MProfilePage} />} />
+          <Route path="chat" element={<Picker desktop={ChatPage} mobile={MChatPage} />} />
+          <Route path="projects" element={<Picker desktop={ProjectsListPage} mobile={MProjectsListPage} />} />
+          <Route path="projects/:id" element={<Picker desktop={ProjectBoardPage} mobile={MProjectBoardPage} />} />
+          <Route path="tasks" element={<Picker desktop={TasksPage} mobile={MTasksPage} />} />
           <Route
             path="calendar"
-            element={<Suspense fallback={<Loading />}><CalendarPage /></Suspense>}
+            element={<Suspense fallback={<Loading />}><Picker desktop={CalendarPage} mobile={MCalendarPage} /></Suspense>}
           />
-          <Route path="letters" element={<LettersPage />} />
-          <Route path="secretariat" element={<SecretariatPage />} />
-          <Route path="meetings" element={<MeetingsPage />} />
-          <Route path="notes" element={<NotesPage />} />
-          <Route path="crm" element={<CrmPage />} />
-          <Route path="monitoring" element={<MonitoringPage />} />
-          <Route path="import" element={<ImportPage />} />
-          <Route path="settings" element={<WorkspacePage />} />
+          <Route path="letters" element={<Picker desktop={LettersPage} mobile={MLettersPage} />} />
+          <Route path="secretariat" element={<Picker desktop={SecretariatPage} mobile={MSecretariatPage} />} />
+          <Route path="meetings" element={<Picker desktop={MeetingsPage} mobile={MMeetingsPage} />} />
+          <Route path="notes" element={<Picker desktop={NotesPage} mobile={MNotesPage} />} />
+          <Route path="crm" element={<Picker desktop={CrmPage} mobile={MCrmPage} />} />
+          <Route path="monitoring" element={<Picker desktop={MonitoringPage} mobile={MMonitoringPage} />} />
+          <Route path="import" element={<Picker desktop={ImportPage} mobile={MImportPage} />} />
+          <Route path="settings" element={<Picker desktop={WorkspacePage} mobile={MWorkspacePage} />} />
         </Route>
 
         <Route path="*" element={<Navigate to="/" replace />} />
