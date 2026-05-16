@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { api, apiError, type Envelope } from '@/lib/api';
 import { useT } from '@/lib/i18n';
 import { Icon } from '@/components/Icon';
@@ -19,8 +20,10 @@ interface Task {
   assignees?: Assignee[];
 }
 
-type Scope = 'mine' | 'all' | 'delegated';
+type Scope = 'mine' | 'all' | 'delegated' | 'done_daily';
 type Bucket = 'late' | 'today' | 'tomorrow' | 'week' | 'later' | 'noDue';
+type GroupBy = 'date' | 'project' | 'state' | 'none';
+type SortBy = 'due' | 'created' | 'weight' | 'title';
 
 const BUCKET_LABEL_KEY: Record<Bucket, string> = {
   late: 'tasks.bucket_late', today: 'tasks.bucket_today', tomorrow: 'tasks.bucket_tomorrow',
@@ -43,13 +46,17 @@ function bucketOf(task: Task): Bucket {
 
 export function MTasksPage() {
   const t = useT();
+  const navigate = useNavigate();
   const [tasks, setTasks] = useState<Task[] | null>(null);
   const [projects, setProjects] = useState<ProjectLite[]>([]);
   const [scope, setScope] = useState<Scope>('mine');
   const [projectFilter, setProjectFilter] = useState<number | ''>('');
+  const [groupBy, setGroupBy] = useState<GroupBy>('date');
+  const [sortBy, setSortBy] = useState<SortBy>('due');
   const [openTask, setOpenTask] = useState<number | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
   const [filterOpen, setFilterOpen] = useState(false);
+  const [sortOpen, setSortOpen] = useState(false);
   const [toast, setToast] = useState('');
 
   function flash(text: string): void {
@@ -75,16 +82,56 @@ export function MTasksPage() {
       .catch(() => setProjects([]));
   }, []);
 
+  // مرتب‌سازیِ وظایف
+  const sortedTasks = useMemo(() => {
+    const list = [...(tasks ?? [])];
+    list.sort((a, b) => {
+      if (sortBy === 'due') {
+        const da = a.due_at ? new Date(a.due_at).getTime() : Infinity;
+        const db = b.due_at ? new Date(b.due_at).getTime() : Infinity;
+        return da - db;
+      }
+      if (sortBy === 'weight') return (b.weight ?? 0) - (a.weight ?? 0);
+      if (sortBy === 'title') return a.title.localeCompare(b.title, 'fa');
+      // created: مدلِ صعودیِ id فرضی
+      return b.id - a.id;
+    });
+    return list;
+  }, [tasks, sortBy]);
+
+  // گروه‌بندی پویا
   const grouped = useMemo(() => {
+    if (groupBy === 'none') {
+      return [['', sortedTasks] as [string, Task[]]];
+    }
+    if (groupBy === 'project') {
+      const map = new Map<string, Task[]>();
+      for (const x of sortedTasks) {
+        const key = x.project?.title ?? 'بدون پروژه';
+        const arr = map.get(key) ?? [];
+        arr.push(x); map.set(key, arr);
+      }
+      return [...map.entries()];
+    }
+    if (groupBy === 'state') {
+      const map = new Map<string, Task[]>();
+      for (const x of sortedTasks) {
+        const arr = map.get(x.state) ?? [];
+        arr.push(x); map.set(x.state, arr);
+      }
+      return [...map.entries()];
+    }
+    // date (پیش‌فرض)
     const map = new Map<Bucket, Task[]>();
-    for (const x of tasks ?? []) {
+    for (const x of sortedTasks) {
       const b = bucketOf(x);
       const arr = map.get(b) ?? [];
-      arr.push(x);
-      map.set(b, arr);
+      arr.push(x); map.set(b, arr);
     }
-    return map;
-  }, [tasks]);
+    return BUCKET_ORDER
+      .filter((b) => (map.get(b)?.length ?? 0) > 0)
+      .map((b) => [t(BUCKET_LABEL_KEY[b]), map.get(b)!] as [string, Task[]]);
+  }, [sortedTasks, groupBy, t]);
 
   async function complete(task: Task): Promise<void> {
     if (task.state === 'completed') return;
@@ -97,16 +144,51 @@ export function MTasksPage() {
 
   return (
     <>
-      <div className="m-chips anim-fade-up" style={{ alignItems: 'center' }}>
-        <button className={scope === 'mine' ? 'm-chip on' : 'm-chip'} onClick={() => setScope('mine')}>
-          {t('tasks.my_tasks')}
+      {/* Action toolbar */}
+      <div className="m-chips anim-fade-up" style={{ background: 'var(--paper)', borderBottom: '1px solid var(--rule)' }}>
+        <button className="m-chip" onClick={() => navigate('/calendar')}>
+          <Icon name="calendar" size={11} /> نمای تقویم
         </button>
-        <button className={scope === 'delegated' ? 'm-chip on' : 'm-chip'} onClick={() => setScope('delegated')}>
-          {t('tasks.delegated')}
+        <button className="m-chip" onClick={() => setSortOpen(true)}>
+          <Icon name="filter" size={11} /> مرتب‌سازی: <b style={{ fontWeight: 600 }}>{
+            sortBy === 'due' ? 'سررسید'
+              : sortBy === 'created' ? 'تاریخِ ایجاد'
+                : sortBy === 'weight' ? 'وزن'
+                  : 'عنوان'
+          }</b>
         </button>
-        <button className={scope === 'all' ? 'm-chip on' : 'm-chip'} onClick={() => setScope('all')}>
+        <button className="m-chip" style={{ background: 'var(--ink)', color: 'var(--paper)', borderColor: 'var(--ink)' }}
+          onClick={() => setCreateOpen(true)}>
+          <Icon name="plus" size={11} /> {t('tasks.new_task')}
+        </button>
+      </div>
+
+      {/* Subtabs — نمای وظایف */}
+      <div className="m-tabs">
+        <button className={scope === 'mine' ? 'm-tab on' : 'm-tab'} onClick={() => setScope('mine')}>
+          <Icon name="tasks" size={13} /> {t('tasks.my_tasks')}
+        </button>
+        <button className="m-tab" onClick={() => navigate('/calendar')}>
+          <Icon name="calendar" size={13} /> {t('nav.calendar')}
+        </button>
+        <button className={scope === 'delegated' ? 'm-tab on' : 'm-tab'} onClick={() => setScope('delegated')}>
+          <Icon name="user" size={13} /> {t('tasks.delegated')}
+        </button>
+        <button className={scope === 'done_daily' ? 'm-tab on' : 'm-tab'} onClick={() => setScope('done_daily')}>
+          <Icon name="check" size={13} /> انجام‌شدهٔ روزانه
+        </button>
+        <button className={scope === 'all' ? 'm-tab on' : 'm-tab'} onClick={() => setScope('all')}>
           {t('common.all')}
         </button>
+      </div>
+
+      {/* Group by + Project filter */}
+      <div className="m-chips" style={{ background: 'var(--paper-2)', padding: '8px 14px' }}>
+        <span style={{ fontFamily: 'var(--mono)', fontSize: 9.5, color: 'var(--ink-3)', alignSelf: 'center' }}>گروه‌بندی</span>
+        <button className={groupBy === 'date' ? 'm-chip on' : 'm-chip'} onClick={() => setGroupBy('date')}>تاریخ</button>
+        <button className={groupBy === 'project' ? 'm-chip on' : 'm-chip'} onClick={() => setGroupBy('project')}>پروژه</button>
+        <button className={groupBy === 'state' ? 'm-chip on' : 'm-chip'} onClick={() => setGroupBy('state')}>وضعیت</button>
+        <button className={groupBy === 'none' ? 'm-chip on' : 'm-chip'} onClick={() => setGroupBy('none')}>بدون</button>
         <button
           className={projectFilter ? 'm-chip on' : 'm-chip'}
           onClick={() => setFilterOpen(true)}
@@ -125,15 +207,17 @@ export function MTasksPage() {
           {scope === 'delegated' ? t('tasks.empty_delegated') : t('tasks.empty_list')}
         </div>
       ) : (
-        BUCKET_ORDER.map((b) => {
-          const list = grouped.get(b) ?? [];
+        grouped.map(([groupLabel, list]) => {
           if (list.length === 0) return null;
+          const isLate = groupLabel === t('tasks.bucket_late');
           return (
-            <div key={b}>
-              <div className="m-section-h" style={b === 'late' ? { color: 'var(--warn)' } : undefined}>
-                {t(BUCKET_LABEL_KEY[b])}
-                <span className="c">{faNum(list.length)}</span>
-              </div>
+            <div key={groupLabel || 'all'}>
+              {groupLabel ? (
+                <div className="m-section-h" style={isLate ? { color: 'var(--warn)' } : undefined}>
+                  {groupLabel}
+                  <span className="c">{faNum(list.length)}</span>
+                </div>
+              ) : null}
               <div className="m-list anim-stagger">
                 {list.map((task) => (
                   <div className="m-row" key={task.id} style={{ alignItems: 'flex-start', paddingTop: 14, paddingBottom: 14 }}
@@ -169,8 +253,8 @@ export function MTasksPage() {
                     </div>
                     {task.due_at ? (
                       <span className="mr-r" style={{
-                        color: b === 'late' ? 'var(--warn)' : undefined,
-                        fontWeight: b === 'late' ? 600 : undefined,
+                        color: isLate ? 'var(--warn)' : undefined,
+                        fontWeight: isLate ? 600 : undefined,
                       }}>
                         {faDueLabel(task.due_at)}
                       </span>
@@ -205,6 +289,10 @@ export function MTasksPage() {
           onChange={(v) => { setProjectFilter(v); setFilterOpen(false); }}
           onClose={() => setFilterOpen(false)}
         />
+      ) : null}
+
+      {sortOpen ? (
+        <MSortSheet value={sortBy} onChange={(v) => { setSortBy(v); setSortOpen(false); }} onClose={() => setSortOpen(false)} />
       ) : null}
 
       {openTask !== null ? (
@@ -642,6 +730,43 @@ function MTaskDetailSheet({ taskId, onClose, onChanged, flash }: {
               </div>
             </>
           )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ───────── Sort Sheet ───────── */
+
+function MSortSheet({ value, onChange, onClose }: {
+  value: SortBy;
+  onChange: (v: SortBy) => void;
+  onClose: () => void;
+}) {
+  const options: Array<[SortBy, string]> = [
+    ['due', 'سررسید'],
+    ['created', 'تاریخِ ایجاد'],
+    ['weight', 'وزن'],
+    ['title', 'عنوان'],
+  ];
+  return (
+    <div className="m-drawer">
+      <div className="ds-scrim" onClick={onClose} />
+      <div className="m-sheet">
+        <div className="m-dgrab" />
+        <div className="m-dhead">
+          <h3>مرتب‌سازی</h3>
+          <button className="m-dclose" onClick={onClose}><Icon name="close" size={14} /></button>
+        </div>
+        <div className="m-dbody">
+          <div className="m-list">
+            {options.map(([k, label]) => (
+              <div className="m-row" key={k} onClick={() => onChange(k)}>
+                <div className="mr-x"><div className="mr-t">{label}</div></div>
+                {value === k ? <Icon name="check" size={16} /> : null}
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </div>

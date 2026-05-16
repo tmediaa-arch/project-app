@@ -75,6 +75,9 @@ export function MProjectsListPage() {
         <button className={status === 'archived' ? 'm-chip on' : 'm-chip'} onClick={() => setStatus('archived')}>
           {t('projects.status_archived')}
         </button>
+        <button className="m-chip" onClick={() => navigate('/import')} style={{ marginInlineStart: 'auto' }}>
+          <Icon name="import" size={11} /> ورودِ Trello
+        </button>
       </div>
 
       {projects === null ? (

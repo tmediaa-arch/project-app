@@ -152,10 +152,25 @@ function GeneralTab({ info, isManager, flash, onSaved }: {
   flash: (t: string) => void;
   onSaved: (i: WorkspaceInfo) => void;
 }) {
+  const { user } = useAuth();
+  const isOwner = user?.role === 'owner';
   const [name, setName] = useState('');
+  const [members, setMembers] = useState<Member[]>([]);
+  const [transferTo, setTransferTo] = useState<number | ''>('');
+  const [subFrom, setSubFrom] = useState<number | ''>('');
+  const [subTo, setSubTo] = useState<number | ''>('');
+  const [subTasks, setSubTasks] = useState(true);
+  const [subChats, setSubChats] = useState(true);
+  const [subFiles, setSubFiles] = useState(false);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => { setName(info?.display_name ?? ''); }, [info]);
+
+  useEffect(() => {
+    api.get<Envelope<Member[]>>('/workspace/members')
+      .then((r) => setMembers(r.data.data ?? []))
+      .catch(() => setMembers([]));
+  }, []);
 
   async function save(): Promise<void> {
     setBusy(true);
@@ -166,6 +181,28 @@ function GeneralTab({ info, isManager, flash, onSaved }: {
     } catch (e) { flash(apiError(e)); }
     finally { setBusy(false); }
   }
+
+  async function transferOwnership(): Promise<void> {
+    if (!transferTo) return;
+    if (!window.confirm('مالکیتِ میزکار منتقل شود؟ این عمل برگشت‌ناپذیر است.')) return;
+    try {
+      await api.post('/workspace/transfer-ownership', { user_id: transferTo });
+      flash('مالکیت منتقل شد. لطفاً صفحه را تازه کنید.');
+    } catch (e) { flash(apiError(e)); }
+  }
+
+  async function substitute(): Promise<void> {
+    if (!subFrom || !subTo) { flash('کاربرِ مبدأ و مقصد را انتخاب کنید.'); return; }
+    try {
+      await api.post('/workspace/substitution', {
+        from_user_id: subFrom, to_user_id: subTo,
+        scope_tasks: subTasks, scope_chats: subChats, scope_customer_files: subFiles,
+      });
+      flash('جابه‌جایی ثبت شد.');
+    } catch (e) { flash(apiError(e)); }
+  }
+
+  const admins = members.filter((m) => m.role === 'admin');
 
   return (
     <>
@@ -179,6 +216,65 @@ function GeneralTab({ info, isManager, flash, onSaved }: {
             {busy ? 'در حال ذخیره…' : 'ذخیرهٔ تغییرات'}
           </button>
         </div>
+      ) : null}
+
+      {isOwner ? (
+        <>
+          <div className="m-section-h">انتقالِ مالکیت میزکار</div>
+          <div className="m-field">
+            <label>مالکِ جدید (باید از پیش مدیر باشد)</label>
+            <select value={transferTo} onChange={(e) => setTransferTo(e.target.value ? Number(e.target.value) : '')}>
+              <option value="">— انتخاب مدیر —</option>
+              {admins.map((a) => <option key={a.id} value={a.id}>{a.full_name}</option>)}
+            </select>
+          </div>
+          <div className="m-pad">
+            <button className="m-btn block" style={{ borderColor: 'var(--warn)', color: 'var(--warn)' }}
+              onClick={() => void transferOwnership()} disabled={!transferTo}>
+              انتقالِ مالکیت
+            </button>
+          </div>
+        </>
+      ) : null}
+
+      {isManager ? (
+        <>
+          <div className="m-section-h">جابه‌جایی کاربر (جانشینی)</div>
+          <div className="m-field">
+            <label>کاربر مبدأ</label>
+            <select value={subFrom} onChange={(e) => setSubFrom(e.target.value ? Number(e.target.value) : '')}>
+              <option value="">— انتخاب —</option>
+              {members.map((m) => <option key={m.id} value={m.id}>{m.full_name}</option>)}
+            </select>
+          </div>
+          <div className="m-field">
+            <label>کاربر مقصد</label>
+            <select value={subTo} onChange={(e) => setSubTo(e.target.value ? Number(e.target.value) : '')}>
+              <option value="">— انتخاب —</option>
+              {members.map((m) => <option key={m.id} value={m.id}>{m.full_name}</option>)}
+            </select>
+          </div>
+          <div className="m-field">
+            <label>حوزه‌های جابه‌جایی</label>
+            <label style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '6px 0' }}>
+              <input type="checkbox" checked={subTasks} onChange={(e) => setSubTasks(e.target.checked)} />
+              <span>وظایف و پروژه‌ها</span>
+            </label>
+            <label style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '6px 0' }}>
+              <input type="checkbox" checked={subChats} onChange={(e) => setSubChats(e.target.checked)} />
+              <span>گروه‌های گفتگو</span>
+            </label>
+            <label style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '6px 0' }}>
+              <input type="checkbox" checked={subFiles} onChange={(e) => setSubFiles(e.target.checked)} />
+              <span>پرونده‌های مشتری</span>
+            </label>
+          </div>
+          <div className="m-pad">
+            <button className="m-btn primary block" onClick={() => void substitute()}>
+              ثبتِ جابه‌جایی
+            </button>
+          </div>
+        </>
       ) : null}
     </>
   );

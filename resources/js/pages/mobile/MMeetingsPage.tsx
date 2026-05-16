@@ -123,6 +123,8 @@ function MMeetingView({ meetingId, onBack, onChanged }: {
   onChanged: () => void;
 }) {
   const [meeting, setMeeting] = useState<Meeting | null>(null);
+  const [optionsOpen, setOptionsOpen] = useState(false);
+  const [printOpen, setPrintOpen] = useState(false);
   const [tab, setTab] = useState<MeetingTab>('reso');
   const [toast, setToast] = useState('');
 
@@ -159,6 +161,7 @@ function MMeetingView({ meetingId, onBack, onChanged }: {
         title={meeting?.subject ?? '…'}
         subtitle={meeting ? `${meeting.type === 'advanced' ? 'پیشرفته' : 'ساده'} · ${STATE_LABEL[meeting.state]}` : ''}
         onBack={onBack}
+        right={<button className="m-tb-btn" onClick={() => setOptionsOpen(true)}><Icon name="more" size={18} /></button>}
       />
 
       <div className="m-tabs">
@@ -182,6 +185,20 @@ function MMeetingView({ meetingId, onBack, onChanged }: {
           {tab === 'final' ? <FinalTab m={meeting} reload={() => { load(); onChanged(); }} flash={flash} /> : null}
         </div>
       )}
+
+      {optionsOpen && meeting ? (
+        <MeetingOptionsSheet
+          meeting={meeting}
+          onClose={() => setOptionsOpen(false)}
+          onPrint={() => { setOptionsOpen(false); setPrintOpen(true); }}
+          onDeleted={() => { setOptionsOpen(false); onChanged(); onBack(); }}
+          flash={flash}
+        />
+      ) : null}
+
+      {printOpen && meeting ? (
+        <MeetingPrintPreview meeting={meeting} onClose={() => setPrintOpen(false)} />
+      ) : null}
 
       {toast ? <div className="toast" style={{ bottom: 'calc(18px + env(safe-area-inset-bottom))' }}>{toast}</div> : null}
     </div>
@@ -582,6 +599,127 @@ function MNewMeetingSheet({ onClose, onCreated }: { onClose: () => void; onCreat
             </button>
           </div>
         </form>
+      </div>
+    </div>
+  );
+}
+
+/* ───────── Meeting Options Sheet ───────── */
+
+function MeetingOptionsSheet({ meeting, onClose, onPrint, onDeleted, flash }: {
+  meeting: Meeting;
+  onClose: () => void;
+  onPrint: () => void;
+  onDeleted: () => void;
+  flash: (t: string) => void;
+}) {
+  async function saveAsTemplate(): Promise<void> {
+    try {
+      await api.put(`/meetings/${meeting.id}`, { is_template: true });
+      flash('به‌عنوانِ الگو ذخیره شد.');
+      onClose();
+    } catch (e) { flash(apiError(e)); }
+  }
+  async function remove(): Promise<void> {
+    if (!window.confirm('این صورت‌جلسه حذف شود؟')) return;
+    try {
+      await api.delete(`/meetings/${meeting.id}`);
+      onDeleted();
+    } catch (e) { flash(apiError(e)); }
+  }
+
+  return (
+    <div className="m-drawer">
+      <div className="ds-scrim" onClick={onClose} />
+      <div className="m-sheet">
+        <div className="m-dgrab" />
+        <div className="m-dhead">
+          <h3>گزینه‌های صورت‌جلسه</h3>
+          <button className="m-dclose" onClick={onClose}><Icon name="close" size={14} /></button>
+        </div>
+        <div className="m-dbody">
+          <div className="m-list">
+            <div className="m-row" onClick={onPrint}>
+              <span className="mr-ic"><Icon name="printer" size={16} /></span>
+              <div className="mr-x"><div className="mr-t">پیش‌نمای چاپ</div></div>
+            </div>
+            <div className="m-row" onClick={() => void saveAsTemplate()}>
+              <span className="mr-ic"><Icon name="copy" size={16} /></span>
+              <div className="mr-x">
+                <div className="mr-t">ذخیره به‌عنوانِ الگو</div>
+                <div className="mr-s">برای استفادهٔ مجدد در ساختِ صورت‌جلسه</div>
+              </div>
+            </div>
+            <div className="m-row" onClick={() => void remove()} style={{ color: 'var(--warn)' }}>
+              <span className="mr-ic" style={{ color: 'var(--warn)' }}><Icon name="trash" size={16} /></span>
+              <div className="mr-x"><div className="mr-t" style={{ color: 'var(--warn)' }}>حذفِ صورت‌جلسه</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ───────── Print Preview ───────── */
+
+function MeetingPrintPreview({ meeting, onClose }: { meeting: Meeting; onClose: () => void }) {
+  return (
+    <div style={{ position: 'fixed', inset: 0, background: 'var(--bg)', display: 'flex', flexDirection: 'column', zIndex: 110 }}>
+      <header className="m-topbar">
+        <button className="m-tb-back" onClick={onClose}><Icon name="close" size={18} /></button>
+        <div className="m-tb-ttl"><b>پیش‌نمای چاپ</b><span>{meeting.subject}</span></div>
+        <button className="m-tb-btn" onClick={() => window.print()}><Icon name="printer" size={18} /></button>
+      </header>
+      <div style={{ flex: 1, overflowY: 'auto', padding: 20, background: 'var(--paper)' }}>
+        <div style={{ textAlign: 'center', borderBottom: '2px solid var(--ink)', paddingBottom: 14, marginBottom: 18 }}>
+          <h1 style={{ fontSize: 18, fontWeight: 700 }}>صورت‌جلسه</h1>
+          <div style={{ fontFamily: 'var(--mono)', fontSize: 11, color: 'var(--ink-3)', marginTop: 6 }}>
+            شناسه #{meeting.id} · {STATE_LABEL[meeting.state]}
+          </div>
+        </div>
+        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12.5, marginBottom: 14 }}>
+          <tbody>
+            <tr><td style={{ padding: 6, fontWeight: 600, width: 90 }}>موضوع:</td><td>{meeting.subject}</td></tr>
+            {meeting.held_at ? <tr><td style={{ padding: 6, fontWeight: 600 }}>زمان:</td><td>{meeting.held_at}</td></tr> : null}
+            {meeting.location ? <tr><td style={{ padding: 6, fontWeight: 600 }}>مکان:</td><td>{meeting.location}</td></tr> : null}
+            <tr><td style={{ padding: 6, fontWeight: 600 }}>نوع:</td><td>{meeting.type === 'advanced' ? 'پیشرفته' : 'ساده'}</td></tr>
+          </tbody>
+        </table>
+        {(meeting.agenda_items ?? []).length > 0 ? (
+          <>
+            <div style={{ fontWeight: 600, fontSize: 13, marginBottom: 8 }}>دستورِ جلسه:</div>
+            <ol style={{ paddingInlineStart: 20, fontSize: 12.5, lineHeight: 2, marginBottom: 14 }}>
+              {(meeting.agenda_items ?? []).map((a) => <li key={a.id}>{a.text}</li>)}
+            </ol>
+          </>
+        ) : null}
+        {meeting.body ? (
+          <>
+            <div style={{ fontWeight: 600, fontSize: 13, marginBottom: 8 }}>متن:</div>
+            <div style={{ fontSize: 12.5, lineHeight: 2, whiteSpace: 'pre-wrap', marginBottom: 14 }}>{meeting.body}</div>
+          </>
+        ) : null}
+        {(meeting.resolutions ?? []).length > 0 ? (
+          <>
+            <div style={{ fontWeight: 600, fontSize: 13, marginBottom: 8 }}>مصوبات:</div>
+            <ol style={{ paddingInlineStart: 20, fontSize: 12.5, lineHeight: 2, marginBottom: 14 }}>
+              {(meeting.resolutions ?? []).map((r) => <li key={r.id}>{r.text}</li>)}
+            </ol>
+          </>
+        ) : null}
+        {(meeting.participants ?? []).length > 0 ? (
+          <>
+            <div style={{ fontWeight: 600, fontSize: 13, marginBottom: 8 }}>شرکت‌کنندگان:</div>
+            <ul style={{ paddingInlineStart: 20, fontSize: 12, lineHeight: 1.9, marginBottom: 14 }}>
+              {(meeting.participants ?? []).map((p) => (
+                <li key={p.id}>
+                  {p.name} ({ROLE_LABEL[p.role] ?? p.role}) — {p.signed_at ? '✓ امضا شد' : '☐ بدون امضا'}
+                </li>
+              ))}
+            </ul>
+          </>
+        ) : null}
       </div>
     </div>
   );

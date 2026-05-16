@@ -155,6 +155,14 @@ function ProfileHeader() {
   );
 }
 
+const BACKGROUNDS = [
+  { key: 'bg-1', style: 'linear-gradient(135deg,oklch(0.86 0.05 240),oklch(0.80 0.06 260))' },
+  { key: 'bg-2', style: 'linear-gradient(135deg,oklch(0.88 0.05 150),oklch(0.82 0.06 170))' },
+  { key: 'bg-3', style: 'linear-gradient(135deg,oklch(0.90 0.05 95),oklch(0.84 0.06 70))' },
+  { key: 'bg-4', style: 'linear-gradient(135deg,oklch(0.88 0.05 20),oklch(0.82 0.06 350))' },
+  { key: 'bg-5', style: 'linear-gradient(135deg,oklch(0.87 0.05 300),oklch(0.81 0.06 320))' },
+];
+
 function IdentityTab({ onSaved }: { onSaved: (msg: string) => void }) {
   const { user } = useAuth();
   const [firstName, setFirstName] = useState(user?.first_name ?? '');
@@ -162,6 +170,9 @@ function IdentityTab({ onSaved }: { onSaved: (msg: string) => void }) {
   const [email, setEmail] = useState(user?.email ?? '');
   const [birthday, setBirthday] = useState(user?.birthday ?? '');
   const [statusMessage, setStatusMessage] = useState(user?.status_message ?? '');
+  const [background, setBackground] = useState(
+    (user as { background_preference?: string })?.background_preference ?? '',
+  );
   const [busy, setBusy] = useState(false);
 
   async function save(): Promise<void> {
@@ -172,10 +183,18 @@ function IdentityTab({ onSaved }: { onSaved: (msg: string) => void }) {
         email: email || null,
         birthday: birthday || null,
         status_message: statusMessage || null,
+        background_preference: background || null,
       });
       onSaved('پروفایل به‌روزرسانی شد.');
     } catch (e) { onSaved(apiError(e)); }
     finally { setBusy(false); }
+  }
+
+  async function saveEmailNotification(enabled: boolean): Promise<void> {
+    try {
+      await api.put('/profile', { email_notifications_enabled: enabled });
+      onSaved(enabled ? 'اعلانِ ایمیل فعال شد.' : 'اعلانِ ایمیل غیرفعال شد.');
+    } catch (e) { onSaved(apiError(e)); }
   }
 
   return (
@@ -190,6 +209,32 @@ function IdentityTab({ onSaved }: { onSaved: (msg: string) => void }) {
         <JalaliDatePicker value={birthday} onChange={(v) => setBirthday(v ?? '')} /></div>
       <div className="m-field"><label>پیامِ وضعیت</label>
         <input value={statusMessage} onChange={(e) => setStatusMessage(e.target.value)} placeholder="مثلاً: در دسترس" /></div>
+
+      <div className="m-section-h">پس‌زمینهٔ میزکار</div>
+      <div style={{ display: 'flex', gap: 10, padding: '0 14px 14px', flexWrap: 'wrap' }}>
+        {BACKGROUNDS.map((bg) => (
+          <button key={bg.key} type="button" onClick={() => setBackground(bg.key)}
+            style={{
+              width: 56, height: 36, background: bg.style, border: 'none', cursor: 'pointer',
+              outline: background === bg.key ? '2px solid var(--ink)' : 'none', outlineOffset: 2,
+            }}
+            aria-label={bg.key} />
+        ))}
+      </div>
+
+      <div className="m-section-h">نوتیفیکیشن با ایمیل</div>
+      <div className="m-list">
+        <div className="m-row">
+          <span className="mr-ic"><Icon name="letters" size={16} /></span>
+          <div className="mr-x">
+            <div className="mr-t">دریافتِ خلاصهٔ روزانه</div>
+            <div className="mr-s">جایگزینِ push برای کاربرانِ iOS</div>
+          </div>
+          <button onClick={() => void saveEmailNotification(true)}
+            className="m-btn sm">فعال</button>
+        </div>
+      </div>
+
       <div className="m-pad">
         <button className="m-btn primary block" disabled={busy} onClick={() => void save()}>
           {busy ? 'در حال ذخیره…' : 'ذخیرهٔ تغییرات'}
