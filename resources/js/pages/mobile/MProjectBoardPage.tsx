@@ -93,6 +93,8 @@ export function MProjectBoardPage() {
             activeCol={activeCol}
             setActiveCol={setActiveCol}
             onAddTask={(colId) => setCreateTaskCol(colId)}
+            onTasksChanged={load}
+            flash={flash}
           />
         ) : null}
         {tab === 'gantt' ? <GanttTab projectId={Number(id)} /> : null}
@@ -116,14 +118,30 @@ export function MProjectBoardPage() {
 
 /* ───────── Board Tab ───────── */
 
-function BoardTab({ columns, tasks, activeCol, setActiveCol, onAddTask }: {
+function BoardTab({ columns, tasks, activeCol, setActiveCol, onAddTask, onTasksChanged, flash }: {
   columns: Column[];
   tasks: Task[];
   activeCol: number | null;
   setActiveCol: (id: number) => void;
   onAddTask: (colId: number) => void;
+  onTasksChanged: () => void;
+  flash: (t: string) => void;
 }) {
+  const [moveFor, setMoveFor] = useState<Task | null>(null);
+  const [busy, setBusy] = useState(false);
   const colTasks = tasks.filter((tk) => tk.board_column_id === activeCol);
+
+  async function moveTo(t: Task, columnId: number): Promise<void> {
+    if (busy || t.board_column_id === columnId) { setMoveFor(null); return; }
+    setBusy(true);
+    try {
+      await api.put(`/tasks/${t.id}`, { board_column_id: columnId });
+      flash('منتقل شد.');
+      onTasksChanged();
+      setMoveFor(null);
+    } catch (e) { flash(apiError(e)); }
+    finally { setBusy(false); }
+  }
 
   return (
     <>
@@ -150,14 +168,14 @@ function BoardTab({ columns, tasks, activeCol, setActiveCol, onAddTask }: {
       ) : (
         <div className="m-list anim-stagger">
           {colTasks.map((tk) => (
-            <div className="m-row" key={tk.id}>
+            <div className="m-row" key={tk.id} style={{ cursor: 'pointer' }}>
               <span className="mr-ic" style={{
                 background: tk.state === 'completed' ? 'var(--ok)' : 'var(--paper-2)',
                 color: tk.state === 'completed' ? '#fff' : 'var(--ink-3)',
               }}>
                 {tk.state === 'completed' ? <Icon name="check" size={14} /> : <Icon name="tasks" size={16} />}
               </span>
-              <div className="mr-x">
+              <div className="mr-x" onClick={() => setMoveFor(tk)}>
                 <div className="mr-t" style={{
                   textDecoration: tk.state === 'completed' ? 'line-through' : 'none',
                   color: tk.state === 'completed' ? 'var(--ink-3)' : 'var(--ink)',
@@ -167,6 +185,9 @@ function BoardTab({ columns, tasks, activeCol, setActiveCol, onAddTask }: {
                 ) : null}
               </div>
               {tk.due_at ? <span className="mr-r">{faRelative(tk.due_at)}</span> : null}
+              <button className="m-icon-btn" style={{ width: 30, height: 30 }} onClick={() => setMoveFor(tk)} aria-label="جابه‌جا کن">
+                <Icon name="forward" size={13} />
+              </button>
             </div>
           ))}
         </div>
@@ -177,6 +198,45 @@ function BoardTab({ columns, tasks, activeCol, setActiveCol, onAddTask }: {
           <button className="m-btn block" onClick={() => onAddTask(activeCol)}>
             <Icon name="plus" size={12} /> افزودنِ وظیفه به این ستون
           </button>
+        </div>
+      ) : null}
+
+      {moveFor ? (
+        <div className="m-drawer">
+          <div className="ds-scrim" onClick={() => setMoveFor(null)} />
+          <div className="m-sheet">
+            <div className="m-dgrab" />
+            <div className="m-dhead">
+              <h3>جابه‌جاییِ وظیفه</h3>
+              <button className="m-dclose" onClick={() => setMoveFor(null)}><Icon name="close" size={14} /></button>
+            </div>
+            <div className="m-dbody">
+              <div style={{ padding: '0 14px 8px', fontSize: 12, color: 'var(--ink-3)' }}>
+                «{moveFor.title}» را به کدام ستون منتقل می‌کنید؟
+              </div>
+              <div className="m-list">
+                {columns.map((c) => {
+                  const current = moveFor.board_column_id === c.id;
+                  return (
+                    <div className="m-row" key={c.id} onClick={() => void moveTo(moveFor, c.id)}
+                      style={{ opacity: current ? 0.55 : 1, cursor: current ? 'default' : 'pointer' }}>
+                      <span className="mr-ic">
+                        {c.is_done_column ? <Icon name="check" size={14} /> : <Icon name="projects" size={14} />}
+                      </span>
+                      <div className="mr-x">
+                        <div className="mr-t">{c.title}</div>
+                        <div className="mr-s">
+                          {faNum(tasks.filter((x) => x.board_column_id === c.id).length)} وظیفه
+                          {current ? ' · ستونِ فعلی' : ''}
+                        </div>
+                      </div>
+                      {current ? <Icon name="check" size={16} /> : <Icon name="caret" size={14} />}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
         </div>
       ) : null}
     </>

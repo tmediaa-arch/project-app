@@ -4,7 +4,7 @@ import { useT } from '@/lib/i18n';
 import { Icon } from '@/components/Icon';
 import { SkeletonRows } from '@/components/Skeleton';
 import { JalaliDatePicker } from '@/components/JalaliDatePicker';
-import { faRelative, initials } from '@/lib/format';
+import { faNum, faRelative, initials } from '@/lib/format';
 
 interface CustomerFile {
   id: number;
@@ -25,6 +25,7 @@ export function MCrmPage() {
   const [openFile, setOpenFile] = useState<CustomerFile | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
   const [toast, setToast] = useState('');
+  const [tab, setTab] = useState<'all' | 'sales' | 'finance'>('all');
 
   function flash(text: string): void {
     setToast(text);
@@ -45,32 +46,46 @@ export function MCrmPage() {
 
   return (
     <>
-      <div className="m-field anim-fade-up">
-        <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t('common.search')} />
+      <div className="m-tabs anim-fade-up">
+        <button className={tab === 'all' ? 'm-tab on' : 'm-tab'} onClick={() => setTab('all')}>پرونده‌ها</button>
+        <button className={tab === 'sales' ? 'm-tab on' : 'm-tab'} onClick={() => setTab('sales')}>مانیتورینگِ فروش</button>
+        <button className={tab === 'finance' ? 'm-tab on' : 'm-tab'} onClick={() => setTab('finance')}>مانیتورینگِ مالی</button>
       </div>
 
-      {list === null ? (
-        <div style={{ padding: 14 }}><SkeletonRows count={5} height={56} /></div>
-      ) : list.length === 0 ? (
-        <div className="m-empty">
-          <span className="ie"><Icon name="crm" size={22} /></span>
-          {t('common.empty')}
-        </div>
-      ) : (
-        <div className="m-list anim-stagger">
-          {list.map((c) => (
-            <div className="m-row" key={c.id} onClick={() => setOpenFile(c)}>
-              <span className="mr-ic" style={{ background: 'var(--accent-soft)', color: 'var(--accent-ink)', borderColor: 'transparent', borderRadius: '50%' }}>
-                {initials(c.title)}
-              </span>
-              <div className="mr-x">
-                <div className="mr-t">{c.title}</div>
-                <div className="mr-s">{c.description ?? '—'}</div>
-              </div>
-              <Icon name="caret" size={14} />
+      {tab === 'all' ? (
+        <>
+          <div className="m-field anim-fade-up">
+            <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t('common.search')} />
+          </div>
+
+          {list === null ? (
+            <div style={{ padding: 14 }}><SkeletonRows count={5} height={56} /></div>
+          ) : list.length === 0 ? (
+            <div className="m-empty">
+              <span className="ie"><Icon name="crm" size={22} /></span>
+              {t('common.empty')}
             </div>
-          ))}
-        </div>
+          ) : (
+            <div className="m-list anim-stagger">
+              {list.map((c) => (
+                <div className="m-row" key={c.id} onClick={() => setOpenFile(c)}>
+                  <span className="mr-ic" style={{ background: 'var(--accent-soft)', color: 'var(--accent-ink)', borderColor: 'transparent', borderRadius: '50%' }}>
+                    {initials(c.title)}
+                  </span>
+                  <div className="mr-x">
+                    <div className="mr-t">{c.title}</div>
+                    <div className="mr-s">{c.description ?? '—'}</div>
+                  </div>
+                  <Icon name="caret" size={14} />
+                </div>
+              ))}
+            </div>
+          )}
+        </>
+      ) : tab === 'sales' ? (
+        <MSalesMonitoring />
+      ) : (
+        <MFinanceMonitoring />
       )}
 
       <div style={{ height: 80 }} />
@@ -456,6 +471,64 @@ function FinancialDocSheet({ fileId, onClose, onCreated, flash }: { fileId: numb
             </button>
           </div>
         </form>
+      </div>
+    </div>
+  );
+}
+
+/* ───────── Sales Monitoring (mobile) ───────── */
+
+function MSalesMonitoring() {
+  return (
+    <div className="m-pad anim-stagger">
+      <div className="anim-fade-up" style={{
+        background: 'var(--paper)', border: '1px solid var(--rule)', padding: 14, marginBottom: 11,
+      }}>
+        <div style={{ fontSize: 11, color: 'var(--ink-3)', fontFamily: 'var(--mono)' }}>مجموع درآمد احتمالی ماه‌های آینده</div>
+        <div style={{ fontSize: 22, fontWeight: 700, marginTop: 6 }}>
+          {faNum(0)} <small style={{ fontSize: 11, color: 'var(--ink-3)', fontWeight: 400 }}>تومان</small>
+        </div>
+      </div>
+      <div className="m-empty">
+        برای مشاهدهٔ مانیتورینگِ فروش، فرصت‌های فروش را داخلِ هر پروندهٔ مشتری ثبت کنید.
+      </div>
+    </div>
+  );
+}
+
+/* ───────── Finance Monitoring (mobile) ───────── */
+
+function MFinanceMonitoring() {
+  return (
+    <div className="m-pad anim-stagger">
+      <div className="anim-fade-up" style={{
+        background: 'var(--paper)', border: '1px solid var(--rule)', padding: 14, marginBottom: 11,
+      }}>
+        <div style={{ fontSize: 11, color: 'var(--ink-3)', fontFamily: 'var(--mono)' }}>مبلغ کلِ اسنادِ ثبت‌شده</div>
+        <div style={{ fontSize: 22, fontWeight: 700, marginTop: 6 }}>
+          {faNum(0)} <small style={{ fontSize: 11, color: 'var(--ink-3)', fontWeight: 400 }}>تومان</small>
+        </div>
+      </div>
+      <div className="anim-fade-up" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 9, marginBottom: 11 }}>
+        <div style={{ background: 'var(--paper)', border: '1px solid var(--ok)', padding: 10 }}>
+          <div style={{ fontFamily: 'var(--mono)', fontSize: 9, color: 'var(--ink-3)' }}>دریافتیِ قطعی</div>
+          <div style={{ fontSize: 15, fontWeight: 600, color: 'var(--ok)' }}>{faNum(0)}</div>
+        </div>
+        <div style={{ background: 'var(--paper)', border: '1px solid var(--warn)', padding: 10 }}>
+          <div style={{ fontFamily: 'var(--mono)', fontSize: 9, color: 'var(--ink-3)' }}>پرداختیِ قطعی</div>
+          <div style={{ fontSize: 15, fontWeight: 600, color: 'var(--warn)' }}>{faNum(0)}</div>
+        </div>
+        <div style={{ background: 'var(--paper)', border: '1px solid var(--rule)', padding: 10 }}>
+          <div style={{ fontFamily: 'var(--mono)', fontSize: 9, color: 'var(--ink-3)' }}>دریافتیِ احتمالی</div>
+          <div style={{ fontSize: 15, fontWeight: 600 }}>{faNum(0)}</div>
+        </div>
+        <div style={{ background: 'var(--paper)', border: '1px solid var(--rule)', padding: 10 }}>
+          <div style={{ fontFamily: 'var(--mono)', fontSize: 9, color: 'var(--ink-3)' }}>پرداختیِ احتمالی</div>
+          <div style={{ fontSize: 15, fontWeight: 600 }}>{faNum(0)}</div>
+        </div>
+      </div>
+      <div className="m-empty">
+        برای مشاهدهٔ مانیتورینگِ مالی، اسنادِ مالی را داخلِ هر پروندهٔ مشتری ثبت کنید.
       </div>
     </div>
   );

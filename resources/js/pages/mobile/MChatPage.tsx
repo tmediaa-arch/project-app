@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { api, apiError, type Envelope } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { useT } from '@/lib/i18n';
@@ -23,6 +23,20 @@ interface Conversation {
   title: string | null;
   pinned_message?: Message | null;
   members?: Member[];
+}
+
+interface PollOption { id: number; text: string; votes_count: number }
+interface PollQuestion { id: number; text: string; position: number; options: PollOption[] }
+interface Poll {
+  id: number;
+  conversation_id: number;
+  title: string;
+  description: string | null;
+  state: 'draft' | 'started' | 'ended';
+  creator_id: number;
+  has_voted: boolean;
+  my_option_ids: number[];
+  questions: PollQuestion[];
 }
 
 const EMOJIS = ['😀','😁','😂','😊','😍','😎','🤔','😢','😡','👍','👎','👌','🙏','👏','🔥','💯','❤️','🎉','✨','🚀','⭐','📌','📞','✏️'];
@@ -118,6 +132,7 @@ function MChatThread({ conversation, title, onBack }: {
   const { user } = useAuth();
   const t = useT();
   const [messages, setMessages] = useState<Message[] | null>(null);
+  const [polls, setPolls] = useState<Poll[]>([]);
   const [text, setText] = useState('');
   const [sending, setSending] = useState(false);
   const [pinned, setPinned] = useState<Message | null>(conversation.pinned_message ?? null);
@@ -128,10 +143,25 @@ function MChatThread({ conversation, title, onBack }: {
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQ, setSearchQ] = useState('');
   const [actionFor, setActionFor] = useState<Message | null>(null);
+  const [recording, setRecording] = useState(false);
+  const [recSeconds, setRecSeconds] = useState(0);
+  const [pollOpen, setPollOpen] = useState(false);
+  const [calling, setCalling] = useState(false);
   const endRef = useRef<HTMLDivElement | null>(null);
   const fileRef = useRef<HTMLInputElement | null>(null);
   const imgRef = useRef<HTMLInputElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const recorderRef = useRef<MediaRecorder | null>(null);
+  const chunksRef = useRef<Blob[]>([]);
+  const streamRef = useRef<MediaStream | null>(null);
+  const timerRef = useRef<number | null>(null);
+  const recStartRef = useRef<number>(0);
+
+  const loadPolls = useCallback(() => {
+    api.get<Envelope<Poll[]>>('/polls', { params: { conversation_id: conversation.id } })
+      .then((r) => setPolls(r.data.data ?? []))
+      .catch(() => setPolls([]));
+  }, [conversation.id]);
 
   const load = useCallback(() => {
     api.get<Envelope<Message[]>>(`/conversations/${conversation.id}/messages`, {
@@ -142,6 +172,7 @@ function MChatThread({ conversation, title, onBack }: {
   }, [conversation.id, searchQ]);
 
   useEffect(load, [load]);
+  useEffect(loadPolls, [loadPolls]);
   useEffect(() => { if (!searchQ) endRef.current?.scrollIntoView(); }, [messages, searchQ]);
 
   async function send(e: FormEvent): Promise<void> {
@@ -157,6 +188,79 @@ function MChatThread({ conversation, title, onBack }: {
       if (r.data.data) setMessages((arr) => [...(arr ?? []), r.data.data!]);
     } catch { /* ignore */ }
     finally { setSending(false); }
+  }
+
+  /* ───── voice recording ───── */
+  function stopTimer(): void {
+    if (timerRef.current !== null) { window.clearInterval(timerRef.current); timerRef.current = null; }
+  }
+
+  async function uploadVoice(blob: Blob): Promise<void> {
+    const seconds = Math.round((Date.now() - recStartRef.current) / 1000);
+    const fd = new FormData();
+    fd.append('file', new File([blob], 'voice.webm', { type: blob.type || 'audio/webm' }));
+    if (seconds > 0) fd.append('duration', String(seconds));
+    try {
+      const r = await api.post<Envelope<Message>>(`/conversations/${conversation.id}/voice`, fd);
+      if (r.data.data) setMessages((arr) => [...(arr ?? []), r.data.data!]);
+    } catch { /* ignore */ }
+  }
+
+  async function startRecording(): Promise<void> {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      streamRef.current = stream;
+      const recorder = new MediaRecorder(stream);
+      chunksRef.current = [];
+      recorder.ondataavailable = (ev) => { if (ev.data.size > 0) chunksRef.current.push(ev.data); };
+      recorder.onstop = () => {
+        stream.getTracks().forEach((t) => t.stop());
+        streamRef.current = null;
+        if (chunksRef.current.length > 0) {
+          void uploadVoice(new Blob(chunksRef.current, { type: recorder.mimeType || 'audio/webm' }));
+        }
+      };
+      recorder.start();
+      recorderRef.current = recorder;
+      recStartRef.current = Date.now();
+      setRecording(true);
+      setRecSeconds(0);
+      timerRef.current = window.setInterval(() => setRecSeconds((s) => s + 1), 1000);
+    } catch {
+      /* عدم دسترسی به میکروفون — silently ignore */
+    }
+  }
+
+  function stopRecording(): void {
+    recorderRef.current?.stop();
+    recorderRef.current = null;
+    setRecording(false);
+    stopTimer();
+  }
+
+  function cancelRecording(): void {
+    const recorder = recorderRef.current;
+    if (recorder) { recorder.onstop = null; recorder.stop(); }
+    streamRef.current?.getTracks().forEach((t) => t.stop());
+    streamRef.current = null;
+    recorderRef.current = null;
+    chunksRef.current = [];
+    setRecording(false);
+    stopTimer();
+  }
+
+  /* ───── call ───── */
+  async function startCall(): Promise<void> {
+    setCalling(true);
+    try {
+      const r = await api.post<Envelope<{ link: string }>>(`/conversations/${conversation.id}/call`);
+      const link = r.data.data?.link;
+      if (link) {
+        window.open(link, '_blank', 'noopener,noreferrer');
+        load();
+      }
+    } catch { /* ignore */ }
+    finally { setCalling(false); }
   }
 
   async function uploadFile(file: File): Promise<void> {
@@ -215,8 +319,10 @@ function MChatThread({ conversation, title, onBack }: {
         right={
           <>
             <button className="m-tb-btn" onClick={() => setSearchOpen((v) => !v)}><Icon name="search" size={18} /></button>
-            <button className="m-tb-btn"><Icon name="phone" size={18} /></button>
-            <button className="m-tb-btn"><Icon name="more" size={18} /></button>
+            <button className="m-tb-btn" onClick={() => setPollOpen(true)} aria-label="نظرسنجی"><Icon name="poll" size={18} /></button>
+            <button className="m-tb-btn" disabled={calling} onClick={() => void startCall()} aria-label="تماس">
+              <Icon name="phone" size={18} />
+            </button>
           </>
         }
       />
@@ -246,6 +352,13 @@ function MChatThread({ conversation, title, onBack }: {
       ) : null}
 
       <div style={{ flex: 1, overflowY: 'auto', padding: 14, display: 'flex', flexDirection: 'column', gap: 8 }}>
+        {polls.length > 0 ? (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 4 }}>
+            {polls.map((p) => (
+              <MPollCard key={p.id} poll={p} currentUserId={user?.id ?? 0} onChanged={loadPolls} />
+            ))}
+          </div>
+        ) : null}
         {messages === null ? (
           <SkeletonRows count={6} height={48} />
         ) : messages.length === 0 ? (
@@ -320,6 +433,28 @@ function MChatThread({ conversation, title, onBack }: {
         </div>
       ) : null}
 
+      {recording ? (
+        <div style={{
+          display: 'flex', gap: 8, alignItems: 'center', padding: 10, borderTop: '1px solid var(--rule)',
+          background: 'var(--paper)', paddingBottom: 'calc(10px + env(safe-area-inset-bottom))',
+        }}>
+          <button type="button" className="m-icon-btn" onClick={cancelRecording} aria-label="انصراف">
+            <Icon name="trash" size={14} />
+          </button>
+          <span style={{
+            width: 10, height: 10, borderRadius: '50%', background: 'var(--warn)',
+            animation: 'm-pulse 1.1s ease-in-out infinite',
+          }} />
+          <span style={{ fontFamily: 'var(--mono)', fontSize: 13, color: 'var(--ink-2)' }}>
+            {formatRec(recSeconds)}
+          </span>
+          <span style={{ flex: 1, fontSize: 12, color: 'var(--ink-3)' }}>در حالِ ضبط…</span>
+          <button type="button" className="m-icon-btn" onClick={stopRecording}
+            style={{ background: 'var(--ink)', color: '#fff', borderColor: 'var(--ink)' }} aria-label="ارسال">
+            <Icon name="send" size={14} />
+          </button>
+        </div>
+      ) : (
       <form onSubmit={send} style={{
         display: 'flex', gap: 6, padding: 8, borderTop: '1px solid var(--rule)', background: 'var(--paper)',
         paddingBottom: 'calc(8px + env(safe-area-inset-bottom))', position: 'relative',
@@ -335,10 +470,16 @@ function MChatThread({ conversation, title, onBack }: {
         />
         <input type="file" ref={fileRef} style={{ display: 'none' }} onChange={(e) => { const f = e.target.files?.[0]; if (f) void uploadFile(f); e.target.value = ''; }} />
         <input type="file" accept="image/*,video/*" ref={imgRef} style={{ display: 'none' }} onChange={(e) => { const f = e.target.files?.[0]; if (f) void uploadFile(f); e.target.value = ''; }} />
-        <button type="submit" disabled={sending || !text.trim()} className="m-icon-btn"
-          style={{ background: 'var(--ink)', color: '#fff', borderColor: 'var(--ink)' }}>
-          <Icon name="send" size={14} />
-        </button>
+        {text.trim() ? (
+          <button type="submit" disabled={sending} className="m-icon-btn"
+            style={{ background: 'var(--ink)', color: '#fff', borderColor: 'var(--ink)' }}>
+            <Icon name="send" size={14} />
+          </button>
+        ) : (
+          <button type="button" className="m-icon-btn" onClick={() => void startRecording()} aria-label="ضبطِ صدا">
+            <Icon name="mic" size={14} />
+          </button>
+        )}
 
         {emojiOpen ? (
           <div style={{
@@ -355,6 +496,15 @@ function MChatThread({ conversation, title, onBack }: {
           </div>
         ) : null}
       </form>
+      )}
+
+      {pollOpen ? (
+        <MCreatePollSheet
+          conversationId={conversation.id}
+          onClose={() => setPollOpen(false)}
+          onCreated={() => { setPollOpen(false); loadPolls(); }}
+        />
+      ) : null}
 
       {actionFor ? (
         <div className="m-drawer">
@@ -465,6 +615,186 @@ function MNewConversationSheet({ onClose, onCreated }: { onClose: () => void; on
 
 function Fragment({ children }: { children: React.ReactNode }) {
   return <>{children}</>;
+}
+
+function formatRec(s: number): string {
+  const m = Math.floor(s / 60); const r = s % 60;
+  return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+}
+
+/* ───────── Poll card (mobile) ───────── */
+
+function MPollCard({ poll, currentUserId, onChanged }: {
+  poll: Poll;
+  currentUserId: number;
+  onChanged: () => void;
+}) {
+  const [picked, setPicked] = useState<Record<number, number>>({});
+  const [busy, setBusy] = useState(false);
+  const showResults = poll.has_voted || poll.state === 'ended';
+
+  async function submitVote(): Promise<void> {
+    const optionIds = Object.values(picked);
+    if (optionIds.length !== poll.questions.length || busy) return;
+    setBusy(true);
+    try {
+      await api.post(`/polls/${poll.id}/vote`, { option_ids: optionIds });
+      onChanged();
+    } catch { /* ignore */ }
+    finally { setBusy(false); }
+  }
+
+  async function close(): Promise<void> {
+    try { await api.post(`/polls/${poll.id}/close`); onChanged(); }
+    catch { /* ignore */ }
+  }
+
+  return (
+    <div className="anim-fade-up" style={{ background: 'var(--paper)', border: '1px solid var(--rule)', padding: 11 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 7, marginBottom: 7 }}>
+        <Icon name="poll" size={13} />
+        <span style={{ fontWeight: 600, fontSize: 13, flex: 1 }}>{poll.title}</span>
+        {poll.state === 'started' && poll.creator_id === currentUserId ? (
+          <button onClick={() => void close()} className="m-icon-btn" style={{ fontFamily: 'var(--mono)', fontSize: 9, padding: '3px 7px', width: 'auto', height: 'auto' }}>
+            پایان
+          </button>
+        ) : poll.state === 'ended' ? (
+          <span style={{ fontFamily: 'var(--mono)', fontSize: 9, color: 'var(--ink-3)' }}>پایان‌یافته</span>
+        ) : null}
+      </div>
+      {poll.questions.map((q) => {
+        const total = q.options.reduce((s, o) => s + o.votes_count, 0);
+        return (
+          <div key={q.id} style={{ marginBottom: 8 }}>
+            <div style={{ fontSize: 12, color: 'var(--ink-2)', marginBottom: 6 }}>{q.text}</div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+              {q.options.map((o) => {
+                const mine = poll.my_option_ids.includes(o.id);
+                const isPicked = picked[q.id] === o.id;
+                const pct = total > 0 ? Math.round((o.votes_count / total) * 100) : 0;
+                if (showResults) {
+                  return (
+                    <div key={o.id} style={{
+                      position: 'relative', border: '1px solid var(--rule)', padding: '7px 9px',
+                      background: mine ? 'var(--accent-soft)' : 'var(--paper-2)', overflow: 'hidden',
+                    }}>
+                      <span style={{ position: 'absolute', inset: 0, insetInlineEnd: 'auto', width: `${pct}%`, background: 'var(--paper-sunk)', opacity: 0.7 }} />
+                      <div style={{ position: 'relative', display: 'flex', fontSize: 12 }}>
+                        <span style={{ flex: 1 }}>{o.text}{mine ? ' ✓' : ''}</span>
+                        <span style={{ fontFamily: 'var(--mono)', color: 'var(--ink-3)' }}>{pct}٪ · {o.votes_count}</span>
+                      </div>
+                    </div>
+                  );
+                }
+                return (
+                  <div key={o.id} onClick={() => setPicked((p) => ({ ...p, [q.id]: o.id }))} style={{
+                    border: isPicked ? '1px solid var(--ink)' : '1px solid var(--rule)',
+                    background: isPicked ? 'var(--accent-soft)' : 'var(--paper-2)',
+                    padding: '7px 9px', fontSize: 12, cursor: 'pointer',
+                  }}>
+                    {o.text}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        );
+      })}
+      {!showResults ? (
+        <button className="m-btn primary block" disabled={busy || Object.keys(picked).length !== poll.questions.length}
+          onClick={() => void submitVote()}>
+          ثبتِ رأی
+        </button>
+      ) : null}
+    </div>
+  );
+}
+
+/* ───────── Create-Poll sheet (mobile) ───────── */
+
+function MCreatePollSheet({ conversationId, onClose, onCreated }: {
+  conversationId: number;
+  onClose: () => void;
+  onCreated: () => void;
+}) {
+  const [title, setTitle] = useState('');
+  const [question, setQuestion] = useState('');
+  const [options, setOptions] = useState<string[]>([]);
+  const [draft, setDraft] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+
+  function addOption(e: KeyboardEvent<HTMLInputElement>): void {
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    if (!draft.trim()) return;
+    setOptions((p) => [...p, draft.trim()]);
+    setDraft('');
+  }
+
+  async function submit(e: FormEvent): Promise<void> {
+    e.preventDefault();
+    setError('');
+    if (options.length < 2) { setError('حداقل دو گزینه لازم است.'); return; }
+    setBusy(true);
+    try {
+      await api.post('/polls', {
+        conversation_id: conversationId,
+        title,
+        questions: [{ text: question || title, options }],
+      });
+      onCreated();
+    } catch (err) { setError(apiError(err)); }
+    finally { setBusy(false); }
+  }
+
+  return (
+    <div className="m-drawer">
+      <div className="ds-scrim" onClick={onClose} />
+      <div className="m-sheet" style={{ maxHeight: '92dvh' }}>
+        <div className="m-dgrab" />
+        <div className="m-dhead">
+          <h3>نظرسنجیِ جدید</h3>
+          <button className="m-dclose" onClick={onClose}><Icon name="close" size={14} /></button>
+        </div>
+        <form className="m-dbody" onSubmit={submit}>
+          {error ? <div style={{ margin: '0 14px 8px', padding: 8, background: 'var(--warn-soft, #fee)', color: 'var(--warn)', fontSize: 12 }}>{error}</div> : null}
+          <div className="m-field">
+            <label>عنوان</label>
+            <input value={title} onChange={(e) => setTitle(e.target.value)} autoFocus required />
+          </div>
+          <div className="m-field">
+            <label>پرسش (اختیاری)</label>
+            <input value={question} onChange={(e) => setQuestion(e.target.value)} placeholder="در نبودِ پرسش، عنوان استفاده می‌شود" />
+          </div>
+          <div className="m-field">
+            <label>گزینه‌ها</label>
+            {options.map((o, i) => (
+              <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '5px 0', borderBottom: '1px solid var(--rule-soft)' }}>
+                <span style={{ flex: 1, fontSize: 13 }}>{o}</span>
+                <button type="button" className="m-icon-btn" style={{ width: 24, height: 24 }}
+                  onClick={() => setOptions((p) => p.filter((_, x) => x !== i))}>
+                  <Icon name="close" size={11} />
+                </button>
+              </div>
+            ))}
+            <input
+              value={draft}
+              onChange={(e) => setDraft(e.target.value)}
+              onKeyDown={addOption}
+              placeholder="+ افزودن گزینه (Enter)"
+              style={{ width: '100%', border: '1px dashed var(--rule)', background: 'transparent', padding: '8px 9px', fontSize: 13, marginTop: 7, outline: 'none' }}
+            />
+          </div>
+          <div style={{ padding: 14 }}>
+            <button type="submit" className="m-btn primary block" disabled={busy || !title.trim() || options.length < 2}>
+              {busy ? 'در حال ساخت…' : 'ساختِ نظرسنجی'}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
 }
 
 function sameDay(a: string | null, b: string | null): boolean {

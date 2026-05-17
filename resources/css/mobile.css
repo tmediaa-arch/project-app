@@ -82,6 +82,7 @@
   border-right:1px solid var(--ink);display:flex;flex-direction:column;
   animation: m-side-in 280ms cubic-bezier(.32,.72,.3,1) both}
 @keyframes m-side-in { from { transform: translateX(-101%); } to { transform: translateX(0); } }
+@keyframes m-pulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: .35; transform: scale(.85); } }
 
 .m-dgrab{width:34px;height:4px;background:var(--rule-strong);border-radius:2px;
   margin:8px auto 2px;flex:0 0 auto}
