@@ -4,6 +4,8 @@ import { useAuth } from '@/lib/auth';
 import { echo } from '@/lib/echo';
 import { Icon } from '@/components/Icon';
 import { SkeletonRows } from '@/components/Skeleton';
+import { VoiceRecorder } from '@/components/VoiceRecorder';
+import { VoicePlayer } from '@/components/VoicePlayer';
 import { faNum, faRelative, initials } from '@/lib/format';
 import '@css/pages/chat.css';
 
@@ -190,7 +192,6 @@ function ChatThread({ conversation, title, onBack, flash }: {
   const [pollOpen, setPollOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [recording, setRecording] = useState(false);
-  const [recSeconds, setRecSeconds] = useState(0);
   const [pinned, setPinned] = useState<Message | null>(conversation.pinned_message ?? null);
   const [taskFor, setTaskFor] = useState<Message | null>(null);
   const [onlineIds, setOnlineIds] = useState<number[]>([]);
@@ -212,11 +213,6 @@ function ChatThread({ conversation, title, onBack, flash }: {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const imgInputRef = useRef<HTMLInputElement | null>(null);
   const composerRef = useRef<HTMLInputElement | null>(null);
-  const recorderRef = useRef<MediaRecorder | null>(null);
-  const chunksRef = useRef<Blob[]>([]);
-  const streamRef = useRef<MediaStream | null>(null);
-  const timerRef = useRef<number | null>(null);
-  const recStartRef = useRef<number>(0);
   const lastMarkedRef = useRef(0);
   const lastTypingRef = useRef(0);
   const presenceChannelRef = useRef<{ whisper: (e: string, p: unknown) => void } | null>(null);
@@ -432,15 +428,8 @@ function ChatThread({ conversation, title, onBack, flash }: {
     }
   }
 
-  function stopTimer(): void {
-    if (timerRef.current !== null) {
-      window.clearInterval(timerRef.current);
-      timerRef.current = null;
-    }
-  }
-
-  async function uploadVoice(blob: Blob): Promise<void> {
-    const seconds = Math.round((Date.now() - recStartRef.current) / 1000);
+  async function sendVoice(blob: Blob, seconds: number): Promise<void> {
+    setRecording(false);
     const fd = new FormData();
     fd.append('file', new File([blob], 'voice.webm', { type: blob.type || 'audio/webm' }));
     if (seconds > 0) fd.append('duration', String(seconds));
@@ -450,52 +439,6 @@ function ChatThread({ conversation, title, onBack, flash }: {
     } catch (err) {
       flash(apiError(err));
     }
-  }
-
-  async function startRecording(): Promise<void> {
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      streamRef.current = stream;
-      const recorder = new MediaRecorder(stream);
-      chunksRef.current = [];
-      recorder.ondataavailable = (ev) => { if (ev.data.size > 0) chunksRef.current.push(ev.data); };
-      recorder.onstop = () => {
-        stream.getTracks().forEach((t) => t.stop());
-        streamRef.current = null;
-        if (chunksRef.current.length > 0) {
-          void uploadVoice(new Blob(chunksRef.current, { type: recorder.mimeType || 'audio/webm' }));
-        }
-      };
-      recorder.start();
-      recorderRef.current = recorder;
-      recStartRef.current = Date.now();
-      setRecording(true);
-      setRecSeconds(0);
-      timerRef.current = window.setInterval(() => setRecSeconds((s) => s + 1), 1000);
-    } catch {
-      flash('دسترسی به میکروفون ممکن نشد.');
-    }
-  }
-
-  function stopRecording(): void {
-    recorderRef.current?.stop();
-    recorderRef.current = null;
-    setRecording(false);
-    stopTimer();
-  }
-
-  function cancelRecording(): void {
-    const recorder = recorderRef.current;
-    if (recorder) {
-      recorder.onstop = null;
-      recorder.stop();
-    }
-    streamRef.current?.getTracks().forEach((t) => t.stop());
-    streamRef.current = null;
-    recorderRef.current = null;
-    chunksRef.current = [];
-    setRecording(false);
-    stopTimer();
   }
 
   return (
@@ -619,7 +562,7 @@ function ChatThread({ conversation, title, onBack, flash }: {
                       </form>
                     ) : m.type === 'voice' && m.attachment ? (
                       <div className="msg-body">
-                        <audio controls className="msg-audio" src={m.attachment.url} />
+                        <VoicePlayer variant="desktop" src={m.attachment.url} />
                       </div>
                     ) : (
                       <div className="msg-body">
@@ -692,17 +635,11 @@ function ChatThread({ conversation, title, onBack, flash }: {
         <div className="chat-composer readonly">فقط مدیرانِ کانال می‌توانند در این کانال پیام بفرستند.</div>
       ) : recording ? (
         <div className="chat-composer recording">
-          <button type="button" className="cmic danger" onClick={cancelRecording} title="لغو">
-            <Icon name="close" size={14} />
-          </button>
-          <span className="rec-dot" />
-          <span className="rec-time">
-            {faNum(Math.floor(recSeconds / 60))}:{faNum(String(recSeconds % 60).padStart(2, '0'))}
-          </span>
-          <span className="rec-label">در حال ضبط — برای ارسال دکمه را بزنید</span>
-          <button type="button" className="csend" onClick={stopRecording} title="ارسالِ پیامِ صوتی">
-            <Icon name="caret" size={14} />
-          </button>
+          <VoiceRecorder
+            variant="desktop"
+            onSend={(blob, seconds) => sendVoice(blob, seconds)}
+            onCancel={() => setRecording(false)}
+          />
         </div>
       ) : (
         <form className="chat-composer" onSubmit={send}>
@@ -765,7 +702,7 @@ function ChatThread({ conversation, title, onBack, flash }: {
             accept=".pdf,.doc,.docx,.xls,.xlsx,.txt,.zip,.csv" />
           <input type="file" ref={imgInputRef} onChange={onPickFile} style={{ display: 'none' }}
             accept="image/*,video/*" />
-          <button type="button" className="cmic" onClick={startRecording} title="پیامِ صوتی">
+          <button type="button" className="cmic" onClick={() => setRecording(true)} title="پیامِ صوتی">
             <Icon name="mic" size={15} />
           </button>
           <button className="csend" type="submit" disabled={sending || !text.trim()}>
@@ -1331,7 +1268,9 @@ function GroupSettingsModal({ conversation, onClose, onSaved, flash }: {
                       <div style={{ fontWeight: 600, marginBottom: 4 }}>{m.sender?.full_name ?? 'کاربر'}</div>
                       <div style={{ color: 'var(--ink-3)', fontSize: 10.5 }}>{faRelative(m.created_at)}</div>
                       {m.type === 'voice' && m.attachment ? (
-                        <audio src={m.attachment.url} controls style={{ width: '100%', marginTop: 6, height: 28 }} />
+                        <div style={{ marginTop: 6 }}>
+                          <VoicePlayer variant="desktop" src={m.attachment.url} />
+                        </div>
                       ) : null}
                     </a>
                   ))}

@@ -6,6 +6,8 @@ import { Icon } from '@/components/Icon';
 import { SkeletonRows } from '@/components/Skeleton';
 import { faRelative, initials } from '@/lib/format';
 import { MobileSubHeader } from '@/components/MobileShell';
+import { VoiceRecorder } from '@/components/VoiceRecorder';
+import { VoicePlayer } from '@/components/VoicePlayer';
 
 interface Member { id: number; full_name: string }
 interface Message {
@@ -144,18 +146,12 @@ function MChatThread({ conversation, title, onBack }: {
   const [searchQ, setSearchQ] = useState('');
   const [actionFor, setActionFor] = useState<Message | null>(null);
   const [recording, setRecording] = useState(false);
-  const [recSeconds, setRecSeconds] = useState(0);
   const [pollOpen, setPollOpen] = useState(false);
   const [calling, setCalling] = useState(false);
   const endRef = useRef<HTMLDivElement | null>(null);
   const fileRef = useRef<HTMLInputElement | null>(null);
   const imgRef = useRef<HTMLInputElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
-  const recorderRef = useRef<MediaRecorder | null>(null);
-  const chunksRef = useRef<Blob[]>([]);
-  const streamRef = useRef<MediaStream | null>(null);
-  const timerRef = useRef<number | null>(null);
-  const recStartRef = useRef<number>(0);
 
   const loadPolls = useCallback(() => {
     api.get<Envelope<Poll[]>>('/polls', { params: { conversation_id: conversation.id } })
@@ -191,12 +187,8 @@ function MChatThread({ conversation, title, onBack }: {
   }
 
   /* ───── voice recording ───── */
-  function stopTimer(): void {
-    if (timerRef.current !== null) { window.clearInterval(timerRef.current); timerRef.current = null; }
-  }
-
-  async function uploadVoice(blob: Blob): Promise<void> {
-    const seconds = Math.round((Date.now() - recStartRef.current) / 1000);
+  async function sendVoice(blob: Blob, seconds: number): Promise<void> {
+    setRecording(false);
     const fd = new FormData();
     fd.append('file', new File([blob], 'voice.webm', { type: blob.type || 'audio/webm' }));
     if (seconds > 0) fd.append('duration', String(seconds));
@@ -204,49 +196,6 @@ function MChatThread({ conversation, title, onBack }: {
       const r = await api.post<Envelope<Message>>(`/conversations/${conversation.id}/voice`, fd);
       if (r.data.data) setMessages((arr) => [...(arr ?? []), r.data.data!]);
     } catch { /* ignore */ }
-  }
-
-  async function startRecording(): Promise<void> {
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      streamRef.current = stream;
-      const recorder = new MediaRecorder(stream);
-      chunksRef.current = [];
-      recorder.ondataavailable = (ev) => { if (ev.data.size > 0) chunksRef.current.push(ev.data); };
-      recorder.onstop = () => {
-        stream.getTracks().forEach((t) => t.stop());
-        streamRef.current = null;
-        if (chunksRef.current.length > 0) {
-          void uploadVoice(new Blob(chunksRef.current, { type: recorder.mimeType || 'audio/webm' }));
-        }
-      };
-      recorder.start();
-      recorderRef.current = recorder;
-      recStartRef.current = Date.now();
-      setRecording(true);
-      setRecSeconds(0);
-      timerRef.current = window.setInterval(() => setRecSeconds((s) => s + 1), 1000);
-    } catch {
-      /* عدم دسترسی به میکروفون — silently ignore */
-    }
-  }
-
-  function stopRecording(): void {
-    recorderRef.current?.stop();
-    recorderRef.current = null;
-    setRecording(false);
-    stopTimer();
-  }
-
-  function cancelRecording(): void {
-    const recorder = recorderRef.current;
-    if (recorder) { recorder.onstop = null; recorder.stop(); }
-    streamRef.current?.getTracks().forEach((t) => t.stop());
-    streamRef.current = null;
-    recorderRef.current = null;
-    chunksRef.current = [];
-    setRecording(false);
-    stopTimer();
   }
 
   /* ───── call ───── */
@@ -402,7 +351,7 @@ function MChatThread({ conversation, title, onBack }: {
                     <button className="m-icon-btn" style={{ width: 28, height: 28 }} onClick={() => setEditingId(null)}><Icon name="close" size={13} /></button>
                   </div>
                 ) : m.type === 'voice' && m.attachment ? (
-                  <audio controls src={m.attachment.url} style={{ height: 36, maxWidth: 220, display: 'block' }} />
+                  <VoicePlayer variant="mobile" src={m.attachment.url} />
                 ) : m.type === 'image' && m.attachment ? (
                   <img src={m.attachment.url} alt="" style={{ maxWidth: '100%', maxHeight: 260, display: 'block' }} />
                 ) : m.type === 'file' && m.attachment ? (
@@ -434,26 +383,11 @@ function MChatThread({ conversation, title, onBack }: {
       ) : null}
 
       {recording ? (
-        <div style={{
-          display: 'flex', gap: 8, alignItems: 'center', padding: 10, borderTop: '1px solid var(--rule)',
-          background: 'var(--paper)', paddingBottom: 'calc(10px + env(safe-area-inset-bottom))',
-        }}>
-          <button type="button" className="m-icon-btn" onClick={cancelRecording} aria-label="انصراف">
-            <Icon name="trash" size={14} />
-          </button>
-          <span style={{
-            width: 10, height: 10, borderRadius: '50%', background: 'var(--warn)',
-            animation: 'm-pulse 1.1s ease-in-out infinite',
-          }} />
-          <span style={{ fontFamily: 'var(--mono)', fontSize: 13, color: 'var(--ink-2)' }}>
-            {formatRec(recSeconds)}
-          </span>
-          <span style={{ flex: 1, fontSize: 12, color: 'var(--ink-3)' }}>در حالِ ضبط…</span>
-          <button type="button" className="m-icon-btn" onClick={stopRecording}
-            style={{ background: 'var(--ink)', color: '#fff', borderColor: 'var(--ink)' }} aria-label="ارسال">
-            <Icon name="send" size={14} />
-          </button>
-        </div>
+        <VoiceRecorder
+          variant="mobile"
+          onSend={(blob, seconds) => sendVoice(blob, seconds)}
+          onCancel={() => setRecording(false)}
+        />
       ) : (
       <form onSubmit={send} style={{
         display: 'flex', gap: 6, padding: 8, borderTop: '1px solid var(--rule)', background: 'var(--paper)',
@@ -476,7 +410,7 @@ function MChatThread({ conversation, title, onBack }: {
             <Icon name="send" size={14} />
           </button>
         ) : (
-          <button type="button" className="m-icon-btn" onClick={() => void startRecording()} aria-label="ضبطِ صدا">
+          <button type="button" className="m-icon-btn" onClick={() => setRecording(true)} aria-label="ضبطِ صدا">
             <Icon name="mic" size={14} />
           </button>
         )}
@@ -615,11 +549,6 @@ function MNewConversationSheet({ onClose, onCreated }: { onClose: () => void; on
 
 function Fragment({ children }: { children: React.ReactNode }) {
   return <>{children}</>;
-}
-
-function formatRec(s: number): string {
-  const m = Math.floor(s / 60); const r = s % 60;
-  return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
 }
 
 /* ───────── Poll card (mobile) ───────── */
