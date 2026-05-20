@@ -10,6 +10,8 @@
 return [
 
     'common' => [
+        'online' => 'Online',
+        'offline' => 'Offline',
         'save' => 'Save',
         'cancel' => 'Cancel',
         'delete' => 'Delete',
@@ -74,7 +76,7 @@ return [
     ],
 
     'auth' => [
-        'login_title' => 'Sign in to Mizito',
+        'login_title' => 'Sign in to Tadbir Project Management',
         'login_desc' => 'Enter your phone number and password to access your workspace.',
         'mobile' => 'Phone number',
         'password' => 'Password',

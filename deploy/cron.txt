@@ -1,0 +1,13 @@
+# Crontab برای هاستِ اشتراکی — مدیریتِ پروژه تدبیر
+#
+# نصب: crontab -e و الصاقِ خطوطِ زیر.
+# مسیرِ پروژه را با مسیرِ واقعی خود جایگزین کنید.
+
+# اجرای scheduler هر دقیقه — اجرای زمان‌بندی‌های Laravel
+* * * * * cd /home/user/public_html && php artisan schedule:run >> /dev/null 2>&1
+
+# پردازشِ کارهای ورودِ داده (Trello / CSV / Excel) هر ۵ دقیقه
+*/5 * * * * cd /home/user/public_html && php artisan import:process >> storage/logs/import-cron.log 2>&1
+
+# اجرای صفِ پیش‌فرض هر دقیقه برای ۵۵ ثانیه (برای هاست‌های بدون supervisord)
+* * * * * cd /home/user/public_html && timeout 55 php artisan queue:work --stop-when-empty --max-time=55 >> storage/logs/queue-cron.log 2>&1

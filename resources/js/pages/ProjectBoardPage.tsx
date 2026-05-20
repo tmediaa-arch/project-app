@@ -57,6 +57,25 @@ export function ProjectBoardPage() {
   const [newColumn, setNewColumn] = useState('');
   const [toast, setToast] = useState('');
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [addTaskFor, setAddTaskFor] = useState<number | null>(null);
+  const [newTaskTitle, setNewTaskTitle] = useState('');
+  const [taskBusy, setTaskBusy] = useState(false);
+
+  async function addTask(columnId: number): Promise<void> {
+    if (!newTaskTitle.trim() || taskBusy) return;
+    setTaskBusy(true);
+    try {
+      await api.post('/tasks', {
+        project_id: Number(id),
+        board_column_id: columnId,
+        title: newTaskTitle.trim(),
+      });
+      setNewTaskTitle('');
+      setAddTaskFor(null);
+      loadBoard();
+    } catch (e) { setToast(apiError(e)); }
+    finally { setTaskBusy(false); }
+  }
 
   function loadBoard(): void {
     api
@@ -172,6 +191,40 @@ export function ProjectBoardPage() {
                       </div>
                     </div>
                   ))
+                )}
+                {addTaskFor === col.id ? (
+                  <form className="tcard tcard-add" onSubmit={(e) => { e.preventDefault(); void addTask(col.id); }}
+                    style={{ padding: 8, display: 'flex', flexDirection: 'column', gap: 6 }}>
+                    <input
+                      autoFocus
+                      value={newTaskTitle}
+                      onChange={(e) => setNewTaskTitle(e.target.value)}
+                      onKeyDown={(e) => { if (e.key === 'Escape') { setAddTaskFor(null); setNewTaskTitle(''); } }}
+                      placeholder="عنوان وظیفه…"
+                      style={{ width: '100%', border: '1px solid var(--rule)', background: 'var(--paper)', padding: '7px 9px', fontSize: 12.5, outline: 'none', fontFamily: 'var(--sans)' }}
+                    />
+                    <div style={{ display: 'flex', gap: 6 }}>
+                      <button type="submit" className="btn primary anim-press" disabled={taskBusy || !newTaskTitle.trim()} style={{ flex: 1 }}>
+                        {taskBusy ? '…' : 'افزودن'}
+                      </button>
+                      <button type="button" className="btn" onClick={() => { setAddTaskFor(null); setNewTaskTitle(''); }}>
+                        <Icon name="close" size={12} />
+                      </button>
+                    </div>
+                  </form>
+                ) : (
+                  <button
+                    type="button"
+                    className="bcol-add-task anim-press"
+                    onClick={() => { setAddTaskFor(col.id); setNewTaskTitle(''); }}
+                    style={{
+                      width: '100%', padding: '8px 10px', fontSize: 11.5,
+                      background: 'transparent', border: '1px dashed var(--rule)',
+                      color: 'var(--ink-3)', cursor: 'pointer', textAlign: 'start',
+                      display: 'flex', alignItems: 'center', gap: 6, marginTop: 6,
+                    }}>
+                    <Icon name="plus" size={12} /> افزودنِ کارت
+                  </button>
                 )}
               </div>
             </div>

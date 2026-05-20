@@ -8,6 +8,7 @@ use App\Http\Resources\UserResource;
 use App\Models\Tenant\Invitation;
 use App\Models\Tenant\LoginAudit;
 use App\Models\Tenant\User;
+use App\Services\KavenegarSmsService;
 use App\Services\OtpService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -541,5 +542,59 @@ class AuthController extends ApiController
             'successful' => $successful,
             'created_at' => now(),
         ]);
+
+        if ($successful && $userId !== null) {
+            $this->notifyLoginSuccess($mobile);
+        }
+    }
+
+    /**
+     * اطلاع‌رسانیِ ورودِ موفق با پیامک — F-AUTH-x.
+     *
+     * الگوی کاوه‌نگار: نام در `services.kavenegar.templates.login_notice`
+     * (پیش‌فرض از env: KAVENEGAR_TEMPLATE_LOGIN_NOTICE). دو توکن دارد:
+     * %token = تاریخِ شمسی، %token2 = ساعت.
+     */
+    private function notifyLoginSuccess(string $mobile): void
+    {
+        try {
+            $sms = app(KavenegarSmsService::class);
+            if (! $sms->isConfigured()) return;
+
+            $template = (string) config('services.kavenegar.templates.login_notice');
+            if ($template === '') return;
+
+            // تاریخ و زمانِ شمسی (محل تهران).
+            $now = now('Asia/Tehran');
+            $date = $this->jalaliDate($now);
+            $time = $now->format('H:i');
+
+            $sms->lookup($mobile, $template, $date, $time);
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::warning('Login notify SMS failed', [
+                'mobile' => $mobile,
+                'error' => $e->getMessage(),
+            ]);
+        }
+    }
+
+    /** تاریخِ شمسیِ ساده در قالب YYYY/MM/DD — وابسته به جلالی کانورتر داخلی. */
+    private function jalaliDate(\Illuminate\Support\Carbon $dt): string
+    {
+        // الگوریتم Behrouz Parsi — تبدیلِ سادهٔ گریگوری به جلالی بدون پکیج.
+        $gy = (int) $dt->year; $gm = (int) $dt->month; $gd = (int) $dt->day;
+        $g_d_m = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
+        $gy2 = ($gm > 2) ? ($gy + 1) : $gy;
+        $days = 355666 + (365 * $gy) + ((int) (($gy2 + 3) / 4)) - ((int) (($gy2 + 99) / 100))
+            + ((int) (($gy2 + 399) / 400)) + $gd + $g_d_m[$gm - 1];
+        $jy = -1595 + (33 * ((int) ($days / 12053)));
+        $days %= 12053;
+        $jy += 4 * ((int) ($days / 1461));
+        $days %= 1461;
+        if ($days > 365) { $jy += (int) (($days - 1) / 365); $days = ($days - 1) % 365; }
+        $jm = ($days < 186) ? 1 + (int) ($days / 31) : 7 + (int) (($days - 186) / 30);
+        $jd = 1 + (($days < 186) ? ($days % 31) : (($days - 186) % 30));
+
+        return sprintf('%04d/%02d/%02d', $jy, $jm, $jd);
     }
 }

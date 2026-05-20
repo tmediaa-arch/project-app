@@ -23,7 +23,7 @@ class AssistantBotService
             ['is_bot' => true],
             [
                 'first_name' => 'دستیار',
-                'last_name' => 'میزیتو',
+                'last_name' => 'مدیریت پروژه تدبیر',
                 'mobile' => 'bot@mizito',
                 'password' => bin2hex(random_bytes(32)), // غیرقابلِ ورود — رمزی تصادفی
                 'role' => 'bot',
@@ -66,7 +66,7 @@ class AssistantBotService
             'conversation_id' => $convo->id,
             'sender_id' => $bot->id,
             'type' => 'text',
-            'body' => "سلام {$user->first_name} 👋\nمن دستیارِ میزیتو هستم. هر منشن، یادآور وظیفه و درخواستِ امضای صورت‌جلسه از طریقِ این چت به اطلاعِ شما می‌رسد.",
+            'body' => "سلام {$user->first_name} 👋\nمن دستیارِ مدیریت پروژه تدبیر هستم. هر منشن، یادآور وظیفه و درخواستِ امضای صورت‌جلسه از طریقِ این چت به اطلاعِ شما می‌رسد.",
         ]);
 
         return $convo;

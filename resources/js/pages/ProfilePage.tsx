@@ -4,6 +4,7 @@ import { api, apiError, type Envelope } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { useI18n, type Locale } from '@/lib/i18n';
 import { Icon } from '@/components/Icon';
+import { JalaliDatePicker } from '@/components/JalaliDatePicker';
 import { SkeletonRows } from '@/components/Skeleton';
 import { faRelative, initials } from '@/lib/format';
 import '@css/pages/profile.css';
@@ -275,7 +276,7 @@ export function ProfilePage() {
               <div className="fld fld-grid">
                 <div>
                   <label>تاریخ تولد</label>
-                  <input type="text" value={birthday} onChange={(e) => setBirthday(e.target.value)} placeholder="۱۹۹۰-۰۳-۲۱" />
+                  <JalaliDatePicker value={birthday} onChange={(v) => setBirthday(v ?? '')} placeholder="۱۳۷۰/۰۱/۰۱" />
                 </div>
                 <div>
                   <label>پیام وضعیت</label>

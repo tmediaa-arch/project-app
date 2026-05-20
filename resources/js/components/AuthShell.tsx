@@ -19,7 +19,7 @@ export function AuthShell({ pre, title, desc, stepper, children, footer, wide }:
         <div className="abrand">
           <span className="lg" />
           <span className="nm">
-            میزیتو<span className="lt">MZ</span>
+            مدیریت پروژه تدبیر<span className="lt">MZ</span>
           </span>
           <span className="pre">{pre}</span>
         </div>

@@ -7,7 +7,7 @@ import '@css/pages/onboarding.css';
 /**
  * راهنمای آشنایی اولیه — مطابق design/desktop/onboarding.html
  *
- * مودالی با ۹ گام که ماژول‌های اصلیِ میزیتو را معرفی می‌کند. پس از پایان
+ * مودالی با ۹ گام که ماژول‌های اصلیِ مدیریت پروژه تدبیر را معرفی می‌کند. پس از پایان
  * یا «رد کردن»، نشانگرِ localStorage تنظیم می‌شود و به داشبورد می‌رود.
  */
 
@@ -22,7 +22,7 @@ const STEPS: Step[] = [
   {
     title: 'داشبورد',
     icon: 'dashboard',
-    description: 'نمای کلی روزِ کاری شما در یک صفحه — وظایفِ امروز، رویدادهای پیشِ‌رو، اعلان‌ها و دسترسی سریع به همهٔ بخش‌های میزیتو.',
+    description: 'نمای کلی روزِ کاری شما در یک صفحه — وظایفِ امروز، رویدادهای پیشِ‌رو، اعلان‌ها و دسترسی سریع به همهٔ بخش‌های مدیریت پروژه تدبیر.',
     features: ['خلاصهٔ وظایف و سررسیدهای امروز', 'رویدادها و جلساتِ نزدیک', 'میان‌برِ همهٔ ماژول‌ها'],
   },
   {
@@ -110,7 +110,7 @@ export function OnboardingPage() {
       <div className="ob-card">
         <div className="ob-cap">
           <span className="lg" />
-          <span className="nm">میزیتو</span>
+          <span className="nm">مدیریت پروژه تدبیر</span>
           <span className="pre">راهنمای آشنایی اولیه</span>
         </div>
         <div className="ob-body">
@@ -136,7 +136,7 @@ export function OnboardingPage() {
               <button type="button" className="obbtn ghost" onClick={skip}>ردکردنِ راهنما</button>
             )}
             <button type="button" className="obbtn" onClick={next}>
-              {stepIdx + 1 === total ? 'شروعِ کار با میزیتو' : 'گامِ بعد'}
+              {stepIdx + 1 === total ? 'شروعِ کار با مدیریت پروژه تدبیر' : 'گامِ بعد'}
               <Icon name={stepIdx + 1 === total ? 'check' : 'caret'} size={13} />
             </button>
           </div>

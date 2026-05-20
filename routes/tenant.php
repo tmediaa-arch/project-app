@@ -255,6 +255,12 @@ Route::prefix('api/v1')
                 Route::post('letters/{letter}/paraphs', [LetterController::class, 'addParaph']);
                 Route::post('letters/{letter}/archive', [LetterController::class, 'archive']);
 
+                // ضمیمه‌ها (فایل + وظیفهٔ پیگیری) — F-LET-1
+                Route::get('letters/{letter}/attachments', [LetterController::class, 'attachments']);
+                Route::post('letters/{letter}/attachments', [LetterController::class, 'storeAttachment']);
+                Route::post('letters/{letter}/link-task', [LetterController::class, 'linkTask']);
+                Route::delete('letters/{letter}/attachments/{attachment}', [LetterController::class, 'destroyAttachment']);
+
                 // دبیرخانه — ثبت و شماره‌گذاریِ نامه‌ها (نیازمندِ ویژگیِ secretariat).
                 Route::middleware('plan.feature:secretariat')->group(function (): void {
                     Route::get('secretariat', [SecretariatController::class, 'index']);

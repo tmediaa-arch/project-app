@@ -123,7 +123,7 @@ class TenantProvisioner
         try {
             $this->sms->send(
                 $request->mobile,
-                "میزیتو — میزکارِ «{$tenant->name}» شما ساخته شد. ورود: {$loginUrl}",
+                "مدیریت پروژه تدبیر — میزکارِ «{$tenant->name}» شما ساخته شد. ورود: {$loginUrl}",
             );
         } catch (\Throwable $e) {
             Log::warning('Failed to notify provisioned owner', [

@@ -911,7 +911,7 @@ function WhitelabelTab({ info, isManager, onSaved, flash }: {
         </div>
         <div className="set-row">
           <div className="sx">
-            <b>حذف نشان «قدرت‌گرفته از میزیتو»</b>
+            <b>حذف نشان «قدرت‌گرفته از مدیریت پروژه تدبیر»</b>
             <span>نسخهٔ پیشرفته</span>
           </div>
           <button

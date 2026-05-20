@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Resources\ImportJobResource;
+use App\Jobs\ProcessImportJob;
 use App\Models\Tenant\ImportJob;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -64,6 +65,10 @@ class ImportController extends ApiController
             'column_mapping' => $data['column_mapping'] ?? null,
             'initiated_by_user_id' => auth('api')->id(),
         ]);
+
+        // اگر queue driver روی sync نیست، در پس‌زمینه اجرا می‌شود؛ در غیر این
+        // صورت می‌توان از cronِ `php artisan import:process` استفاده کرد.
+        ProcessImportJob::dispatch($job->id);
 
         return $this->created('کارِ ورود ثبت شد و در صفِ پردازش است.', ImportJobResource::make($job));
     }

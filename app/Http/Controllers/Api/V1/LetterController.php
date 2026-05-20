@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Resources\LetterResource;
+use App\Models\Tenant\Attachment;
 use App\Models\Tenant\Letter;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * @group ۱۳) نامه‌ها و مکاتبات
@@ -207,6 +209,106 @@ class LetterController extends ApiController
         $letter->update(['is_archived' => true, 'archived_at' => now()]);
 
         return $this->ok('نامه آرشیو شد.');
+    }
+
+    /**
+     * فهرستِ ضمیمه‌های یک نامه (فایل + پیوندهای وظیفه).
+     */
+    public function attachments(Letter $letter): JsonResponse
+    {
+        $this->authorizeAccess($letter);
+        $items = Attachment::where('attachable_type', Letter::class)
+            ->where('attachable_id', $letter->id)
+            ->orderByDesc('id')
+            ->get()
+            ->map(fn ($a) => [
+                'id' => $a->id,
+                'url' => $a->path ? Storage::disk($a->disk)->url($a->path) : null,
+                'original_name' => $a->original_name,
+                'mime_type' => $a->mime_type,
+                'size_bytes' => $a->size_bytes,
+                'is_followup_task' => (bool) $a->is_followup_task,
+                'linked_task_id' => $a->linked_task_id,
+                'created_at' => $a->created_at,
+            ]);
+
+        return $this->ok('', ['data' => $items]);
+    }
+
+    /**
+     * افزودن یک فایلِ ضمیمه به نامه.
+     *
+     * @bodyParam file file required فایل
+     */
+    public function storeAttachment(Request $request, Letter $letter): JsonResponse
+    {
+        $this->authorizeAccess($letter);
+        $request->validate(['file' => ['required', 'file', 'max:20480']]);
+        $file = $request->file('file');
+        $path = $file->store('letter-attachments', 'public');
+
+        $att = Attachment::create([
+            'attachable_type' => Letter::class,
+            'attachable_id' => $letter->id,
+            'uploader_id' => auth('api')->id(),
+            'disk' => 'public',
+            'path' => $path,
+            'original_name' => $file->getClientOriginalName(),
+            'mime_type' => $file->getMimeType(),
+            'size_bytes' => $file->getSize(),
+        ]);
+
+        return $this->created('ضمیمه افزوده شد.', [
+            'id' => $att->id,
+            'url' => Storage::disk('public')->url($path),
+            'original_name' => $att->original_name,
+            'mime_type' => $att->mime_type,
+            'size_bytes' => $att->size_bytes,
+        ]);
+    }
+
+    /**
+     * اتصالِ یک وظیفهٔ موجود به نامه (به‌عنوان وظیفهٔ پیگیری).
+     *
+     * @bodyParam task_id integer required شناسهٔ وظیفه
+     */
+    public function linkTask(Request $request, Letter $letter): JsonResponse
+    {
+        $this->authorizeAccess($letter);
+        $data = $request->validate(['task_id' => ['required', 'integer', 'exists:tasks,id']]);
+
+        $att = Attachment::create([
+            'attachable_type' => Letter::class,
+            'attachable_id' => $letter->id,
+            'uploader_id' => auth('api')->id(),
+            'disk' => 'public',
+            'path' => '',
+            'original_name' => 'وظیفهٔ پیگیری',
+            'is_followup_task' => true,
+            'linked_task_id' => $data['task_id'],
+        ]);
+
+        return $this->created('وظیفه به نامه متصل شد.', [
+            'id' => $att->id,
+            'linked_task_id' => $att->linked_task_id,
+            'is_followup_task' => true,
+        ]);
+    }
+
+    /** حذفِ یک ضمیمه از نامه. */
+    public function destroyAttachment(Letter $letter, int $attachmentId): JsonResponse
+    {
+        $this->authorizeAccess($letter);
+        $att = Attachment::where('attachable_type', Letter::class)
+            ->where('attachable_id', $letter->id)
+            ->where('id', $attachmentId)
+            ->firstOrFail();
+        if ($att->path) {
+            try { Storage::disk($att->disk)->delete($att->path); } catch (\Throwable) { /* ignore */ }
+        }
+        $att->delete();
+
+        return $this->ok('ضمیمه حذف شد.');
     }
 
     /** اتصالِ گیرندگانِ اصلی و رونوشت به نامه. */

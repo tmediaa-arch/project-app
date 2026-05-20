@@ -279,15 +279,26 @@ function LabelsPanel({ labels, onChanged, onSelectLabel, flash }: {
   const [editingId, setEditingId] = useState<number | null>(null);
   const [draftName, setDraftName] = useState('');
   const [draftColor, setDraftColor] = useState('#e74c3c');
+  const [createOpen, setCreateOpen] = useState(false);
+  const [newName, setNewName] = useState('');
+  const [newColor, setNewColor] = useState('#3b82f6');
+  const [creating, setCreating] = useState(false);
 
-  async function createLabel(): Promise<void> {
-    const name = window.prompt('نامِ برچسبِ پرونده');
-    if (!name?.trim()) return;
+  const LABEL_COLORS = ['#3b82f6', '#22c55e', '#ef4444', '#f59e0b', '#a855f7', '#06b6d4', '#ec4899', '#64748b'];
+
+  async function submitNewLabel(e: FormEvent): Promise<void> {
+    e.preventDefault();
+    if (!newName.trim() || creating) return;
+    setCreating(true);
     try {
-      await api.post('/customer-files-labels', { name: name.trim(), color: '#3b82f6' });
+      await api.post('/customer-files-labels', { name: newName.trim(), color: newColor });
       onChanged();
       flash('برچسب ساخته شد.');
+      setCreateOpen(false);
+      setNewName('');
+      setNewColor('#3b82f6');
     } catch (err) { flash(apiError(err)); }
+    finally { setCreating(false); }
   }
 
   async function saveEdit(id: number): Promise<void> {
@@ -337,13 +348,58 @@ function LabelsPanel({ labels, onChanged, onSelectLabel, flash }: {
           <div className="lc-cnt">برای فیلتر کلیک کنید</div>
         </div>
       ))}
-      <div className="label-card dashed" onClick={createLabel}>
+      <div className="label-card dashed" onClick={() => setCreateOpen(true)} style={{ cursor: 'pointer' }}>
         <div className="lc-top">
           <Icon name="plus" size={14} />
           <span className="lc-nm" style={{ fontWeight: 500 }}>برچسب جدید</span>
         </div>
         <div className="lc-cnt">ساختِ برچسبِ پروندهٔ مشتری</div>
       </div>
+
+      {createOpen ? (
+        <div className="mov" onClick={() => !creating && setCreateOpen(false)}>
+          <form className="mbox" onClick={(e) => e.stopPropagation()} onSubmit={submitNewLabel}>
+            <div className="mbox-h"><h3>برچسبِ تازه</h3></div>
+            <div className="mbox-b">
+              <div className="fld">
+                <label>نامِ برچسب</label>
+                <input
+                  autoFocus
+                  value={newName}
+                  onChange={(e) => setNewName(e.target.value)}
+                  placeholder="مثلاً: مشتری ویژه"
+                  maxLength={32}
+                  required
+                />
+              </div>
+              <div className="fld">
+                <label>رنگ</label>
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                  {LABEL_COLORS.map((c) => (
+                    <button
+                      key={c}
+                      type="button"
+                      onClick={() => setNewColor(c)}
+                      style={{
+                        width: 32, height: 32, background: c, border: 'none', cursor: 'pointer',
+                        outline: newColor === c ? '2px solid var(--ink)' : 'none', outlineOffset: 2,
+                        borderRadius: 4,
+                      }}
+                      aria-label={c}
+                    />
+                  ))}
+                </div>
+              </div>
+            </div>
+            <div className="mbox-f">
+              <button type="button" className="btn" onClick={() => setCreateOpen(false)} disabled={creating}>انصراف</button>
+              <button type="submit" className="btn primary anim-press" disabled={creating || !newName.trim()}>
+                {creating ? 'در حالِ ساخت…' : 'ساختِ برچسب'}
+              </button>
+            </div>
+          </form>
+        </div>
+      ) : null}
     </div>
   );
 }

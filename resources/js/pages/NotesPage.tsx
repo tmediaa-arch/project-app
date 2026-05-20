@@ -292,7 +292,7 @@ function NoteComposer({ onCreated, flash }: { onCreated: () => void; flash: (t: 
 
   async function save(e: FormEvent): Promise<void> {
     e.preventDefault();
-    if (!title.trim() || busy) return;
+    if ((!title.trim() && !body.trim() && items.length === 0) || busy) return;
     setBusy(true);
     try {
       await api.post('/notes', {
@@ -340,7 +340,7 @@ function NoteComposer({ onCreated, flash }: { onCreated: () => void; flash: (t: 
       </div>
       <div className="an-foot">
         <ColorSwatches value={color} onPick={setColor} />
-        <button className="btn primary" type="submit" disabled={busy || !title.trim()} style={{ marginInlineStart: 'auto' }}>
+        <button className="btn primary" type="submit" disabled={busy || (!title.trim() && !body.trim() && items.length === 0)} style={{ marginInlineStart: 'auto' }}>
           {busy ? 'در حال ذخیره…' : 'ذخیرهٔ یادداشت'}
         </button>
       </div>

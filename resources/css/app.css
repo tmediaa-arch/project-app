@@ -1,4 +1,4 @@
-/* میزیتو — سیستم طراحی اپلیکیشن مشتری.
+/* مدیریت پروژه تدبیر — سیستم طراحی اپلیکیشن مشتری.
    پورت‌شده از پروتوتایپ‌های design/prototypes — سبک تیز، خطوط مویی،
    متادیتای مونواسپیس، توکن‌های oklch، RTL. */
 
@@ -238,10 +238,10 @@ button{cursor:pointer}
 .greet.birthday .cake{font-size:15px}
 
 .dstats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
-.dstat{border:1px solid var(--rule);background:var(--paper);padding:13px 14px}
-.dstat .k{font-family:var(--mono);font-size:9.5px;text-transform:uppercase;color:var(--ink-3)}
-.dstat .v{font-family:var(--mono);font-size:26px;font-weight:600;line-height:1;margin:9px 0 5px}
-.dstat .dl{font-family:var(--mono);font-size:9px;color:var(--ink-4)}
+.dstat{border:1px solid var(--rule);background:var(--paper);padding:13px 14px;font-family:var(--sans)}
+.dstat .k{font-family:var(--sans);font-size:11px;font-weight:500;color:var(--ink-3)}
+.dstat .v{font-family:var(--sans);font-size:26px;font-weight:700;line-height:1;margin:9px 0 5px}
+.dstat .dl{font-family:var(--sans);font-size:11px;color:var(--ink-4)}
 .dstat.warn .v{color:var(--warn)}
 .dstat.accent .v{color:var(--accent-ink)}
 
@@ -358,10 +358,15 @@ button{cursor:pointer}
 .fld:last-child{margin-bottom:0}
 .fld>label{display:block;font-family:var(--mono);font-size:9.5px;text-transform:uppercase;
   letter-spacing:.05em;color:var(--ink-3);margin-bottom:7px}
-.fld input[type=text],.fld input[type=email],.fld input[type=password]{
+.fld input[type=text],.fld input[type=email],.fld input[type=password],
+.fld input[type=number],.fld input[type=tel],.fld input[type=url],.fld input[type=date],
+.fld input[type=search],.fld input:not([type]),.fld select{
   width:100%;border:1px solid var(--rule);background:var(--paper-2);padding:9px 11px;
-  font-family:var(--sans);font-size:13px;outline:none;color:var(--ink)}
-.fld input:focus{border-color:var(--ink)}
+  font-family:var(--sans);font-size:13px;outline:none;color:var(--ink);
+  transition:border-color 160ms ease, box-shadow 160ms ease}
+.fld input:focus,.fld select:focus{border-color:var(--ink);box-shadow:0 0 0 3px color-mix(in oklab, var(--accent) 18%, transparent)}
+.fld input[type=number]::-webkit-outer-spin-button,.fld input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.fld input[type=number]{appearance:textfield;-moz-appearance:textfield}
 .fld .hint{font-family:var(--mono);font-size:9px;color:var(--ink-4);margin-top:6px;line-height:1.6}
 .fld-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .set-row{display:flex;align-items:center;gap:12px;padding:12px 15px;border-bottom:1px solid var(--rule-soft);font-size:12.5px}
@@ -497,7 +502,7 @@ button{cursor:pointer}
 .trow2 .tt2{font-size:13px;font-weight:500;line-height:1.5}
 .trow2.done .tt2{color:var(--ink-3);text-decoration:line-through}
 .trow2 .tm2{display:flex;gap:8px;flex-wrap:wrap;margin-top:5px;align-items:center;
-  font-family:var(--mono);font-size:9px;color:var(--ink-3)}
+  font-family:var(--sans);font-size:11px;color:var(--ink-3)}
 .trow2 .tm2 .pj{display:inline-flex;align-items:center;gap:4px}
 .trow2 .tm2 .pj .pd{width:7px;height:7px}
 .trow2 .tdue2{font-family:var(--mono);font-size:9.5px;color:var(--ink-3);white-space:nowrap;margin-top:1px}

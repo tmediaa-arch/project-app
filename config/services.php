@@ -61,6 +61,8 @@ return [
             'login_2fa' => env('KAVENEGAR_TEMPLATE_LOGIN_2FA', 'verify'),
             'password_reset' => env('KAVENEGAR_TEMPLATE_PASSWORD_RESET', 'verify'),
             'mobile_change' => env('KAVENEGAR_TEMPLATE_MOBILE_CHANGE', 'verify'),
+            // الگوی اطلاع‌رسانیِ ورودِ موفق — %token = تاریخ، %token2 = زمان
+            'login_notice' => env('KAVENEGAR_TEMPLATE_LOGIN_NOTICE', 'login-notice'),
         ],
     ],
 

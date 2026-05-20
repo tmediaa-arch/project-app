@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { api, apiError, type Envelope } from '@/lib/api';
-import { useAuth } from '@/lib/auth';
 import { Icon } from '@/components/Icon';
 import { SkeletonRows } from '@/components/Skeleton';
 import { faRelative, initials } from '@/lib/format';
@@ -289,27 +288,48 @@ function MemberPicker({ label, picked, onChange }: {
   picked: number[];
   onChange: (ids: number[]) => void;
 }) {
-  const { user } = useAuth();
-  const [members, setMembers] = useState<Person[]>([]);
+  const [members, setMembers] = useState<Person[] | null>(null);
+  const [q, setQ] = useState('');
 
   useEffect(() => {
     api.get<Envelope<Person[]>>('/workspace/members')
-      .then((r) => setMembers((r.data.data ?? []).filter((m) => m.id !== user?.id)))
+      .then((r) => setMembers(r.data.data ?? []))
       .catch(() => setMembers([]));
-  }, [user?.id]);
+  }, []);
+
+  const filtered = (members ?? []).filter((m) => {
+    if (!q.trim()) return true;
+    return m.full_name.toLowerCase().includes(q.toLowerCase().trim());
+  });
 
   return (
     <div className="fld">
-      <label>{label}</label>
-      <div className="recip-pick">
-        {members.map((m) => (
-          <label className="ckline" key={m.id} style={{ padding: '7px 10px', borderBottom: '1px solid var(--rule-soft)' }}>
+      <label>{label}{picked.length > 0 ? <span style={{ marginInlineStart: 8, fontFamily: 'var(--mono)', fontSize: 9, color: 'var(--accent-ink)' }}>{picked.length} انتخاب‌شده</span> : null}</label>
+      <input
+        type="text"
+        value={q}
+        onChange={(e) => setQ(e.target.value)}
+        placeholder="جستجوی نام…"
+        style={{ width: '100%', border: '1px solid var(--rule)', background: 'var(--paper-2)', padding: '7px 10px', fontSize: 12, marginBottom: 6, outline: 'none' }}
+      />
+      <div className="recip-pick" style={{
+        border: '1px solid var(--rule)', background: 'var(--paper)',
+        maxHeight: 180, overflowY: 'auto',
+      }}>
+        {members === null ? (
+          <div style={{ padding: 12, fontSize: 12, color: 'var(--ink-3)', textAlign: 'center' }}>در حال بارگذاری…</div>
+        ) : filtered.length === 0 ? (
+          <div style={{ padding: 12, fontSize: 12, color: 'var(--ink-3)', textAlign: 'center' }}>
+            {members.length === 0 ? 'عضوی در میزکار یافت نشد.' : 'هیچ‌کس با این نام نیست.'}
+          </div>
+        ) : filtered.map((m) => (
+          <label className="ckline" key={m.id} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '7px 10px', borderBottom: '1px solid var(--rule-soft)', cursor: 'pointer', fontSize: 13 }}>
             <input
               type="checkbox"
               checked={picked.includes(m.id)}
               onChange={(e) => onChange(e.target.checked ? [...picked, m.id] : picked.filter((x) => x !== m.id))}
             />
-            {m.full_name}
+            <span>{m.full_name}</span>
           </label>
         ))}
       </div>

@@ -219,7 +219,7 @@ export function SignupPage() {
             <div className="ainput">
               <input value={workspace} onChange={(e) => setWorkspace(e.target.value)} placeholder="آژانس تجریش" />
             </div>
-            <div className="fhint">این نام به‌عنوان میزکار شما در میزیتو ثبت می‌شود.</div>
+            <div className="fhint">این نام به‌عنوان میزکار شما در مدیریت پروژه تدبیر ثبت می‌شود.</div>
           </div>
 
           <div className="agroup">امنیت</div>
@@ -274,7 +274,7 @@ export function SignupPage() {
           </button>
 
           <button className="abtn anim-press" type="button" disabled={busy} onClick={() => void sendInvitations()}>
-            <Icon name="logout" size={14} /> ورود به میزیتو و ارسالِ دعوت‌ها
+            <Icon name="logout" size={14} /> ورود به مدیریت پروژه تدبیر و ارسالِ دعوت‌ها
           </button>
           <button className="abtn ghost anim-press" type="button" disabled={busy}
             onClick={() => navigate('/login', { state: { signedUp: true, mobile } })}>

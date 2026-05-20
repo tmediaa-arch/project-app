@@ -5,6 +5,7 @@ import { useAuth } from '@/lib/auth';
 import { useT } from '@/lib/i18n';
 import { Icon } from '@/components/Icon';
 import { SkeletonRows } from '@/components/Skeleton';
+import { useConnectionState } from '@/lib/connection';
 import { faRelative, initials } from '@/lib/format';
 import '@css/components/animations.css';
 
@@ -109,6 +110,7 @@ export function AppShell() {
   const { user, logout, impersonation, endImpersonation } = useAuth();
   const t = useT();
   const navigate = useNavigate();
+  const connState = useConnectionState();
   const [navOpen, setNavOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
@@ -216,7 +218,7 @@ export function AppShell() {
         </button>
         <div className="brand">
           <span className="lg" />
-          <span className="nm">میزیتو</span>
+          <span className="nm">مدیریت پروژه تدبیر</span>
         </div>
         {workspace ? (
           <span className="ws">
@@ -247,6 +249,26 @@ export function AppShell() {
           ) : null}
         </div>
         <div className="tact">
+          <span
+            className={connState === 'online' ? 'conn-pill on' : 'conn-pill off'}
+            title={connState === 'online' ? t('common.online') : t('common.offline')}
+            aria-label={connState === 'online' ? t('common.online') : t('common.offline')}
+            style={{
+              display: 'inline-flex', alignItems: 'center', gap: 6,
+              padding: '4px 9px',
+              border: '1px solid ' + (connState === 'online' ? 'var(--ok)' : 'var(--warn)'),
+              background: connState === 'online' ? 'color-mix(in oklab, var(--ok) 12%, transparent)' : 'color-mix(in oklab, var(--warn) 12%, transparent)',
+              color: connState === 'online' ? 'var(--ok)' : 'var(--warn)',
+              fontSize: 10.5, fontFamily: 'var(--sans)', borderRadius: 999,
+              transition: 'all 220ms ease',
+            }}>
+            <span style={{
+              width: 7, height: 7, borderRadius: '50%',
+              background: connState === 'online' ? 'var(--ok)' : 'var(--warn)',
+              animation: connState === 'online' ? 'none' : 'recpulse 1.1s ease-in-out infinite',
+            }} />
+            {connState === 'online' ? t('common.online') : t('common.offline')}
+          </span>
           <button className="tbtn" onClick={() => setNotifOpen(true)} aria-label="اعلان‌ها">
             <Icon name="bell" size={17} />
             {unread > 0 ? <span className="bdg">{unread}</span> : null}

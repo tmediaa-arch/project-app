@@ -4,6 +4,7 @@ import { api, type Envelope } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { useT } from '@/lib/i18n';
 import { Icon } from '@/components/Icon';
+import { useConnectionState } from '@/lib/connection';
 import { faNum, faRelative, initials } from '@/lib/format';
 import '@css/components/animations.css';
 import '@css/mobile.css';
@@ -39,6 +40,7 @@ export function MobileShell() {
   const { user, logout, impersonation, endImpersonation } = useAuth();
   const t = useT();
   const navigate = useNavigate();
+  const connState = useConnectionState();
 
   const [drawer, setDrawer] = useState<null | 'account' | 'notif' | 'search' | 'more'>(null);
   const [notifications, setNotifications] = useState<NotificationItem[] | null>(null);
@@ -99,9 +101,19 @@ export function MobileShell() {
       <header className="m-topbar">
         <button className="m-tb-brand" onClick={() => setDrawer('account')}>
           <span className="m-tb-logo" />
-          <span className="m-tb-name">میزیتو<span className="lt">MZ</span></span>
+          <span className="m-tb-name">مدیریت پروژه تدبیر<span className="lt">MZ</span></span>
         </button>
         <div className="m-tb-sp" />
+        <span
+          aria-label={connState === 'online' ? t('common.online') : t('common.offline')}
+          title={connState === 'online' ? t('common.online') : t('common.offline')}
+          style={{
+            display: 'inline-block', width: 8, height: 8, borderRadius: '50%',
+            background: connState === 'online' ? 'var(--ok)' : 'var(--warn)',
+            marginInlineEnd: 4,
+            animation: connState === 'online' ? 'none' : 'recpulse 1.1s ease-in-out infinite',
+          }}
+        />
         <button className="m-tb-btn" onClick={() => setDrawer('search')} aria-label={t('common.search')}>
           <Icon name="search" size={18} />
         </button>

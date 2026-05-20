@@ -61,7 +61,7 @@ class NoteController extends ApiController
         $label = \App\Models\Tenant\Label::create([
             'owner_id' => auth('api')->id(),
             'scope' => 'note',
-            'title' => $data['title'],
+            'name' => $data['title'],
             'color' => $data['color'] ?? '#a3a3a3',
         ]);
 
@@ -206,16 +206,20 @@ class NoteController extends ApiController
     public function store(Request $request): JsonResponse
     {
         $data = $request->validate([
-            'title' => ['required', 'string', 'max:255'],
+            'title' => ['nullable', 'string', 'max:255'],
             'body' => ['nullable', 'string'],
             'color' => ['nullable', 'string', 'max:9'],
             'checklist_items' => ['nullable', 'array'],
             'checklist_items.*' => ['string'],
         ]);
 
+        if (empty($data['title']) && empty($data['body']) && empty($data['checklist_items'])) {
+            return $this->fail('عنوان، متن یا چک‌لیست لازم است.', 422);
+        }
+
         $note = Note::create([
             'owner_id' => auth('api')->id(),
-            'title' => $data['title'],
+            'title' => $data['title'] ?? '—',
             'body' => $data['body'] ?? null,
             'color' => $data['color'] ?? null,
             'state' => 'active',
