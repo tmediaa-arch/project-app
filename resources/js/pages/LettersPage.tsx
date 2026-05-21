@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { api, apiError, type Envelope } from '@/lib/api';
 import { Icon } from '@/components/Icon';
+import { RichEditor } from '@/components/RichEditor';
 import { SkeletonRows } from '@/components/Skeleton';
 import { faRelative, initials } from '@/lib/format';
 
@@ -277,7 +278,7 @@ function ParaphsSection({ letter, onChanged, flash }: {
       )}
       <form className="paraf-compose" onSubmit={submit}>
         <input value={text} onChange={(e) => setText(e.target.value)} placeholder="افزودن پاراف…" />
-        <button className="btn primary" type="submit" disabled={busy || !text.trim()}>ثبت</button>
+        <button className="btn primary" type="submit" disabled={busy || !text.trim()} aria-busy={busy}>ثبت</button>
       </form>
     </div>
   );
@@ -369,13 +370,13 @@ function ComposeModal({ onClose, onSent }: { onClose: () => void; onSent: () => 
           <div className="fld"><label>موضوع</label>
             <input type="text" value={subject} onChange={(e) => setSubject(e.target.value)} required /></div>
           <div className="fld"><label>متن نامه</label>
-            <textarea value={body} onChange={(e) => setBody(e.target.value)} required /></div>
+            <RichEditor value={body} onChange={setBody} minHeight={180} placeholder="متنِ نامه را اینجا بنویسید…" /></div>
           <MemberPicker label="گیرندگان" picked={to} onChange={setTo} />
           <MemberPicker label="رونوشت (اختیاری)" picked={cc} onChange={setCc} />
         </div>
         <div className="mbox-f">
           <button type="button" className="btn" onClick={onClose}>انصراف</button>
-          <button type="submit" className="btn primary" disabled={busy || !subject.trim() || !body.trim()}>
+          <button type="submit" className="btn primary" disabled={busy || !subject.trim() || !body.trim()} aria-busy={busy}>
             {busy ? 'در حال ارسال…' : 'ارسال نامه'}
           </button>
         </div>
@@ -410,11 +411,11 @@ function ReplyModal({ letter, onClose, onSent }: { letter: Letter; onClose: () =
         <div className="mbox-b">
           {error ? <div className="anotice warn">{error}</div> : null}
           <div className="fld" style={{ marginBottom: 0 }}><label>متن پاسخ</label>
-            <textarea value={body} onChange={(e) => setBody(e.target.value)} required autoFocus /></div>
+            <RichEditor value={body} onChange={setBody} minHeight={180} placeholder="متنِ نامه را اینجا بنویسید…" /></div>
         </div>
         <div className="mbox-f">
           <button type="button" className="btn" onClick={onClose}>انصراف</button>
-          <button type="submit" className="btn primary" disabled={busy || !body.trim()}>
+          <button type="submit" className="btn primary" disabled={busy || !body.trim()} aria-busy={busy}>
             {busy ? 'در حال ارسال…' : 'ارسال پاسخ'}
           </button>
         </div>
@@ -451,12 +452,12 @@ function ForwardModal({ letter, onClose, onSent }: { letter: Letter; onClose: ()
         <div className="mbox-b">
           {error ? <div className="anotice warn">{error}</div> : null}
           <div className="fld"><label>متن ارجاع</label>
-            <textarea value={body} onChange={(e) => setBody(e.target.value)} required /></div>
+            <RichEditor value={body} onChange={setBody} minHeight={180} placeholder="متنِ نامه را اینجا بنویسید…" /></div>
           <MemberPicker label="گیرندگان ارجاع" picked={to} onChange={setTo} />
         </div>
         <div className="mbox-f">
           <button type="button" className="btn" onClick={onClose}>انصراف</button>
-          <button type="submit" className="btn primary" disabled={busy || !body.trim()}>
+          <button type="submit" className="btn primary" disabled={busy || !body.trim()} aria-busy={busy}>
             {busy ? 'در حال ارجاع…' : 'ارجاع نامه'}
           </button>
         </div>

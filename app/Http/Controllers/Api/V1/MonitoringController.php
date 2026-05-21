@@ -294,6 +294,164 @@ class MonitoringController extends ApiController
         ]);
     }
 
+    /* ─────────────── تحلیلگر (Analyzer) — F-MON-7..10 ─────────────── */
+
+    /**
+     * گزارشِ Drill-Down — فیلترهای ترکیبی روی وظایف.
+     *
+     * @queryParam project_id integer شناسهٔ پروژه. Example: 1
+     * @queryParam member_id integer شناسهٔ عضو. Example: 1
+     * @queryParam state string وضعیت. Example: active
+     * @queryParam from string تاریخِ شروع (Y-m-d). Example: 2026-01-01
+     * @queryParam to string تاریخِ پایان. Example: 2026-12-31
+     */
+    public function analyzerDrillDown(Request $request): JsonResponse
+    {
+        $this->authorizeMonitoring();
+        $q = Task::query()->with(['project:id,title', 'assignees:id,first_name,last_name'])
+            ->when($request->filled('project_id'), fn ($qq) => $qq->where('project_id', $request->integer('project_id')))
+            ->when($request->filled('state'), fn ($qq) => $qq->where('state', $request->string('state')))
+            ->when($request->filled('member_id'), fn ($qq) => $qq->whereHas('assignees', fn ($r) => $r->where('users.id', $request->integer('member_id'))))
+            ->when($request->filled('from'), fn ($qq) => $qq->where('created_at', '>=', $request->date('from')))
+            ->when($request->filled('to'), fn ($qq) => $qq->where('created_at', '<=', $request->date('to')));
+
+        $rows = $q->latest()->limit(500)->get()->map(fn (Task $t) => [
+            'id' => $t->id,
+            'title' => $t->title,
+            'state' => $t->state,
+            'project_title' => $t->project?->title,
+            'assignees' => $t->assignees->map(fn ($u) => trim($u->first_name . ' ' . $u->last_name))->all(),
+            'due_at' => $t->due_at,
+            'completed_at' => $t->completed_at,
+            'created_at' => $t->created_at,
+            'progress_percent' => (int) $t->progress_percent,
+        ]);
+
+        return $this->ok('فیلترهای Drill-Down.', [
+            'total' => $rows->count(),
+            'rows' => $rows,
+        ]);
+    }
+
+    /**
+     * گزارشِ روندِ پیشرفتِ کار — تعدادِ وظایفِ تکمیل‌شده در روز.
+     *
+     * @queryParam days integer (پیش‌فرض: 30) Example: 30
+     */
+    public function analyzerWorkProgress(Request $request): JsonResponse
+    {
+        $this->authorizeMonitoring();
+        $days = max(7, min(90, (int) $request->input('days', 30)));
+        $since = now()->subDays($days)->startOfDay();
+
+        $rows = Task::query()
+            ->where('state', 'completed')
+            ->where('completed_at', '>=', $since)
+            ->selectRaw('DATE(completed_at) as day, COUNT(*) as completed')
+            ->groupBy('day')->orderBy('day')->pluck('completed', 'day');
+
+        $created = Task::query()
+            ->where('created_at', '>=', $since)
+            ->selectRaw('DATE(created_at) as day, COUNT(*) as created')
+            ->groupBy('day')->orderBy('day')->pluck('created', 'day');
+
+        $buckets = [];
+        for ($i = $days - 1; $i >= 0; $i--) {
+            $d = now()->subDays($i)->toDateString();
+            $buckets[] = [
+                'date' => $d,
+                'completed' => (int) ($rows[$d] ?? 0),
+                'created' => (int) ($created[$d] ?? 0),
+            ];
+        }
+
+        return $this->ok('روندِ پیشرفت.', ['buckets' => $buckets]);
+    }
+
+    /**
+     * گزارشِ ضرب‌الاجل‌ها — وظایفِ دارای تأخیر یا نزدیک به سررسید.
+     */
+    public function analyzerDeadlines(): JsonResponse
+    {
+        $this->authorizeMonitoring();
+
+        $late = Task::query()->with(['project:id,title', 'assignees:id,first_name,last_name'])
+            ->whereIn('state', ['active', 'paused', 'awaiting_approval'])
+            ->whereNotNull('due_at')->where('due_at', '<', now())
+            ->orderBy('due_at')->limit(50)->get();
+
+        $soon = Task::query()->with(['project:id,title', 'assignees:id,first_name,last_name'])
+            ->whereIn('state', ['active', 'paused', 'awaiting_approval'])
+            ->whereNotNull('due_at')
+            ->whereBetween('due_at', [now(), now()->addDays(7)])
+            ->orderBy('due_at')->limit(50)->get();
+
+        $shape = fn (Task $t) => [
+            'id' => $t->id,
+            'title' => $t->title,
+            'state' => $t->state,
+            'project_title' => $t->project?->title,
+            'assignees' => $t->assignees->map(fn ($u) => trim($u->first_name . ' ' . $u->last_name))->all(),
+            'due_at' => $t->due_at,
+            'days_overdue' => $t->due_at && $t->due_at->isPast() ? (int) $t->due_at->diffInDays(now()) : 0,
+        ];
+
+        return $this->ok('گزارشِ سررسید.', [
+            'late' => $late->map($shape)->values(),
+            'soon' => $soon->map($shape)->values(),
+            'summary' => [
+                'late_count' => $late->count(),
+                'soon_count' => $soon->count(),
+            ],
+        ]);
+    }
+
+    /**
+     * گزارشِ زمانِ حلِ مسئله — میانگینِ روزهای تکمیل‌شدن بر اساسِ عضو.
+     */
+    public function analyzerTimeToResolve(): JsonResponse
+    {
+        $this->authorizeMonitoring();
+        $since = now()->subDays(90);
+
+        $rows = User::query()
+            ->select('users.id', 'users.first_name', 'users.last_name')
+            ->where('users.status', 'active')
+            ->where(fn ($q) => $q->whereNull('is_bot')->orWhere('is_bot', false))
+            ->get()
+            ->map(function (User $u) use ($since) {
+                $tasks = $u->assignedTasks()
+                    ->where('state', 'completed')
+                    ->where('completed_at', '>=', $since)
+                    ->whereNotNull('completed_at')
+                    ->get(['id', 'created_at', 'completed_at']);
+                if ($tasks->isEmpty()) {
+                    return null;
+                }
+                $sum = 0; $n = 0;
+                foreach ($tasks as $t) {
+                    if (! $t->created_at || ! $t->completed_at) continue;
+                    $sum += abs($t->created_at->diffInHours($t->completed_at));
+                    $n++;
+                }
+                if ($n === 0) return null;
+                $avg_hours = round($sum / $n, 1);
+
+                return [
+                    'id' => $u->id,
+                    'full_name' => trim($u->first_name . ' ' . $u->last_name),
+                    'tasks_resolved' => $n,
+                    'avg_hours' => $avg_hours,
+                    'avg_days' => round($avg_hours / 24, 1),
+                ];
+            })
+            ->filter()
+            ->sortBy('avg_hours')
+            ->values();
+
+        return $this->ok('زمانِ حلِ مسئله.', ['members' => $rows]);
+    }
+
     /** بررسیِ مجوزِ دسترسی به مانیتورینگ. */
     private function authorizeMonitoring(): void
     {

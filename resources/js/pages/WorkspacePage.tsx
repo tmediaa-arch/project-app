@@ -428,7 +428,7 @@ function InviteTab({ flash }: { flash: Flash }) {
           <label>شمارهٔ موبایل</label>
           <div className="rowedit">
             <input type="text" value={mobile} onChange={(e) => setMobile(e.target.value)} placeholder="۰۹…" />
-            <button type="submit" className="btn primary" disabled={busy}>{busy ? '…' : 'ارسال دعوت'}</button>
+            <button type="submit" className="btn primary" disabled={busy} aria-busy={busy}>{busy ? '…' : 'ارسال دعوت'}</button>
           </div>
           <div className="hint">لینک دعوت با پیامک ارسال می‌شود.</div>
           {link ? <div className="anotice ok" style={{ marginTop: 10 }}>لینک دعوت: <b>{link}</b></div> : null}

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { api, apiError, type Envelope } from '@/lib/api';
 import { Icon } from '@/components/Icon';
+import { RichEditor } from '@/components/RichEditor';
 import { SkeletonRows } from '@/components/Skeleton';
 
 interface ChecklistItem { id: number; text: string; is_done: boolean; position: number }
@@ -340,7 +341,7 @@ function NoteComposer({ onCreated, flash }: { onCreated: () => void; flash: (t: 
       </div>
       <div className="an-foot">
         <ColorSwatches value={color} onPick={setColor} />
-        <button className="btn primary" type="submit" disabled={busy || (!title.trim() && !body.trim() && items.length === 0)} style={{ marginInlineStart: 'auto' }}>
+        <button className="btn primary" type="submit" disabled={busy || (!title.trim() && !body.trim() && items.length === 0)} style={{ marginInlineStart: 'auto' }} aria-busy={busy}>
           {busy ? 'در حال ذخیره…' : 'ذخیرهٔ یادداشت'}
         </button>
       </div>
@@ -447,7 +448,7 @@ function NoteEditModal({ note, labels, onClose, onSaved, flash }: {
           <div className="fld"><label>عنوان</label>
             <input type="text" value={title} onChange={(e) => setTitle(e.target.value)} /></div>
           <div className="fld"><label>متن</label>
-            <textarea value={body} onChange={(e) => setBody(e.target.value)} /></div>
+            <RichEditor value={body} onChange={setBody} minHeight={140} compact /></div>
           <div className="fld"><label>رنگ</label>
             <ColorSwatches value={color} onPick={setColor} /></div>
 
@@ -521,7 +522,7 @@ function NoteEditModal({ note, labels, onClose, onSaved, flash }: {
         </div>
         <div className="mbox-f">
           <button type="button" className="btn" onClick={onClose}>بستن</button>
-          <button type="submit" className="btn primary" disabled={busy || !title.trim()}>
+          <button type="submit" className="btn primary" disabled={busy || !title.trim()} aria-busy={busy}>
             {busy ? 'در حال ذخیره…' : 'به‌روزرسانی'}
           </button>
         </div>
@@ -569,7 +570,7 @@ function LabelManagerModal({ labels, onClose, onChanged, flash }: {
             <label>برچسبِ جدید</label>
             <div className="rowedit">
               <input type="text" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="نام برچسب…" />
-              <button type="submit" className="btn primary anim-press" disabled={busy || !title.trim()}>افزودن</button>
+              <button type="submit" className="btn primary anim-press" disabled={busy || !title.trim()} aria-busy={busy}>افزودن</button>
             </div>
             <div style={{ display: 'flex', gap: 6, marginTop: 8, flexWrap: 'wrap' }}>
               {PALETTE_COLORS.map((c) => (

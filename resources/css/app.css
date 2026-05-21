@@ -393,6 +393,20 @@ button{cursor:pointer}
 .btn.primary{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .btn.primary:hover:not(:disabled){background:var(--accent);border-color:var(--accent)}
 .btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.is-loading{position:relative;cursor:wait;opacity:.85}
+.btn.is-loading:disabled{opacity:.85}
+.btn-spinner{display:inline-block;width:13px;height:13px;border:1.6px solid currentColor;
+  border-right-color:transparent;border-radius:50%;animation:spin .7s linear infinite;flex:0 0 auto}
+
+/* نشانگرِ خودکارِ بارگذاری روی هر دکمه‌ای با aria-busy="true" */
+.btn[aria-busy="true"], button[aria-busy="true"]{cursor:wait;opacity:.92}
+.btn[aria-busy="true"]::before, button[aria-busy="true"]:not(.no-busy-icon)::before{
+  content:'';display:inline-block;width:12px;height:12px;
+  border:1.6px solid currentColor;border-right-color:transparent;border-radius:50%;
+  animation:spin .7s linear infinite;margin-inline-end:7px;vertical-align:middle;flex:0 0 auto}
+.btn.danger{background:var(--paper);color:var(--warn);border-color:var(--warn)}
+.btn.danger:hover:not(:disabled){background:var(--warn);color:#fff}
+.btn.block{width:100%;justify-content:center}
 .pg-foot{display:flex;justify-content:flex-end;gap:9px}
 .hist-row{display:grid;grid-template-columns:auto 1fr auto;gap:11px;padding:10px 15px;
   border-bottom:1px solid var(--rule-soft);font-size:12px;align-items:center}
@@ -709,6 +723,19 @@ button{cursor:pointer}
 .fld textarea{width:100%;border:1px solid var(--rule);background:var(--paper-2);padding:8px 11px;
   font-family:var(--sans);font-size:13px;outline:none;color:var(--ink);resize:none;min-height:90px;line-height:1.75}
 .fld textarea:focus{border-color:var(--ink)}
+
+/* ویرایشگرِ متنِ غنی (CKEditor 5) */
+.rte{--rte-min-h:120px;direction:rtl}
+.rte .ck.ck-editor__main>.ck-editor__editable{
+  min-height:var(--rte-min-h);font-family:var(--sans);font-size:13.5px;line-height:1.85;
+  background:var(--paper-2);color:var(--ink);direction:rtl;border-color:var(--rule)}
+.rte .ck.ck-editor__main>.ck-editor__editable:focus,
+.rte .ck.ck-editor__main>.ck-editor__editable.ck-focused{border-color:var(--ink);box-shadow:none}
+.rte .ck.ck-toolbar{background:var(--paper);border-color:var(--rule);border-bottom:none;direction:ltr}
+.rte .ck.ck-button:hover{background:var(--paper-2)}
+.rte .ck.ck-button.ck-on{background:var(--accent-soft);color:var(--accent-ink)}
+.rte.rte-bare .ck.ck-editor__main>.ck-editor__editable{border:none;background:transparent}
+.rte.rte-bare .ck.ck-toolbar{background:transparent;border:none;border-bottom:1px solid var(--rule-soft)}
 .ck-edit{display:flex;align-items:center;gap:9px;padding:4px 0;font-size:12.5px}
 .ck-edit .box{width:15px;height:15px;border:1.5px solid var(--rule-strong);flex:0 0 auto;background:var(--paper);
   cursor:pointer;position:relative;padding:0}

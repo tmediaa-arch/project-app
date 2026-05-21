@@ -82,7 +82,7 @@ interface MemberDetail {
   notes: number;
 }
 
-type Tab = 'overview' | 'members' | 'projects' | 'tasks' | 'customers' | 'meetings';
+type Tab = 'overview' | 'members' | 'projects' | 'tasks' | 'customers' | 'meetings' | 'analyzer';
 
 const TASK_STATE_LABEL: Record<string, string> = {
   unassigned: 'بدون مسئول', active: 'در حال انجام', paused: 'متوقف',
@@ -127,6 +127,7 @@ export function MonitoringPage() {
           ['tasks', 'وظایف', 'tasks'],
           ['customers', 'پروندهٔ مشتریان', 'user'],
           ['meetings', 'صورت‌جلسات', 'meetings'],
+          ['analyzer', 'تحلیلگر', 'monitor'],
         ] as Array<[Tab, string, string]>).map(([key, label, icon]) => (
           <button key={key} className={tab === key ? 'modtab on' : 'modtab'} onClick={() => setTab(key)}>
             <Icon name={icon} size={14} />
@@ -142,6 +143,7 @@ export function MonitoringPage() {
         {tab === 'tasks' ? <TasksTab /> : null}
         {tab === 'customers' ? <CustomersTab /> : null}
         {tab === 'meetings' ? <MeetingsTab /> : null}
+        {tab === 'analyzer' ? <AnalyzerTab /> : null}
       </div>
 
       {selectedMember ? (
@@ -697,3 +699,383 @@ function MemberDetailDrawer({ id, onClose }: { id: number; onClose: () => void }
     </>
   );
 }
+
+/* ───────────────── Analyzer ───────────────── */
+
+interface DrillRow {
+  id: number; title: string; state: string;
+  project_title: string | null; assignees: string[];
+  due_at: string | null; completed_at: string | null; created_at: string | null;
+  progress_percent: number;
+}
+interface WorkProgressBucket { date: string; completed: number; created: number }
+interface DeadlineRow {
+  id: number; title: string; state: string;
+  project_title: string | null; assignees: string[];
+  due_at: string | null; days_overdue: number;
+}
+interface TimeToResolveRow {
+  id: number; full_name: string; tasks_resolved: number; avg_hours: number; avg_days: number;
+}
+
+type AnalyzerView = 'drill' | 'progress' | 'deadlines' | 'time';
+
+function AnalyzerTab() {
+  const [view, setView] = useState<AnalyzerView>('drill');
+
+  return (
+    <>
+      <div style={{ display: 'flex', gap: 8, marginBottom: 14, flexWrap: 'wrap' }}>
+        {([
+          ['drill', 'Drill-Down', 'flag'],
+          ['progress', 'روند پیشرفت', 'monitor'],
+          ['deadlines', 'سررسیدها', 'clock'],
+          ['time', 'زمانِ حلِ مسئله', 'check'],
+        ] as Array<[AnalyzerView, string, string]>).map(([k, l, ic]) => (
+          <button
+            key={k}
+            onClick={() => setView(k)}
+            className={view === k ? 'btn primary' : 'btn'}
+            style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+            <Icon name={ic} size={13} />
+            {l}
+          </button>
+        ))}
+      </div>
+
+      <div className="anim-tab" key={view}>
+        {view === 'drill' ? <DrillDownReport /> : null}
+        {view === 'progress' ? <WorkProgressReport /> : null}
+        {view === 'deadlines' ? <DeadlinesReport /> : null}
+        {view === 'time' ? <TimeToResolveReport /> : null}
+      </div>
+    </>
+  );
+}
+
+function DrillDownReport() {
+  const [rows, setRows] = useState<DrillRow[] | null>(null);
+  const [projects, setProjects] = useState<ProjectRow[]>([]);
+  const [members, setMembers] = useState<MemberRow[]>([]);
+  const [projectId, setProjectId] = useState('');
+  const [memberId, setMemberId] = useState('');
+  const [state, setState] = useState('');
+  const [from, setFrom] = useState('');
+  const [to, setTo] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    api.get<Envelope<ProjectRow[]>>('/monitoring/projects')
+      .then((r) => setProjects(r.data.data ?? []))
+      .catch(() => undefined);
+    api.get<Envelope<MemberRow[]>>('/monitoring/members')
+      .then((r) => setMembers(r.data.data ?? []))
+      .catch(() => undefined);
+  }, []);
+
+  const run = useCallback(() => {
+    setBusy(true);
+    api.get<Envelope<{ total: number; rows: DrillRow[] }>>('/monitoring/analyzer/drill-down', {
+      params: {
+        project_id: projectId || undefined,
+        member_id: memberId || undefined,
+        state: state || undefined,
+        from: from || undefined,
+        to: to || undefined,
+      },
+    })
+      .then((r) => setRows(r.data.data?.rows ?? []))
+      .catch(() => setRows([]))
+      .finally(() => setBusy(false));
+  }, [projectId, memberId, state, from, to]);
+
+  useEffect(() => { run(); }, [run]);
+
+  return (
+    <div className="chartc wide">
+      <h3>گزارشِ Drill-Down — فیلترِ ترکیبیِ وظایف</h3>
+      <div className="ch-in">
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr) auto', gap: 8, alignItems: 'end', marginBottom: 12 }}>
+          <div className="fld" style={{ marginBottom: 0 }}>
+            <label>پروژه</label>
+            <select value={projectId} onChange={(e) => setProjectId(e.target.value)}>
+              <option value="">همه</option>
+              {projects.map((p) => <option key={p.id} value={p.id}>{p.title}</option>)}
+            </select>
+          </div>
+          <div className="fld" style={{ marginBottom: 0 }}>
+            <label>عضو</label>
+            <select value={memberId} onChange={(e) => setMemberId(e.target.value)}>
+              <option value="">همه</option>
+              {members.map((m) => <option key={m.id} value={m.id}>{m.full_name}</option>)}
+            </select>
+          </div>
+          <div className="fld" style={{ marginBottom: 0 }}>
+            <label>وضعیت</label>
+            <select value={state} onChange={(e) => setState(e.target.value)}>
+              <option value="">همه</option>
+              <option value="active">در حال انجام</option>
+              <option value="awaiting_approval">منتظر تأیید</option>
+              <option value="completed">تکمیل</option>
+              <option value="paused">متوقف</option>
+              <option value="unassigned">بدون مسئول</option>
+            </select>
+          </div>
+          <div className="fld" style={{ marginBottom: 0 }}>
+            <label>از تاریخ</label>
+            <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
+          </div>
+          <div className="fld" style={{ marginBottom: 0 }}>
+            <label>تا تاریخ</label>
+            <input type="date" value={to} onChange={(e) => setTo(e.target.value)} />
+          </div>
+          <button className={busy ? 'btn primary is-loading' : 'btn primary'} disabled={busy} onClick={run}>
+            {busy ? <><span className="btn-spinner" />اجرا…</> : 'اجرای گزارش'}
+          </button>
+        </div>
+
+        {rows === null ? (
+          <SkeletonRows count={5} height={36} />
+        ) : rows.length === 0 ? (
+          <div className="dcard-empty">نتیجه‌ای با این فیلترها یافت نشد.</div>
+        ) : (
+          <div style={{ overflowX: 'auto' }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12.5 }}>
+              <thead>
+                <tr style={{ background: 'var(--paper-2)', borderBottom: '1px solid var(--rule)' }}>
+                  <th style={{ textAlign: 'start', padding: '8px 11px' }}>عنوان</th>
+                  <th style={{ textAlign: 'start', padding: '8px 11px' }}>پروژه</th>
+                  <th style={{ textAlign: 'start', padding: '8px 11px' }}>انجام‌دهنده</th>
+                  <th style={{ textAlign: 'center', padding: '8px 11px' }}>وضعیت</th>
+                  <th style={{ textAlign: 'center', padding: '8px 11px' }}>پیشرفت</th>
+                  <th style={{ textAlign: 'center', padding: '8px 11px' }}>سررسید</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((t) => (
+                  <tr key={t.id} style={{ borderBottom: '1px solid var(--rule-soft)' }}>
+                    <td style={{ padding: '8px 11px' }}>{t.title}</td>
+                    <td style={{ padding: '8px 11px', color: 'var(--ink-3)' }}>{t.project_title ?? '—'}</td>
+                    <td style={{ padding: '8px 11px', color: 'var(--ink-3)' }}>{t.assignees.join('، ') || '—'}</td>
+                    <td style={{ padding: '8px 11px', textAlign: 'center', fontFamily: 'var(--mono)', fontSize: 10 }}>{TASK_STATE_LABEL[t.state] ?? t.state}</td>
+                    <td style={{ padding: '8px 11px', textAlign: 'center', fontFamily: 'var(--mono)', fontSize: 11 }}>{faNum(t.progress_percent)}٪</td>
+                    <td style={{ padding: '8px 11px', textAlign: 'center', fontFamily: 'var(--mono)', fontSize: 10, color: 'var(--ink-3)' }}>
+                      {t.due_at ? faRelative(t.due_at) : '—'}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function WorkProgressReport() {
+  const [data, setData] = useState<WorkProgressBucket[] | null>(null);
+  const [days, setDays] = useState(30);
+
+  useEffect(() => {
+    setData(null);
+    api.get<Envelope<{ buckets: WorkProgressBucket[] }>>('/monitoring/analyzer/work-progress', { params: { days } })
+      .then((r) => setData(r.data.data?.buckets ?? []))
+      .catch(() => setData([]));
+  }, [days]);
+
+  const max = useMemo(() => Math.max(1, ...(data ?? []).map((b) => Math.max(b.completed, b.created))), [data]);
+  const totalCompleted = (data ?? []).reduce((s, b) => s + b.completed, 0);
+  const totalCreated = (data ?? []).reduce((s, b) => s + b.created, 0);
+
+  return (
+    <div className="chartc wide">
+      <h3>روندِ پیشرفتِ کار<span className="rng">{faNum(days)} روز گذشته</span></h3>
+      <div className="ch-in">
+        <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 12, flexWrap: 'wrap' }}>
+          <span style={{ fontFamily: 'var(--mono)', fontSize: 11, color: 'var(--ink-3)' }}>بازه:</span>
+          {[7, 14, 30, 60, 90].map((d) => (
+            <button key={d} className={days === d ? 'btn primary' : 'btn'} onClick={() => setDays(d)} style={{ height: 28, padding: '0 10px' }}>
+              {faNum(d)} روز
+            </button>
+          ))}
+          <div style={{ marginInlineStart: 'auto', display: 'flex', gap: 14, fontSize: 12 }}>
+            <span><span style={{ display: 'inline-block', width: 10, height: 10, background: 'var(--accent)', marginInlineEnd: 5 }} />ساخته‌شده: <b>{faNum(totalCreated)}</b></span>
+            <span><span style={{ display: 'inline-block', width: 10, height: 10, background: 'var(--ok)', marginInlineEnd: 5 }} />تکمیل‌شده: <b>{faNum(totalCompleted)}</b></span>
+          </div>
+        </div>
+        {data === null ? (
+          <div className="sk-chart" style={{ height: 200 }} />
+        ) : data.length === 0 ? (
+          <div className="dcard-empty">داده‌ای در این بازه نیست.</div>
+        ) : (
+          <div style={{ display: 'flex', alignItems: 'flex-end', gap: 3, height: 200 }}>
+            {data.map((b, i) => (
+              <div key={i} style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', gap: 1 }} title={`${b.date} — ساخته:${b.created} / تکمیل:${b.completed}`}>
+                <div style={{
+                  background: 'var(--accent)',
+                  height: `${Math.max(2, (b.created / max) * 95)}%`,
+                  animation: 'bar-grow 600ms cubic-bezier(.2,.85,.4,1) both',
+                  animationDelay: `${i * 10}ms`,
+                  transformOrigin: 'bottom',
+                } as React.CSSProperties} />
+                <div style={{
+                  background: 'var(--ok)',
+                  height: `${Math.max(2, (b.completed / max) * 95)}%`,
+                  animation: 'bar-grow 600ms cubic-bezier(.2,.85,.4,1) both',
+                  animationDelay: `${i * 10 + 50}ms`,
+                  transformOrigin: 'bottom',
+                } as React.CSSProperties} />
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+interface DeadlinesData {
+  late: DeadlineRow[];
+  soon: DeadlineRow[];
+  summary: { late_count: number; soon_count: number };
+}
+
+function DeadlinesReport() {
+  const [data, setData] = useState<DeadlinesData | null>(null);
+
+  useEffect(() => {
+    api.get<Envelope<DeadlinesData>>('/monitoring/analyzer/deadlines')
+      .then((r) => setData(r.data.data ?? null))
+      .catch(() => setData(null));
+  }, []);
+
+  if (data === null) return <SkeletonRows count={6} height={42} />;
+
+  return (
+    <>
+      <div className="kpi-strip" style={{ gridTemplateColumns: '1fr 1fr', marginBottom: 14 }}>
+        <div className="kpi" style={{ borderColor: 'var(--warn)' }}>
+          <div className="k">دارای تأخیر</div>
+          <div className="v" style={{ color: 'var(--warn)' }}>{faNum(data.summary.late_count)}</div>
+        </div>
+        <div className="kpi" style={{ borderColor: 'var(--accent)' }}>
+          <div className="k">نزدیک به سررسید (۷ روز)</div>
+          <div className="v" style={{ color: 'var(--accent)' }}>{faNum(data.summary.soon_count)}</div>
+        </div>
+      </div>
+
+      <div className="chartc">
+        <h3>وظایفِ دارای تأخیر</h3>
+        <div className="ch-in">
+          {data.late.length === 0 ? (
+            <div className="dcard-empty">وظیفهٔ دارای تأخیر نیست.</div>
+          ) : (
+            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12.5 }}>
+              <thead>
+                <tr style={{ background: 'var(--paper-2)' }}>
+                  <th style={{ textAlign: 'start', padding: '7px 10px' }}>عنوان</th>
+                  <th style={{ textAlign: 'start', padding: '7px 10px' }}>پروژه</th>
+                  <th style={{ textAlign: 'start', padding: '7px 10px' }}>انجام‌دهنده</th>
+                  <th style={{ textAlign: 'center', padding: '7px 10px' }}>تأخیر</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.late.map((t) => (
+                  <tr key={t.id} style={{ borderBottom: '1px solid var(--rule-soft)' }}>
+                    <td style={{ padding: '7px 10px' }}>{t.title}</td>
+                    <td style={{ padding: '7px 10px', color: 'var(--ink-3)' }}>{t.project_title ?? '—'}</td>
+                    <td style={{ padding: '7px 10px', color: 'var(--ink-3)' }}>{t.assignees.join('، ') || '—'}</td>
+                    <td style={{ padding: '7px 10px', textAlign: 'center', color: 'var(--warn)', fontWeight: 600, fontFamily: 'var(--mono)' }}>
+                      {faNum(t.days_overdue)} روز
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </div>
+      </div>
+
+      <div className="chartc" style={{ marginTop: 14 }}>
+        <h3>وظایفِ نزدیک به سررسید</h3>
+        <div className="ch-in">
+          {data.soon.length === 0 ? (
+            <div className="dcard-empty">در هفتهٔ آینده سررسیدی نیست.</div>
+          ) : (
+            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12.5 }}>
+              <thead>
+                <tr style={{ background: 'var(--paper-2)' }}>
+                  <th style={{ textAlign: 'start', padding: '7px 10px' }}>عنوان</th>
+                  <th style={{ textAlign: 'start', padding: '7px 10px' }}>پروژه</th>
+                  <th style={{ textAlign: 'start', padding: '7px 10px' }}>انجام‌دهنده</th>
+                  <th style={{ textAlign: 'center', padding: '7px 10px' }}>سررسید</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.soon.map((t) => (
+                  <tr key={t.id} style={{ borderBottom: '1px solid var(--rule-soft)' }}>
+                    <td style={{ padding: '7px 10px' }}>{t.title}</td>
+                    <td style={{ padding: '7px 10px', color: 'var(--ink-3)' }}>{t.project_title ?? '—'}</td>
+                    <td style={{ padding: '7px 10px', color: 'var(--ink-3)' }}>{t.assignees.join('، ') || '—'}</td>
+                    <td style={{ padding: '7px 10px', textAlign: 'center', fontFamily: 'var(--mono)', fontSize: 10, color: 'var(--ink-3)' }}>
+                      {t.due_at ? faRelative(t.due_at) : '—'}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </div>
+      </div>
+    </>
+  );
+}
+
+function TimeToResolveReport() {
+  const [rows, setRows] = useState<TimeToResolveRow[] | null>(null);
+
+  useEffect(() => {
+    api.get<Envelope<{ members: TimeToResolveRow[] }>>('/monitoring/analyzer/time-to-resolve')
+      .then((r) => setRows(r.data.data?.members ?? []))
+      .catch(() => setRows([]));
+  }, []);
+
+  if (rows === null) return <SkeletonRows count={6} height={48} />;
+  if (rows.length === 0) return <div className="dcard-empty">دادهٔ کافی برای محاسبه نیست.</div>;
+
+  const max = Math.max(1, ...rows.map((r) => r.avg_hours));
+
+  return (
+    <div className="chartc wide">
+      <h3>میانگینِ زمانِ حلِ وظیفه — ۹۰ روز گذشته</h3>
+      <div className="ch-in">
+        <div style={{ fontSize: 11.5, color: 'var(--ink-3)', marginBottom: 12 }}>
+          از زمانِ ساختِ وظیفه تا تکمیلِ آن. مرتب‌شده از سریع‌ترین تا کندترین.
+        </div>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          {rows.map((r) => (
+            <div key={r.id} style={{ display: 'grid', gridTemplateColumns: '150px 1fr 80px 80px', gap: 10, alignItems: 'center' }}>
+              <span style={{ fontSize: 12.5, fontWeight: 500 }}>{r.full_name}</span>
+              <div style={{ height: 12, background: 'var(--paper-sunk)', border: '1px solid var(--rule)', position: 'relative', overflow: 'hidden' }}>
+                <div style={{
+                  position: 'absolute', insetInlineEnd: 'auto', inset: 0,
+                  width: `${(r.avg_hours / max) * 100}%`,
+                  background: r.avg_days <= 1 ? 'var(--ok)' : r.avg_days <= 3 ? 'var(--accent)' : 'var(--warn)',
+                  transition: 'width 600ms ease',
+                }} />
+              </div>
+              <span style={{ fontFamily: 'var(--mono)', fontSize: 11, textAlign: 'center' }}>
+                {faNum(r.avg_days)} روز
+              </span>
+              <span style={{ fontFamily: 'var(--mono)', fontSize: 10, color: 'var(--ink-3)', textAlign: 'center' }}>
+                {faNum(r.tasks_resolved)} وظیفه
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+

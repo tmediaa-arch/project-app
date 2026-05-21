@@ -3,6 +3,7 @@ import { api, apiError, type Envelope } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { Icon } from '@/components/Icon';
 import { JalaliDatePicker } from '@/components/JalaliDatePicker';
+import { RichEditor } from '@/components/RichEditor';
 import { SkeletonRows } from '@/components/Skeleton';
 import { faNum, faRelative, initials } from '@/lib/format';
 import '@css/pages/meetings.css';
@@ -250,7 +251,7 @@ function MeetingView({ meeting, onBack, onChanged, flash }: {
             ))}
             <span className="flow-sp" />
             {meeting.state === 'draft' || meeting.state === 'in_session' ? (
-              <button className="btn primary" disabled={busy} onClick={sendForSignature}>
+              <button className="btn primary" disabled={busy} onClick={sendForSignature} aria-busy={busy}>
                 ارسال برای امضا
               </button>
             ) : null}
@@ -322,7 +323,7 @@ function MeetingView({ meeting, onBack, onChanged, flash }: {
                       />
                       <div style={{ display: 'flex', gap: 8, marginTop: 8, justifyContent: 'flex-end' }}>
                         <button className="btn anim-press" onClick={() => setEditBody(false)}>انصراف</button>
-                        <button className="btn primary anim-press" disabled={busy} onClick={saveBody}>ذخیره</button>
+                        <button className="btn primary anim-press" disabled={busy} onClick={saveBody} aria-busy={busy}>ذخیره</button>
                       </div>
                     </>
                   ) : (
@@ -439,7 +440,7 @@ function ResolutionsSection({ meeting, members, locked, onChanged, flash }: {
                 <option value="">مسئول (اختیاری)</option>
                 {members.map((m) => <option key={m.id} value={m.id}>{m.full_name}</option>)}
               </select>
-              <button className="btn primary" type="submit" disabled={busy || !text.trim()}>افزودن مصوبه</button>
+              <button className="btn primary" type="submit" disabled={busy || !text.trim()} aria-busy={busy}>افزودن مصوبه</button>
             </form>
             <div className="hint" style={{ fontFamily: 'var(--mono)', fontSize: 9, color: 'var(--ink-4)', marginTop: 6 }}>
               {meeting.type === 'advanced'
@@ -559,7 +560,7 @@ function ParticipantsSection({ meeting, members, currentUserId, onChanged, flash
             <select value={role} onChange={(e) => setRole(e.target.value)}>
               {Object.entries(ROLE_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
             </select>
-            <button className="btn primary" type="submit" disabled={busy}>افزودن</button>
+            <button className="btn primary" type="submit" disabled={busy} aria-busy={busy}>افزودن</button>
           </form>
         )}
       </div>
@@ -683,7 +684,7 @@ function SmsSection({ meeting, flash }: { meeting: Meeting; flash: (t: string) =
             گیرندگان: {faNum(recipients)} عضو
           </span>
           <span style={{ flex: 1 }} />
-          <button className="btn primary anim-press" disabled={busy || !body.trim() || recipients === 0} onClick={() => void send()}>
+          <button className="btn primary anim-press" disabled={busy || !body.trim() || recipients === 0} aria-busy={busy} onClick={() => void send()}>
             <Icon name="send" size={12} /> {busy ? 'در حال ارسال…' : 'ارسالِ پیامک'}
           </button>
         </div>
@@ -802,7 +803,7 @@ function ReportsSection({ meeting, onChanged, flash }: {
             placeholder="متنِ گزارش…"
             style={{ flex: 1, minWidth: 160 }}
           />
-          <button className="btn primary" type="submit" disabled={busy || !text.trim()}>ثبت گزارش</button>
+          <button className="btn primary" type="submit" disabled={busy || !text.trim()} aria-busy={busy}>ثبت گزارش</button>
         </form>
       </div>
     </div>
@@ -913,11 +914,11 @@ function CreateMeetingModal({ onClose, onCreated }: { onClose: () => void; onCre
             />
           </div>
           <div className="fld" style={{ marginBottom: 0 }}><label>متن جلسه</label>
-            <textarea value={body} onChange={(e) => setBody(e.target.value)} /></div>
+            <RichEditor value={body} onChange={setBody} minHeight={140} placeholder="متنِ جلسه را اینجا بنویسید…" /></div>
         </div>
         <div className="mbox-f">
           <button type="button" className="btn" onClick={onClose}>انصراف</button>
-          <button type="submit" className="btn primary" disabled={busy || !subject.trim()}>
+          <button type="submit" className="btn primary" disabled={busy || !subject.trim()} aria-busy={busy}>
             {busy ? 'در حال ساخت…' : 'ساخت صورتجلسه'}
           </button>
         </div>

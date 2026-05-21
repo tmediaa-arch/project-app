@@ -473,7 +473,7 @@ function PasswordModal({ onClose, onDone }: { onClose: () => void; onDone: () =>
         </div>
         <div className="mbox-f">
           <button type="button" className="btn" onClick={onClose}>انصراف</button>
-          <button type="submit" className="btn primary" disabled={busy}>
+          <button type="submit" className="btn primary" disabled={busy} aria-busy={busy}>
             {busy ? 'در حال ذخیره…' : 'ذخیرهٔ رمز'}
           </button>
         </div>
@@ -540,7 +540,7 @@ function MobileModal({ onClose, onDone }: { onClose: () => void; onDone: () => v
         </div>
         <div className="mbox-f">
           <button type="button" className="btn" onClick={onClose}>انصراف</button>
-          <button type="submit" className="btn primary" disabled={busy}>
+          <button type="submit" className="btn primary" disabled={busy} aria-busy={busy}>
             {step === 1 ? (busy ? 'در حال ارسال…' : 'ارسال کد') : (busy ? 'در حال تأیید…' : 'تغییر شماره')}
           </button>
         </div>

@@ -341,6 +341,12 @@ Route::prefix('api/v1')
                 Route::get('meetings', [MonitoringController::class, 'meetings']);
                 Route::get('chart', [MonitoringController::class, 'chart']);
                 Route::get('tasks-donut', [MonitoringController::class, 'tasksDonut']);
+
+                // تحلیلگر (Analyzer) — F-MON-7..10
+                Route::get('analyzer/drill-down', [MonitoringController::class, 'analyzerDrillDown']);
+                Route::get('analyzer/work-progress', [MonitoringController::class, 'analyzerWorkProgress']);
+                Route::get('analyzer/deadlines', [MonitoringController::class, 'analyzerDeadlines']);
+                Route::get('analyzer/time-to-resolve', [MonitoringController::class, 'analyzerTimeToResolve']);
             });
 
             // دستیار و منشن‌ها

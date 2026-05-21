@@ -99,7 +99,7 @@ export function LoginPage() {
             {t('auth.forgot')}
           </button>
         </div>
-        <button className="abtn anim-press" type="submit" disabled={busy}>
+        <button className="abtn anim-press no-busy-icon" type="submit" disabled={busy} aria-busy={busy}>
           {busy ? t('auth.login_in_progress') : t('auth.login_btn')}
         </button>
       </form>

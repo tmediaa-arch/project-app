@@ -796,7 +796,7 @@ function NewTaskModal({ projects, onClose, onCreated }: {
         </div>
         <div className="mbox-f">
           <button type="button" className="btn" onClick={onClose}>انصراف</button>
-          <button type="submit" className="btn primary" disabled={busy || !projectId || !title.trim()}>
+          <button type="submit" className="btn primary" disabled={busy || !projectId || !title.trim()} aria-busy={busy}>
             {busy ? 'در حال ساخت…' : 'ثبت وظیفه'}
           </button>
         </div>
@@ -883,7 +883,7 @@ function RecurrenceModal({ task, onClose, onSaved, flash }: {
           ) : null}
           <span style={{ flex: 1 }} />
           <button type="button" className="btn" onClick={onClose}>انصراف</button>
-          <button type="submit" className="btn primary" disabled={busy}>
+          <button type="submit" className="btn primary" disabled={busy} aria-busy={busy}>
             {busy ? 'در حال ذخیره…' : 'ذخیره'}
           </button>
         </div>

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react
 import { api, apiError, type Envelope } from '@/lib/api';
 import { Icon } from '@/components/Icon';
 import { JalaliDatePicker } from '@/components/JalaliDatePicker';
+import { RichEditor } from '@/components/RichEditor';
 import { SkeletonRows } from '@/components/Skeleton';
 import { faNum, faRelative, initials } from '@/lib/format';
 import '@css/pages/crm.css';
@@ -884,7 +885,7 @@ function CreateCustomerModal({ onClose, onCreated }: { onClose: () => void; onCr
         </div>
         <div className="mbox-f">
           <button type="button" className="btn" onClick={onClose}>انصراف</button>
-          <button type="submit" className="btn primary" disabled={busy || !customerName.trim()}>
+          <button type="submit" className="btn primary" disabled={busy || !customerName.trim()} aria-busy={busy}>
             {busy ? 'در حال ساخت…' : 'ایجاد پرونده'}
           </button>
         </div>
@@ -946,11 +947,11 @@ function EditCustomerModal({ file, onClose, onSaved }: { file: CustomerFile; onC
             <div><label>کد اقتصادی</label><input value={form.economic_code} onChange={(e) => setForm({ ...form, economic_code: e.target.value })} /></div>
           </div>
           <div className="fld"><label>توضیحات</label>
-            <textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></div>
+            <RichEditor value={form.description} onChange={(v) => setForm({ ...form, description: v })} minHeight={120} compact /></div>
         </div>
         <div className="mbox-f">
           <button type="button" className="btn" onClick={onClose}>انصراف</button>
-          <button type="submit" className="btn primary" disabled={busy || !form.customer_name.trim()}>
+          <button type="submit" className="btn primary" disabled={busy || !form.customer_name.trim()} aria-busy={busy}>
             {busy ? 'در حال ذخیره…' : 'ذخیرهٔ تغییرات'}
           </button>
         </div>
@@ -995,11 +996,11 @@ function CallReportModal({ fileId, onClose, onCreated }: { fileId: number; onClo
           <div className="fld"><label>تاریخ تماس</label>
             <JalaliDatePicker value={calledAt} onChange={setCalledAt} placeholder="تاریخِ تماس" /></div>
           <div className="fld"><label>گزارش</label>
-            <textarea value={body} onChange={(e) => setBody(e.target.value)} placeholder="شرحِ تماس…" /></div>
+            <RichEditor value={body} onChange={setBody} minHeight={140} placeholder="شرحِ تماس…" compact /></div>
         </div>
         <div className="mbox-f">
           <button type="button" className="btn" onClick={onClose}>انصراف</button>
-          <button type="submit" className="btn primary" disabled={busy || !body.trim()}>ارسال گزارش</button>
+          <button type="submit" className="btn primary" disabled={busy || !body.trim()} aria-busy={busy}>ارسال گزارش</button>
         </div>
       </form>
     </div>
@@ -1053,7 +1054,7 @@ function OpportunityModal({ fileId, onClose, onCreated }: { fileId: number; onCl
         </div>
         <div className="mbox-f">
           <button type="button" className="btn" onClick={onClose}>انصراف</button>
-          <button type="submit" className="btn primary" disabled={busy || !title.trim() || !value}>ثبت فرصت</button>
+          <button type="submit" className="btn primary" disabled={busy || !title.trim() || !value} aria-busy={busy}>ثبت فرصت</button>
         </div>
       </form>
     </div>
@@ -1122,7 +1123,7 @@ function FinDocModal({ fileId, onClose, onCreated }: { fileId: number; onClose: 
         </div>
         <div className="mbox-f">
           <button type="button" className="btn" onClick={onClose}>انصراف</button>
-          <button type="submit" className="btn primary" disabled={busy || !amount || !docDate}>ثبت سند</button>
+          <button type="submit" className="btn primary" disabled={busy || !amount || !docDate} aria-busy={busy}>ثبت سند</button>
         </div>
       </form>
     </div>
