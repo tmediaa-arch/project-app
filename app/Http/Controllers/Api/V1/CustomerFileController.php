@@ -71,14 +71,32 @@ class CustomerFileController extends ApiController
             'email' => ['nullable', 'email'],
             'fax' => ['nullable', 'string', 'max:50'],
             'economic_code' => ['nullable', 'string', 'max:50'],
+            'national_id' => ['nullable', 'string', 'max:32'],
             'description' => ['nullable', 'string'],
             'phone_numbers' => ['nullable', 'array'],
             'phone_numbers.*.number' => ['required', 'string', 'max:50'],
             'phone_numbers.*.label' => ['nullable', 'string', 'max:50'],
+            'ignore_duplicates' => ['nullable', 'boolean'],
         ]);
 
         $phones = $data['phone_numbers'] ?? [];
         unset($data['phone_numbers']);
+        $ignoreDup = ! empty($data['ignore_duplicates']);
+        unset($data['ignore_duplicates']);
+
+        // هشدارِ شمارهٔ تکراری (آیتم #53) — اگر ignore_duplicates=true نیست
+        if (! $ignoreDup && ! empty($phones)) {
+            $numbers = array_column($phones, 'number');
+            $dup = \App\Models\Tenant\PhoneNumber::whereIn('number', $numbers)
+                ->with('customerFile:id,customer_name')
+                ->get();
+            if ($dup->isNotEmpty()) {
+                return $this->fail(
+                    'شمارهٔ تماس قبلاً ثبت شده: ' . $dup->pluck('customerFile.customer_name')->implode('، '),
+                    409,
+                );
+            }
+        }
 
         $file = CustomerFile::create([...$data, 'status' => 'active', 'creator_id' => auth('api')->id()]);
 
@@ -87,6 +105,40 @@ class CustomerFileController extends ApiController
         }
 
         return $this->created('پروندهٔ مشتری ساخته شد.', CustomerFileResource::make($file->load('phoneNumbers')));
+    }
+
+    /**
+     * تبدیلِ گزارشِ تماس به وظیفه — (آیتم #52)
+     *
+     * @bodyParam project_id integer required شناسهٔ پروژهٔ مقصد
+     * @bodyParam due_at string تاریخِ سررسید (Y-m-d)
+     */
+    public function callToTask(Request $request, CustomerFile $customerFile, int $callId): JsonResponse
+    {
+        $this->authorizeCrm();
+        $data = $request->validate([
+            'project_id' => ['required', 'integer'],
+            'due_at' => ['nullable', 'date'],
+        ]);
+
+        $call = \App\Models\Tenant\CallReport::where('customer_file_id', $customerFile->id)
+            ->where('id', $callId)
+            ->firstOrFail();
+
+        $task = \App\Models\Tenant\Task::create([
+            'project_id' => $data['project_id'],
+            'title' => 'پیگیریِ تماس — ' . substr($call->subject ?: 'بدون موضوع', 0, 80),
+            'description' => $call->body,
+            'state' => 'unassigned',
+            'creator_id' => auth('api')->id(),
+            'due_at' => $data['due_at'] ?? null,
+            'customer_file_id' => $customerFile->id,
+        ]);
+
+        return $this->created('گزارشِ تماس به وظیفه تبدیل شد.', [
+            'task_id' => $task->id,
+            'project_id' => $task->project_id,
+        ]);
     }
 
     /**

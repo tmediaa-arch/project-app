@@ -265,6 +265,13 @@ export function TasksPage() {
               <Icon name="calendar" size={13} />
             </button>
           </div>
+          <button className="btn" onClick={() => {
+            const d = new Date().toISOString().slice(0, 10);
+            const url = `/api/v1/print/daily-done?date=${d}${projectFilter ? `&project_id=${projectFilter}` : ''}`;
+            window.open(url, '_blank');
+          }} title="چاپ کارهای انجام‌شدهٔ روزانه">
+            <Icon name="printer" size={12} /> چاپ
+          </button>
           <button className="btn primary anim-press" onClick={() => setCreateOpen(true)}>
             <Icon name="plus" size={12} />وظیفهٔ جدید
           </button>

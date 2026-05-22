@@ -114,6 +114,23 @@ class ProfileController extends ApiController
     }
 
     /**
+     * حذفِ عکسِ پروفایل — (آیتم #100)
+     *
+     * @response 200 {"success":true,"message":"عکسِ پروفایل حذف شد."}
+     */
+    public function deleteAvatar(): JsonResponse
+    {
+        $user = auth('api')->user();
+        if ($user->avatar_path) {
+            try { \Illuminate\Support\Facades\Storage::disk('public')->delete($user->avatar_path); }
+            catch (\Throwable) { /* ignore */ }
+        }
+        $user->update(['avatar_path' => null]);
+
+        return $this->ok('عکسِ پروفایل حذف شد.');
+    }
+
+    /**
      * فعال/غیرفعال‌سازیِ احراز دومرحله‌ای
      *
      * @bodyParam enabled boolean required وضعیتِ احراز دومرحله‌ای. Example: true

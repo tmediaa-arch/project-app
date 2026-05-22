@@ -170,6 +170,54 @@ class ProjectController extends ApiController
     }
 
     /**
+     * فایل‌های پیوست‌شدهٔ پروژه — تمامِ Attachmentهای متعلق به وظایفِ پروژه.
+     * با فیلترِ نوع (image/video/document) و جستجوی نامِ فایل.
+     *
+     * آیتم‌های ممیزی: #16، #75، #76
+     *
+     * @queryParam type string فیلتر بر اساسِ mime: image|video|document
+     * @queryParam search string جستجو در نامِ فایل
+     */
+    public function files(Request $request, Project $project): JsonResponse
+    {
+        $this->authorizeMember($project);
+        $type = (string) $request->input('type', '');
+        $search = (string) $request->input('search', '');
+
+        // پیوست‌های وظایفِ پروژه
+        $taskIds = $project->tasks()->pluck('id');
+        $attachments = \App\Models\Tenant\Attachment::query()
+            ->where('attachable_type', \App\Models\Tenant\Task::class)
+            ->whereIn('attachable_id', $taskIds)
+            ->when($search !== '', fn ($q) => $q->where('original_name', 'like', "%{$search}%"))
+            ->when($type === 'image', fn ($q) => $q->where('mime_type', 'like', 'image/%'))
+            ->when($type === 'video', fn ($q) => $q->where('mime_type', 'like', 'video/%'))
+            ->when($type === 'document', fn ($q) => $q->where(function ($qq) {
+                $qq->where('mime_type', 'like', 'application/%')
+                   ->orWhere('mime_type', 'like', 'text/%');
+            }))
+            ->latest()
+            ->limit(200)
+            ->get();
+
+        $rows = $attachments->map(fn ($a) => [
+            'id' => $a->id,
+            'original_name' => $a->original_name,
+            'mime_type' => $a->mime_type,
+            'size_bytes' => (int) $a->size_bytes,
+            'task_id' => $a->attachable_id,
+            'url' => $a->path ? \Illuminate\Support\Facades\Storage::disk($a->disk)->url($a->path) : null,
+            'created_at' => $a->created_at?->toIso8601String(),
+        ]);
+
+        return $this->ok('فایل‌های پروژه.', [
+            'total' => $rows->count(),
+            'files' => $rows,
+        ]);
+    }
+
+
+    /**
      * ویرایشِ پروژه
      *
      * @urlParam project integer required شناسهٔ پروژه. Example: 1

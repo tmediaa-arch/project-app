@@ -91,6 +91,7 @@ Route::prefix('api/v1')
                 Route::put('/', [ProfileController::class, 'update']);
                 Route::put('password', [ProfileController::class, 'changePassword']);
                 Route::post('avatar', [ProfileController::class, 'updateAvatar']);
+                Route::delete('avatar', [ProfileController::class, 'deleteAvatar']);
                 Route::put('two-factor', [ProfileController::class, 'toggleTwoFactor']);
                 Route::get('login-history', [ProfileController::class, 'loginHistory']);
                 Route::get('sessions', [ProfileController::class, 'sessions']);
@@ -142,6 +143,15 @@ Route::prefix('api/v1')
             Route::get('dashboard/nav-counts', [DashboardController::class, 'navCounts']);
             Route::get('search', [\App\Http\Controllers\Api\V1\SearchController::class, 'index']);
 
+            // پرینت PDF — فارسی RTL با dompdf
+            Route::get('print/tasks/{task}', [\App\Http\Controllers\Api\V1\PrintController::class, 'task']);
+            Route::get('print/daily-done', [\App\Http\Controllers\Api\V1\PrintController::class, 'dailyDone']);
+            Route::get('print/letters/{letter}', [\App\Http\Controllers\Api\V1\PrintController::class, 'letter']);
+            Route::get('print/meetings/{meeting}', [\App\Http\Controllers\Api\V1\PrintController::class, 'meeting']);
+            Route::get('print/customer-files/{customerFile}', [\App\Http\Controllers\Api\V1\PrintController::class, 'customerFile']);
+            Route::get('print/projects/{project}/monitoring', [\App\Http\Controllers\Api\V1\PrintController::class, 'projectMonitoring']);
+            Route::get('print/polls/{poll}', [\App\Http\Controllers\Api\V1\PrintController::class, 'poll']);
+
             // تقویم — رویدادهای وظایف و صورتجلسه‌ها در بازهٔ زمانی.
             Route::get('calendar', [CalendarController::class, 'index']);
 
@@ -152,6 +162,7 @@ Route::prefix('api/v1')
             Route::put('projects/{project}', [ProjectController::class, 'update']);
             Route::post('projects/{project}/archive', [ProjectController::class, 'archive']);
             Route::post('projects/{project}/enable-chat', [ProjectController::class, 'enableChat']);
+            Route::get('projects/{project}/files', [ProjectController::class, 'files']);
             Route::post('projects/{project}/copy', [ProjectController::class, 'copy']);
             Route::get('projects/{project}/members', [ProjectController::class, 'members']);
             Route::post('projects/{project}/pin', [ProjectController::class, 'pin']);
@@ -310,6 +321,7 @@ Route::prefix('api/v1')
                 Route::delete('customer-files/{customerFile}', [CustomerFileController::class, 'destroy']);
                 Route::get('customer-files/{customerFile}/call-reports', [CustomerFileController::class, 'callReports']);
                 Route::post('customer-files/{customerFile}/call-reports', [CustomerFileController::class, 'storeCallReport']);
+                Route::post('customer-files/{customerFile}/call-reports/{callId}/to-task', [CustomerFileController::class, 'callToTask']);
                 Route::get('customer-files/{customerFile}/opportunities', [CustomerFileController::class, 'opportunities']);
                 Route::post('customer-files/{customerFile}/opportunities', [CustomerFileController::class, 'storeOpportunity']);
                 // ماژولِ مالیِ CRM — نیازمندِ ویژگیِ crm_finance.

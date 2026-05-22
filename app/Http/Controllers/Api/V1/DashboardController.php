@@ -136,6 +136,48 @@ class DashboardController extends ApiController
                 ];
             })->values();
 
+        // KPIهای مدیریتی — فقط برای مدیرانِ میزکار (آیتم‌های #72، #73، #138)
+        $isManager = in_array($user->role, ['owner', 'admin'], true);
+        $managerStats = null;
+        if ($isManager) {
+            $mostOverdue = \App\Models\Tenant\Task::query()
+                ->whereIn('state', ['active', 'paused', 'awaiting_approval'])
+                ->whereNotNull('due_at')
+                ->where('due_at', '<', now())
+                ->orderBy('due_at')
+                ->with(['project:id,title', 'assignees:id,first_name,last_name'])
+                ->first();
+
+            $topUser = \App\Models\Tenant\User::query()
+                ->where('status', 'active')
+                ->where(fn ($q) => $q->whereNull('is_bot')->orWhere('is_bot', false))
+                ->withCount(['assignedTasks as open_tasks_count' => fn ($q) =>
+                    $q->whereIn('state', ['active', 'paused', 'awaiting_approval'])])
+                ->orderByDesc('open_tasks_count')
+                ->first();
+
+            $directMessages30d = \App\Models\Tenant\Message::query()
+                ->whereHas('conversation', fn ($q) => $q->where('type', 'direct'))
+                ->where('created_at', '>=', now()->subDays(30))
+                ->count();
+
+            $managerStats = [
+                'most_overdue_task' => $mostOverdue ? [
+                    'id' => $mostOverdue->id,
+                    'title' => $mostOverdue->title,
+                    'project_title' => $mostOverdue->project?->title,
+                    'days_overdue' => (int) abs($mostOverdue->due_at->diffInDays(now())),
+                    'assignee' => optional($mostOverdue->assignees->first(), fn ($a) => trim($a->first_name . ' ' . $a->last_name)),
+                ] : null,
+                'top_user' => $topUser ? [
+                    'id' => $topUser->id,
+                    'full_name' => trim($topUser->first_name . ' ' . $topUser->last_name),
+                    'open_tasks_count' => (int) $topUser->open_tasks_count,
+                ] : null,
+                'direct_messages_30d' => $directMessages30d,
+            ];
+        }
+
         return $this->ok('خلاصهٔ داشبورد.', [
             'summary' => [
                 'tasks_today' => $today->count(),
@@ -150,6 +192,7 @@ class DashboardController extends ApiController
             'colleagues' => $colleagues,
             'recent_letters' => $letters,
             'bookmarks' => $bookmarks,
+            'manager_stats' => $managerStats,
         ]);
     }
 

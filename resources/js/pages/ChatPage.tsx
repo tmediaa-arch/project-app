@@ -57,6 +57,22 @@ const EMOJI_LIST = [
   '🚀', '⭐', '☑️', '⏰', '📌', '📎', '✏️', '📞',
 ];
 
+/** نمایشِ متنِ پیام با رنگ‌بندیِ هشتگ و منشن (آیتم #356). */
+function renderMessageBody(body: string): React.ReactNode {
+  if (!body) return null;
+  // الگو: #هشتگ یا @منشن (شامل کاراکترهای فارسی)
+  const parts = body.split(/(#[؀-ۿA-Za-z0-9_]+|@[؀-ۿA-Za-z0-9_]+)/g);
+  return parts.map((p, i) => {
+    if (p.startsWith('#')) {
+      return <span key={i} style={{ color: 'var(--accent)', fontWeight: 500 }}>{p}</span>;
+    }
+    if (p.startsWith('@')) {
+      return <span key={i} style={{ color: 'var(--accent-ink)', background: 'var(--accent-soft)', padding: '0 4px', borderRadius: 3 }}>{p}</span>;
+    }
+    return <React.Fragment key={i}>{p}</React.Fragment>;
+  });
+}
+
 function sameDay(a: string | null, b: string | null): boolean {
   if (!a || !b) return false;
   const da = new Date(a); const db = new Date(b);
@@ -566,7 +582,7 @@ function ChatThread({ conversation, title, onBack, flash }: {
                       </div>
                     ) : (
                       <div className="msg-body">
-                        {m.body}
+                        {renderMessageBody(m.body)}
                         {isImage && m.attachment ? (
                           <img src={m.attachment.url} alt={m.body} className="msg-attach-img" />
                         ) : null}
