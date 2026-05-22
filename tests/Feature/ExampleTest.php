@@ -8,12 +8,12 @@ use Tests\TestCase;
 class ExampleTest extends TestCase
 {
     /**
-     * A basic test example.
+     * ریشهٔ دامنهٔ مرکزی باید به پنلِ landlord هدایت شود.
      */
-    public function test_the_application_returns_a_successful_response(): void
+    public function test_root_redirects_to_landlord_panel(): void
     {
         $response = $this->get('/');
 
-        $response->assertStatus(200);
+        $response->assertRedirect('/landlord');
     }
 }

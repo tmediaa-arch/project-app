@@ -10,7 +10,6 @@ use App\Models\Central\SignupRequest;
 use App\Models\Central\Subscription;
 use App\Models\Central\Tenant;
 use App\Models\Tenant\User;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
@@ -35,85 +34,87 @@ class TenantProvisioner
      */
     public function provisionFromSignup(SignupRequest $request, Plan $plan, ?int $systemAdminId = null): Tenant
     {
-        return DB::transaction(function () use ($request, $plan, $systemAdminId): Tenant {
-            $slug = $this->uniqueSlug($request->workspace_name);
+        // توجه: Stancl هنگامِ ساختِ Tenant، CREATE DATABASE/CONNECTION اجرا می‌کند
+        // که داخلِ یک تراکنشِ MySQL باز کار نمی‌کند (auto-commit DDL → «There is
+        // no active transaction»). به همین دلیل کلِ این فلو خارج از تراکنش است.
 
-            // ۱) ساختِ مستأجر و provisioning پایگاه‌دادهٔ آن (با eventهای Stancl).
-            $tenant = Tenant::create([
-                'id' => (string) Str::uuid(),
-                'name' => $request->workspace_name,
-                'slug' => $slug,
-                'database_name' => 'tenant_' . str_replace('-', '_', $slug),
-                'plan_id' => $plan->id,
+        $slug = $this->uniqueSlug($request->workspace_name);
+        $centralConn = (string) config('tenancy.database.central_connection');
+
+        // ۱) ساختِ مستأجر و provisioning پایگاه‌دادهٔ آن (با eventهای Stancl).
+        $tenant = Tenant::create([
+            'id' => (string) Str::uuid(),
+            'name' => $request->workspace_name,
+            'slug' => $slug,
+            'database_name' => 'tenant_' . str_replace('-', '_', $slug),
+            'plan_id' => $plan->id,
+            'status' => 'active',
+        ]);
+
+        // ۲) ساختِ زیردامنه — `{slug}.{central_domain}`.
+        $centralDomain = (string) config('tenancy.central_domains.0', 'project.test');
+        $tenant->domains()->create(['domain' => $slug . '.' . $centralDomain]);
+
+        // ۳) ساختِ اشتراکِ پلنِ اولیه.
+        $licenseKey = 'LIC-' . strtoupper(bin2hex(random_bytes(10)));
+        Subscription::create([
+            'tenant_id' => $tenant->id,
+            'plan_id' => $plan->id,
+            'license_key' => $licenseKey,
+            'status' => 'active',
+            'starts_at' => now()->toDateString(),
+            'expires_at' => $plan->billing_cycle === 'yearly'
+                ? now()->addYear()->toDateString()
+                : now()->addMonth()->toDateString(),
+        ]);
+
+        // ۴) ممیزیِ تخصیصِ پلنِ اولیه.
+        PlanChange::create([
+            'tenant_id' => $tenant->id,
+            'from_plan_id' => null,
+            'to_plan_id' => $plan->id,
+            'change_type' => 'initial',
+            'system_admin_id' => $systemAdminId,
+            'note' => 'تخصیصِ اولیه از طریقِ فلوی provisioning خودکار.',
+            'changed_at' => now(),
+        ]);
+
+        // ۵) ساختِ اکانتِ مالک داخلِ پایگاه‌دادهٔ مستأجر.
+        $tenant->run(function () use ($request, $tenant, $centralConn): void {
+            $owner = User::create([
+                'first_name' => $request->first_name,
+                'last_name' => $request->last_name,
+                'mobile' => $request->mobile,
+                'password' => $request->password_hash, // از پیش هش‌شده — مستقیماً درج می‌شود
+                'role' => 'owner',
                 'status' => 'active',
             ]);
 
-            // ۲) ساختِ زیردامنه — `{slug}.{central_domain}`.
-            $centralDomain = (string) config('tenancy.central_domains.0', 'mizito.local');
-            $tenant->domains()->create(['domain' => $slug . '.' . $centralDomain]);
+            // مستأجر را در پنلِ مرکزی به‌عنوان «دارای مالک» علامت‌گذاری می‌کنیم.
+            Tenant::on($centralConn)->where('id', $tenant->id)
+                ->update(['user_count' => 1, 'last_activity_at' => now()]);
 
-            // ۳) ساختِ اشتراکِ پلنِ اولیه.
-            $licenseKey = 'LIC-' . strtoupper(bin2hex(random_bytes(10)));
-            Subscription::create([
-                'tenant_id' => $tenant->id,
-                'plan_id' => $plan->id,
-                'license_key' => $licenseKey,
-                'status' => 'active',
-                'starts_at' => now()->toDateString(),
-                'expires_at' => $plan->billing_cycle === 'yearly'
-                    ? now()->addYear()->toDateString()
-                    : now()->addMonth()->toDateString(),
-            ]);
-
-            // ۴) ممیزیِ تخصیصِ پلنِ اولیه.
-            PlanChange::create([
-                'tenant_id' => $tenant->id,
-                'from_plan_id' => null,
-                'to_plan_id' => $plan->id,
-                'change_type' => 'initial',
-                'system_admin_id' => $systemAdminId,
-                'note' => 'تخصیصِ اولیه از طریقِ فلوی provisioning خودکار.',
-                'changed_at' => now(),
-            ]);
-
-            // ۵) ساختِ اکانتِ مالک داخلِ پایگاه‌دادهٔ مستأجر.
-            $tenant->run(function () use ($request, $tenant): void {
-                $owner = User::create([
-                    'first_name' => $request->first_name,
-                    'last_name' => $request->last_name,
-                    'mobile' => $request->mobile,
-                    'password' => $request->password_hash, // از پیش هش‌شده — مستقیماً درج می‌شود
-                    'role' => 'owner',
-                    'status' => 'active',
+            // یادداشت: تعریفِ یک workspace_profile ابتدایی.
+            if (class_exists(\App\Models\Tenant\WorkspaceProfile::class)
+                && \App\Models\Tenant\WorkspaceProfile::count() === 0) {
+                \App\Models\Tenant\WorkspaceProfile::create([
+                    'display_name' => $request->workspace_name,
+                    'owner_user_id' => $owner->id,
                 ]);
-
-                // مستأجر را در پنلِ مرکزی به‌عنوان «دارای مالک» علامت‌گذاری می‌کنیم.
-                Tenant::on('central')->where('id', $tenant->id)
-                    ->update(['user_count' => 1, 'last_activity_at' => now()]);
-
-                // یادداشت: تعریفِ یک workspace_profile ابتدایی.
-                if (class_exists(\App\Models\Tenant\WorkspaceProfile::class)
-                    && \App\Models\Tenant\WorkspaceProfile::count() === 0) {
-                    \App\Models\Tenant\WorkspaceProfile::create([
-                        'display_name' => $request->workspace_name,
-                        'owner_user_id' => $owner->id,
-                    ]);
-                }
-            });
-
-            // ۶) ثبتِ تغییرِ وضعیتِ درخواست.
-            $request->update([
-                'status' => 'provisioned',
-                'processed_by_admin_id' => $systemAdminId,
-                'processed_at' => now(),
-            ]);
-
-            // ۷) ارسالِ اعتبارنامه (پیامک) — رمز در فلوی self-service از پیش
-            //    توسطِ کاربر تعیین شده، لذا فقط لینکِ ورود را اطلاع می‌دهیم.
-            $this->notifyOwner($request, $tenant);
-
-            return $tenant;
+            }
         });
+
+        // ۶) ثبتِ تغییرِ وضعیتِ درخواست.
+        $request->update([
+            'status' => 'provisioned',
+            'processed_by_admin_id' => $systemAdminId,
+            'processed_at' => now(),
+        ]);
+
+        // ۷) ارسالِ اعتبارنامه (پیامک).
+        $this->notifyOwner($request, $tenant);
+
+        return $tenant;
     }
 
     /** ارسالِ پیامِ خوش‌آمد و لینکِ ورود به مالکِ تازه. */

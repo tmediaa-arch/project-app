@@ -1,24 +1,54 @@
 /*
- | Jalali Date Picker — استایلِ تریگر و پاپ‌اوور
- |
- | کتابخانهٔ jalali-persian-datepicker با Radix Popover کار می‌کند؛
- | این فایل ظاهرِ بومیِ کتابخانه را با سبکِ طراحیِ پروژه هم‌خوان می‌کند.
+ | Jalali Date Picker — استایلِ تریگر و پاپ‌اوور (تقویم بومیِ پروژه)
  */
 
 .jdp-trigger{display:inline-flex;align-items:center;gap:6px;
   border:1px solid var(--rule);background:var(--paper);color:var(--ink);
-  padding:7px 11px;font-family:var(--sans);font-size:12.5px;cursor:pointer;
-  min-width:160px;text-align:start}
-.jdp-trigger:hover{border-color:var(--ink)}
-.jdp-trigger:focus{outline:none;border-color:var(--accent)}
+  padding:8px 11px;font-family:var(--sans);font-size:12.5px;cursor:pointer;
+  min-width:160px;text-align:start;transition:border-color 160ms ease}
+.jdp-trigger:hover:not(:disabled){border-color:var(--ink-3)}
+.jdp-trigger:focus{outline:none;border-color:var(--ink)}
 .jdp-trigger.placeholder{color:var(--ink-4)}
+.jdp-trigger:disabled{opacity:.5;cursor:not-allowed}
 
 .jdp-popover{z-index:80;background:var(--paper);border:1px solid var(--rule);
-  padding:10px;font-family:var(--sans);color:var(--ink);
-  box-shadow:0 8px 24px rgba(0,0,0,.08);min-width:240px}
+  padding:8px;font-family:var(--sans);color:var(--ink);
+  box-shadow:0 10px 28px rgba(0,0,0,.10);width:268px}
 .jdp-popover button{font-family:var(--sans);color:var(--ink)}
 
-.jdp-clear{display:block;width:100%;margin-top:8px;padding:6px;
-  border:1px dashed var(--rule);background:transparent;color:var(--warn);
-  font-family:var(--sans);font-size:11.5px;cursor:pointer}
-.jdp-clear:hover{border-color:var(--warn)}
+.jdp-cal{direction:rtl;font-family:var(--sans)}
+
+.jdp-head{display:flex;align-items:center;gap:8px;padding:4px 4px 8px;
+  border-bottom:1px solid var(--rule-soft);margin-bottom:6px}
+.jdp-head .jdp-title{flex:1;text-align:center;font-size:13px;font-weight:600;color:var(--ink)}
+.jdp-head .jdp-title .jy{color:var(--ink-3);font-weight:500;margin-inline-start:3px}
+.jdp-nav{width:26px;height:26px;border:1px solid var(--rule);background:var(--paper-2);
+  border-radius:4px;font-size:14px;color:var(--ink-2);cursor:pointer;
+  display:inline-grid;place-items:center;line-height:1;transition:all 160ms ease}
+.jdp-nav:hover{border-color:var(--ink);background:var(--paper);color:var(--ink)}
+
+.jdp-wkrow{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-bottom:4px}
+.jdp-wk{text-align:center;font-size:10.5px;color:var(--ink-3);padding:4px 0;font-weight:500}
+
+.jdp-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.jdp-day{aspect-ratio:1;border:1px solid transparent;background:transparent;
+  font-family:var(--sans);font-size:12.5px;color:var(--ink-2);cursor:pointer;
+  border-radius:4px;display:inline-grid;place-items:center;
+  transition:all 140ms ease;padding:0}
+.jdp-day:hover:not(.empty){background:var(--paper-2);border-color:var(--rule);color:var(--ink)}
+.jdp-day.today{color:var(--accent-ink);font-weight:700;
+  background:color-mix(in oklab, var(--accent) 12%, transparent)}
+.jdp-day.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.jdp-day.on:hover{background:var(--ink);color:#fff}
+.jdp-day.empty{cursor:default;background:transparent;border:none}
+
+.jdp-foot{display:flex;gap:8px;align-items:center;justify-content:space-between;
+  margin-top:8px;padding-top:8px;border-top:1px solid var(--rule-soft)}
+.jdp-foot-btn{padding:5px 10px;border:1px solid var(--rule);background:var(--paper-2);
+  color:var(--ink-2);font-size:11.5px;cursor:pointer;border-radius:4px;
+  transition:all 160ms ease}
+.jdp-foot-btn:hover{border-color:var(--ink);color:var(--ink)}
+
+.jdp-clear{flex:1;padding:5px 10px;border:1px dashed var(--rule);background:transparent;
+  color:var(--warn);font-family:var(--sans);font-size:11.5px;cursor:pointer;border-radius:4px}
+.jdp-clear:hover{border-color:var(--warn);background:color-mix(in oklab, var(--warn) 8%, transparent)}
