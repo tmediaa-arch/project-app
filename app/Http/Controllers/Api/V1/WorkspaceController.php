@@ -228,4 +228,38 @@ class WorkspaceController extends ApiController
             'این بخش فقط برای مالک و مدیرانِ میزکار است.',
         );
     }
+
+    /**
+     * حذفِ میزکار — فقط برای میزکارهای پلنِ رایگان (آیتم #315).
+     *
+     * @response 200 {"success":true,"message":"میزکار حذف شد."}
+     * @response 402 scenario="پلنِ غیر-رایگان" {"success":false,"message":"حذفِ میزکار فقط در پلنِ رایگان مجاز است."}
+     */
+    public function delete(\Illuminate\Http\Request $request): JsonResponse
+    {
+        $user = auth('api')->user();
+        abort_unless($user->role === 'owner', 403, 'فقط مالکِ میزکار می‌تواند آن را حذف کند.');
+
+        $request->validate([
+            'confirm' => ['required', 'string', 'in:DELETE'],
+        ]);
+
+        // پلنِ فعلی را از مرکزی بخوان
+        $tenantId = tenant('id');
+        $sub = \App\Models\Central\Subscription::where('tenant_id', $tenantId)
+            ->where('status', 'active')
+            ->with('plan')
+            ->first();
+
+        if ($sub && $sub->plan && (int) $sub->plan->tier > 1) {
+            return $this->fail('حذفِ میزکار فقط در پلنِ رایگان مجاز است.', 402);
+        }
+
+        // علامت‌گذاری مستأجر برای حذف — حذفِ واقعی توسطِ admin انجام می‌شود
+        \App\Models\Central\Tenant::on(config('tenancy.database.central_connection'))
+            ->where('id', $tenantId)
+            ->update(['status' => 'pending_deletion']);
+
+        return $this->ok('میزکار برای حذف علامت‌گذاری شد. تا ۲۴ ساعت آینده حذف می‌شود.');
+    }
 }

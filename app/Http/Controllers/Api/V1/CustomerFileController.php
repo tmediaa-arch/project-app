@@ -539,4 +539,139 @@ class CustomerFileController extends ApiController
 
         abort_unless($allowed, 403, 'برای دسترسی به پروندهٔ مشتریان مجوز ندارید.');
     }
+
+    /** پیوست فایل به فرصت فروش (آیتم #162). */
+    public function attachToOpportunity(Request $request, CustomerFile $customerFile, int $opportunityId): JsonResponse
+    {
+        $this->authorizeCrm();
+        $request->validate(['file' => ['required', 'file', 'max:20480']]);
+        $opp = \App\Models\Tenant\SalesOpportunity::where('customer_file_id', $customerFile->id)
+            ->where('id', $opportunityId)
+            ->firstOrFail();
+
+        $file = $request->file('file');
+        $path = $file->store('crm-opportunity', 'public');
+        $att = \App\Models\Tenant\Attachment::create([
+            'attachable_type' => \App\Models\Tenant\SalesOpportunity::class,
+            'attachable_id' => $opp->id,
+            'uploader_id' => auth('api')->id(),
+            'disk' => 'public',
+            'path' => $path,
+            'original_name' => $file->getClientOriginalName(),
+            'mime_type' => $file->getMimeType(),
+            'size_bytes' => $file->getSize(),
+        ]);
+
+        return $this->created('ضمیمه افزوده شد.', ['id' => $att->id, 'url' => \Illuminate\Support\Facades\Storage::disk('public')->url($path)]);
+    }
+
+    /** پیوست فایل به سندِ مالی (آیتم #180). */
+    public function attachToFinancialDocument(Request $request, CustomerFile $customerFile, int $documentId): JsonResponse
+    {
+        $this->authorizeCrm();
+        $request->validate(['file' => ['required', 'file', 'max:20480']]);
+        $doc = \App\Models\Tenant\FinancialDocument::where('customer_file_id', $customerFile->id)
+            ->where('id', $documentId)
+            ->firstOrFail();
+
+        $file = $request->file('file');
+        $path = $file->store('crm-financial', 'public');
+        $att = \App\Models\Tenant\Attachment::create([
+            'attachable_type' => \App\Models\Tenant\FinancialDocument::class,
+            'attachable_id' => $doc->id,
+            'uploader_id' => auth('api')->id(),
+            'disk' => 'public',
+            'path' => $path,
+            'original_name' => $file->getClientOriginalName(),
+            'mime_type' => $file->getMimeType(),
+            'size_bytes' => $file->getSize(),
+        ]);
+
+        return $this->created('ضمیمه افزوده شد.', ['id' => $att->id, 'url' => \Illuminate\Support\Facades\Storage::disk('public')->url($path)]);
+    }
+
+    /** کپیِ وظیفه در پروندهٔ مشتری (آیتم #71). */
+    public function copyTask(Request $request, CustomerFile $customerFile, int $taskId): JsonResponse
+    {
+        $this->authorizeCrm();
+        $original = \App\Models\Tenant\Task::where('customer_file_id', $customerFile->id)
+            ->where('id', $taskId)
+            ->firstOrFail();
+
+        $copy = $original->replicate(['id', 'created_at', 'updated_at', 'completed_at']);
+        $copy->title = $original->title . ' (کپی)';
+        $copy->state = 'unassigned';
+        $copy->save();
+
+        return $this->created('وظیفه کپی شد.', ['task_id' => $copy->id]);
+    }
+
+    /** اسنادِ مالیِ معوقه (overdue) — آیتم #106. */
+    public function overdueFinancialDocs(): JsonResponse
+    {
+        $this->authorizeCrm();
+        $rows = \App\Models\Tenant\FinancialDocument::query()
+            ->where('direction', 'inbound')
+            ->where('settlement_status', 'probable')
+            ->whereDate('document_date', '<', now())
+            ->with('customerFile:id,customer_name')
+            ->latest('document_date')
+            ->get();
+
+        return $this->ok('اسنادِ معوقه.', $rows);
+    }
+
+    /** نمای سالانهٔ اسناد مالی (آیتم #169). */
+    public function financialYearly(): JsonResponse
+    {
+        $this->authorizeCrm();
+        $rows = \App\Models\Tenant\FinancialDocument::query()
+            ->selectRaw('YEAR(document_date) as year, direction, settlement_status, SUM(amount) as total, COUNT(*) as count')
+            ->groupBy('year', 'direction', 'settlement_status')
+            ->orderByDesc('year')
+            ->get();
+
+        return $this->ok('گزارشِ سالانه.', $rows);
+    }
+
+    /** پیش‌بینی درآمد (آیتم #290). */
+    public function incomeForecast(): JsonResponse
+    {
+        $this->authorizeCrm();
+
+        $opportunityRevenue = \App\Models\Tenant\SalesOpportunity::query()
+            ->selectRaw('SUM(value * probability / 100) as expected')
+            ->value('expected') ?? 0;
+
+        $pendingInflow = \App\Models\Tenant\FinancialDocument::query()
+            ->where('direction', 'inbound')
+            ->where('settlement_status', 'probable')
+            ->where('document_date', '>=', now()->toDateString())
+            ->sum('amount');
+
+        $pendingOutflow = \App\Models\Tenant\FinancialDocument::query()
+            ->where('direction', 'outbound')
+            ->where('settlement_status', 'probable')
+            ->where('document_date', '>=', now()->toDateString())
+            ->sum('amount');
+
+        return $this->ok('پیش‌بینیِ مالی.', [
+            'expected_opportunity_revenue' => (float) $opportunityRevenue,
+            'pending_inflow' => (float) $pendingInflow,
+            'pending_outflow' => (float) $pendingOutflow,
+            'net' => (float) ($opportunityRevenue + $pendingInflow - $pendingOutflow),
+        ]);
+    }
+
+    /** علامت‌گذاریِ سند مالی به‌عنوانِ «باطل» (آیتم #70). */
+    public function voidFinancialDocument(CustomerFile $customerFile, int $documentId): JsonResponse
+    {
+        $this->authorizeCrm();
+        $doc = \App\Models\Tenant\FinancialDocument::where('customer_file_id', $customerFile->id)
+            ->where('id', $documentId)
+            ->firstOrFail();
+        $doc->update(['settlement_status' => 'voided']);
+
+        return $this->ok('سند باطل شد.');
+    }
 }

@@ -543,4 +543,20 @@ class MeetingController extends ApiController
 
         return $task->id;
     }
+
+    /** لغوِ یک درخواستِ جلسهٔ آنلاین از داشبورد (آیتم #199). */
+    public function cancelOnline(OnlineMeeting $onlineMeeting): JsonResponse
+    {
+        $userId = auth('api')->id();
+        abort_unless(
+            $onlineMeeting->creator_id === $userId
+                || in_array(auth('api')->user()->role, ['owner', 'admin'], true),
+            403,
+            'فقط ایجادکننده یا مدیران می‌توانند جلسه را لغو کنند.',
+        );
+
+        $onlineMeeting->update(['state' => 'cancelled', 'ended_at' => now()]);
+
+        return $this->ok('جلسهٔ آنلاین لغو شد.');
+    }
 }

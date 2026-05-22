@@ -105,6 +105,7 @@ Route::prefix('api/v1')
                 Route::get('/', [WorkspaceController::class, 'show']);
                 Route::put('/', [WorkspaceController::class, 'update']);
                 Route::post('transfer-ownership', [WorkspaceController::class, 'transferOwnership']);
+                Route::delete('/', [WorkspaceController::class, 'delete']);
                 Route::post('substitution', [WorkspaceController::class, 'substitution']);
                 Route::get('members', [WorkspaceController::class, 'members']);
                 Route::get('positions', [WorkspaceController::class, 'positions']);
@@ -154,6 +155,8 @@ Route::prefix('api/v1')
 
             // تقویم — رویدادهای وظایف و صورتجلسه‌ها در بازهٔ زمانی.
             Route::get('calendar', [CalendarController::class, 'index']);
+            Route::get('calendar/holidays', [CalendarController::class, 'holidays']);
+            Route::post('feedback', [\App\Http\Controllers\Api\V1\FeedbackController::class, 'store']);
 
             // پروژه‌ها
             Route::get('projects', [ProjectController::class, 'index']);
@@ -172,6 +175,7 @@ Route::prefix('api/v1')
             Route::get('projects/{project}/board', [BoardController::class, 'show']);
             Route::post('projects/{project}/board/columns', [BoardController::class, 'storeColumn']);
             Route::post('projects/{project}/board/columns/from-template', [BoardController::class, 'storeColumnsFromTemplate']);
+            Route::post('projects/{project}/board/columns/reorder', [BoardController::class, 'reorderColumns']);
             Route::put('projects/{project}/board/columns/{column}', [BoardController::class, 'updateColumn']);
             Route::delete('projects/{project}/board/columns/{column}', [BoardController::class, 'destroyColumn']);
 
@@ -257,6 +261,7 @@ Route::prefix('api/v1')
             // جلسهٔ آنلاین — نیازمندِ پلنِ دارای ویژگیِ online_meeting.
             Route::middleware('plan.feature:online_meeting')->group(function (): void {
                 Route::post('online-meetings', [MeetingController::class, 'startOnline']);
+                Route::delete('online-meetings/{onlineMeeting}', [MeetingController::class, 'cancelOnline']);
             });
 
             // نامه‌ها و مکاتبات — مهمان به این بخش دسترسی ندارد (§۶.۶).
@@ -322,6 +327,13 @@ Route::prefix('api/v1')
                 Route::get('customer-files/{customerFile}/call-reports', [CustomerFileController::class, 'callReports']);
                 Route::post('customer-files/{customerFile}/call-reports', [CustomerFileController::class, 'storeCallReport']);
                 Route::post('customer-files/{customerFile}/call-reports/{callId}/to-task', [CustomerFileController::class, 'callToTask']);
+                Route::post('customer-files/{customerFile}/opportunities/{opportunityId}/attachments', [CustomerFileController::class, 'attachToOpportunity']);
+                Route::post('customer-files/{customerFile}/financial-documents/{documentId}/attachments', [CustomerFileController::class, 'attachToFinancialDocument']);
+                Route::post('customer-files/{customerFile}/financial-documents/{documentId}/void', [CustomerFileController::class, 'voidFinancialDocument']);
+                Route::post('customer-files/{customerFile}/tasks/{taskId}/copy', [CustomerFileController::class, 'copyTask']);
+                Route::get('crm/overdue-financial', [CustomerFileController::class, 'overdueFinancialDocs']);
+                Route::get('crm/financial-yearly', [CustomerFileController::class, 'financialYearly']);
+                Route::get('crm/income-forecast', [CustomerFileController::class, 'incomeForecast']);
                 Route::get('customer-files/{customerFile}/opportunities', [CustomerFileController::class, 'opportunities']);
                 Route::post('customer-files/{customerFile}/opportunities', [CustomerFileController::class, 'storeOpportunity']);
                 // ماژولِ مالیِ CRM — نیازمندِ ویژگیِ crm_finance.

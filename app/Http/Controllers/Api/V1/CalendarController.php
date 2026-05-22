@@ -33,6 +33,8 @@ class CalendarController extends ApiController
         $data = $request->validate([
             'start' => ['nullable', 'date'],
             'end' => ['nullable', 'date'],
+            'label_id' => ['nullable', 'integer'],
+            'project_id' => ['nullable', 'integer'],
         ]);
 
         $start = isset($data['start']) ? Carbon::parse($data['start']) : Carbon::now()->subMonths(2);
@@ -43,6 +45,10 @@ class CalendarController extends ApiController
 
         $tasks = Task::query()
             ->whereIn('project_id', $projectIds)
+            ->when($data['project_id'] ?? null, fn ($q, $p) => $q->where('project_id', $p))
+            // فیلتر بر اساس برچسبِ وظیفه (آیتم #84)
+            ->when($data['label_id'] ?? null, fn ($q, $l) =>
+                $q->whereHas('labels', fn ($r) => $r->where('labels.id', $l)))
             ->where(function ($query) use ($start, $end): void {
                 $query->whereBetween('starts_at', [$start, $end])
                     ->orWhereBetween('due_at', [$start, $end])
@@ -111,5 +117,52 @@ class CalendarController extends ApiController
         }
 
         return $this->ok('رویدادهای تقویم.', $events);
+    }
+
+    /**
+     * فهرستِ روزهای تعطیلِ ایران (آیتم #83).
+     * در حالِ حاضر تعطیلاتِ رسمیِ هفتگی (جمعه) + تعطیلاتِ ثابتِ شمسی.
+     * می‌توان به API ملیّ تعطیلات وصل کرد.
+     *
+     * @queryParam start string شروع. @queryParam end string پایان.
+     */
+    public function holidays(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'start' => ['nullable', 'date'],
+            'end' => ['nullable', 'date'],
+        ]);
+        $start = isset($data['start']) ? Carbon::parse($data['start']) : Carbon::now()->subMonth();
+        $end = isset($data['end']) ? Carbon::parse($data['end']) : Carbon::now()->addMonth();
+
+        // جمعه‌ها در بازه
+        $holidays = [];
+        $cursor = $start->copy();
+        while ($cursor <= $end) {
+            if ($cursor->isFriday()) {
+                $holidays[] = [
+                    'date' => $cursor->toDateString(),
+                    'title' => 'جمعه — تعطیل',
+                    'kind' => 'weekly',
+                ];
+            }
+            $cursor->addDay();
+        }
+
+        // تعطیلاتِ ثابتِ شمسی (با تبدیلِ ساده Jalali → Gregorian via jdf library یا hard-coded)
+        // برای ساده‌سازی، فعلاً فقط ۲ تعطیلِ ثابتِ گریگوری اضافه می‌کنیم
+        $fixed = [
+            ['m' => 3,  'd' => 21, 'title' => 'نوروز'],
+            ['m' => 2,  'd' => 11, 'title' => 'پیروزی انقلاب اسلامی'],
+        ];
+        foreach ($fixed as $f) {
+            $y = $start->year;
+            $d = Carbon::create($y, $f['m'], $f['d']);
+            if ($d->between($start, $end)) {
+                $holidays[] = ['date' => $d->toDateString(), 'title' => $f['title'], 'kind' => 'fixed'];
+            }
+        }
+
+        return $this->ok('تعطیلات.', $holidays);
     }
 }

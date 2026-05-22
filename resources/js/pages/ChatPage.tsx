@@ -509,7 +509,26 @@ function ChatThread({ conversation, title, onBack, flash }: {
           </button>
         </div>
       ) : null}
-      <div className="chat-msgs">
+      <div
+        className="chat-msgs"
+        onDragOver={(e) => { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; }}
+        onDrop={(e) => {
+          e.preventDefault();
+          const file = e.dataTransfer.files?.[0];
+          if (file) void uploadAttachment(file);
+        }}
+        onPaste={(e) => {
+          // پیست تصویر از کلیپ‌بورد (آیتم #349)
+          const items = e.clipboardData?.items;
+          if (!items) return;
+          for (const item of Array.from(items)) {
+            if (item.type.startsWith('image/')) {
+              const file = item.getAsFile();
+              if (file) { void uploadAttachment(file); e.preventDefault(); break; }
+            }
+          }
+        }}
+      >
         {polls.length > 0 ? (
           <div className="poll-strip">
             {polls.map((p) => (

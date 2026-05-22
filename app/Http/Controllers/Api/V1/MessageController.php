@@ -48,6 +48,13 @@ class MessageController extends ApiController
                 $query->where('body', 'like', $term);
             })
             ->when($request->filled('type'), fn ($q) => $q->where('type', $request->string('type')))
+            // پرش به تاریخ خاص (آیتم #4)
+            ->when($request->filled('on_date'), function ($q) use ($request): void {
+                $d = \Carbon\Carbon::parse((string) $request->string('on_date'));
+                $q->whereBetween('created_at', [$d->copy()->startOfDay(), $d->copy()->endOfDay()]);
+            })
+            ->when($request->filled('before'), fn ($q) => $q->where('created_at', '<', $request->date('before')))
+            ->when($request->filled('after'), fn ($q) => $q->where('created_at', '>', $request->date('after')))
             ->latest()
             ->paginate(30);
 

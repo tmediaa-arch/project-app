@@ -222,4 +222,26 @@ class BoardController extends ApiController
             'برای این اقدام باید مدیرِ پروژه باشید.',
         );
     }
+
+    /**
+     * مرتب‌سازیِ گروهیِ ستون‌ها (آیتم #244).
+     *
+     * @bodyParam column_ids integer[] required ترتیبِ جدید
+     */
+    public function reorderColumns(Request $request, Project $project): JsonResponse
+    {
+        $this->authorizeManager($project);
+        $data = $request->validate([
+            'column_ids' => ['required', 'array', 'min:1'],
+            'column_ids.*' => ['integer'],
+        ]);
+
+        foreach ($data['column_ids'] as $position => $id) {
+            BoardColumn::where('id', $id)
+                ->whereHas('board', fn ($q) => $q->where('project_id', $project->id))
+                ->update(['position' => $position]);
+        }
+
+        return $this->ok('ترتیبِ ستون‌ها ذخیره شد.');
+    }
 }
