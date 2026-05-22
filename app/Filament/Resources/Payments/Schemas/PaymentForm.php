@@ -5,11 +5,12 @@ namespace App\Filament\Resources\Payments\Schemas;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
+use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 
 /**
- * فرمِ پرداخت — ثبتِ تراکنش در برابرِ فاکتور.
+ * فرمِ پرداخت — چیدمانِ ۱۲ ستونی: مبلغ/روش (۸) / فاکتور+زمان (۴).
  */
 class PaymentForm
 {
@@ -17,44 +18,45 @@ class PaymentForm
     {
         return $schema
             ->components([
-                Section::make('فاکتورِ مرتبط')
+                Grid::make(12)
                     ->components([
-                        Select::make('invoice_id')
-                            ->label('فاکتور')
-                            ->relationship('invoice', 'number')
-                            ->searchable()
-                            ->preload()
-                            ->required(),
-                    ]),
+                        Section::make('مبلغ و روش')
+                            ->columnSpan(8)
+                            ->columns(3)
+                            ->components([
+                                TextInput::make('amount')
+                                    ->label('مبلغ')
+                                    ->required()
+                                    ->numeric()
+                                    ->minValue(0),
+                                Select::make('method')
+                                    ->label('روش پرداخت')
+                                    ->options([
+                                        'gateway' => 'درگاهِ آنلاین',
+                                        'card_transfer' => 'کارت‌به‌کارت',
+                                        'manual' => 'دستی/نقد',
+                                    ])
+                                    ->default('gateway')
+                                    ->required(),
+                                TextInput::make('reference')
+                                    ->label('کدِ پیگیری/مرجع')
+                                    ->maxLength(255),
+                            ]),
 
-                Section::make('مبلغ و روش')
-                    ->columns(3)
-                    ->components([
-                        TextInput::make('amount')
-                            ->label('مبلغ')
-                            ->required()
-                            ->numeric()
-                            ->minValue(0),
-                        Select::make('method')
-                            ->label('روش پرداخت')
-                            ->options([
-                                'gateway' => 'درگاهِ آنلاین',
-                                'card_transfer' => 'کارت‌به‌کارت',
-                                'manual' => 'دستی/نقد',
-                            ])
-                            ->default('gateway')
-                            ->required(),
-                        TextInput::make('reference')
-                            ->label('کدِ پیگیری/مرجع')
-                            ->maxLength(255),
-                    ]),
-
-                Section::make('زمان')
-                    ->components([
-                        DateTimePicker::make('paid_at')
-                            ->label('زمانِ تراکنش')
-                            ->default(now())
-                            ->required(),
+                        Section::make('فاکتور و زمان')
+                            ->columnSpan(4)
+                            ->components([
+                                Select::make('invoice_id')
+                                    ->label('فاکتورِ مرتبط')
+                                    ->relationship('invoice', 'number')
+                                    ->searchable()
+                                    ->preload()
+                                    ->required(),
+                                DateTimePicker::make('paid_at')
+                                    ->label('زمانِ تراکنش')
+                                    ->default(now())
+                                    ->required(),
+                            ]),
                     ]),
             ]);
     }
