@@ -55,10 +55,14 @@ class PollController extends ApiController
             'title' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
             'mode' => ['nullable', 'in:normal,secret,multi,quiz,survey,quiz_survey'],
+            'is_quiz' => ['nullable', 'boolean'],
+            'results_visibility' => ['nullable', 'in:participants,creator_only,all'],
             'questions' => ['required', 'array', 'min:1'],
             'questions.*.text' => ['required', 'string'],
+            'questions.*.multi_answer' => ['nullable', 'boolean'],
             'questions.*.options' => ['required', 'array', 'min:2'],
-            'questions.*.options.*' => ['string'],
+            // گزینه می‌تواند رشته باشد یا {text, is_correct} برای حالتِ آزمون
+            'questions.*.options.*' => ['required'],
         ]);
 
         $conversation = Conversation::findOrFail($data['conversation_id']);
@@ -69,14 +73,32 @@ class PollController extends ApiController
             'title' => $data['title'],
             'description' => $data['description'] ?? null,
             'mode' => $data['mode'] ?? 'normal',
+            'is_quiz' => (bool) ($data['is_quiz'] ?? false),
+            'results_visibility' => $data['results_visibility'] ?? 'participants',
             'state' => 'started',
             'started_at' => now(),
         ]);
 
         foreach ($data['questions'] as $qIndex => $question) {
-            $pollQuestion = $poll->questions()->create(['text' => $question['text'], 'position' => $qIndex]);
-            foreach ($question['options'] as $oIndex => $optionText) {
-                $pollQuestion->options()->create(['text' => $optionText, 'position' => $oIndex]);
+            $pollQuestion = $poll->questions()->create([
+                'text' => $question['text'],
+                'position' => $qIndex,
+                'multi_answer' => (bool) ($question['multi_answer'] ?? false),
+            ]);
+            foreach ($question['options'] as $oIndex => $opt) {
+                if (is_array($opt)) {
+                    $pollQuestion->options()->create([
+                        'text' => (string) ($opt['text'] ?? ''),
+                        'position' => $oIndex,
+                        'is_correct' => (bool) ($opt['is_correct'] ?? false),
+                    ]);
+                } else {
+                    $pollQuestion->options()->create([
+                        'text' => (string) $opt,
+                        'position' => $oIndex,
+                        'is_correct' => false,
+                    ]);
+                }
             }
         }
 
@@ -119,14 +141,35 @@ class PollController extends ApiController
             'option_ids.*' => ['integer'],
         ]);
 
+        $userId = auth('api')->id();
+        // گروه‌بندیِ رأی‌ها بر اساسِ پرسش — تا چندپاسخی را پشتیبانی کنیم (آیتم #94)
+        $byQuestion = [];
         foreach ($data['option_ids'] as $optionId) {
             $option = PollOption::whereHas('question', fn ($q) => $q->where('poll_id', $poll->id))
                 ->findOrFail($optionId);
+            $byQuestion[$option->poll_question_id][] = $option;
+        }
 
-            $option->votes()->firstOrCreate([
-                'poll_question_id' => $option->poll_question_id,
-                'user_id' => auth('api')->id(),
-            ], ['voted_at' => now()]);
+        foreach ($byQuestion as $qid => $options) {
+            $question = $options[0]->question;
+            $multi = (bool) ($question->multi_answer ?? false);
+
+            if (! $multi) {
+                // تک‌پاسخی — رأی‌های قبلیِ کاربر روی این پرسش را حذف می‌کنیم
+                \App\Models\Tenant\PollVote::where('poll_question_id', $qid)
+                    ->where('user_id', $userId)
+                    ->delete();
+                $toInsert = [end($options)];
+            } else {
+                $toInsert = $options;
+            }
+
+            foreach ($toInsert as $opt) {
+                $opt->votes()->firstOrCreate([
+                    'poll_question_id' => $qid,
+                    'user_id' => $userId,
+                ], ['voted_at' => now()]);
+            }
         }
 
         return $this->ok('رأیِ شما ثبت شد.');
