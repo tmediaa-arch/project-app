@@ -94,6 +94,20 @@ class TenantProvisioner
             Tenant::on($centralConn)->where('id', $tenant->id)
                 ->update(['user_count' => 1, 'last_activity_at' => now()]);
 
+            // ثبتِ عضویتِ کاربر در میزکار — برای چند-میزکاری (آیتم #1)
+            try {
+                \App\Models\Central\UserWorkspaceMembership::create([
+                    'mobile' => $request->mobile,
+                    'tenant_id' => $tenant->id,
+                    'user_id' => $owner->id,
+                    'role' => 'owner',
+                    'display_name' => $request->workspace_name,
+                    'last_accessed_at' => now(),
+                ]);
+            } catch (\Throwable $e) {
+                Log::warning('Failed to record user_workspace_membership', ['error' => $e->getMessage()]);
+            }
+
             // یادداشت: تعریفِ یک workspace_profile ابتدایی.
             if (class_exists(\App\Models\Tenant\WorkspaceProfile::class)
                 && \App\Models\Tenant\WorkspaceProfile::count() === 0) {

@@ -309,6 +309,7 @@ export function AppShell() {
             </button>
             {accountOpen ? (
               <div className="acct-menu">
+                <WorkspaceSwitcherMenu onClose={() => setAccountOpen(false)} />
                 <button onClick={() => { setAccountOpen(false); navigate('/profile'); }}>
                   {t('profile.title')}
                 </button>
@@ -522,6 +523,59 @@ function SearchDropdown({ results, onPick }: SearchDropdownProps) {
             </div>
           ))}
         </div>
+      ))}
+    </div>
+  );
+}
+
+/* ───────── Workspace switcher (#1) ───────── */
+
+interface WorkspaceMembership {
+  tenant_id: string;
+  tenant_name: string;
+  tenant_slug: string;
+  role: string;
+  is_current: boolean;
+}
+
+function WorkspaceSwitcherMenu({ onClose }: { onClose: () => void }) {
+  const [list, setList] = useState<WorkspaceMembership[] | null>(null);
+
+  useEffect(() => {
+    api.get<Envelope<WorkspaceMembership[]>>('/workspaces/mine')
+      .then((r) => setList(r.data.data ?? []))
+      .catch(() => setList([]));
+  }, []);
+
+  async function pick(tenantId: string): Promise<void> {
+    try {
+      const r = await api.post<Envelope<{ redirect_url: string }>>('/workspaces/switch', { tenant_id: tenantId });
+      const url = r.data.data?.redirect_url;
+      if (url) window.location.href = url;
+    } catch { /* ignore */ }
+    onClose();
+  }
+
+  if (list === null || list.length <= 1) return null; // فقط وقتی چند میزکار هست نمایش بده
+
+  return (
+    <div style={{ borderBottom: '1px solid var(--rule-soft)', padding: '4px 0 6px', marginBottom: 4 }}>
+      <div style={{ padding: '4px 12px', fontFamily: 'var(--mono)', fontSize: 9.5, color: 'var(--ink-3)', textTransform: 'uppercase', letterSpacing: '.05em' }}>
+        میزکارها
+      </div>
+      {list.map((w) => (
+        <button key={w.tenant_id} onClick={() => void pick(w.tenant_id)} disabled={w.is_current}
+          style={{
+            width: '100%', padding: '7px 12px', textAlign: 'start', fontSize: 12.5,
+            background: w.is_current ? 'var(--accent-soft)' : 'transparent',
+            color: w.is_current ? 'var(--accent-ink)' : 'var(--ink-2)',
+            border: 'none', cursor: w.is_current ? 'default' : 'pointer',
+            display: 'flex', alignItems: 'center', gap: 7,
+          }}>
+          <Icon name="workspace" size={12} />
+          <span style={{ flex: 1 }}>{w.tenant_name}</span>
+          {w.is_current ? <span style={{ fontFamily: 'var(--mono)', fontSize: 9, color: 'var(--ok)' }}>فعال</span> : null}
+        </button>
       ))}
     </div>
   );

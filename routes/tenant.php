@@ -112,6 +112,10 @@ Route::prefix('api/v1')
                 Route::get('plan', [WorkspaceController::class, 'plan']);
             });
 
+            // میزکارهای کاربر — چند-میزکاری (#1)
+            Route::get('workspaces/mine', [\App\Http\Controllers\Api\V1\WorkspaceSwitcherController::class, 'mine']);
+            Route::post('workspaces/switch', [\App\Http\Controllers\Api\V1\WorkspaceSwitcherController::class, 'switch']);
+
             // صورت‌حسابِ میزکار — فقط مالک.
             Route::prefix('billing')->group(function (): void {
                 Route::get('summary', [\App\Http\Controllers\Api\V1\BillingController::class, 'summary']);
