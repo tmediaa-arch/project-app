@@ -170,7 +170,7 @@ export function TasksPage() {
   }, [tasks]);
 
   return (
-    <div className="dash">
+    <div className="dash wide">
       <div className="greet">
         <div className="gm">میزکار · وظایف</div>
         <h1>کارتابل وظایف</h1>

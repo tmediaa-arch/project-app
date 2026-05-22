@@ -232,6 +232,7 @@ button{cursor:pointer}
 
 /* ───────── dashboard ───────── */
 .dash{max-width:1080px;margin:0 auto;padding:18px 22px 60px}
+.dash.wide{max-width:none;padding:18px 28px 60px}
 .greet{padding-bottom:14px;border-bottom:1px solid var(--rule);margin-bottom:16px}
 .greet .gm{font-family:var(--mono);font-size:10px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.04em}
 .greet h1{font-size:22px;font-weight:600;margin-top:8px;letter-spacing:-.01em}

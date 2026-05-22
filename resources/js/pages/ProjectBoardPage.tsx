@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useState, type FormEvent } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { api, apiError, type Envelope } from '@/lib/api';
 import { Icon } from '@/components/Icon';
@@ -259,7 +259,7 @@ export function ProjectBoardPage() {
       ) : view === 'calendar' ? (
         <ProjectCalendarView projectId={Number(id)} />
       ) : view === 'chat' ? (
-        <ProjectChatView projectId={Number(id)} />
+        <ProjectChatView projectId={Number(id)} flash={flash} />
       ) : view === 'meetings' ? (
         <ProjectMeetingsView projectId={Number(id)} flash={flash} />
       ) : (
@@ -1252,39 +1252,175 @@ function ProjectCalendarView({ projectId }: { projectId: number }) {
   );
 }
 
-function ProjectChatView({ projectId }: { projectId: number }) {
-  const navigate = useNavigate();
-  const [convId, setConvId] = useState<number | null>(null);
-  const [searching, setSearching] = useState(true);
+interface InlineMessage {
+  id: number;
+  type: string;
+  body: string;
+  sender?: { id: number; full_name: string };
+  attachment?: { url: string; mime_type: string | null; size_bytes: number } | null;
+  created_at: string | null;
+}
 
+function ProjectChatView({ projectId, flash }: { projectId: number; flash: (t: string) => void }) {
+  const [meta, setMeta] = useState<{ conversation_id: number | null; chat_feature_enabled: boolean } | null>(null);
+  const [messages, setMessages] = useState<InlineMessage[] | null>(null);
+  const [text, setText] = useState('');
+  const [sending, setSending] = useState(false);
+  const [enabling, setEnabling] = useState(false);
+  const endRef = useRef<HTMLDivElement | null>(null);
+
+  function loadMeta(): void {
+    api.get<Envelope<{ conversation_id?: number | null; chat_feature_enabled?: boolean }>>(`/projects/${projectId}`)
+      .then((r) => setMeta({
+        conversation_id: r.data.data?.conversation_id ?? null,
+        chat_feature_enabled: Boolean(r.data.data?.chat_feature_enabled),
+      }))
+      .catch(() => setMeta({ conversation_id: null, chat_feature_enabled: false }));
+  }
+
+  function loadMessages(convId: number): void {
+    api.get<Envelope<InlineMessage[]>>(`/conversations/${convId}/messages`)
+      .then((r) => setMessages((r.data.data ?? []).slice().reverse()))
+      .catch(() => setMessages([]));
+  }
+
+  useEffect(loadMeta, [projectId]);
   useEffect(() => {
-    // پروژه ممکن است یک گفتگوی گروهی همراه داشته باشد — اگر API آن را برمی‌گرداند.
-    api.get<Envelope<{ conversation_id?: number | null }>>(`/projects/${projectId}`)
-      .then((r) => {
-        const cid = r.data.data?.conversation_id ?? null;
-        setConvId(cid);
-      })
-      .catch(() => undefined)
-      .finally(() => setSearching(false));
-  }, [projectId]);
+    if (meta?.conversation_id) loadMessages(meta.conversation_id);
+  }, [meta?.conversation_id]);
+  useEffect(() => { endRef.current?.scrollIntoView(); }, [messages]);
 
-  if (searching) return <div style={{ padding: 14 }}><SkeletonRows count={3} height={42} /></div>;
+  async function enableChat(): Promise<void> {
+    setEnabling(true);
+    try {
+      const r = await api.post<Envelope<{ conversation_id: number }>>(`/projects/${projectId}/enable-chat`);
+      const cid = r.data.data?.conversation_id ?? null;
+      setMeta((m) => m ? { ...m, conversation_id: cid } : m);
+      flash('گفتگوی پروژه فعال شد.');
+    } catch (e) { flash(apiError(e)); }
+    finally { setEnabling(false); }
+  }
 
+  async function send(e: FormEvent): Promise<void> {
+    e.preventDefault();
+    if (!text.trim() || !meta?.conversation_id || sending) return;
+    setSending(true);
+    try {
+      const r = await api.post<Envelope<InlineMessage>>(`/conversations/${meta.conversation_id}/messages`, {
+        body: text, type: 'text',
+      });
+      setText('');
+      if (r.data.data) setMessages((arr) => [...(arr ?? []), r.data.data!]);
+    } catch (err) { flash(apiError(err)); }
+    finally { setSending(false); }
+  }
+
+  if (meta === null) return <div style={{ padding: 14 }}><SkeletonRows count={4} height={42} /></div>;
+
+  // پلن این قابلیت را ندارد → پیامِ ارتقا
+  if (!meta.chat_feature_enabled) {
+    return (
+      <div className="board-wrap" style={{ padding: 24, textAlign: 'center' }}>
+        <Icon name="chat" size={32} />
+        <h3 style={{ fontSize: 14.5, marginTop: 12 }}>قابلیت در پلنِ فعلی نیست</h3>
+        <p style={{ fontSize: 12.5, color: 'var(--ink-3)', maxWidth: 380, margin: '8px auto 14px' }}>
+          «امکانِ فعال‌سازی گفتگو برای پروژه» در پلن‌های بالاترِ سامانه ارائه می‌شود.
+          برای استفاده از این ویژگی، پلنِ میزکارتان را ارتقا دهید.
+        </p>
+      </div>
+    );
+  }
+
+  // پلن دارد ولی هنوز فعال نشده → دکمهٔ فعال‌سازی
+  if (!meta.conversation_id) {
+    return (
+      <div className="board-wrap" style={{ padding: 24, textAlign: 'center' }}>
+        <Icon name="chat" size={32} />
+        <h3 style={{ fontSize: 14.5, marginTop: 12 }}>گفتگوی پروژه فعال نیست</h3>
+        <p style={{ fontSize: 12.5, color: 'var(--ink-3)', maxWidth: 380, margin: '8px auto 14px' }}>
+          با فعال‌سازی، یک گفتگوی گروهیِ اختصاصی برای این پروژه ساخته می‌شود
+          و همهٔ اعضای پروژه به آن اضافه می‌شوند.
+        </p>
+        <button className="btn primary anim-press" onClick={() => void enableChat()} disabled={enabling} aria-busy={enabling}>
+          {enabling ? 'در حالِ فعال‌سازی…' : 'امکانِ فعال‌سازی گفتگو برای پروژه'}
+        </button>
+      </div>
+    );
+  }
+
+  // گفتگو فعال است → نمای پیام‌ها
   return (
-    <div className="board-wrap" style={{ padding: 14 }}>
-      <h3 style={{ fontSize: 14, marginBottom: 8 }}>گفتگوی پروژه</h3>
-      {convId ? (
-        <>
-          <p style={{ fontSize: 12.5, color: 'var(--ink-3)', marginBottom: 12 }}>
-            این پروژه گفتگوی گروهیِ خود را دارد. برای ادامه به گفتگو بروید.
-          </p>
-          <button className="btn primary" onClick={() => navigate(`/chat?conversation=${convId}`)}>
-            <Icon name="chat" size={12} /> بازکردنِ گفتگو
-          </button>
-        </>
-      ) : (
-        <div className="dcard-empty">برای این پروژه گفتگوی اختصاصی تعریف نشده است.</div>
-      )}
+    <div style={{
+      display: 'flex', flexDirection: 'column', background: 'var(--paper)',
+      border: '1px solid var(--rule)', minHeight: '60dvh',
+    }}>
+      <header style={{
+        display: 'flex', alignItems: 'center', gap: 11, padding: '11px 14px',
+        borderBottom: '1px solid var(--rule)', background: 'var(--paper-2)',
+      }}>
+        <Icon name="chat" size={15} />
+        <div style={{ flex: 1 }}>
+          <div style={{ fontWeight: 600, fontSize: 13.5 }}>گفتگوی پروژه</div>
+          <div style={{ fontFamily: 'var(--mono)', fontSize: 10, color: 'var(--ink-3)', marginTop: 2 }}>
+            {faNum(messages?.length ?? 0)} پیام
+          </div>
+        </div>
+      </header>
+
+      <div style={{ flex: 1, overflowY: 'auto', padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 10 }}>
+        {messages === null ? (
+          <SkeletonRows count={5} height={44} />
+        ) : messages.length === 0 ? (
+          <div className="dcard-empty">هنوز پیامی نیست. اولین پیام را شما بفرستید.</div>
+        ) : messages.map((m) => (
+          <div key={m.id} style={{ display: 'flex', gap: 8, maxWidth: '78%' }}>
+            <span style={{
+              width: 28, height: 28, borderRadius: '50%', background: 'var(--accent-soft)',
+              color: 'var(--accent-ink)', display: 'inline-grid', placeItems: 'center',
+              fontSize: 10, fontWeight: 600, flex: '0 0 auto',
+            }}>{initials(m.sender?.full_name ?? '·')}</span>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div style={{ fontSize: 10.5, color: 'var(--ink-3)', fontFamily: 'var(--mono)', marginBottom: 3 }}>
+                {m.sender?.full_name ?? 'کاربر'}
+              </div>
+              <div style={{
+                background: 'var(--paper-2)', border: '1px solid var(--rule)',
+                padding: '8px 11px', fontSize: 13, lineHeight: 1.75, wordBreak: 'break-word',
+              }}>
+                {m.type === 'voice' && m.attachment ? (
+                  <audio controls src={m.attachment.url} style={{ height: 32, maxWidth: 220 }} />
+                ) : m.type === 'image' && m.attachment ? (
+                  <img src={m.attachment.url} alt="" style={{ maxWidth: 240, display: 'block' }} />
+                ) : m.type === 'file' && m.attachment ? (
+                  <a href={m.attachment.url} target="_blank" rel="noreferrer"
+                    style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12 }}>
+                    <Icon name="paperclip" size={11} /> {m.body || 'فایل'}
+                  </a>
+                ) : (
+                  m.body
+                )}
+              </div>
+              <div style={{ fontFamily: 'var(--mono)', fontSize: 9, color: 'var(--ink-3)', marginTop: 3 }}>
+                {m.created_at ? new Date(m.created_at).toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' }) : ''}
+              </div>
+            </div>
+          </div>
+        ))}
+        <div ref={endRef} />
+      </div>
+
+      <form onSubmit={send} style={{
+        display: 'flex', gap: 7, padding: 10, borderTop: '1px solid var(--rule)', background: 'var(--paper-2)',
+      }}>
+        <input
+          value={text} onChange={(e) => setText(e.target.value)}
+          placeholder="پیامِ تازه…"
+          style={{ flex: 1, border: '1px solid var(--rule)', background: 'var(--paper)', padding: '8px 11px', fontSize: 13, outline: 'none', fontFamily: 'var(--sans)' }}
+        />
+        <button type="submit" className="btn primary" disabled={sending || !text.trim()} aria-busy={sending}>
+          <Icon name="send" size={12} /> ارسال
+        </button>
+      </form>
     </div>
   );
 }

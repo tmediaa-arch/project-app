@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Http\Resources;
 
+use App\Models\Tenant\Conversation;
 use App\Models\Tenant\Pin;
 use App\Models\Tenant\Project;
+use App\Services\PlanFeatureService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -35,6 +37,11 @@ class ProjectResource extends JsonResource
             'creator' => UserSummaryResource::make($this->whenLoaded('creator')),
             'members' => UserSummaryResource::collection($this->whenLoaded('members')),
             'created_at' => $this->created_at?->toIso8601String(),
+
+            // گفتگوی پروژه — برای پلن‌هایی که ویژگیِ `project_chat` را دارند
+            // به‌صورتِ خودکار همراهِ پروژه ساخته می‌شود (ProjectController::store).
+            'chat_feature_enabled' => app(PlanFeatureService::class)->hasFeature('project_chat'),
+            'conversation_id' => Conversation::where('project_id', $this->id)->value('id'),
         ];
     }
 }

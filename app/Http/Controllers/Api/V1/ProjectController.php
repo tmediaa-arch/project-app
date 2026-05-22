@@ -94,6 +94,22 @@ class ProjectController extends ApiController
             ]);
         }
 
+        // گفتگوی پیش‌فرضِ پروژه — فقط در صورتی که پلن، ویژگیِ `project_chat` را داشته باشد.
+        if (app(\App\Services\PlanFeatureService::class)->hasFeature('project_chat')) {
+            $conversation = \App\Models\Tenant\Conversation::create([
+                'type' => 'group',
+                'title' => $project->title,
+                'creator_id' => $user->id,
+                'project_id' => $project->id,
+                'notifications_enabled' => true,
+            ]);
+            $conversation->members()->create([
+                'user_id' => $user->id,
+                'role' => 'owner',
+                'joined_at' => now(),
+            ]);
+        }
+
         return $this->created('پروژه ساخته شد.', ProjectResource::make($project));
     }
 
@@ -112,6 +128,47 @@ class ProjectController extends ApiController
         $project->loadCount(['projectMembers', 'tasks'])->load('creator', 'members');
 
         return $this->ok('جزئیاتِ پروژه.', ProjectResource::make($project));
+    }
+
+    /**
+     * فعال‌سازی گفتگوی پروژه — فقط در صورتی که پلن ویژگیِ `project_chat` را داشته باشد.
+     *
+     * @response 200 {"success":true,"message":"گفتگو فعال شد.","data":{"conversation_id":12}}
+     * @response 402 scenario="ویژگیِ پلن غیرفعال" {"success":false,"message":"این قابلیت در پلنِ فعلی وجود ندارد."}
+     */
+    public function enableChat(Project $project): JsonResponse
+    {
+        $this->authorizeManager($project);
+
+        if (! app(\App\Services\PlanFeatureService::class)->hasFeature('project_chat')) {
+            return $this->fail('قابلیتِ «گفتگوی پروژه» در پلنِ فعلی فعال نیست.', 402);
+        }
+
+        $conv = \App\Models\Tenant\Conversation::where('project_id', $project->id)->first();
+        if ($conv === null) {
+            $conv = \App\Models\Tenant\Conversation::create([
+                'type' => 'group',
+                'title' => $project->title,
+                'creator_id' => auth('api')->id(),
+                'project_id' => $project->id,
+                'notifications_enabled' => true,
+            ]);
+        }
+
+        // افزودنِ همهٔ اعضای پروژه به گفتگو (در صورتِ نبودن)
+        $memberIds = $project->projectMembers()->pluck('user_id')->all();
+        $existing = $conv->members()->pluck('user_id')->all();
+        foreach ($memberIds as $uid) {
+            if (! in_array($uid, $existing, true)) {
+                $conv->members()->create([
+                    'user_id' => $uid,
+                    'role' => $uid === auth('api')->id() ? 'owner' : 'member',
+                    'joined_at' => now(),
+                ]);
+            }
+        }
+
+        return $this->ok('گفتگو فعال شد.', ['conversation_id' => $conv->id]);
     }
 
     /**

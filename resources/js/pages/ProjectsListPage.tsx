@@ -126,7 +126,7 @@ export function ProjectsListPage() {
   }, [projects, tab, search, sortKey, pinnedOnly]);
 
   return (
-    <div className="dash projects-page" style={{ display: 'grid', gridTemplateColumns: filterOpen ? '1fr 280px' : '1fr', gap: 16 }}>
+    <div className="dash wide projects-page" style={{ display: 'grid', gridTemplateColumns: filterOpen ? '1fr 280px' : '1fr', gap: 16 }}>
       <div>
       <div className="greet">
         <div className="gm">میزکار · پروژه‌ها</div>

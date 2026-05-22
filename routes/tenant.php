@@ -151,6 +151,7 @@ Route::prefix('api/v1')
             Route::get('projects/{project}', [ProjectController::class, 'show']);
             Route::put('projects/{project}', [ProjectController::class, 'update']);
             Route::post('projects/{project}/archive', [ProjectController::class, 'archive']);
+            Route::post('projects/{project}/enable-chat', [ProjectController::class, 'enableChat']);
             Route::post('projects/{project}/copy', [ProjectController::class, 'copy']);
             Route::get('projects/{project}/members', [ProjectController::class, 'members']);
             Route::post('projects/{project}/pin', [ProjectController::class, 'pin']);
