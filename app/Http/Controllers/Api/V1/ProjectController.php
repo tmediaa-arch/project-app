@@ -282,7 +282,61 @@ class ProjectController extends ApiController
     {
         $this->authorizeMember($project);
 
-        return $this->ok('اعضای پروژه.', UserSummaryResource::collection($project->members()->get()));
+        $rows = $project->projectMembers()->with('user:id,first_name,last_name')->get()
+            ->map(fn ($pm) => [
+                'id' => $pm->user_id,
+                'full_name' => trim(($pm->user->first_name ?? '') . ' ' . ($pm->user->last_name ?? '')),
+                'role' => $pm->role,
+                'joined_at' => $pm->joined_at?->toIso8601String(),
+            ]);
+
+        return $this->ok('اعضای پروژه.', $rows);
+    }
+
+    /** افزودنِ عضو به پروژه (#2). */
+    public function addMember(\Illuminate\Http\Request $request, Project $project): JsonResponse
+    {
+        $this->authorizeManager($project);
+        $data = $request->validate([
+            'user_id' => ['required', 'integer'],
+            'role' => ['nullable', 'in:manager,member,guest'],
+        ]);
+
+        // اگر قبلاً عضو است، خطا
+        if ($project->projectMembers()->where('user_id', $data['user_id'])->exists()) {
+            return $this->fail('این کاربر قبلاً عضوِ پروژه است.', 409);
+        }
+
+        $project->projectMembers()->create([
+            'user_id' => $data['user_id'],
+            'role' => $data['role'] ?? 'member',
+            'joined_at' => now(),
+        ]);
+
+        // اگر گفتگوی پروژه وجود دارد، عضو را اضافه کن
+        $conv = \App\Models\Tenant\Conversation::where('project_id', $project->id)->first();
+        if ($conv && ! $conv->members()->where('user_id', $data['user_id'])->exists()) {
+            $conv->members()->create([
+                'user_id' => $data['user_id'],
+                'role' => 'member',
+                'joined_at' => now(),
+            ]);
+        }
+
+        return $this->ok('عضو افزوده شد.');
+    }
+
+    /** حذفِ عضو از پروژه (#2). */
+    public function removeMember(Project $project, int $user): JsonResponse
+    {
+        $this->authorizeManager($project);
+        $pm = $project->projectMembers()->where('user_id', $user)->firstOrFail();
+        if ($pm->role === 'manager') {
+            return $this->fail('مدیرِ پروژه را نمی‌توان حذف کرد.', 422);
+        }
+        $pm->delete();
+
+        return $this->ok('عضو حذف شد.');
     }
 
     /**

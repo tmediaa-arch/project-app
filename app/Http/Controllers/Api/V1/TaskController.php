@@ -112,7 +112,10 @@ class TaskController extends ApiController
             'description' => $data['description'] ?? null,
             'due_at' => $data['due_at'] ?? null,
             'reminder_at' => $data['reminder_at'] ?? null,
-            'weight' => $data['weight'] ?? null,
+            // وزن فقط در پلنِ پیشرفته / تجاری مجاز است (آیتم #8)
+            'weight' => app(\App\Services\PlanFeatureService::class)->hasFeature('weighted_progress')
+                ? ($data['weight'] ?? null)
+                : null,
             'state' => $assigneeIds === [] ? 'unassigned' : 'active',
             'is_shared' => count($assigneeIds) > 1,
         ]);

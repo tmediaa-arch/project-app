@@ -138,7 +138,13 @@ export function LettersPage() {
         {!selectedId ? (
           <div className="lt-empty">یک نامه را برای مشاهده انتخاب کنید.</div>
         ) : letter === null ? (
-          <div className="lt-empty"><SkeletonRows count={3} height={42} /></div>
+          <div className="lt-empty" style={{ display: 'flex', flexDirection: 'column', gap: 14, padding: 24 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, color: 'var(--ink-3)', fontSize: 13 }}>
+              <span className="btn-spinner" />
+              <span>در حالِ بارگذاریِ نامه…</span>
+            </div>
+            <SkeletonRows count={4} height={42} />
+          </div>
         ) : (
           <>
             <div className="lv-toolbar">

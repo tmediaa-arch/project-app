@@ -109,6 +109,7 @@ Route::prefix('api/v1')
                 Route::post('substitution', [WorkspaceController::class, 'substitution']);
                 Route::get('members', [WorkspaceController::class, 'members']);
                 Route::get('positions', [WorkspaceController::class, 'positions']);
+                Route::get('plan', [WorkspaceController::class, 'plan']);
             });
 
             // صورت‌حسابِ میزکار — فقط مالک.
@@ -166,6 +167,8 @@ Route::prefix('api/v1')
             Route::post('projects/{project}/archive', [ProjectController::class, 'archive']);
             Route::post('projects/{project}/enable-chat', [ProjectController::class, 'enableChat']);
             Route::get('projects/{project}/files', [ProjectController::class, 'files']);
+            Route::post('projects/{project}/members', [ProjectController::class, 'addMember']);
+            Route::delete('projects/{project}/members/{user}', [ProjectController::class, 'removeMember']);
             Route::post('projects/{project}/copy', [ProjectController::class, 'copy']);
             Route::get('projects/{project}/members', [ProjectController::class, 'members']);
             Route::post('projects/{project}/pin', [ProjectController::class, 'pin']);

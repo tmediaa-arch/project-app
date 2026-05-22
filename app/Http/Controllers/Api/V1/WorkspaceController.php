@@ -229,6 +229,19 @@ class WorkspaceController extends ApiController
         );
     }
 
+    /** اطلاعاتِ پلنِ فعلی میزکار — برای نمایشِ سقفِ کاربر در فرم‌های دعوت. */
+    public function plan(): JsonResponse
+    {
+        $svc = app(\App\Services\PlanFeatureService::class);
+        return $this->ok('اطلاعاتِ پلن.', [
+            'plan_name' => $svc->currentPlanName() ?? 'نامشخص',
+            'user_limit' => $svc->userLimit(),
+            'current_user_count' => $svc->currentUserCount(),
+            'storage_quota_bytes' => $svc->storageQuotaBytes(),
+            'storage_used_bytes' => $svc->currentStorageBytes(),
+        ]);
+    }
+
     /**
      * حذفِ میزکار — فقط برای میزکارهای پلنِ رایگان (آیتم #315).
      *

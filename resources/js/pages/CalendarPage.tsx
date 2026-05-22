@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import FullCalendar from '@fullcalendar/react';
 import dayGridPlugin from '@fullcalendar/daygrid';
@@ -79,6 +79,28 @@ export function CalendarPage() {
     if (url) navigate(url);
   }
 
+  /** کلیک روی یک روز → بازکردنِ aside افزودنِ وظیفه (آیتم #5). */
+  function onDateClick(arg: { dateStr: string }): void {
+    setNewTaskDate(arg.dateStr.slice(0, 10));
+    setAddTaskOpen(true);
+  }
+
+  /** Drag یا resize یک رویداد → به‌روزرسانی sender (آیتم #5، #218). */
+  async function onEventChange(arg: { event: { id: string; startStr: string; endStr: string } }): Promise<void> {
+    const m = arg.event.id.match(/^task-(\d+)$/);
+    if (!m) return;
+    const taskId = Number(m[1]);
+    try {
+      await api.put(`/tasks/${taskId}`, {
+        starts_at: arg.event.startStr || null,
+        due_at: arg.event.endStr || arg.event.startStr || null,
+      });
+    } catch { /* ignore — UI revert نکن چون مردم آزار می‌بینند */ }
+  }
+
+  const [addTaskOpen, setAddTaskOpen] = useState(false);
+  const [newTaskDate, setNewTaskDate] = useState<string>('');
+
   return (
     <div className="cal-page">
       <div className="cal-h">
@@ -106,6 +128,11 @@ export function CalendarPage() {
             buttonText={{ today: 'امروز', month: 'ماه', week: 'هفته', day: 'روز' }}
             events={fetchEvents}
             eventClick={onEventClick}
+            dateClick={onDateClick}
+            editable
+            eventResizableFromStart
+            eventDrop={onEventChange}
+            eventResize={onEventChange}
             height="auto"
             dayMaxEvents={3}
             nowIndicator
@@ -113,6 +140,74 @@ export function CalendarPage() {
           />
         </div>
       </div>
+
+      {addTaskOpen ? (
+        <QuickAddTaskModal date={newTaskDate} onClose={() => setAddTaskOpen(false)} onCreated={() => {
+          setAddTaskOpen(false);
+          calRef.current?.getApi().refetchEvents();
+        }} />
+      ) : null}
+    </div>
+  );
+}
+
+/* ───────── Quick add task on calendar (#5) ───────── */
+
+function QuickAddTaskModal({ date, onClose, onCreated }: {
+  date: string;
+  onClose: () => void;
+  onCreated: () => void;
+}) {
+  const [title, setTitle] = useState('');
+  const [projectId, setProjectId] = useState<string>('');
+  const [projects, setProjects] = useState<Array<{ id: number; title: string }>>([]);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    api.get<Envelope<Array<{ id: number; title: string }>>>('/projects', { params: { status: 'active' } })
+      .then((r) => setProjects(r.data.data ?? []))
+      .catch(() => setProjects([]));
+  }, []);
+
+  async function submit(e: React.FormEvent): Promise<void> {
+    e.preventDefault();
+    if (!title.trim() || !projectId || busy) return;
+    setBusy(true);
+    try {
+      await api.post('/tasks', {
+        project_id: Number(projectId),
+        title: title.trim(),
+        due_at: date,
+      });
+      onCreated();
+    } catch { /* ignore */ }
+    finally { setBusy(false); }
+  }
+
+  return (
+    <div className="mov" onClick={onClose}>
+      <form className="mbox" onClick={(e) => e.stopPropagation()} onSubmit={submit} style={{ maxWidth: 420 }}>
+        <div className="mbox-h"><h3>وظیفهٔ جدید در {date}</h3></div>
+        <div className="mbox-b">
+          <div className="fld">
+            <label>پروژه</label>
+            <select value={projectId} onChange={(e) => setProjectId(e.target.value)} required>
+              <option value="">انتخاب کن…</option>
+              {projects.map((p) => <option key={p.id} value={p.id}>{p.title}</option>)}
+            </select>
+          </div>
+          <div className="fld" style={{ marginBottom: 0 }}>
+            <label>عنوان وظیفه</label>
+            <input type="text" value={title} onChange={(e) => setTitle(e.target.value)} autoFocus required />
+          </div>
+        </div>
+        <div className="mbox-f">
+          <button type="button" className="btn" onClick={onClose}>انصراف</button>
+          <button type="submit" className="btn primary" disabled={busy || !title.trim() || !projectId} aria-busy={busy}>
+            {busy ? 'در حالِ ساخت…' : 'افزودن'}
+          </button>
+        </div>
+      </form>
     </div>
   );
 }

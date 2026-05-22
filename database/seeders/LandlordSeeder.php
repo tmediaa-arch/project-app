@@ -42,7 +42,7 @@ class LandlordSeeder extends Seeder
                     'gantt' => false, 'secretariat' => false, 'online_meeting' => false,
                     'crm_finance' => false, 'advanced_meeting' => false, 'guests' => false,
                     'white_label' => false, 'custom_domain' => false, 'monitoring' => false,
-                    'project_chat' => false,
+                    'project_chat' => false, 'weighted_progress' => false,
                 ],
             ],
             [
@@ -56,7 +56,7 @@ class LandlordSeeder extends Seeder
                     'gantt' => true, 'secretariat' => true, 'online_meeting' => true,
                     'crm_finance' => false, 'advanced_meeting' => false, 'guests' => true,
                     'white_label' => false, 'custom_domain' => false, 'monitoring' => true,
-                    'project_chat' => true,
+                    'project_chat' => true, 'weighted_progress' => true,
                 ],
             ],
             [
@@ -70,7 +70,7 @@ class LandlordSeeder extends Seeder
                     'gantt' => true, 'secretariat' => true, 'online_meeting' => true,
                     'crm_finance' => true, 'advanced_meeting' => true, 'guests' => true,
                     'white_label' => true, 'custom_domain' => true, 'monitoring' => true,
-                    'project_chat' => true,
+                    'project_chat' => true, 'weighted_progress' => true,
                 ],
             ],
         ];

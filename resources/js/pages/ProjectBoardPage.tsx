@@ -2,6 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState, type FormEven
 import { useNavigate, useParams } from 'react-router-dom';
 import { api, apiError, type Envelope } from '@/lib/api';
 import { Icon } from '@/components/Icon';
+import { PlanUpgradeAlert } from '@/components/PlanUpgradeAlert';
 import type { GanttData, ZoomLevel } from '@/components/GanttChart';
 import { SkeletonRows } from '@/components/Skeleton';
 import { faNum, faDueLabel, initials } from '@/lib/format';
@@ -96,8 +97,6 @@ export function ProjectBoardPage() {
   const [toast, setToast] = useState('');
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [addTaskFor, setAddTaskFor] = useState<number | null>(null);
-  const [newTaskTitle, setNewTaskTitle] = useState('');
-  const [taskBusy, setTaskBusy] = useState(false);
   const [sortMode, setSortMode] = useState<SortMode>('created_desc');
   const [sortOpen, setSortOpen] = useState(false);
   const [editingCol, setEditingCol] = useState<BoardColumn | null>(null);
@@ -109,26 +108,11 @@ export function ProjectBoardPage() {
   const [boardSearch, setBoardSearch] = useState('');
   const [memberFilter, setMemberFilter] = useState<number | null>(null);
   const [density, setDensity] = useState<'rich' | 'compact'>('rich');
+  const [membersOpen, setMembersOpen] = useState(false);
 
   function flash(text: string): void {
     setToast(text);
     window.setTimeout(() => setToast(''), 3000);
-  }
-
-  async function addTask(columnId: number): Promise<void> {
-    if (!newTaskTitle.trim() || taskBusy) return;
-    setTaskBusy(true);
-    try {
-      await api.post('/tasks', {
-        project_id: Number(id),
-        board_column_id: columnId,
-        title: newTaskTitle.trim(),
-      });
-      setNewTaskTitle('');
-      setAddTaskFor(null);
-      loadBoard();
-    } catch (e) { flash(apiError(e)); }
-    finally { setTaskBusy(false); }
   }
 
   async function moveTask(taskId: number, targetColumnId: number): Promise<void> {
@@ -231,7 +215,11 @@ export function ProjectBoardPage() {
             {project.status === 'archived' ? ' · آرشیو' : ''}
           </div>
         </div>
-        <div className="seg" style={{ marginInlineStart: 'auto' }}>
+        <button className="btn" onClick={() => setMembersOpen(true)} style={{ marginInlineStart: 'auto' }} title="اعضای پروژه">
+          <Icon name="user" size={12} /> اعضا
+          {project.members_count ? <span style={{ marginInlineStart: 4, fontFamily: 'var(--mono)', fontSize: 10, color: 'var(--ink-3)' }}>{faNum(project.members_count)}</span> : null}
+        </button>
+        <div className="seg">
           <button className={view === 'board' ? 'on' : ''} onClick={() => setView('board')}>بُرد</button>
           <button className={view === 'gantt' ? 'on' : ''} onClick={() => setView('gantt')}>گانت</button>
           <button className={view === 'calendar' ? 'on' : ''} onClick={() => setView('calendar')}>تقویم</button>
@@ -442,40 +430,18 @@ export function ProjectBoardPage() {
                     </div>
                   ))
                 )}
-                {addTaskFor === col.id ? (
-                  <form className="tcard tcard-add" onSubmit={(e) => { e.preventDefault(); void addTask(col.id); }}
-                    style={{ padding: 8, display: 'flex', flexDirection: 'column', gap: 6 }}>
-                    <input
-                      autoFocus
-                      value={newTaskTitle}
-                      onChange={(e) => setNewTaskTitle(e.target.value)}
-                      onKeyDown={(e) => { if (e.key === 'Escape') { setAddTaskFor(null); setNewTaskTitle(''); } }}
-                      placeholder="عنوان وظیفه…"
-                      style={{ width: '100%', border: '1px solid var(--rule)', background: 'var(--paper)', padding: '7px 9px', fontSize: 12.5, outline: 'none', fontFamily: 'var(--sans)' }}
-                    />
-                    <div style={{ display: 'flex', gap: 6 }}>
-                      <button type="submit" className="btn primary anim-press" disabled={taskBusy || !newTaskTitle.trim()} aria-busy={taskBusy} style={{ flex: 1 }}>
-                        {taskBusy ? '…' : 'افزودن'}
-                      </button>
-                      <button type="button" className="btn" onClick={() => { setAddTaskFor(null); setNewTaskTitle(''); }}>
-                        <Icon name="close" size={12} />
-                      </button>
-                    </div>
-                  </form>
-                ) : (
-                  <button
-                    type="button"
-                    className="bcol-add-task anim-press"
-                    onClick={() => { setAddTaskFor(col.id); setNewTaskTitle(''); }}
-                    style={{
-                      width: '100%', padding: '8px 10px', fontSize: 11.5,
-                      background: 'transparent', border: '1px dashed var(--rule)',
-                      color: 'var(--ink-3)', cursor: 'pointer', textAlign: 'start',
-                      display: 'flex', alignItems: 'center', gap: 6, marginTop: 6,
-                    }}>
-                    <Icon name="plus" size={12} /> افزودنِ کارت
-                  </button>
-                )}
+                <button
+                  type="button"
+                  className="bcol-add-task anim-press"
+                  onClick={() => setAddTaskFor(col.id)}
+                  style={{
+                    width: '100%', padding: '8px 10px', fontSize: 11.5,
+                    background: 'transparent', border: '1px dashed var(--rule)',
+                    color: 'var(--ink-3)', cursor: 'pointer', textAlign: 'start',
+                    display: 'flex', alignItems: 'center', gap: 6, marginTop: 6,
+                  }}>
+                  <Icon name="plus" size={12} /> افزودنِ وظیفه
+                </button>
               </div>
             </div>
           );
@@ -509,6 +475,17 @@ export function ProjectBoardPage() {
 
       {templatesOpen ? (
         <ColumnTemplatesModal onClose={() => setTemplatesOpen(false)} onPick={(t) => void addFromTemplate(t)} />
+      ) : null}
+      {membersOpen ? (
+        <ProjectMembersModal projectId={Number(id)} onClose={() => { setMembersOpen(false); refreshProject(); }} flash={flash} />
+      ) : null}
+      {addTaskFor !== null ? (
+        <RichTaskFormModal
+          projectId={Number(id)}
+          columnId={addTaskFor}
+          onClose={() => setAddTaskFor(null)}
+          onCreated={() => { setAddTaskFor(null); loadBoard(); flash('وظیفه افزوده شد.'); }}
+        />
       ) : null}
       {editingCol ? (
         <EditColumnModal column={editingCol} onClose={() => setEditingCol(null)} onSave={(patch) => { void saveColumn(editingCol, patch); setEditingCol(null); }} />
@@ -1469,6 +1446,308 @@ function ProjectMeetingsView({ projectId, flash }: { projectId: number; flash: (
           ))}
         </div>
       )}
+    </div>
+  );
+}
+
+/* ───────── Project members modal (#2) ───────── */
+
+interface PlanMeta {
+  user_limit: number;
+  current_user_count: number;
+  plan_name: string;
+}
+
+interface ProjectMember {
+  id: number;
+  full_name: string;
+  role: string;
+  joined_at: string | null;
+}
+
+interface WorkspaceMember {
+  id: number;
+  full_name: string;
+}
+
+function ProjectMembersModal({ projectId, onClose, flash }: {
+  projectId: number;
+  onClose: () => void;
+  flash: (t: string) => void;
+}) {
+  const [members, setMembers] = useState<ProjectMember[] | null>(null);
+  const [workspaceMembers, setWorkspaceMembers] = useState<WorkspaceMember[]>([]);
+  const [plan, setPlan] = useState<PlanMeta | null>(null);
+  const [addOpen, setAddOpen] = useState(false);
+  const [search, setSearch] = useState('');
+  const [picked, setPicked] = useState<number[]>([]);
+  const [busy, setBusy] = useState(false);
+
+  function load(): void {
+    api.get<Envelope<ProjectMember[]>>(`/projects/${projectId}/members`)
+      .then((r) => setMembers(r.data.data ?? []))
+      .catch(() => setMembers([]));
+    api.get<Envelope<WorkspaceMember[]>>('/workspace/members')
+      .then((r) => setWorkspaceMembers(r.data.data ?? []))
+      .catch(() => setWorkspaceMembers([]));
+    api.get<Envelope<PlanMeta>>('/workspace/plan')
+      .then((r) => setPlan(r.data.data ?? null))
+      .catch(() => setPlan(null));
+  }
+
+  useEffect(load, [projectId]);
+
+  async function addPicked(): Promise<void> {
+    if (picked.length === 0 || busy) return;
+    setBusy(true);
+    try {
+      for (const userId of picked) {
+        await api.post(`/projects/${projectId}/members`, { user_id: userId, role: 'member' });
+      }
+      flash(`${picked.length} عضو افزوده شد.`);
+      setPicked([]);
+      setAddOpen(false);
+      load();
+    } catch (e) { flash(apiError(e)); }
+    finally { setBusy(false); }
+  }
+
+  async function removeMember(m: ProjectMember): Promise<void> {
+    if (!window.confirm(`${m.full_name} از پروژه حذف شود؟`)) return;
+    try {
+      await api.delete(`/projects/${projectId}/members/${m.id}`);
+      flash('عضو حذف شد.');
+      load();
+    } catch (e) { flash(apiError(e)); }
+  }
+
+  const existingIds = new Set((members ?? []).map((m) => m.id));
+  const candidates = workspaceMembers.filter((w) => !existingIds.has(w.id) && w.full_name.toLowerCase().includes(search.toLowerCase()));
+
+  return (
+    <div className="mov" onClick={onClose}>
+      <div className="mbox" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 560, maxHeight: '85dvh', display: 'flex', flexDirection: 'column' }}>
+        <div className="mbox-h">
+          <h3 style={{ flex: 1 }}>اعضای پروژه</h3>
+          {plan ? (
+            <span style={{ fontFamily: 'var(--mono)', fontSize: 11, color: 'var(--ink-3)' }}>
+              پلن {plan.plan_name} · {faNum(plan.current_user_count)} از {faNum(plan.user_limit)} کاربر
+            </span>
+          ) : null}
+        </div>
+        <div className="mbox-b" style={{ overflowY: 'auto' }}>
+          {members === null ? (
+            <SkeletonRows count={4} height={42} />
+          ) : (
+            <>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 4, marginBottom: 12 }}>
+                {members.map((m) => (
+                  <div key={m.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '7px 11px', background: 'var(--paper-2)', border: '1px solid var(--rule-soft)' }}>
+                    <span style={{ width: 28, height: 28, borderRadius: '50%', background: 'var(--accent-soft)', color: 'var(--accent-ink)', display: 'inline-grid', placeItems: 'center', fontSize: 10, fontWeight: 600 }}>
+                      {initials(m.full_name)}
+                    </span>
+                    <div style={{ flex: 1 }}>
+                      <div style={{ fontSize: 13, fontWeight: 500 }}>{m.full_name}</div>
+                      <div style={{ fontSize: 10, color: 'var(--ink-3)', fontFamily: 'var(--mono)' }}>{m.role}</div>
+                    </div>
+                    {m.role !== 'manager' ? (
+                      <button className="m-icon-btn" onClick={() => void removeMember(m)} title="حذف">
+                        <Icon name="close" size={12} />
+                      </button>
+                    ) : null}
+                  </div>
+                ))}
+              </div>
+
+              {addOpen ? (
+                <div style={{ border: '1px solid var(--accent)', background: 'var(--paper-2)', padding: 11 }}>
+                  <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="جستجوی نام عضو…"
+                    style={{ width: '100%', border: '1px solid var(--rule)', background: 'var(--paper)', padding: '7px 11px', fontSize: 12, outline: 'none', marginBottom: 8 }} />
+                  <div style={{ maxHeight: 220, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 3 }}>
+                    {candidates.length === 0 ? (
+                      <div style={{ fontSize: 11, color: 'var(--ink-3)', textAlign: 'center', padding: 12 }}>عضوی برای افزودن وجود ندارد.</div>
+                    ) : candidates.map((c) => {
+                      const on = picked.includes(c.id);
+                      return (
+                        <label key={c.id} style={{ display: 'flex', alignItems: 'center', gap: 7, padding: '6px 9px', background: on ? 'var(--accent-soft)' : 'transparent', cursor: 'pointer', fontSize: 12.5 }}>
+                          <input type="checkbox" checked={on}
+                            onChange={(e) => setPicked((arr) => e.target.checked ? [...arr, c.id] : arr.filter((x) => x !== c.id))} />
+                          <span>{c.full_name}</span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                  <div style={{ display: 'flex', gap: 6, marginTop: 9 }}>
+                    <button className="btn primary" onClick={() => void addPicked()} disabled={busy || picked.length === 0} aria-busy={busy} style={{ flex: 1 }}>
+                      افزودنِ {picked.length > 0 ? faNum(picked.length) : ''} نفر
+                    </button>
+                    <button className="btn" onClick={() => { setAddOpen(false); setPicked([]); }}>انصراف</button>
+                  </div>
+                </div>
+              ) : (
+                <button className="btn primary block" onClick={() => setAddOpen(true)}>
+                  <Icon name="plus" size={12} /> دعوتِ اعضا
+                </button>
+              )}
+            </>
+          )}
+        </div>
+        <div className="mbox-f">
+          <button type="button" className="btn" onClick={onClose}>بستن</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ───────── Rich task form (#6) ───────── */
+
+function RichTaskFormModal({ projectId, columnId, onClose, onCreated }: {
+  projectId: number;
+  columnId: number;
+  onClose: () => void;
+  onCreated: () => void;
+}) {
+  const [title, setTitle] = useState('');
+  const [description, setDescription] = useState('');
+  const [members, setMembers] = useState<Array<{ id: number; full_name: string }>>([]);
+  const [pickedAssignees, setPickedAssignees] = useState<number[]>([]);
+  const [dueAt, setDueAt] = useState('');
+  const [weight, setWeight] = useState('');
+  const [checklistItems, setChecklistItems] = useState<string[]>([]);
+  const [checklistDraft, setChecklistDraft] = useState('');
+  const [planAllowsWeight, setPlanAllowsWeight] = useState(true);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    api.get<Envelope<Array<{ id: number; full_name: string }>>>(`/projects/${projectId}/members`)
+      .then((r) => setMembers(r.data.data ?? []))
+      .catch(() => setMembers([]));
+    api.get<Envelope<{ plan_name?: string }>>('/workspace/plan')
+      .then((r) => {
+        const name = r.data.data?.plan_name ?? '';
+        setPlanAllowsWeight(name !== 'پایه' && name !== 'basic');
+      })
+      .catch(() => undefined);
+  }, [projectId]);
+
+  function addChecklist(): void {
+    if (!checklistDraft.trim()) return;
+    setChecklistItems((arr) => [...arr, checklistDraft.trim()]);
+    setChecklistDraft('');
+  }
+
+  async function submit(e: FormEvent): Promise<void> {
+    e.preventDefault();
+    if (!title.trim() || busy) return;
+    setBusy(true);
+    try {
+      const res = await api.post<Envelope<{ id: number }>>('/tasks', {
+        project_id: projectId,
+        board_column_id: columnId,
+        title: title.trim(),
+        description: description || null,
+        due_at: dueAt || null,
+        weight: weight ? Number(weight) : null,
+        assignee_ids: pickedAssignees,
+      });
+      const newId = res.data.data?.id;
+      if (newId && checklistItems.length > 0) {
+        for (const item of checklistItems) {
+          try { await api.post(`/tasks/${newId}/checklist`, { text: item }); } catch { /* ignore */ }
+        }
+      }
+      onCreated();
+    } catch { /* ignore */ }
+    finally { setBusy(false); }
+  }
+
+  return (
+    <div className="mov" onClick={onClose}>
+      <form className="mbox" onClick={(e) => e.stopPropagation()} onSubmit={submit} style={{ maxWidth: 560, maxHeight: '88dvh', display: 'flex', flexDirection: 'column' }}>
+        <div className="mbox-h"><h3>وظیفهٔ جدید</h3></div>
+        <div className="mbox-b" style={{ overflowY: 'auto' }}>
+          <div className="fld">
+            <label>عنوانِ وظیفه</label>
+            <input type="text" value={title} onChange={(e) => setTitle(e.target.value)} autoFocus required placeholder="مثلاً: طراحیِ صفحهٔ ورود" />
+          </div>
+          <div className="fld">
+            <label>توضیحات</label>
+            <textarea value={description} onChange={(e) => setDescription(e.target.value)} placeholder="جزئیاتِ بیشتر…" rows={3} />
+          </div>
+          <div className="fld">
+            <label>انجام‌دهندگان</label>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5, maxHeight: 130, overflowY: 'auto', padding: 6, border: '1px solid var(--rule)', background: 'var(--paper-2)' }}>
+              {members.length === 0 ? (
+                <span style={{ fontSize: 11, color: 'var(--ink-3)' }}>عضوی در پروژه نیست. ابتدا از تبِ «اعضا» اضافه کنید.</span>
+              ) : members.map((m) => {
+                const on = pickedAssignees.includes(m.id);
+                return (
+                  <button key={m.id} type="button"
+                    onClick={() => setPickedAssignees((arr) => on ? arr.filter((x) => x !== m.id) : [...arr, m.id])}
+                    style={{
+                      display: 'inline-flex', alignItems: 'center', gap: 5, padding: '4px 8px',
+                      background: on ? 'var(--accent)' : 'var(--paper)',
+                      color: on ? '#fff' : 'var(--ink-2)',
+                      border: `1px solid ${on ? 'var(--accent)' : 'var(--rule)'}`,
+                      cursor: 'pointer', fontSize: 11.5,
+                    }}>
+                    <span style={{ width: 18, height: 18, borderRadius: '50%', background: 'var(--paper)', color: 'var(--ink-2)', display: 'inline-grid', placeItems: 'center', fontSize: 8, fontWeight: 600 }}>
+                      {initials(m.full_name)}
+                    </span>
+                    {m.full_name}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+          <div className="fld" style={{ display: 'grid', gridTemplateColumns: planAllowsWeight ? '1fr 1fr' : '1fr', gap: 10 }}>
+            <div>
+              <label>سررسید</label>
+              <input type="date" value={dueAt} onChange={(e) => setDueAt(e.target.value)} />
+            </div>
+            {planAllowsWeight ? (
+              <div>
+                <label>وزن (پیشرفته)</label>
+                <input type="number" min={0} max={100} value={weight} onChange={(e) => setWeight(e.target.value)} placeholder="0–100" />
+              </div>
+            ) : null}
+          </div>
+          {!planAllowsWeight ? (
+            <div className="fld" style={{ marginBottom: 0 }}>
+              <PlanUpgradeAlert feature="وزنِ وظیفه" requiredPlan="commercial" inline />
+            </div>
+          ) : null}
+          <div className="fld" style={{ marginBottom: 0 }}>
+            <label>چک‌لیست</label>
+            {checklistItems.map((it, i) => (
+              <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '4px 0', fontSize: 12.5 }}>
+                <span style={{ width: 12, height: 12, border: '1.5px solid var(--rule-strong)' }} />
+                <span style={{ flex: 1 }}>{it}</span>
+                <button type="button" onClick={() => setChecklistItems((arr) => arr.filter((_, x) => x !== i))}
+                  style={{ background: 'transparent', border: 'none', color: 'var(--ink-3)', cursor: 'pointer' }}>
+                  <Icon name="close" size={11} />
+                </button>
+              </div>
+            ))}
+            <div style={{ display: 'flex', gap: 5, marginTop: 5 }}>
+              <input type="text" value={checklistDraft} onChange={(e) => setChecklistDraft(e.target.value)}
+                onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addChecklist(); } }}
+                placeholder="+ افزودنِ ردیف (Enter)"
+                style={{ flex: 1, border: '1px dashed var(--rule)', background: 'transparent', padding: '5px 9px', fontSize: 12, outline: 'none' }} />
+              <button type="button" className="btn" onClick={addChecklist} disabled={!checklistDraft.trim()}>
+                <Icon name="plus" size={11} />
+              </button>
+            </div>
+          </div>
+        </div>
+        <div className="mbox-f">
+          <button type="button" className="btn" onClick={onClose}>انصراف</button>
+          <button type="submit" className="btn primary" disabled={busy || !title.trim()} aria-busy={busy}>
+            {busy ? 'در حالِ ساخت…' : 'ساختِ وظیفه'}
+          </button>
+        </div>
+      </form>
     </div>
   );
 }
