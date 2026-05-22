@@ -62,8 +62,23 @@ function bucketOf(task: Task): Bucket {
   return 'later';
 }
 
-type Scope = 'mine' | 'all' | 'delegated';
+type Scope = 'mine' | 'all' | 'delegated' | 'daily_done';
 type ViewMode = 'list' | 'calendar';
+
+type Grouping = 'date' | 'project' | 'status' | 'none';
+const GROUPING_LABEL: Record<Grouping, string> = {
+  date: 'تاریخ',
+  project: 'پروژه',
+  status: 'وضعیت',
+  none: 'بدون',
+};
+
+function priorityOf(task: Task): 'high' | 'mid' | 'low' {
+  const w = task.weight ?? 0;
+  if (w >= 7) return 'high';
+  if (w >= 3) return 'mid';
+  return 'low';
+}
 
 export function TasksPage() {
   const [tasks, setTasks] = useState<Task[] | null>(null);
@@ -71,6 +86,8 @@ export function TasksPage() {
   const [scope, setScope] = useState<Scope>('mine');
   const [view, setView] = useState<ViewMode>('list');
   const [projectFilter, setProjectFilter] = useState('');
+  const [grouping, setGrouping] = useState<Grouping>('date');
+  const [search, setSearch] = useState('');
   const [createOpen, setCreateOpen] = useState(false);
   const [openTask, setOpenTask] = useState<number | null>(null);
   const [toast, setToast] = useState<{ text: string; warn?: boolean } | null>(null);
@@ -85,10 +102,22 @@ export function TasksPage() {
     const params: Record<string, string | boolean> = {};
     if (scope === 'mine') params.mine = true;
     if (scope === 'delegated') params.delegated = true;
+    if (scope === 'daily_done') { params.mine = true; params.state = 'completed'; }
     if (projectFilter) params.project_id = projectFilter;
     api
       .get<Envelope<Task[]>>('/tasks', { params })
-      .then((r) => setTasks(r.data.data ?? []))
+      .then((r) => {
+        let arr = r.data.data ?? [];
+        if (scope === 'daily_done') {
+          // فقط امروز
+          const today = new Date(); today.setHours(0, 0, 0, 0);
+          arr = arr.filter((t) => {
+            const c = (t as { completed_at?: string | null }).completed_at;
+            return c && new Date(c) >= today;
+          });
+        }
+        setTasks(arr);
+      })
       .catch((e) => { flash(apiError(e), true); setTasks([]); });
   }, [scope, projectFilter]);
 
@@ -110,16 +139,25 @@ export function TasksPage() {
     }
   }
 
+  const filteredTasks = useMemo(() => {
+    let arr = tasks ?? [];
+    if (search.trim()) {
+      const q = search.toLowerCase().trim();
+      arr = arr.filter((t) => t.title.toLowerCase().includes(q) || (t.description ?? '').toLowerCase().includes(q));
+    }
+    return arr;
+  }, [tasks, search]);
+
   const grouped = useMemo(() => {
     const map = new Map<Bucket, Task[]>();
-    for (const t of tasks ?? []) {
+    for (const t of filteredTasks) {
       const b = bucketOf(t);
       const arr = map.get(b) ?? [];
       arr.push(t);
       map.set(b, arr);
     }
     return map;
-  }, [tasks]);
+  }, [filteredTasks]);
 
   const counts = useMemo(() => {
     const all = tasks ?? [];
@@ -145,27 +183,92 @@ export function TasksPage() {
         <div className="dstat"><div className="k">تکمیل‌شده</div><div className="v">{faNum(counts.done)}</div><div className="dl">در این نما</div></div>
       </div>
 
-      <div className="toolbar-row">
-        <div className="seg">
-          <button className={scope === 'mine' ? 'on' : ''} onClick={() => setScope('mine')}>کارهای من</button>
-          <button className={scope === 'delegated' ? 'on' : ''} onClick={() => setScope('delegated')}>پیگیری از دیگران</button>
-          <button className={scope === 'all' ? 'on' : ''} onClick={() => setScope('all')}>همه</button>
+      {/* sub-tabs */}
+      <nav className="subtabs" style={{
+        display: 'flex', gap: 4, padding: '4px', background: 'var(--paper-2)',
+        border: '1px solid var(--rule)', marginBottom: 10,
+      }}>
+        {([
+          ['mine', 'کارهای من', 'tasks', counts.active],
+          ['daily_done', 'انجام‌شدهٔ روزانه', 'check', counts.done],
+          ['delegated', 'پیگیری از دیگران', 'user', 0],
+          ['all', 'همه', 'projects', 0],
+        ] as const).map(([k, l, ic, cnt]) => (
+          <button key={k} onClick={() => setScope(k)}
+            className={scope === k ? 'subtab on' : 'subtab'}
+            style={{
+              display: 'inline-flex', alignItems: 'center', gap: 6, padding: '7px 11px',
+              background: scope === k ? 'var(--paper)' : 'transparent',
+              color: scope === k ? 'var(--ink)' : 'var(--ink-2)',
+              border: scope === k ? '1px solid var(--rule)' : '1px solid transparent',
+              cursor: 'pointer', fontSize: 12.5,
+              fontWeight: scope === k ? 600 : 400,
+            }}>
+            <Icon name={ic} size={13} />
+            {l}
+            {cnt > 0 ? (
+              <span style={{
+                fontFamily: 'var(--mono)', fontSize: 10, padding: '1px 5px',
+                background: scope === k ? 'var(--accent-soft)' : 'var(--paper)',
+                color: scope === k ? 'var(--accent-ink)' : 'var(--ink-3)',
+                borderRadius: 4,
+              }}>{faNum(cnt)}</span>
+            ) : null}
+          </button>
+        ))}
+      </nav>
+
+      <div className="toolbar2" style={{
+        display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginBottom: 12,
+        padding: '8px 11px', background: 'var(--paper)', border: '1px solid var(--rule)',
+      }}>
+        <div style={{ position: 'relative', flex: '0 0 auto', minWidth: 240 }}>
+          <input value={search} onChange={(e) => setSearch(e.target.value)}
+            placeholder="جستجو در عنوان، توضیح، برچسب…"
+            style={{
+              width: '100%', border: '1px solid var(--rule)', background: 'var(--paper-2)',
+              padding: '6px 26px 6px 10px', fontSize: 12, outline: 'none', fontFamily: 'var(--sans)',
+            }} />
+          <span style={{ position: 'absolute', insetInlineStart: 9, top: '50%', transform: 'translateY(-50%)', color: 'var(--ink-3)' }}>
+            <Icon name="search" size={11} />
+          </span>
         </div>
-        <select className="wsel" style={{ width: 'auto' }} value={projectFilter} onChange={(e) => setProjectFilter(e.target.value)}>
-          <option value="">همهٔ پروژه‌ها</option>
+        <div style={{ width: 1, height: 22, background: 'var(--rule)' }} />
+        <select className="t-chip" value={projectFilter} onChange={(e) => setProjectFilter(e.target.value)}
+          style={{
+            padding: '6px 9px', fontSize: 12, background: 'var(--paper-2)', border: '1px solid var(--rule)',
+            cursor: 'pointer', fontFamily: 'var(--sans)',
+          }}>
+          <option value="">پروژه: همه</option>
           {projects.map((p) => <option key={p.id} value={p.id}>{p.title}</option>)}
         </select>
-        <div className="seg" style={{ marginInlineStart: 'auto' }}>
-          <button className={view === 'list' ? 'on' : ''} onClick={() => setView('list')} title="نمای فهرست">
-            <Icon name="list" size={13} />
-          </button>
-          <button className={view === 'calendar' ? 'on' : ''} onClick={() => setView('calendar')} title="نمای تقویم">
-            <Icon name="calendar" size={13} />
+        <div style={{ marginInlineStart: 'auto', display: 'flex', gap: 8, alignItems: 'center' }}>
+          <span style={{ fontFamily: 'var(--mono)', fontSize: 10, color: 'var(--ink-3)', letterSpacing: '.04em' }}>گروه‌بندی</span>
+          <div style={{ display: 'flex', background: 'var(--paper-2)', border: '1px solid var(--rule)' }}>
+            {(Object.keys(GROUPING_LABEL) as Grouping[]).map((g) => (
+              <button key={g} onClick={() => setGrouping(g)}
+                style={{
+                  padding: '5px 10px', fontSize: 11.5,
+                  background: grouping === g ? 'var(--ink)' : 'transparent',
+                  color: grouping === g ? '#fff' : 'var(--ink-2)',
+                  border: 'none', cursor: 'pointer',
+                }}>
+                {GROUPING_LABEL[g]}
+              </button>
+            ))}
+          </div>
+          <div className="seg">
+            <button className={view === 'list' ? 'on' : ''} onClick={() => setView('list')} title="نمای فهرست">
+              <Icon name="list" size={13} />
+            </button>
+            <button className={view === 'calendar' ? 'on' : ''} onClick={() => setView('calendar')} title="نمای تقویم">
+              <Icon name="calendar" size={13} />
+            </button>
+          </div>
+          <button className="btn primary anim-press" onClick={() => setCreateOpen(true)}>
+            <Icon name="plus" size={12} />وظیفهٔ جدید
           </button>
         </div>
-        <button className="btn primary anim-press" onClick={() => setCreateOpen(true)}>
-          <Icon name="plus" size={12} />وظیفهٔ جدید
-        </button>
       </div>
 
       {tasks === null ? (
@@ -183,28 +286,49 @@ export function TasksPage() {
                 <span className="gc">{faNum(grouped.get(b)?.length ?? 0)} وظیفه</span>
               </div>
               <div className="anim-stagger">
-                {(grouped.get(b) ?? []).map((t) => (
-                  <div className={t.state === 'completed' ? 'trow2 done' : 'trow2'} key={t.id}>
-                    <span
-                      className={t.state === 'completed' ? 'cbox done' : 'cbox'}
-                      onClick={() => void complete(t)}
-                    />
-                    <div className="tx2" onClick={() => setOpenTask(t.id)}>
-                      <div className="tt2">{t.title}</div>
-                      <div className="tm2">
-                        {t.project ? (
-                          <span className="pj">
-                            <span className="pd" style={{ background: t.project.color }} />
-                            {t.project.title}
-                          </span>
-                        ) : null}
-                        {t.weight ? <span>وزن {faNum(t.weight)}</span> : null}
-                        {(t.assignees ?? []).length > 0 ? <span>{faNum((t.assignees ?? []).length)} انجام‌دهنده</span> : null}
+                {(grouped.get(b) ?? []).map((t) => {
+                  const pri = priorityOf(t);
+                  const isLate = b === 'late' && t.state !== 'completed';
+                  return (
+                    <div className={t.state === 'completed' ? 'trow2 done' : 'trow2'} key={t.id} style={{ position: 'relative' }}>
+                      <span style={{
+                        position: 'absolute', insetInlineStart: 0, top: 0, bottom: 0, width: 3,
+                        background: pri === 'high' ? 'var(--warn)' : pri === 'mid' ? 'var(--accent)' : 'var(--rule-strong)',
+                      }} />
+                      <span
+                        className={t.state === 'completed' ? 'cbox done' : 'cbox'}
+                        onClick={() => void complete(t)}
+                      />
+                      <div className="tx2" onClick={() => setOpenTask(t.id)}>
+                        <div className="tt2" style={{ display: 'inline-flex', alignItems: 'center', gap: 7, flexWrap: 'wrap' }}>
+                          <span>{t.title}</span>
+                          <span style={{ fontFamily: 'var(--mono)', fontSize: 9.5, color: 'var(--ink-3)' }}>#TASK-{faNum(t.id)}</span>
+                          {t.project ? (
+                            <span style={{
+                              padding: '1px 6px', fontSize: 9.5, background: 'var(--paper-2)',
+                              border: '1px solid var(--rule)', display: 'inline-flex', alignItems: 'center', gap: 4,
+                            }}>
+                              <span style={{ width: 6, height: 6, background: t.project.color }} />
+                              {t.project.title}
+                            </span>
+                          ) : null}
+                        </div>
+                        <div className="tm2" style={{ marginTop: 4 }}>
+                          {isLate ? (
+                            <span style={{
+                              padding: '1px 7px', fontSize: 9.5,
+                              background: 'color-mix(in oklab, var(--warn) 14%, transparent)',
+                              color: 'var(--warn)', fontWeight: 600,
+                            }}>تأخیر</span>
+                          ) : null}
+                          {t.weight ? <span>وزن {faNum(t.weight)}</span> : null}
+                          {(t.assignees ?? []).length > 0 ? <span>{faNum((t.assignees ?? []).length)} انجام‌دهنده</span> : null}
+                        </div>
                       </div>
+                      <span className={isLate ? 'tdue2 late' : 'tdue2'}>{faDueLabel(t.due_at)}</span>
                     </div>
-                    <span className={b === 'late' ? 'tdue2 late' : 'tdue2'}>{faDueLabel(t.due_at)}</span>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
           ))}

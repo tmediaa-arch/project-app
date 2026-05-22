@@ -175,7 +175,20 @@ export function SecretariatPage() {
         <div className="t-search">
           <Icon name="search" size={13} />
           <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="جستجو با شمارهٔ ثبت یا موضوع…" />
+          <span className="kbd">/</span>
         </div>
+        <button className="t-chip" title="بازهٔ تاریخ">
+          <Icon name="clock" size={11} />
+          بازه: <b>این ماه</b>
+        </button>
+        <button className="t-chip" title="نوعِ نامه">
+          <Icon name="info" size={11} />
+          نوع: <b>{tab === 'all' ? 'همه' : tab === 'inbound' ? 'وارده' : tab === 'outbound' ? 'صادره' : 'منتظر'}</b>
+        </button>
+        <button className="t-chip" title="مرتب‌سازی">
+          <Icon name="forward" size={11} />
+          مرتب: <b>شمارهٔ ثبت ↓</b>
+        </button>
       </div>
 
       <div className="sec-body">

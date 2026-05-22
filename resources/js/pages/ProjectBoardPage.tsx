@@ -106,6 +106,9 @@ export function ProjectBoardPage() {
   const [openTaskId, setOpenTaskId] = useState<number | null>(null);
   const [dragTaskId, setDragTaskId] = useState<number | null>(null);
   const [dragOverCol, setDragOverCol] = useState<number | null>(null);
+  const [boardSearch, setBoardSearch] = useState('');
+  const [memberFilter, setMemberFilter] = useState<number | null>(null);
+  const [density, setDensity] = useState<'rich' | 'compact'>('rich');
 
   function flash(text: string): void {
     setToast(text);
@@ -262,11 +265,62 @@ export function ProjectBoardPage() {
       ) : (
       <div className="board-wrap">
         <div className="board-toolbar" style={{
-          display: 'flex', gap: 8, alignItems: 'center', marginBottom: 12,
+          display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginBottom: 12,
           padding: '8px 12px', background: 'var(--paper)', border: '1px solid var(--rule)',
         }}>
-          <span style={{ fontSize: 12, color: 'var(--ink-3)' }}>{faNum(board.columns.length)} ستون · {faNum(board.columns.reduce((s, c) => s + c.tasks.length, 0))} کارت</span>
+          <div style={{ position: 'relative', minWidth: 200 }}>
+            <input value={boardSearch} onChange={(e) => setBoardSearch(e.target.value)}
+              placeholder="جستجوی کارت…"
+              style={{
+                width: '100%', border: '1px solid var(--rule)', background: 'var(--paper-2)',
+                padding: '6px 26px 6px 10px', fontSize: 12, outline: 'none', fontFamily: 'var(--sans)',
+              }} />
+            <span style={{ position: 'absolute', insetInlineStart: 9, top: '50%', transform: 'translateY(-50%)', color: 'var(--ink-3)' }}>
+              <Icon name="search" size={11} />
+            </span>
+          </div>
+          <div style={{ width: 1, height: 22, background: 'var(--rule)' }} />
+          <div style={{ display: 'flex', gap: -4 }} title="فیلتر بر اساس عضو">
+            {Array.from(new Map(board.columns.flatMap((c) => c.tasks.flatMap((t) => (t.assignees ?? []).map((a) => [a.id, a] as const)))).values())
+              .slice(0, 6)
+              .map((a, i) => (
+                <button
+                  key={a.id}
+                  onClick={() => setMemberFilter((curr) => curr === a.id ? null : a.id)}
+                  title={a.full_name}
+                  style={{
+                    width: 26, height: 26, borderRadius: '50%',
+                    background: memberFilter === a.id ? 'var(--accent)' : 'var(--paper-2)',
+                    color: memberFilter === a.id ? '#fff' : 'var(--ink-2)',
+                    border: '1px solid var(--rule)',
+                    marginInlineStart: i > 0 ? -8 : 0,
+                    cursor: 'pointer', fontSize: 9, fontWeight: 600,
+                    transition: 'all 160ms ease',
+                    display: 'inline-grid', placeItems: 'center',
+                  }}>
+                  {initials(a.full_name)}
+                </button>
+              ))}
+            {memberFilter !== null ? (
+              <button onClick={() => setMemberFilter(null)} title="پاک کردنِ فیلتر"
+                style={{
+                  marginInlineStart: 4, padding: '2px 6px', fontSize: 10,
+                  background: 'transparent', border: 'none', color: 'var(--warn)', cursor: 'pointer',
+                }}>
+                <Icon name="close" size={10} /> پاک
+              </button>
+            ) : null}
+          </div>
+          <div style={{ width: 1, height: 22, background: 'var(--rule)' }} />
+          <span style={{ fontSize: 11, color: 'var(--ink-3)' }}>
+            {faNum(board.columns.length)} ستون · {faNum(board.columns.reduce((s, c) => s + c.tasks.length, 0))} کارت
+          </span>
           <div style={{ flex: 1 }} />
+          <button className="btn" onClick={() => setDensity((d) => d === 'rich' ? 'compact' : 'rich')}
+            title={density === 'rich' ? 'کارتِ فشرده' : 'کارتِ غنی'}>
+            <Icon name={density === 'rich' ? 'menu' : 'dashboard'} size={11} />
+            کارت <b style={{ marginInlineStart: 4 }}>{density === 'rich' ? 'غنی' : 'فشرده'}</b>
+          </button>
           <button className="btn" onClick={() => setTemplatesOpen(true)}>
             <Icon name="plus" size={12} /> اضافه کردنِ لیست‌ها به بُرد
           </button>
@@ -298,7 +352,17 @@ export function ProjectBoardPage() {
 
         <div className="board">
           {board.columns.map((col) => {
-            const sorted = sortTasks(col.tasks, sortMode);
+            const filtered = col.tasks.filter((t) => {
+              if (boardSearch.trim()) {
+                const q = boardSearch.toLowerCase().trim();
+                if (!t.title.toLowerCase().includes(q)) return false;
+              }
+              if (memberFilter !== null) {
+                if (!(t.assignees ?? []).some((a) => a.id === memberFilter)) return false;
+              }
+              return true;
+            });
+            const sorted = sortTasks(filtered, sortMode);
             const colColor = col.color || (col.is_done_column ? '#16a34a' : '#3b82f6');
             return (
             <div
@@ -363,9 +427,10 @@ export function ProjectBoardPage() {
                       onDragStart={() => setDragTaskId(t.id)}
                       onDragEnd={() => { setDragTaskId(null); setDragOverCol(null); }}
                       onClick={() => setOpenTaskId(t.id)}
-                      style={{ cursor: 'pointer', opacity: dragTaskId === t.id ? 0.5 : 1 }}
+                      style={{ cursor: 'pointer', opacity: dragTaskId === t.id ? 0.5 : 1, padding: density === 'compact' ? '6px 9px' : undefined }}
                     >
-                      <div className="tct">{t.title}</div>
+                      <div className="tct" style={density === 'compact' ? { fontSize: 12 } : undefined}>{t.title}</div>
+                      {density === 'compact' && !t.due_at && (t.assignees ?? []).length === 0 ? null : (
                       <div className="tcm">
                         {t.due_at ? <span>{faDueLabel(t.due_at)}</span> : null}
                         <div style={{ flex: 1 }} />
@@ -373,6 +438,7 @@ export function ProjectBoardPage() {
                           <span className="av" key={a.id}>{initials(a.full_name)}</span>
                         ))}
                       </div>
+                      )}
                     </div>
                   ))
                 )}
