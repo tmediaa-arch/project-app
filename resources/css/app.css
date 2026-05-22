@@ -9,7 +9,10 @@
   --accent:oklch(0.50 0.08 245);--accent-soft:oklch(0.94 0.022 245);--accent-ink:oklch(0.35 0.10 245);
   --ok:oklch(0.58 0.10 150);--ok-soft:oklch(0.94 0.04 150);
   --warn:oklch(0.62 0.13 28);--warn-soft:oklch(0.95 0.04 28);
-  --mono:'JetBrains Mono',ui-monospace,'SFMono-Regular',Menlo,monospace;
+  /* «mono» در این پروژه برای labelهای کوچک و عددها استفاده می‌شود.
+     چون متنِ فارسی در فونتِ JetBrains Mono شکل‌گرفته نیست، Vazirmatn را
+     ابتدا قرار می‌دهیم و JetBrains Mono برای کاراکترهای latin/عددی fallback می‌ماند. */
+  --mono:'Vazirmatn','JetBrains Mono',ui-monospace,'SFMono-Regular',Menlo,monospace;
   --sans:'Vazirmatn',system-ui,-apple-system,'Segoe UI',sans-serif;
 }
 

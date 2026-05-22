@@ -152,4 +152,51 @@ class DashboardController extends ApiController
             'bookmarks' => $bookmarks,
         ]);
     }
+
+    /**
+     * شمارنده‌های ناوبری — برای نمایش badge کنارِ آیتم‌های منو.
+     *
+     * @response 200 {"success":true,"message":"","data":{"tasks_active":3,"tasks_done_today":1,"letters_unread":2,"meetings_upcoming":1}}
+     */
+    public function navCounts(): JsonResponse
+    {
+        $user = auth('api')->user();
+        $todayStart = now()->startOfDay();
+
+        $tasksActive = \App\Models\Tenant\Task::query()
+            ->whereHas('assignees', fn ($q) => $q->where('users.id', $user->id))
+            ->whereIn('state', ['active', 'paused', 'awaiting_approval'])
+            ->count();
+
+        $tasksDoneToday = \App\Models\Tenant\Task::query()
+            ->whereHas('assignees', fn ($q) => $q->where('users.id', $user->id))
+            ->where('state', 'completed')
+            ->where('completed_at', '>=', $todayStart)
+            ->count();
+
+        $lettersUnread = 0;
+        if (class_exists(\App\Models\Tenant\Letter::class)) {
+            $lettersUnread = \DB::table('letter_recipients')
+                ->where('user_id', $user->id)
+                ->whereNull('read_at')
+                ->count();
+        }
+
+        $meetingsUpcoming = 0;
+        if (class_exists(\App\Models\Tenant\MeetingMinute::class)) {
+            $meetingsUpcoming = \App\Models\Tenant\MeetingMinute::query()
+                ->whereIn('state', ['draft', 'signing'])
+                ->whereNotNull('held_at')
+                ->where('held_at', '>=', now())
+                ->where('held_at', '<=', now()->addDays(7))
+                ->count();
+        }
+
+        return $this->ok('', [
+            'tasks_active' => $tasksActive,
+            'tasks_done_today' => $tasksDoneToday,
+            'letters_unread' => $lettersUnread,
+            'meetings_upcoming' => $meetingsUpcoming,
+        ]);
+    }
 }

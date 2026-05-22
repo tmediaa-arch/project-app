@@ -34,12 +34,47 @@ interface BoardTask {
   due_at: string | null;
   assignees?: Array<{ id: number; full_name: string }>;
 }
+interface BoardTaskFull extends BoardTask {
+  created_at?: string | null;
+  updated_at?: string | null;
+}
 interface BoardColumn {
   id: number;
   title: string;
   is_done_column: boolean;
   progress_percent: number;
-  tasks: BoardTask[];
+  color?: string | null;
+  preset_type?: string;
+  tasks: BoardTaskFull[];
+}
+
+type SortMode = 'created_desc' | 'created_asc' | 'due_desc' | 'due_asc' | 'updated_desc' | 'updated_asc';
+
+const SORT_LABEL: Record<SortMode, string> = {
+  created_desc: 'زمان ایجاد ← جدیدتر اول',
+  created_asc: 'زمان ایجاد ← قدیمی‌تر اول',
+  due_desc: 'زمان وظیفه ← جدیدتر اول',
+  due_asc: 'زمان وظیفه ← قدیمی‌تر اول',
+  updated_desc: 'زمان آخرین تغییرات ← جدیدتر اول',
+  updated_asc: 'زمان آخرین تغییرات ← قدیمی‌تر اول',
+};
+
+const COLUMN_COLORS = ['#94a3b8', '#3b82f6', '#16a34a', '#dc2626', '#ea580c', '#7c3aed', '#06b6d4', '#db2777', '#64748b', '#facc15'];
+
+function sortTasks(tasks: BoardTaskFull[], mode: SortMode): BoardTaskFull[] {
+  const dir = mode.endsWith('_desc') ? -1 : 1;
+  const key: keyof BoardTaskFull =
+    mode.startsWith('created') ? 'created_at'
+    : mode.startsWith('due') ? 'due_at'
+    : 'updated_at';
+  return [...tasks].sort((a, b) => {
+    const av = a[key] as string | null | undefined;
+    const bv = b[key] as string | null | undefined;
+    if (!av && !bv) return 0;
+    if (!av) return 1;
+    if (!bv) return -1;
+    return dir * (new Date(av).getTime() - new Date(bv).getTime());
+  });
 }
 interface BoardData {
   board_id: number;
@@ -47,19 +82,35 @@ interface BoardData {
   columns: BoardColumn[];
 }
 
+type ProjectView = 'board' | 'gantt' | 'calendar' | 'chat' | 'meetings';
+
 export function ProjectBoardPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const [project, setProject] = useState<ProjectHead | null>(null);
   const [board, setBoard] = useState<BoardData | null>(null);
-  const [view, setView] = useState<'board' | 'gantt'>('board');
+  const [view, setView] = useState<ProjectView>('board');
   const [error, setError] = useState('');
   const [newColumn, setNewColumn] = useState('');
+  const [newColumnColor, setNewColumnColor] = useState(COLUMN_COLORS[1]);
   const [toast, setToast] = useState('');
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [addTaskFor, setAddTaskFor] = useState<number | null>(null);
   const [newTaskTitle, setNewTaskTitle] = useState('');
   const [taskBusy, setTaskBusy] = useState(false);
+  const [sortMode, setSortMode] = useState<SortMode>('created_desc');
+  const [sortOpen, setSortOpen] = useState(false);
+  const [editingCol, setEditingCol] = useState<BoardColumn | null>(null);
+  const [colMenuFor, setColMenuFor] = useState<number | null>(null);
+  const [templatesOpen, setTemplatesOpen] = useState(false);
+  const [openTaskId, setOpenTaskId] = useState<number | null>(null);
+  const [dragTaskId, setDragTaskId] = useState<number | null>(null);
+  const [dragOverCol, setDragOverCol] = useState<number | null>(null);
+
+  function flash(text: string): void {
+    setToast(text);
+    window.setTimeout(() => setToast(''), 3000);
+  }
 
   async function addTask(columnId: number): Promise<void> {
     if (!newTaskTitle.trim() || taskBusy) return;
@@ -73,8 +124,41 @@ export function ProjectBoardPage() {
       setNewTaskTitle('');
       setAddTaskFor(null);
       loadBoard();
-    } catch (e) { setToast(apiError(e)); }
+    } catch (e) { flash(apiError(e)); }
     finally { setTaskBusy(false); }
+  }
+
+  async function moveTask(taskId: number, targetColumnId: number): Promise<void> {
+    try {
+      await api.put(`/tasks/${taskId}`, { board_column_id: targetColumnId });
+      loadBoard();
+    } catch (e) { flash(apiError(e)); }
+  }
+
+  async function deleteColumn(col: BoardColumn): Promise<void> {
+    if (col.tasks.length > 0) { flash('ابتدا کارت‌های ستون را خالی یا منتقل کنید.'); return; }
+    if (!window.confirm(`ستون «${col.title}» حذف شود؟`)) return;
+    try {
+      await api.delete(`/projects/${id}/board/columns/${col.id}`);
+      loadBoard();
+    } catch (e) { flash(apiError(e)); }
+  }
+
+  async function saveColumn(col: BoardColumn, patch: { title?: string; color?: string | null; is_done_column?: boolean }): Promise<void> {
+    try {
+      await api.put(`/projects/${id}/board/columns/${col.id}`, patch);
+      loadBoard();
+      flash('ستون به‌روزرسانی شد.');
+    } catch (e) { flash(apiError(e)); }
+  }
+
+  async function addFromTemplate(template: 'kanban' | 'weekday' | 'team_member' | 'org_unit'): Promise<void> {
+    try {
+      await api.post(`/projects/${id}/board/columns/from-template`, { template });
+      setTemplatesOpen(false);
+      loadBoard();
+      flash('قالبِ ستون‌ها افزوده شد.');
+    } catch (e) { flash(apiError(e)); }
   }
 
   function loadBoard(): void {
@@ -110,11 +194,12 @@ export function ProjectBoardPage() {
     e.preventDefault();
     if (!newColumn.trim()) return;
     try {
-      await api.post(`/projects/${id}/board/columns`, { title: newColumn });
+      await api.post(`/projects/${id}/board/columns`, { title: newColumn, color: newColumnColor });
       setNewColumn('');
+      setNewColumnColor(COLUMN_COLORS[1]);
       loadBoard();
     } catch (err) {
-      setToast(apiError(err));
+      flash(apiError(err));
     }
   }
 
@@ -146,6 +231,9 @@ export function ProjectBoardPage() {
         <div className="seg" style={{ marginInlineStart: 'auto' }}>
           <button className={view === 'board' ? 'on' : ''} onClick={() => setView('board')}>بُرد</button>
           <button className={view === 'gantt' ? 'on' : ''} onClick={() => setView('gantt')}>گانت</button>
+          <button className={view === 'calendar' ? 'on' : ''} onClick={() => setView('calendar')}>تقویم</button>
+          <button className={view === 'chat' ? 'on' : ''} onClick={() => setView('chat')}>گفتگو</button>
+          <button className={view === 'meetings' ? 'on' : ''} onClick={() => setView('meetings')}>صورت‌جلسه</button>
         </div>
         <button className="btn" onClick={() => setSettingsOpen(true)} title="تنظیمات پیشرفته">
           <Icon name="settings" size={12} />تنظیمات
@@ -164,23 +252,119 @@ export function ProjectBoardPage() {
       ) : null}
 
       {view === 'gantt' ? (
-        <GanttView projectId={String(id)} projectTitle={project.title} flash={setToast} />
+        <GanttView projectId={String(id)} projectTitle={project.title} flash={flash} />
+      ) : view === 'calendar' ? (
+        <ProjectCalendarView projectId={Number(id)} />
+      ) : view === 'chat' ? (
+        <ProjectChatView projectId={Number(id)} />
+      ) : view === 'meetings' ? (
+        <ProjectMeetingsView projectId={Number(id)} flash={flash} />
       ) : (
       <div className="board-wrap">
+        <div className="board-toolbar" style={{
+          display: 'flex', gap: 8, alignItems: 'center', marginBottom: 12,
+          padding: '8px 12px', background: 'var(--paper)', border: '1px solid var(--rule)',
+        }}>
+          <span style={{ fontSize: 12, color: 'var(--ink-3)' }}>{faNum(board.columns.length)} ستون · {faNum(board.columns.reduce((s, c) => s + c.tasks.length, 0))} کارت</span>
+          <div style={{ flex: 1 }} />
+          <button className="btn" onClick={() => setTemplatesOpen(true)}>
+            <Icon name="plus" size={12} /> اضافه کردنِ لیست‌ها به بُرد
+          </button>
+          <div style={{ position: 'relative' }}>
+            <button className="btn" onClick={() => setSortOpen((v) => !v)}>
+              <Icon name="forward" size={12} /> مرتب‌سازی: <b style={{ marginInlineStart: 4 }}>{SORT_LABEL[sortMode].split(' ← ')[0]}</b>
+            </button>
+            {sortOpen ? (
+              <div style={{
+                position: 'absolute', insetInlineEnd: 0, top: '100%', marginTop: 4, zIndex: 20,
+                background: 'var(--paper)', border: '1px solid var(--ink)',
+                boxShadow: '0 10px 28px rgba(0,0,0,.10)', minWidth: 260,
+              }}>
+                {(Object.keys(SORT_LABEL) as SortMode[]).map((k) => (
+                  <button key={k} onClick={() => { setSortMode(k); setSortOpen(false); }}
+                    style={{
+                      width: '100%', padding: '8px 11px', textAlign: 'start', fontSize: 12,
+                      background: sortMode === k ? 'var(--accent-soft)' : 'transparent',
+                      border: 'none', borderBottom: '1px solid var(--rule-soft)', cursor: 'pointer',
+                      color: 'var(--ink)', fontFamily: 'var(--sans)',
+                    }}>
+                    {SORT_LABEL[k]}
+                  </button>
+                ))}
+              </div>
+            ) : null}
+          </div>
+        </div>
+
         <div className="board">
-          {board.columns.map((col) => (
-            <div className="bcol" key={col.id}>
-              <div className="bcol-h">
-                <span className="bdot" style={{ background: col.is_done_column ? 'var(--ok)' : 'var(--accent)' }} />
+          {board.columns.map((col) => {
+            const sorted = sortTasks(col.tasks, sortMode);
+            const colColor = col.color || (col.is_done_column ? '#16a34a' : '#3b82f6');
+            return (
+            <div
+              className={dragOverCol === col.id ? 'bcol drag-over' : 'bcol'}
+              key={col.id}
+              onDragOver={(e) => { e.preventDefault(); setDragOverCol(col.id); }}
+              onDragLeave={() => setDragOverCol((curr) => curr === col.id ? null : curr)}
+              onDrop={(e) => {
+                e.preventDefault();
+                setDragOverCol(null);
+                if (dragTaskId !== null) {
+                  void moveTask(dragTaskId, col.id);
+                  setDragTaskId(null);
+                }
+              }}
+              style={dragOverCol === col.id ? { background: 'color-mix(in oklab, var(--accent) 8%, transparent)' } : undefined}
+            >
+              <div className="bcol-h" style={{ borderTop: `3px solid ${colColor}` }}>
+                <span className="bdot" style={{ background: colColor }} />
                 <span className="bt">{col.title}</span>
                 <span className="bc">{faNum(col.tasks.length)}</span>
+                <div style={{ position: 'relative', marginInlineStart: 'auto' }}>
+                  <button
+                    className="m-icon-btn"
+                    onClick={() => setColMenuFor((v) => v === col.id ? null : col.id)}
+                    style={{ width: 22, height: 22, padding: 0 }}
+                    aria-label="منو"
+                  >
+                    <Icon name="more" size={12} />
+                  </button>
+                  {colMenuFor === col.id ? (
+                    <div style={{
+                      position: 'absolute', insetInlineEnd: 0, top: '100%', marginTop: 4,
+                      background: 'var(--paper)', border: '1px solid var(--ink)',
+                      boxShadow: '0 10px 24px rgba(0,0,0,.08)', minWidth: 170, zIndex: 20,
+                    }}>
+                      <button onClick={() => { setColMenuFor(null); setEditingCol(col); }}
+                        style={{ width: '100%', padding: '8px 11px', textAlign: 'start', fontSize: 12, background: 'transparent', border: 'none', borderBottom: '1px solid var(--rule-soft)', cursor: 'pointer', color: 'var(--ink)', fontFamily: 'var(--sans)', display: 'flex', alignItems: 'center', gap: 6 }}>
+                        <Icon name="edit" size={11} /> ویرایش
+                      </button>
+                      <button onClick={() => { setColMenuFor(null); void saveColumn(col, { is_done_column: !col.is_done_column }); }}
+                        style={{ width: '100%', padding: '8px 11px', textAlign: 'start', fontSize: 12, background: 'transparent', border: 'none', borderBottom: '1px solid var(--rule-soft)', cursor: 'pointer', color: 'var(--ink)', fontFamily: 'var(--sans)', display: 'flex', alignItems: 'center', gap: 6 }}>
+                        <Icon name="check" size={11} /> {col.is_done_column ? 'برداشتن نشانِ تکمیل' : 'علامتِ ستونِ تکمیل'}
+                      </button>
+                      <button onClick={() => { setColMenuFor(null); void deleteColumn(col); }}
+                        style={{ width: '100%', padding: '8px 11px', textAlign: 'start', fontSize: 12, background: 'transparent', border: 'none', cursor: 'pointer', color: 'var(--warn)', fontFamily: 'var(--sans)', display: 'flex', alignItems: 'center', gap: 6 }}>
+                        <Icon name="trash" size={11} /> حذف
+                      </button>
+                    </div>
+                  ) : null}
+                </div>
               </div>
               <div className="bcol-body">
-                {col.tasks.length === 0 ? (
+                {sorted.length === 0 ? (
                   <div className="bcol-empty">وظیفه‌ای نیست</div>
                 ) : (
-                  col.tasks.map((t) => (
-                    <div className="tcard" key={t.id}>
+                  sorted.map((t) => (
+                    <div
+                      className="tcard"
+                      key={t.id}
+                      draggable
+                      onDragStart={() => setDragTaskId(t.id)}
+                      onDragEnd={() => { setDragTaskId(null); setDragOverCol(null); }}
+                      onClick={() => setOpenTaskId(t.id)}
+                      style={{ cursor: 'pointer', opacity: dragTaskId === t.id ? 0.5 : 1 }}
+                    >
                       <div className="tct">{t.title}</div>
                       <div className="tcm">
                         {t.due_at ? <span>{faDueLabel(t.due_at)}</span> : null}
@@ -204,7 +388,7 @@ export function ProjectBoardPage() {
                       style={{ width: '100%', border: '1px solid var(--rule)', background: 'var(--paper)', padding: '7px 9px', fontSize: 12.5, outline: 'none', fontFamily: 'var(--sans)' }}
                     />
                     <div style={{ display: 'flex', gap: 6 }}>
-                      <button type="submit" className="btn primary anim-press" disabled={taskBusy || !newTaskTitle.trim()} style={{ flex: 1 }}>
+                      <button type="submit" className="btn primary anim-press" disabled={taskBusy || !newTaskTitle.trim()} aria-busy={taskBusy} style={{ flex: 1 }}>
                         {taskBusy ? '…' : 'افزودن'}
                       </button>
                       <button type="button" className="btn" onClick={() => { setAddTaskFor(null); setNewTaskTitle(''); }}>
@@ -228,7 +412,8 @@ export function ProjectBoardPage() {
                 )}
               </div>
             </div>
-          ))}
+          );
+          })}
           <form className="bcol bcol-add" onSubmit={addColumn}>
             <div className="bcol-h"><span className="bt">ستون جدید</span></div>
             <div className="bcol-body">
@@ -237,6 +422,16 @@ export function ProjectBoardPage() {
                 onChange={(e) => setNewColumn(e.target.value)}
                 placeholder="عنوان ستون…"
               />
+              <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap', margin: '8px 0' }}>
+                {COLUMN_COLORS.map((c) => (
+                  <button type="button" key={c} onClick={() => setNewColumnColor(c)}
+                    style={{
+                      width: 22, height: 22, background: c, border: 'none', cursor: 'pointer',
+                      outline: newColumnColor === c ? '2px solid var(--ink)' : 'none', outlineOffset: 1,
+                      borderRadius: 3,
+                    }} aria-label={c} />
+                ))}
+              </div>
               <button className="btn primary" type="submit" disabled={!newColumn.trim()}>
                 <Icon name="plus" size={12} />افزودن ستون
               </button>
@@ -245,6 +440,16 @@ export function ProjectBoardPage() {
         </div>
       </div>
       )}
+
+      {templatesOpen ? (
+        <ColumnTemplatesModal onClose={() => setTemplatesOpen(false)} onPick={(t) => void addFromTemplate(t)} />
+      ) : null}
+      {editingCol ? (
+        <EditColumnModal column={editingCol} onClose={() => setEditingCol(null)} onSave={(patch) => { void saveColumn(editingCol, patch); setEditingCol(null); }} />
+      ) : null}
+      {openTaskId !== null ? (
+        <TaskDetailModal taskId={openTaskId} onClose={() => setOpenTaskId(null)} onChanged={loadBoard} flash={flash} />
+      ) : null}
 
       {toast ? <div className="toast">{toast}</div> : null}
     </div>
@@ -689,6 +894,379 @@ function ProjectSettingsModal({ project, onClose, onSaved }: {
           </button>
         </div>
       </form>
+    </div>
+  );
+}
+
+/* ───────── Column templates modal ───────── */
+
+function ColumnTemplatesModal({ onClose, onPick }: {
+  onClose: () => void;
+  onPick: (template: 'kanban' | 'weekday' | 'team_member' | 'org_unit') => void;
+}) {
+  const templates: { key: 'kanban' | 'weekday' | 'team_member' | 'org_unit'; title: string; desc: string; preview: string[] }[] = [
+    { key: 'kanban', title: 'کانبان', desc: 'برای انجام، در حال انجام، تکمیل و …', preview: ['برای انجام', 'در حال انجام', 'انجام شده', 'انجام نشده', 'لغو شده'] },
+    { key: 'org_unit', title: 'واحدهای سازمانی', desc: 'گروه‌بندی بر اساسِ واحد', preview: ['واحد فروش', 'واحد مالی', 'واحد بازاریابی'] },
+    { key: 'team_member', title: 'اعضای تیم', desc: 'هر عضو یک ستون', preview: ['از اعضای پروژه ساخته می‌شود'] },
+    { key: 'weekday', title: 'روزهای هفته', desc: 'شنبه تا جمعه', preview: ['شنبه', 'یکشنبه', '…', 'جمعه'] },
+  ];
+
+  return (
+    <div className="mov" onClick={onClose}>
+      <div className="mbox" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 580 }}>
+        <div className="mbox-h"><h3>قالب‌های آمادهٔ ستون</h3></div>
+        <div className="mbox-b">
+          <div style={{ fontSize: 12, color: 'var(--ink-3)', marginBottom: 14 }}>
+            یکی از قالب‌های زیر را انتخاب کن تا چند ستونِ آماده به بُرد افزوده شود.
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+            {templates.map((t) => (
+              <button key={t.key} onClick={() => onPick(t.key)}
+                style={{
+                  padding: 14, border: '1px solid var(--rule)', background: 'var(--paper-2)',
+                  cursor: 'pointer', textAlign: 'start', display: 'flex', flexDirection: 'column', gap: 6,
+                  transition: 'all 180ms ease',
+                }}
+                onMouseOver={(e) => { e.currentTarget.style.borderColor = 'var(--ink)'; e.currentTarget.style.background = 'var(--paper)'; }}
+                onMouseOut={(e) => { e.currentTarget.style.borderColor = 'var(--rule)'; e.currentTarget.style.background = 'var(--paper-2)'; }}
+              >
+                <div style={{ fontWeight: 600, fontSize: 13 }}>{t.title}</div>
+                <div style={{ fontSize: 11, color: 'var(--ink-3)' }}>{t.desc}</div>
+                <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap', marginTop: 4 }}>
+                  {t.preview.map((p, i) => (
+                    <span key={i} style={{
+                      fontSize: 10, padding: '2px 7px', background: 'var(--paper)',
+                      border: '1px solid var(--rule)', fontFamily: 'var(--sans)',
+                    }}>{p}</span>
+                  ))}
+                </div>
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="mbox-f">
+          <button type="button" className="btn" onClick={onClose}>انصراف</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ───────── Edit column modal ───────── */
+
+function EditColumnModal({ column, onClose, onSave }: {
+  column: BoardColumn;
+  onClose: () => void;
+  onSave: (patch: { title: string; color: string }) => void;
+}) {
+  const [title, setTitle] = useState(column.title);
+  const [color, setColor] = useState(column.color || COLUMN_COLORS[1]);
+
+  return (
+    <div className="mov" onClick={onClose}>
+      <form className="mbox" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 420 }}
+        onSubmit={(e) => { e.preventDefault(); onSave({ title: title.trim(), color }); }}>
+        <div className="mbox-h"><h3>ویرایشِ ستون</h3></div>
+        <div className="mbox-b">
+          <div className="fld">
+            <label>عنوان</label>
+            <input type="text" value={title} onChange={(e) => setTitle(e.target.value)} autoFocus required />
+          </div>
+          <div className="fld" style={{ marginBottom: 0 }}>
+            <label>رنگ</label>
+            <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+              {COLUMN_COLORS.map((c) => (
+                <button type="button" key={c} onClick={() => setColor(c)}
+                  style={{
+                    width: 28, height: 28, background: c, border: 'none', cursor: 'pointer',
+                    outline: color === c ? '2px solid var(--ink)' : 'none', outlineOffset: 2, borderRadius: 3,
+                  }} aria-label={c} />
+              ))}
+            </div>
+          </div>
+        </div>
+        <div className="mbox-f">
+          <button type="button" className="btn" onClick={onClose}>انصراف</button>
+          <button type="submit" className="btn primary" disabled={!title.trim()}>ذخیره</button>
+        </div>
+      </form>
+    </div>
+  );
+}
+
+/* ───────── Task detail modal (called from kanban click) ───────── */
+
+interface TaskDetailData {
+  id: number;
+  title: string;
+  description: string | null;
+  state: string;
+  due_at: string | null;
+  weight?: number | null;
+  progress_percent: number;
+  assignees?: Array<{ id: number; full_name: string; role?: string }>;
+  project?: { id: number; title: string } | null;
+  creator?: { id: number; full_name: string } | null;
+  created_at?: string | null;
+  updated_at?: string | null;
+}
+
+function TaskDetailModal({ taskId, onClose, onChanged, flash }: {
+  taskId: number;
+  onClose: () => void;
+  onChanged: () => void;
+  flash: (t: string) => void;
+}) {
+  const [data, setData] = useState<TaskDetailData | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    api.get<Envelope<TaskDetailData>>(`/tasks/${taskId}`)
+      .then((r) => setData(r.data.data ?? null))
+      .catch((e) => flash(apiError(e)));
+  }, [taskId, flash]);
+
+  async function complete(): Promise<void> {
+    setBusy(true);
+    try {
+      await api.post(`/tasks/${taskId}/complete`);
+      flash('وظیفه تکمیل شد.');
+      onChanged();
+      onClose();
+    } catch (e) { flash(apiError(e)); }
+    finally { setBusy(false); }
+  }
+
+  async function reopen(): Promise<void> {
+    setBusy(true);
+    try {
+      await api.post(`/tasks/${taskId}/reopen`);
+      flash('وظیفه بازگشایی شد.');
+      onChanged();
+      onClose();
+    } catch (e) { flash(apiError(e)); }
+    finally { setBusy(false); }
+  }
+
+  async function remove(): Promise<void> {
+    if (!window.confirm('این وظیفه حذف شود؟')) return;
+    setBusy(true);
+    try {
+      await api.delete(`/tasks/${taskId}`);
+      flash('وظیفه حذف شد.');
+      onChanged();
+      onClose();
+    } catch (e) { flash(apiError(e)); }
+    finally { setBusy(false); }
+  }
+
+  return (
+    <div className="mov" onClick={onClose}>
+      <div className="mbox" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 620, maxHeight: '85dvh', display: 'flex', flexDirection: 'column' }}>
+        <div className="mbox-h">
+          <h3 style={{ flex: 1 }}>{data?.title ?? 'در حالِ بارگذاری…'}</h3>
+          <span style={{ fontFamily: 'var(--mono)', fontSize: 10, color: 'var(--ink-3)' }}>#{faNum(taskId)}</span>
+        </div>
+        <div className="mbox-b" style={{ overflowY: 'auto' }}>
+          {data === null ? (
+            <SkeletonRows count={4} height={32} />
+          ) : (
+            <>
+              {data.description ? (
+                <div className="fld">
+                  <label>توضیحات</label>
+                  <div style={{ fontSize: 13, lineHeight: 1.85, color: 'var(--ink-2)' }} dangerouslySetInnerHTML={{ __html: data.description }} />
+                </div>
+              ) : null}
+              <div className="fld">
+                <label>وضعیت</label>
+                <span style={{ display: 'inline-block', padding: '4px 10px', background: 'var(--paper-2)', border: '1px solid var(--rule)', fontSize: 12, fontFamily: 'var(--mono)' }}>
+                  {data.state}
+                </span>
+              </div>
+              {data.due_at ? (
+                <div className="fld">
+                  <label>سررسید</label>
+                  <span style={{ fontFamily: 'var(--mono)', fontSize: 12, color: 'var(--ink-2)' }}>{faDueLabel(data.due_at)}</span>
+                </div>
+              ) : null}
+              {(data.assignees ?? []).length > 0 ? (
+                <div className="fld">
+                  <label>انجام‌دهندگان</label>
+                  <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                    {(data.assignees ?? []).map((a) => (
+                      <span key={a.id} style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '4px 10px', background: 'var(--paper-2)', border: '1px solid var(--rule)', fontSize: 12 }}>
+                        <span style={{ width: 22, height: 22, borderRadius: '50%', background: 'var(--accent)', color: '#fff', display: 'inline-grid', placeItems: 'center', fontSize: 9, fontWeight: 600 }}>{initials(a.full_name)}</span>
+                        {a.full_name}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              ) : null}
+              <div className="fld" style={{ marginBottom: 0 }}>
+                <label>پیشرفت</label>
+                <div style={{ height: 8, background: 'var(--paper-sunk)', border: '1px solid var(--rule)', position: 'relative', overflow: 'hidden' }}>
+                  <div style={{ position: 'absolute', inset: 0, insetInlineEnd: 'auto', width: `${data.progress_percent}%`, background: 'var(--accent)' }} />
+                </div>
+                <div style={{ marginTop: 4, fontFamily: 'var(--mono)', fontSize: 11, color: 'var(--ink-3)' }}>{faNum(Math.round(data.progress_percent))}٪</div>
+              </div>
+            </>
+          )}
+        </div>
+        <div className="mbox-f">
+          <button type="button" className="btn" onClick={onClose}>بستن</button>
+          {data?.state === 'completed' ? (
+            <button className="btn" disabled={busy} aria-busy={busy} onClick={() => void reopen()}>
+              <Icon name="restore" size={12} /> بازگشایی
+            </button>
+          ) : (
+            <button className="btn primary" disabled={busy || data === null} aria-busy={busy} onClick={() => void complete()}>
+              <Icon name="check" size={12} /> تکمیل
+            </button>
+          )}
+          <button className="btn danger" disabled={busy} aria-busy={busy} onClick={() => void remove()}>
+            <Icon name="trash" size={12} /> حذف
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ───────── Project tab views (Calendar / Chat / Meetings) ───────── */
+
+interface ProjectCalendarItem {
+  id: number;
+  title: string;
+  state: string;
+  due_at: string | null;
+  start_at?: string | null;
+}
+
+function ProjectCalendarView({ projectId }: { projectId: number }) {
+  const [items, setItems] = useState<ProjectCalendarItem[] | null>(null);
+
+  useEffect(() => {
+    api.get<Envelope<ProjectCalendarItem[]>>(`/projects/${projectId}/tasks`, { params: { with_dates: 1 } })
+      .then((r) => setItems(r.data.data ?? []))
+      .catch(() => setItems([]));
+  }, [projectId]);
+
+  if (items === null) return <div style={{ padding: 14 }}><SkeletonRows count={6} height={42} /></div>;
+  if (items.length === 0) return <div className="dcard-empty">وظیفه‌ای با تاریخ ندارید.</div>;
+
+  // Group by date
+  const groups: Record<string, ProjectCalendarItem[]> = {};
+  for (const t of items) {
+    const d = (t.due_at ?? t.start_at ?? '').slice(0, 10);
+    if (!d) continue;
+    (groups[d] ||= []).push(t);
+  }
+  const keys = Object.keys(groups).sort();
+
+  return (
+    <div className="board-wrap" style={{ padding: 14 }}>
+      <h3 style={{ fontSize: 14, marginBottom: 12 }}>تقویمِ وظایفِ پروژه</h3>
+      {keys.map((day) => (
+        <div key={day} style={{ marginBottom: 14 }}>
+          <div style={{ fontFamily: 'var(--mono)', fontSize: 11, color: 'var(--ink-3)', marginBottom: 6 }}>
+            {day} — {faNum(groups[day].length)} وظیفه
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+            {groups[day].map((t) => (
+              <div key={t.id} style={{ padding: '8px 11px', background: 'var(--paper)', border: '1px solid var(--rule)', fontSize: 13 }}>
+                {t.title}
+                <span style={{ marginInlineStart: 8, fontFamily: 'var(--mono)', fontSize: 10, color: 'var(--ink-3)' }}>{t.state}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function ProjectChatView({ projectId }: { projectId: number }) {
+  const navigate = useNavigate();
+  const [convId, setConvId] = useState<number | null>(null);
+  const [searching, setSearching] = useState(true);
+
+  useEffect(() => {
+    // پروژه ممکن است یک گفتگوی گروهی همراه داشته باشد — اگر API آن را برمی‌گرداند.
+    api.get<Envelope<{ conversation_id?: number | null }>>(`/projects/${projectId}`)
+      .then((r) => {
+        const cid = r.data.data?.conversation_id ?? null;
+        setConvId(cid);
+      })
+      .catch(() => undefined)
+      .finally(() => setSearching(false));
+  }, [projectId]);
+
+  if (searching) return <div style={{ padding: 14 }}><SkeletonRows count={3} height={42} /></div>;
+
+  return (
+    <div className="board-wrap" style={{ padding: 14 }}>
+      <h3 style={{ fontSize: 14, marginBottom: 8 }}>گفتگوی پروژه</h3>
+      {convId ? (
+        <>
+          <p style={{ fontSize: 12.5, color: 'var(--ink-3)', marginBottom: 12 }}>
+            این پروژه گفتگوی گروهیِ خود را دارد. برای ادامه به گفتگو بروید.
+          </p>
+          <button className="btn primary" onClick={() => navigate(`/chat?conversation=${convId}`)}>
+            <Icon name="chat" size={12} /> بازکردنِ گفتگو
+          </button>
+        </>
+      ) : (
+        <div className="dcard-empty">برای این پروژه گفتگوی اختصاصی تعریف نشده است.</div>
+      )}
+    </div>
+  );
+}
+
+interface ProjectMeeting {
+  id: number;
+  title: string;
+  state: string;
+  type: string;
+  held_at: string | null;
+}
+
+function ProjectMeetingsView({ projectId, flash }: { projectId: number; flash: (t: string) => void }) {
+  const navigate = useNavigate();
+  const [items, setItems] = useState<ProjectMeeting[] | null>(null);
+
+  useEffect(() => {
+    api.get<Envelope<ProjectMeeting[]>>('/meetings', { params: { project_id: projectId } })
+      .then((r) => setItems(r.data.data ?? []))
+      .catch((e) => { flash(apiError(e)); setItems([]); });
+  }, [projectId, flash]);
+
+  return (
+    <div className="board-wrap" style={{ padding: 14 }}>
+      <div style={{ display: 'flex', alignItems: 'center', marginBottom: 12 }}>
+        <h3 style={{ fontSize: 14, flex: 1 }}>صورت‌جلساتِ پروژه</h3>
+        <button className="btn primary" onClick={() => navigate(`/meetings?project_id=${projectId}&new=1`)}>
+          <Icon name="plus" size={12} /> صورت‌جلسهٔ جدید
+        </button>
+      </div>
+      {items === null ? (
+        <SkeletonRows count={4} height={42} />
+      ) : items.length === 0 ? (
+        <div className="dcard-empty">برای این پروژه صورت‌جلسه‌ای ثبت نشده.</div>
+      ) : (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 7 }}>
+          {items.map((m) => (
+            <div key={m.id} onClick={() => navigate(`/meetings/${m.id}`)}
+              style={{ padding: 11, background: 'var(--paper)', border: '1px solid var(--rule)', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 9 }}>
+              <Icon name="meetings" size={13} />
+              <span style={{ flex: 1, fontWeight: 500 }}>{m.title}</span>
+              <span style={{ fontFamily: 'var(--mono)', fontSize: 10, color: 'var(--ink-3)' }}>{m.type}</span>
+              <span style={{ fontFamily: 'var(--mono)', fontSize: 10, color: 'var(--ink-3)' }}>{m.state}</span>
+              {m.held_at ? <span style={{ fontFamily: 'var(--mono)', fontSize: 10, color: 'var(--ink-3)' }}>{m.held_at.slice(0, 10)}</span> : null}
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

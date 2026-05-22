@@ -139,6 +139,7 @@ Route::prefix('api/v1')
 
             // داشبورد
             Route::get('dashboard', [DashboardController::class, 'index']);
+            Route::get('dashboard/nav-counts', [DashboardController::class, 'navCounts']);
             Route::get('search', [\App\Http\Controllers\Api\V1\SearchController::class, 'index']);
 
             // تقویم — رویدادهای وظایف و صورتجلسه‌ها در بازهٔ زمانی.
@@ -158,6 +159,7 @@ Route::prefix('api/v1')
             // بُردِ پروژه
             Route::get('projects/{project}/board', [BoardController::class, 'show']);
             Route::post('projects/{project}/board/columns', [BoardController::class, 'storeColumn']);
+            Route::post('projects/{project}/board/columns/from-template', [BoardController::class, 'storeColumnsFromTemplate']);
             Route::put('projects/{project}/board/columns/{column}', [BoardController::class, 'updateColumn']);
             Route::delete('projects/{project}/board/columns/{column}', [BoardController::class, 'destroyColumn']);
 

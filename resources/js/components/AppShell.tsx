@@ -6,7 +6,7 @@ import { useT } from '@/lib/i18n';
 import { Icon } from '@/components/Icon';
 import { SkeletonRows } from '@/components/Skeleton';
 import { useConnectionState } from '@/lib/connection';
-import { faRelative, initials } from '@/lib/format';
+import { faNum, faRelative, initials } from '@/lib/format';
 import '@css/components/animations.css';
 
 interface NavItem {
@@ -106,6 +106,30 @@ function notifText(item: NotificationItem): string {
   );
 }
 
+interface NavCounts {
+  tasks_active?: number;
+  tasks_done_today?: number;
+  letters_unread?: number;
+  meetings_upcoming?: number;
+}
+
+/** Badge mapping for nav items — returns null if no counts to show. */
+function navBadgeFor(to: string, c: NavCounts): { done?: number; todo?: number } | null {
+  if (to === '/tasks') {
+    const out: { done?: number; todo?: number } = {};
+    if (c.tasks_done_today && c.tasks_done_today > 0) out.done = c.tasks_done_today;
+    if (c.tasks_active && c.tasks_active > 0) out.todo = c.tasks_active;
+    return Object.keys(out).length ? out : null;
+  }
+  if (to === '/letters' && c.letters_unread && c.letters_unread > 0) {
+    return { todo: c.letters_unread };
+  }
+  if (to === '/meetings' && c.meetings_upcoming && c.meetings_upcoming > 0) {
+    return { todo: c.meetings_upcoming };
+  }
+  return null;
+}
+
 export function AppShell() {
   const { user, logout, impersonation, endImpersonation } = useAuth();
   const t = useT();
@@ -119,6 +143,7 @@ export function AppShell() {
   const [mentions, setMentions] = useState<MentionItem[] | null>(null);
   const [mentionFilter, setMentionFilter] = useState<'all' | 'unseen'>('all');
   const [badge, setBadge] = useState(0);
+  const [navCounts, setNavCounts] = useState<{ tasks_active?: number; tasks_done_today?: number; letters_unread?: number; meetings_upcoming?: number }>({});
   const [workspace, setWorkspace] = useState<string>('');
   const [searchQ, setSearchQ] = useState('');
   const [searchOpen, setSearchOpen] = useState(false);
@@ -155,6 +180,11 @@ export function AppShell() {
       api.get<Envelope<{ unseen_count?: number }>>('/mentions/unseen-count')
         .then((r) => r.data.data?.unseen_count ?? 0).catch(() => 0),
     ]).then(([n, m]) => setBadge(n + m));
+
+    // شمارنده‌های ناوبری
+    api.get<Envelope<typeof navCounts>>('/dashboard/nav-counts')
+      .then((r) => setNavCounts(r.data.data ?? {}))
+      .catch(() => undefined);
   }, []);
 
   useEffect(refreshBadge, [refreshBadge]);
@@ -302,18 +332,42 @@ export function AppShell() {
             return (
               <div className="nav-sec" key={group.sectionKey}>
                 <div className="nav-label">{t(group.sectionKey)}</div>
-                {items.map((item) => (
-                  <NavLink
-                    key={item.to}
-                    to={item.to}
-                    end={item.end}
-                    className={({ isActive }) => (isActive ? 'nav-item on' : 'nav-item')}
-                    onClick={() => setNavOpen(false)}
-                  >
-                    <Icon name={item.icon} size={16} />
-                    <span>{t(item.labelKey)}</span>
-                  </NavLink>
-                ))}
+                {items.map((item) => {
+                  const badgeInfo = navBadgeFor(item.to, navCounts);
+                  return (
+                    <NavLink
+                      key={item.to}
+                      to={item.to}
+                      end={item.end}
+                      className={({ isActive }) => (isActive ? 'nav-item on' : 'nav-item')}
+                      onClick={() => setNavOpen(false)}
+                    >
+                      <Icon name={item.icon} size={16} />
+                      <span style={{ flex: 1 }}>{t(item.labelKey)}</span>
+                      {badgeInfo ? (
+                        <span style={{
+                          display: 'inline-flex', gap: 4, alignItems: 'center',
+                          fontFamily: 'var(--sans)', fontSize: 10.5,
+                        }}>
+                          {badgeInfo.done != null ? (
+                            <span style={{
+                              padding: '1px 6px', borderRadius: 8,
+                              background: 'color-mix(in oklab, var(--ok) 18%, transparent)',
+                              color: 'var(--ok)', fontWeight: 600,
+                            }} title="انجام‌شده">{faNum(badgeInfo.done)}</span>
+                          ) : null}
+                          {badgeInfo.todo != null ? (
+                            <span style={{
+                              padding: '1px 6px', borderRadius: 8,
+                              background: 'color-mix(in oklab, var(--warn) 18%, transparent)',
+                              color: 'var(--warn)', fontWeight: 600,
+                            }} title="باز / نیازمندِ توجه">{faNum(badgeInfo.todo)}</span>
+                          ) : null}
+                        </span>
+                      ) : null}
+                    </NavLink>
+                  );
+                })}
               </div>
             );
           })}

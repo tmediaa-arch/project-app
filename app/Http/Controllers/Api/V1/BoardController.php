@@ -42,6 +42,7 @@ class BoardController extends ApiController
                 'id' => $column->id,
                 'title' => $column->title,
                 'preset_type' => $column->preset_type,
+                'color' => $column->color,
                 'position' => $column->position,
                 'progress_percent' => (float) $column->progress_percent,
                 'is_done_column' => (bool) $column->is_done_column,
@@ -66,6 +67,7 @@ class BoardController extends ApiController
         $data = $request->validate([
             'title' => ['required', 'string', 'max:255'],
             'preset_type' => ['nullable', 'in:kanban,org_unit,team_member,weekday,custom'],
+            'color' => ['nullable', 'string', 'max:9'],
             'is_done_column' => ['nullable', 'boolean'],
         ]);
 
@@ -73,11 +75,80 @@ class BoardController extends ApiController
         $column = $board->columns()->create([
             'title' => $data['title'],
             'preset_type' => $data['preset_type'] ?? 'custom',
+            'color' => $data['color'] ?? null,
             'is_done_column' => $data['is_done_column'] ?? false,
             'position' => $board->columns()->count(),
         ]);
 
-        return $this->created('ستون افزوده شد.', ['id' => $column->id, 'title' => $column->title]);
+        return $this->created('ستون افزوده شد.', [
+            'id' => $column->id,
+            'title' => $column->title,
+            'color' => $column->color,
+        ]);
+    }
+
+    /**
+     * افزودنِ گروهی از ستون‌های پیش‌فرض (template) به بُرد.
+     *
+     * @bodyParam template string required یکی از: kanban|weekday|team_member|org_unit
+     */
+    public function storeColumnsFromTemplate(Request $request, Project $project): JsonResponse
+    {
+        $this->authorizeManager($project);
+        $data = $request->validate([
+            'template' => ['required', 'in:kanban,weekday,team_member,org_unit'],
+        ]);
+
+        $titles = $this->templateTitles($data['template'], $project);
+        $colors = $this->templateColors($data['template']);
+        $board = $project->board()->firstOrFail();
+        $startPos = $board->columns()->count();
+        $created = [];
+
+        foreach ($titles as $i => $title) {
+            $col = $board->columns()->create([
+                'title' => $title,
+                'preset_type' => $data['template'],
+                'color' => $colors[$i % count($colors)],
+                'position' => $startPos + $i,
+                'is_done_column' => $data['template'] === 'kanban' && $title === 'انجام شده',
+            ]);
+            $created[] = ['id' => $col->id, 'title' => $col->title, 'color' => $col->color];
+        }
+
+        return $this->created('ستون‌ها از قالب افزوده شدند.', ['columns' => $created]);
+    }
+
+    /** پیش‌فرض‌های هر قالب. */
+    private function templateTitles(string $template, Project $project): array
+    {
+        return match ($template) {
+            'kanban' => ['برای انجام', 'در حال انجام', 'انجام شده', 'انجام نشده', 'لغو شده'],
+            'org_unit' => ['واحد فروش', 'واحد مالی', 'واحد بازاریابی'],
+            'weekday' => app()->getLocale() === 'fa'
+                ? ['شنبه', 'یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنجشنبه', 'جمعه']
+                : ['Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+            'team_member' => $project->members()
+                ->select('users.id', 'users.first_name', 'users.last_name')
+                ->get()
+                ->map(fn ($u) => trim($u->first_name . ' ' . $u->last_name))
+                ->filter()
+                ->values()
+                ->all(),
+            default => [],
+        };
+    }
+
+    /** رنگ‌های پیش‌فرض برای هر قالب. */
+    private function templateColors(string $template): array
+    {
+        return match ($template) {
+            'kanban' => ['#94a3b8', '#3b82f6', '#16a34a', '#dc2626', '#64748b'],
+            'org_unit' => ['#7c3aed', '#16a34a', '#ea580c'],
+            'weekday' => ['#3b82f6', '#06b6d4', '#16a34a', '#ea580c', '#dc2626', '#7c3aed', '#64748b'],
+            'team_member' => ['#3b82f6', '#16a34a', '#dc2626', '#7c3aed', '#06b6d4', '#ea580c', '#db2777'],
+            default => ['#94a3b8'],
+        };
     }
 
     /**
@@ -96,6 +167,7 @@ class BoardController extends ApiController
         $data = $request->validate([
             'title' => ['sometimes', 'string', 'max:255'],
             'position' => ['sometimes', 'integer', 'min:0'],
+            'color' => ['sometimes', 'nullable', 'string', 'max:9'],
             'is_done_column' => ['sometimes', 'boolean'],
         ]);
 
