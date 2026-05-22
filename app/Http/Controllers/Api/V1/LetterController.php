@@ -45,6 +45,12 @@ class LetterController extends ApiController
                 $term = '%' . $request->string('search') . '%';
                 $q->where(fn ($w) => $w->where('subject', 'like', $term)->orWhere('body', 'like', $term));
             })
+            // فیلتر بر اساس بازهٔ تاریخی (آیتم #23)
+            ->when($request->filled('from'), fn ($q) => $q->where('created_at', '>=', $request->date('from')))
+            ->when($request->filled('to'), fn ($q) => $q->where('created_at', '<=', $request->date('to')))
+            // جستجو بر اساس پروندهٔ مشتری متصل (آیتم #105)
+            ->when($request->filled('customer_file_id'), fn ($q) =>
+                $q->whereHas('customerFiles', fn ($r) => $r->where('customer_files.id', $request->integer('customer_file_id'))))
             ->with('author')
             ->withCount('letterRecipients')
             ->withCount(['letterRecipients as is_unread' => fn ($q) => $q

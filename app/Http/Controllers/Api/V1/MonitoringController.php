@@ -80,19 +80,63 @@ class MonitoringController extends ApiController
      *
      * @response 200 {"success":true,"message":"مانیتورینگِ پروژه‌ها.","data":[{"id":1,"title":"پروژهٔ نمونه","status":"active","progress_percent":40,"tasks_count":24}]}
      */
-    public function projects(): JsonResponse
+    public function projects(Request $request): JsonResponse
     {
         $this->authorizeMonitoring();
 
-        $projects = Project::withCount('tasks')->get()->map(fn (Project $project): array => [
+        $sort = (string) $request->input('sort', 'default');
+        $groupId = $request->integer('project_group_id');
+
+        $q = Project::query()
+            ->when($groupId, fn ($qq) => $qq->whereHas('groups', fn ($r) => $r->where('project_group_categories.id', $groupId)))
+            ->withCount(['tasks', 'tasks as late_tasks_count' => fn ($qq) =>
+                $qq->whereNotNull('due_at')->where('due_at', '<', now())->where('state', '!=', 'completed')])
+            ->withMax(['tasks as last_completed_at' => fn ($qq) => $qq->where('state', 'completed')], 'completed_at');
+
+        // مرتب‌سازی (آیتم #31)
+        $q = match ($sort) {
+            'last_task'   => $q->orderByDesc('last_completed_at'),
+            'most_late'   => $q->orderByDesc('late_tasks_count'),
+            'least_late'  => $q->orderBy('late_tasks_count'),
+            'completed'   => $q->orderByDesc('progress_percent'),
+            default       => $q->orderBy('created_at'),
+        };
+
+        $projects = $q->get()->map(fn (Project $project): array => [
             'id' => $project->id,
             'title' => $project->title,
             'status' => $project->status,
             'progress_percent' => (float) $project->progress_percent,
             'tasks_count' => $project->tasks_count,
+            'late_tasks_count' => (int) ($project->late_tasks_count ?? 0),
+            'last_completed_at' => $project->last_completed_at,
         ]);
 
         return $this->ok('مانیتورینگِ پروژه‌ها.', $projects);
+    }
+
+    /**
+     * گروه‌بندیِ پروژه‌ها در مانیتورینگ (آیتم #39).
+     *
+     * بازگرداندنِ پروژه‌ها به‌تفکیکِ گروه‌بندی، برای breakdown chart.
+     */
+    public function projectsByGroup(): JsonResponse
+    {
+        $this->authorizeMonitoring();
+
+        $groups = \App\Models\Tenant\ProjectGroupCategory::with(['projects' => fn ($q) =>
+            $q->withCount('tasks')])->get();
+
+        $rows = $groups->map(fn ($g) => [
+            'id' => $g->id,
+            'title' => $g->title,
+            'color' => $g->color,
+            'projects_count' => $g->projects->count(),
+            'tasks_count' => $g->projects->sum('tasks_count'),
+            'avg_progress' => round($g->projects->avg('progress_percent') ?? 0, 1),
+        ]);
+
+        return $this->ok('پروژه‌ها به‌تفکیکِ گروه‌بندی.', $rows);
     }
 
     /**
@@ -112,6 +156,11 @@ class MonitoringController extends ApiController
         $tasks = Task::query()
             ->when($request->filled('state'), fn ($q) => $q->where('state', $request->string('state')))
             ->when($request->filled('project_id'), fn ($q) => $q->where('project_id', $request->integer('project_id')))
+            ->when($request->filled('board_column_id'), fn ($q) => $q->where('board_column_id', $request->integer('board_column_id')))
+            ->when($request->filled('project_group_id'), fn ($q) =>
+                $q->whereHas('project.groups', fn ($r) => $r->where('project_group_categories.id', $request->integer('project_group_id'))))
+            ->when($request->filled('from'), fn ($q) => $q->where('created_at', '>=', $request->date('from')))
+            ->when($request->filled('to'), fn ($q) => $q->where('created_at', '<=', $request->date('to')))
             ->with(['creator', 'assignees', 'project'])
             ->latest()
             ->paginate(50);

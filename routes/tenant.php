@@ -356,6 +356,7 @@ Route::prefix('api/v1')
                 Route::get('meetings', [MonitoringController::class, 'meetings']);
                 Route::get('chart', [MonitoringController::class, 'chart']);
                 Route::get('tasks-donut', [MonitoringController::class, 'tasksDonut']);
+                Route::get('projects-by-group', [MonitoringController::class, 'projectsByGroup']);
 
                 // تحلیلگر (Analyzer) — F-MON-7..10
                 Route::get('analyzer/drill-down', [MonitoringController::class, 'analyzerDrillDown']);

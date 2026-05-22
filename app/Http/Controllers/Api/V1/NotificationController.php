@@ -23,9 +23,22 @@ class NotificationController extends ApiController
      *
      * @response 200 {"success":true,"message":"فهرستِ اعلان‌ها.","data":[{"id":"uuid","type":"App\\Notifications\\TaskAssigned","data":{},"read_at":null}],"meta":{"current_page":1,"last_page":1,"per_page":20,"total":1}}
      */
-    public function index(): JsonResponse
+    public function index(\Illuminate\Http\Request $request): JsonResponse
     {
-        $notifications = auth('api')->user()->notifications()->paginate(20);
+        // فیلترها (آیتم‌های #5، #6):
+        //  - type=meeting|task|letter|chat — کلیدِ ماژول
+        //  - unread=true — فقط نخوانده‌ها
+        $type = (string) $request->input('type', '');
+        $unreadOnly = (bool) $request->boolean('unread');
+
+        $q = auth('api')->user()->notifications();
+        if ($type !== '') {
+            $q->where('type', 'like', '%' . $type . '%');
+        }
+        if ($unreadOnly) {
+            $q->whereNull('read_at');
+        }
+        $notifications = $q->paginate(20);
 
         return $this->paginated('فهرستِ اعلان‌ها.', $notifications, NotificationResource::collection($notifications));
     }
