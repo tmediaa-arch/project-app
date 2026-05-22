@@ -33,6 +33,19 @@ class TaskResource extends JsonResource
             'creator' => UserSummaryResource::make($this->whenLoaded('creator')),
             'assignees' => UserSummaryResource::collection($this->whenLoaded('assignees')),
             'project' => ProjectResource::make($this->whenLoaded('project')),
+            'labels' => $this->whenLoaded('labels', fn () => $this->labels->map(fn ($l) => [
+                'id' => $l->id, 'name' => $l->name, 'color' => $l->color,
+            ])->all()),
+            'checklist_done' => $this->when(isset($this->checklist_done), fn () => (int) $this->checklist_done),
+            'checklist_total' => $this->when(isset($this->checklist_items_count), fn () => (int) $this->checklist_items_count),
+            'comments_count' => $this->when(isset($this->comments_count), fn () => (int) $this->comments_count),
+            'attachments_count' => $this->when(isset($this->attachments_count), fn () => (int) $this->attachments_count),
+            'cover_image_url' => $this->when($this->relationLoaded('attachments'), function () {
+                $img = $this->attachments->first(fn ($a) => str_starts_with((string) $a->mime_type, 'image/'));
+                if (! $img || ! $img->path) return null;
+                try { return \Illuminate\Support\Facades\Storage::disk($img->disk)->url($img->path); }
+                catch (\Throwable) { return null; }
+            }),
             'recurrence' => $this->whenLoaded('recurrenceRule', fn (): ?array => $this->recurrenceRule ? [
                 'frequency' => $this->recurrenceRule->frequency,
                 'interval' => (int) $this->recurrenceRule->interval,

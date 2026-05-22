@@ -33,7 +33,10 @@ class BoardController extends ApiController
     {
         $this->authorizeMember($project);
 
-        $board = $project->board()->with('columns.tasks.assignees')->firstOrFail();
+        $board = $project->board()->with([
+            'columns.tasks' => fn ($q) => $q->withCount(['checklistItems', 'checklistItems as checklist_done' => fn ($r) => $r->where('is_done', true), 'reports as comments_count', 'attachments as attachments_count'])
+                ->with('assignees', 'labels'),
+        ])->firstOrFail();
 
         return $this->ok('بُردِ پروژه.', [
             'board_id' => $board->id,

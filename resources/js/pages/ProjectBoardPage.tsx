@@ -38,6 +38,14 @@ interface BoardTask {
 interface BoardTaskFull extends BoardTask {
   created_at?: string | null;
   updated_at?: string | null;
+  weight?: number | null;
+  progress_percent?: number;
+  labels?: Array<{ id: number; name: string; color: string }>;
+  cover_image_url?: string | null;
+  checklist_done?: number;
+  checklist_total?: number;
+  comments_count?: number;
+  attachments_count?: number;
 }
 interface BoardColumn {
   id: number;
@@ -408,26 +416,15 @@ export function ProjectBoardPage() {
                   <div className="bcol-empty">وظیفه‌ای نیست</div>
                 ) : (
                   sorted.map((t) => (
-                    <div
-                      className="tcard"
+                    <RichKanbanCard
                       key={t.id}
-                      draggable
+                      task={t}
+                      compact={density === 'compact'}
+                      isDragging={dragTaskId === t.id}
+                      onClick={() => setOpenTaskId(t.id)}
                       onDragStart={() => setDragTaskId(t.id)}
                       onDragEnd={() => { setDragTaskId(null); setDragOverCol(null); }}
-                      onClick={() => setOpenTaskId(t.id)}
-                      style={{ cursor: 'pointer', opacity: dragTaskId === t.id ? 0.5 : 1, padding: density === 'compact' ? '6px 9px' : undefined }}
-                    >
-                      <div className="tct" style={density === 'compact' ? { fontSize: 12 } : undefined}>{t.title}</div>
-                      {density === 'compact' && !t.due_at && (t.assignees ?? []).length === 0 ? null : (
-                      <div className="tcm">
-                        {t.due_at ? <span>{faDueLabel(t.due_at)}</span> : null}
-                        <div style={{ flex: 1 }} />
-                        {(t.assignees ?? []).slice(0, 3).map((a) => (
-                          <span className="av" key={a.id}>{initials(a.full_name)}</span>
-                        ))}
-                      </div>
-                      )}
-                    </div>
+                    />
                   ))
                 )}
                 <button
@@ -1748,6 +1745,160 @@ function RichTaskFormModal({ projectId, columnId, onClose, onCreated }: {
           </button>
         </div>
       </form>
+    </div>
+  );
+}
+
+/* ───────── Rich kanban card (#10) ───────── */
+
+function RichKanbanCard({ task, compact, isDragging, onClick, onDragStart, onDragEnd }: {
+  task: BoardTaskFull;
+  compact: boolean;
+  isDragging: boolean;
+  onClick: () => void;
+  onDragStart: () => void;
+  onDragEnd: () => void;
+}) {
+  const isLate = task.due_at && new Date(task.due_at) < new Date() && task.state !== 'completed';
+  const isCompleted = task.state === 'completed';
+  const priority: 'high' | 'mid' | 'low' = (task.weight ?? 0) >= 7 ? 'high' : (task.weight ?? 0) >= 3 ? 'mid' : 'low';
+  const checklistTotal = task.checklist_total ?? 0;
+  const checklistDone = task.checklist_done ?? 0;
+  const checklistPct = checklistTotal > 0 ? Math.round((checklistDone / checklistTotal) * 100) : 0;
+  const priColor = priority === 'high' ? 'var(--warn)' : priority === 'mid' ? 'var(--accent)' : 'var(--rule-strong)';
+
+  return (
+    <div
+      className={`kcard${compact ? ' compact' : ''}${isCompleted ? ' done' : ''}`}
+      draggable
+      onClick={onClick}
+      onDragStart={onDragStart}
+      onDragEnd={onDragEnd}
+      style={{
+        position: 'relative',
+        background: 'var(--paper)',
+        border: '1px solid var(--rule)',
+        marginBottom: 8,
+        cursor: 'pointer',
+        opacity: isDragging ? 0.5 : 1,
+        transition: 'all 180ms ease',
+        overflow: 'hidden',
+      }}
+    >
+      {/* priority bar */}
+      <div style={{
+        position: 'absolute', insetInlineStart: 0, top: 0, bottom: 0, width: 3,
+        background: priColor,
+      }} />
+
+      {/* image attachment thumbnail */}
+      {task.cover_image_url && !compact ? (
+        <div style={{
+          height: 100, background: `url(${task.cover_image_url}) center/cover, var(--paper-sunk)`,
+          borderBottom: '1px solid var(--rule-soft)',
+        }} />
+      ) : null}
+
+      <div style={{ padding: compact ? '6px 9px 6px 12px' : '9px 11px 9px 14px' }}>
+        {/* labels + ID */}
+        {((task.labels ?? []).length > 0 || !compact) ? (
+          <div style={{ display: 'flex', alignItems: 'center', gap: 5, flexWrap: 'wrap', marginBottom: 5 }}>
+            {(task.labels ?? []).slice(0, 3).map((l) => (
+              <span key={l.id} style={{
+                padding: '1px 7px', fontSize: 9.5, color: '#fff',
+                background: l.color, borderRadius: 2,
+              }}>{l.name}</span>
+            ))}
+            {isLate ? (
+              <span style={{
+                padding: '1px 7px', fontSize: 9.5, fontWeight: 600,
+                background: 'color-mix(in oklab, var(--warn) 14%, transparent)',
+                color: 'var(--warn)',
+              }}>تأخیر</span>
+            ) : null}
+            <span style={{ marginInlineStart: 'auto', fontFamily: 'var(--mono)', fontSize: 9, color: 'var(--ink-4)' }}>
+              #{faNum(task.id)}
+            </span>
+          </div>
+        ) : null}
+
+        {/* title */}
+        <div style={{
+          fontSize: compact ? 12 : 13,
+          fontWeight: 500,
+          lineHeight: 1.55,
+          color: isCompleted ? 'var(--ink-3)' : 'var(--ink)',
+          textDecoration: isCompleted ? 'line-through' : 'none',
+        }}>
+          {task.title}
+        </div>
+
+        {/* checklist progress */}
+        {checklistTotal > 0 && !compact ? (
+          <div style={{ marginTop: 7 }}>
+            <div style={{ height: 5, background: 'var(--paper-sunk)', border: '1px solid var(--rule-soft)', position: 'relative', overflow: 'hidden' }}>
+              <div style={{
+                position: 'absolute', inset: 0, insetInlineEnd: 'auto', width: `${checklistPct}%`,
+                background: checklistPct >= 100 ? 'var(--ok)' : 'var(--accent)',
+              }} />
+            </div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 3, fontFamily: 'var(--mono)', fontSize: 9, color: 'var(--ink-3)' }}>
+              <span>{faNum(checklistDone)} از {faNum(checklistTotal)} چک‌لیست</span>
+              {task.attachments_count ? <span>{faNum(task.attachments_count)} پیوست</span> : null}
+            </div>
+          </div>
+        ) : null}
+
+        {/* foot */}
+        {!compact ? (
+          <div style={{ display: 'flex', alignItems: 'center', marginTop: 8, fontSize: 10, color: 'var(--ink-3)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontFamily: 'var(--mono)' }}>
+              {task.due_at ? (
+                <span style={{ color: isLate ? 'var(--warn)' : 'var(--ink-3)', fontWeight: isLate ? 600 : 400 }}>
+                  {faDueLabel(task.due_at)}
+                </span>
+              ) : null}
+              {task.comments_count ? (
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3 }}>
+                  <Icon name="chat" size={10} />{faNum(task.comments_count)}
+                </span>
+              ) : null}
+            </div>
+            <div style={{ flex: 1 }} />
+            <div style={{ display: 'flex' }}>
+              {(task.assignees ?? []).slice(0, 3).map((a, i) => (
+                <span key={a.id} style={{
+                  width: 22, height: 22, borderRadius: '50%',
+                  background: 'var(--accent-soft)', color: 'var(--accent-ink)',
+                  border: '1.5px solid var(--paper)', display: 'inline-grid', placeItems: 'center',
+                  fontSize: 9, fontWeight: 600,
+                  marginInlineStart: i > 0 ? -7 : 0,
+                }}>{initials(a.full_name)}</span>
+              ))}
+              {(task.assignees ?? []).length > 3 ? (
+                <span style={{
+                  width: 22, height: 22, borderRadius: '50%',
+                  background: 'var(--paper-sunk)', border: '1.5px solid var(--paper)',
+                  display: 'inline-grid', placeItems: 'center', fontSize: 8.5,
+                  marginInlineStart: -7,
+                }}>+{faNum((task.assignees ?? []).length - 3)}</span>
+              ) : null}
+            </div>
+          </div>
+        ) : (
+          <div style={{ display: 'flex', alignItems: 'center', gap: 7, marginTop: 4, fontSize: 9.5, color: 'var(--ink-3)', fontFamily: 'var(--mono)' }}>
+            {task.due_at ? <span>{faDueLabel(task.due_at)}</span> : null}
+            <div style={{ flex: 1 }} />
+            {(task.assignees ?? []).slice(0, 2).map((a) => (
+              <span key={a.id} style={{
+                width: 16, height: 16, borderRadius: '50%',
+                background: 'var(--accent-soft)', color: 'var(--accent-ink)',
+                display: 'inline-grid', placeItems: 'center', fontSize: 7.5, fontWeight: 600,
+              }}>{initials(a.full_name)}</span>
+            ))}
+          </div>
+        )}
+      </div>
     </div>
   );
 }
