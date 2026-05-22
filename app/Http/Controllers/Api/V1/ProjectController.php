@@ -101,7 +101,6 @@ class ProjectController extends ApiController
                 'title' => $project->title,
                 'creator_id' => $user->id,
                 'project_id' => $project->id,
-                'notifications_enabled' => true,
             ]);
             $conversation->members()->create([
                 'user_id' => $user->id,
@@ -151,7 +150,6 @@ class ProjectController extends ApiController
                 'title' => $project->title,
                 'creator_id' => auth('api')->id(),
                 'project_id' => $project->id,
-                'notifications_enabled' => true,
             ]);
         }
 
