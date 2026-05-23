@@ -1139,13 +1139,23 @@ function TaskDetailModal({ taskId, onClose, onChanged, flash }: {
   }
 
   return (
-    <div className="mov" onClick={onClose}>
-      <div className="mbox" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 620, maxHeight: '85dvh', display: 'flex', flexDirection: 'column' }}>
-        <div className="mbox-h">
-          <h3 style={{ flex: 1 }}>{data?.title ?? 'در حالِ بارگذاری…'}</h3>
-          <span style={{ fontFamily: 'var(--mono)', fontSize: 10, color: 'var(--ink-3)' }}>#{faNum(taskId)}</span>
+    <>
+      <div className="drawer-scrim" onClick={onClose} />
+      <aside className="drawer anim-drawer-left" style={{ width: 460, display: 'flex', flexDirection: 'column' }}>
+        <div className="drawer-h">
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <h3 style={{ fontSize: 14.5, fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+              {data?.title ?? 'در حالِ بارگذاری…'}
+            </h3>
+            <div style={{ fontFamily: 'var(--mono)', fontSize: 9.5, color: 'var(--ink-3)', marginTop: 2 }}>
+              #{faNum(taskId)}
+            </div>
+          </div>
+          <button className="drawer-x" onClick={onClose} aria-label="بستن">
+            <Icon name="close" size={14} />
+          </button>
         </div>
-        <div className="mbox-b" style={{ overflowY: 'auto' }}>
+        <div className="drawer-body" style={{ padding: 16 }}>
           {data === null ? (
             <SkeletonRows count={4} height={32} />
           ) : (
@@ -1191,8 +1201,7 @@ function TaskDetailModal({ taskId, onClose, onChanged, flash }: {
             </>
           )}
         </div>
-        <div className="mbox-f">
-          <button type="button" className="btn" onClick={onClose}>بستن</button>
+        <div style={{ display: 'flex', gap: 7, padding: 12, borderTop: '1px solid var(--rule)', background: 'var(--paper-2)' }}>
           {data?.state === 'completed' ? (
             <button className="btn" disabled={busy} aria-busy={busy} onClick={() => void reopen()}>
               <Icon name="restore" size={12} /> بازگشایی
@@ -1205,9 +1214,10 @@ function TaskDetailModal({ taskId, onClose, onChanged, flash }: {
           <button className="btn danger" disabled={busy} aria-busy={busy} onClick={() => void remove()}>
             <Icon name="trash" size={12} /> حذف
           </button>
+          <button type="button" className="btn" onClick={onClose} style={{ marginInlineStart: 'auto' }}>بستن</button>
         </div>
-      </div>
-    </div>
+      </aside>
+    </>
   );
 }
 
