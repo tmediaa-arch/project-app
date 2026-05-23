@@ -126,7 +126,10 @@ export function ProjectsListPage() {
   }, [projects, tab, search, sortKey, pinnedOnly]);
 
   return (
-    <div className="dash wide projects-page" style={{ display: 'grid', gridTemplateColumns: filterOpen ? '1fr 280px' : '1fr', gap: 16 }}>
+    <div className="dash wide projects-page" style={{
+      display: 'grid', gridTemplateColumns: filterOpen ? '1fr 280px' : '1fr', gap: 16,
+      minHeight: 'calc(100dvh - 64px)', alignItems: 'stretch',
+    }}>
       <div>
       <div className="greet">
         <div className="gm">میزکار · پروژه‌ها</div>
@@ -294,7 +297,8 @@ export function ProjectsListPage() {
       {filterOpen ? (
         <aside className="context-aside" style={{
           background: 'var(--paper)', border: '1px solid var(--rule)', padding: 14,
-          alignSelf: 'flex-start', position: 'sticky', top: 14, maxHeight: 'calc(100dvh - 28px)', overflowY: 'auto',
+          alignSelf: 'stretch', position: 'sticky', top: 14, height: 'calc(100dvh - 80px)', overflowY: 'auto',
+          display: 'flex', flexDirection: 'column', gap: 12,
         }}>
           <div style={{ display: 'flex', alignItems: 'center', marginBottom: 12 }}>
             <h3 style={{ fontSize: 13, flex: 1 }}>فیلتر</h3>

@@ -19,6 +19,7 @@ class SupportTicketForm
         return $schema
             ->components([
                 Grid::make(12)
+                    ->columnSpanFull()
                     ->components([
                         Section::make('مستأجر و موضوع')
                             ->columnSpan(8)

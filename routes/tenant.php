@@ -398,6 +398,24 @@ Route::prefix('api/v1')
         });
     });
 
+// ---- سرویس‌دهیِ فایل‌های اختصاصیِ مستأجر روی مسیرِ /storage/* ----
+// نمادینکِ public/storage به storage/app/public ثابت اشاره می‌کند و از مستأجر
+// خبر ندارد. این مسیر فایل را از مسیرِ پسوند‌خوردهٔ مستأجر (storage/tenant{id}/
+// app/public/...) سرو می‌کند تا URLهای https://{tenant}.../storage/... کار کنند.
+Route::middleware([
+    InitializeTenancyByDomain::class,
+    PreventAccessFromCentralDomains::class,
+])->get('/storage/{path}', function (string $path) {
+    $full = storage_path('app/public/' . $path);
+    $allowedRoot = realpath(storage_path('app/public'));
+    $real = realpath($full);
+
+    abort_if($allowedRoot === false || $real === false, 404);
+    abort_unless(str_starts_with($real, $allowedRoot), 404);
+
+    return response()->file($real);
+})->where('path', '.+');
+
 // ---- پوستهٔ SPA — مسیرهای وبِ دامنهٔ مستأجر ----
 // مسیرهای api/v1 بالاتر تعریف شده‌اند و زودتر تطبیق می‌خورند؛ این مسیرِ
 // catch-all پوستهٔ React را برمی‌گرداند تا ناوبریِ سمتِ کلاینت کار کند.

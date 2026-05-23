@@ -20,6 +20,7 @@ class SystemAdminForm
         return $schema
             ->components([
                 Grid::make(12)
+                    ->columnSpanFull()
                     ->components([
                         Section::make('هویت')
                             ->columnSpan(8)

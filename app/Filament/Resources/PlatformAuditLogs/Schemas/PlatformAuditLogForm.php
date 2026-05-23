@@ -18,6 +18,7 @@ class PlatformAuditLogForm
         return $schema
             ->components([
                 Grid::make(12)
+                    ->columnSpanFull()
                     ->components([
                         Section::make('جزئیات')
                             ->columnSpan(8)

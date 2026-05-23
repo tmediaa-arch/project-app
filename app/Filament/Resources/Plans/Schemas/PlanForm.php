@@ -23,6 +23,7 @@ class PlanForm
         return $schema
             ->components([
                 Grid::make(12)
+                    ->columnSpanFull()
                     ->components([
                         Section::make('اطلاعات پلن')
                             ->description('نام و شناسهٔ پلن و رتبهٔ آن برای قاعدهٔ ارتقا.')

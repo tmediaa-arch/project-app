@@ -111,6 +111,7 @@ interface NavCounts {
   tasks_done_today?: number;
   letters_unread?: number;
   meetings_upcoming?: number;
+  chat_unread?: number;
 }
 
 /** Badge mapping for nav items — returns null if no counts to show. */
@@ -126,6 +127,9 @@ function navBadgeFor(to: string, c: NavCounts): { done?: number; todo?: number }
   }
   if (to === '/meetings' && c.meetings_upcoming && c.meetings_upcoming > 0) {
     return { todo: c.meetings_upcoming };
+  }
+  if (to === '/chat' && c.chat_unread && c.chat_unread > 0) {
+    return { todo: c.chat_unread };
   }
   return null;
 }

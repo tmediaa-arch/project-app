@@ -106,15 +106,17 @@ class TenantsTable
                     ->modalDescription('ورود به‌جای مشتری ثبتِ ممیزی می‌شود و در نوار بالای میزکار قابلِ مشاهده است. لطفاً دلیل را با دقت بنویسید.')
                     ->action(function (Tenant $r, array $data): void {
                         // ساختِ یک توکنِ impersonation با TTL ۱۵ دقیقه‌ای.
+                        // در جدولِ central ذخیره می‌شود تا CacheTenancyBootstrapper
+                        // در زمانِ مصرف اختلال ایجاد نکند.
                         $token = 'imp_' . Str::random(48);
-                        $payload = [
+                        \App\Models\Central\ImpersonationToken::create([
+                            'token' => $token,
+                            'tenant_id' => $r->id,
                             'admin_id' => auth()->id(),
                             'admin_name' => auth()->user()?->name,
                             'reason' => $data['reason'],
-                            'created_at' => now()->toIso8601String(),
-                            'expires_at' => now()->addMinutes(15)->toIso8601String(),
-                        ];
-                        cache()->put("impersonation.{$token}", $payload, now()->addMinutes(15));
+                            'expires_at' => now()->addMinutes(15),
+                        ]);
 
                         app(PlatformAuditService::class)->log(
                             'impersonated',
@@ -138,7 +140,7 @@ class TenantsTable
                             ->body('در ۱۵ دقیقهٔ آینده معتبر است.')
                             ->success()
                             ->actions([
-                                \Filament\Notifications\Actions\Action::make('open')
+                                Action::make('open')
                                     ->label('بازکردن میزکار در تب تازه')
                                     ->url($url, shouldOpenInNewTab: true),
                             ])

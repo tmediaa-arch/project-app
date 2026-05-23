@@ -235,11 +235,25 @@ class DashboardController extends ApiController
                 ->count();
         }
 
+        // شمارهٔ کلِ پیام‌های نخوانده در تمامِ گفتگوهای کاربر — برای badge آیتمِ «چت».
+        $chatUnread = 0;
+        if (class_exists(\App\Models\Tenant\Message::class)) {
+            $chatUnread = (int) \DB::table('messages as m')
+                ->join('conversation_members as cm', function ($j) use ($user): void {
+                    $j->on('cm.conversation_id', '=', 'm.conversation_id')
+                        ->where('cm.user_id', $user->id);
+                })
+                ->where('m.sender_id', '!=', $user->id)
+                ->whereRaw('m.id > COALESCE(cm.last_read_message_id, 0)')
+                ->count();
+        }
+
         return $this->ok('', [
             'tasks_active' => $tasksActive,
             'tasks_done_today' => $tasksDoneToday,
             'letters_unread' => $lettersUnread,
             'meetings_upcoming' => $meetingsUpcoming,
+            'chat_unread' => $chatUnread,
         ]);
     }
 }

@@ -117,6 +117,8 @@ export function ProjectBoardPage() {
   const [memberFilter, setMemberFilter] = useState<number | null>(null);
   const [density, setDensity] = useState<'rich' | 'compact'>('rich');
   const [membersOpen, setMembersOpen] = useState(false);
+  // شناسهٔ وظیفه‌ای که در حالِ ذخیرهٔ جابه‌جایی است — برای overlay لودینگ روی کارت.
+  const [savingTaskId, setSavingTaskId] = useState<number | null>(null);
 
   function flash(text: string): void {
     setToast(text);
@@ -124,10 +126,34 @@ export function ProjectBoardPage() {
   }
 
   async function moveTask(taskId: number, targetColumnId: number): Promise<void> {
+    // مرحلهٔ ۱ — به‌روزرسانیِ خوش‌بینانه: کارت بلافاصله به ستونِ مقصد می‌رود.
+    const prevBoard = board;
+    setBoard((b) => {
+      if (!b) return b;
+      const cols = b.columns.map((c) => ({ ...c, tasks: [...c.tasks] }));
+      let moved: typeof cols[number]['tasks'][number] | null = null;
+      for (const c of cols) {
+        const idx = c.tasks.findIndex((t) => t.id === taskId);
+        if (idx >= 0) { moved = c.tasks.splice(idx, 1)[0]; break; }
+      }
+      if (!moved) return b;
+      const dest = cols.find((c) => c.id === targetColumnId);
+      if (dest) {
+        moved.board_column_id = targetColumnId;
+        dest.tasks.unshift(moved);
+      }
+      return { ...b, columns: cols };
+    });
+    setSavingTaskId(taskId);
     try {
       await api.put(`/tasks/${taskId}`, { board_column_id: targetColumnId });
       loadBoard();
-    } catch (e) { flash(apiError(e)); }
+    } catch (e) {
+      setBoard(prevBoard);
+      flash(apiError(e));
+    } finally {
+      setSavingTaskId(null);
+    }
   }
 
   async function deleteColumn(col: BoardColumn): Promise<void> {
@@ -421,6 +447,7 @@ export function ProjectBoardPage() {
                       task={t}
                       compact={density === 'compact'}
                       isDragging={dragTaskId === t.id}
+                      isSaving={savingTaskId === t.id}
                       onClick={() => setOpenTaskId(t.id)}
                       onDragStart={() => setDragTaskId(t.id)}
                       onDragEnd={() => { setDragTaskId(null); setDragOverCol(null); }}
@@ -1751,10 +1778,11 @@ function RichTaskFormModal({ projectId, columnId, onClose, onCreated }: {
 
 /* ───────── Rich kanban card (#10) ───────── */
 
-function RichKanbanCard({ task, compact, isDragging, onClick, onDragStart, onDragEnd }: {
+function RichKanbanCard({ task, compact, isDragging, isSaving, onClick, onDragStart, onDragEnd }: {
   task: BoardTaskFull;
   compact: boolean;
   isDragging: boolean;
+  isSaving?: boolean;
   onClick: () => void;
   onDragStart: () => void;
   onDragEnd: () => void;
@@ -1770,7 +1798,7 @@ function RichKanbanCard({ task, compact, isDragging, onClick, onDragStart, onDra
   return (
     <div
       className={`kcard${compact ? ' compact' : ''}${isCompleted ? ' done' : ''}`}
-      draggable
+      draggable={!isSaving}
       onClick={onClick}
       onDragStart={onDragStart}
       onDragEnd={onDragEnd}
@@ -1779,12 +1807,30 @@ function RichKanbanCard({ task, compact, isDragging, onClick, onDragStart, onDra
         background: 'var(--paper)',
         border: '1px solid var(--rule)',
         marginBottom: 8,
-        cursor: 'pointer',
+        cursor: isSaving ? 'wait' : 'pointer',
         opacity: isDragging ? 0.5 : 1,
         transition: 'all 180ms ease',
         overflow: 'hidden',
+        pointerEvents: isSaving ? 'none' : 'auto',
       }}
     >
+      {isSaving ? (
+        <div style={{
+          position: 'absolute', inset: 0, background: 'color-mix(in oklab, var(--paper) 75%, transparent)',
+          display: 'grid', placeItems: 'center', zIndex: 5, backdropFilter: 'blur(1px)',
+        }}>
+          <span style={{
+            display: 'inline-flex', alignItems: 'center', gap: 6,
+            fontFamily: 'var(--mono)', fontSize: 10.5, color: 'var(--ink-2)',
+            background: 'var(--paper)', border: '1px solid var(--rule)', padding: '4px 9px',
+          }}>
+            <span className="anim-pulse" style={{
+              width: 8, height: 8, borderRadius: '50%', background: 'var(--accent)',
+            }} />
+            در حالِ ذخیره…
+          </span>
+        </div>
+      ) : null}
       {/* priority bar */}
       <div style={{
         position: 'absolute', insetInlineStart: 0, top: 0, bottom: 0, width: 3,

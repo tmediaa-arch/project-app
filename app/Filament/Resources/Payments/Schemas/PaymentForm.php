@@ -19,6 +19,7 @@ class PaymentForm
         return $schema
             ->components([
                 Grid::make(12)
+                    ->columnSpanFull()
                     ->components([
                         Section::make('مبلغ و روش')
                             ->columnSpan(8)

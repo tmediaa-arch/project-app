@@ -63,7 +63,9 @@ button{cursor:pointer}
 .ainput .pfx{padding:0 11px;font-family:var(--mono);font-size:12px;color:var(--ink-3);
   border-inline-end:1px solid var(--rule);display:flex;align-items:center;background:var(--paper-sunk)}
 .ainput .eye{padding:0 11px;display:grid;place-items:center;color:var(--ink-3);font-size:10.5px;
-  font-family:var(--mono);white-space:nowrap;border-inline-start:1px solid var(--rule);background:var(--paper-sunk)}
+  font-family:var(--mono);white-space:nowrap;border:none;background:transparent;cursor:pointer}
+.ainput .eye:hover{color:var(--ink)}
+.ainput .eye svg{width:16px;height:16px;display:block}
 .afield .fhint{font-family:var(--mono);font-size:9px;color:var(--ink-4);margin-top:5px;line-height:1.6}
 .afield .ferr{font-size:11px;color:var(--warn);margin-top:5px}
 .afgrid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
@@ -590,16 +592,45 @@ button{cursor:pointer}
   border-bottom:2px solid transparent}
 .conv-tab.on{color:var(--ink);font-weight:600;border-bottom-color:var(--accent)}
 .conv-scroll{overflow-y:auto;flex:1}
-.conv-row{display:flex;gap:10px;padding:11px 14px;border-bottom:1px solid var(--rule-soft);align-items:center}
+.conv-row{display:flex;gap:11px;padding:11px 14px;border-bottom:1px solid var(--rule-soft);align-items:center;
+  cursor:pointer;position:relative;transition:background .15s ease}
 .conv-row:hover{background:var(--paper-2)}
 .conv-row.on{background:var(--paper-2);border-inline-start:2px solid var(--accent)}
-.conv-av{width:38px;height:38px;display:grid;place-items:center;font-size:12px;font-weight:600;flex:0 0 auto;
-  background:var(--paper-sunk);border:1px solid var(--rule);color:var(--ink-2)}
+.conv-av{width:40px;height:40px;display:grid;place-items:center;font-size:12px;font-weight:600;flex:0 0 auto;
+  background:var(--paper-sunk);border:1px solid var(--rule);color:var(--ink-2);position:relative;border-radius:50%}
 .conv-av.group{background:var(--accent-soft);color:var(--accent-ink);border-color:transparent}
 .conv-av.channel{background:var(--ink);color:var(--paper);border-color:transparent}
-.conv-cx{flex:1;min-width:0}
-.conv-nm{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* رنگ‌بندیِ پایدارِ آواتارِ شخصی بر اساس hash نام */
+.conv-av.c0{background:#fde9d6;color:#8b4513;border-color:transparent}
+.conv-av.c1{background:#d6f0e7;color:#0f5d4a;border-color:transparent}
+.conv-av.c2{background:#dce8fb;color:#1d3f8a;border-color:transparent}
+.conv-av.c3{background:#f9d8e0;color:#8c2240;border-color:transparent}
+.conv-av.c4{background:#ece4f8;color:#502d8a;border-color:transparent}
+.conv-av.c5{background:#fff1c7;color:#7a5808;border-color:transparent}
+.conv-av.c6{background:#d8e9d7;color:#2f5c2b;border-color:transparent}
+.conv-av.c7{background:#fcdcdc;color:#8a2a2a;border-color:transparent}
+.conv-av .online-pip{position:absolute;inline-size:9px;block-size:9px;border-radius:50%;background:#10b981;
+  inset-block-end:0;inset-inline-end:0;border:2px solid var(--paper)}
+.conv-cx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.conv-r1{display:flex;align-items:center;gap:6px}
+.conv-nm{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+.conv-time{font-family:var(--mono);font-size:9px;color:var(--ink-4);flex:0 0 auto}
+.conv-r2{display:flex;align-items:center;gap:6px}
 .conv-meta{font-family:var(--mono);font-size:9px;color:var(--ink-3);margin-top:2px}
+.conv-prev{font-size:11.5px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+.conv-prev.unread{color:var(--ink);font-weight:600}
+.conv-typing{font-size:11.5px;color:var(--accent-ink);font-style:italic;flex:1;display:flex;align-items:center;gap:5px}
+.conv-typing .dots{display:inline-flex;gap:2px}
+.conv-typing .dots span{inline-size:4px;block-size:4px;border-radius:50%;background:currentColor;
+  animation:typingDot 1.2s infinite ease-in-out}
+.conv-typing .dots span:nth-child(2){animation-delay:.15s}
+.conv-typing .dots span:nth-child(3){animation-delay:.3s}
+@keyframes typingDot{0%,80%,100%{transform:scale(.6);opacity:.5}40%{transform:scale(1);opacity:1}}
+.conv-badge{flex:0 0 auto;min-inline-size:18px;block-size:18px;padding:0 5px;border-radius:9px;
+  background:var(--accent);color:#fff;font-family:var(--mono);font-size:9.5px;font-weight:700;
+  display:grid;place-items:center}
+.conv-mute{flex:0 0 auto;color:var(--ink-4);font-size:11px}
+.conv-pin{flex:0 0 auto;color:var(--ink-4);font-size:10px}
 .chat-main{display:flex;flex-direction:column;min-height:0;background:var(--bg)}
 .chat-head{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--rule);background:var(--paper)}
 .chat-head h3{font-size:14px;font-weight:600;flex:1}

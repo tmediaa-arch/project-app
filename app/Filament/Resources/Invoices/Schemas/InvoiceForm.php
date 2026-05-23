@@ -20,6 +20,7 @@ class InvoiceForm
         return $schema
             ->components([
                 Grid::make(12)
+                    ->columnSpanFull()
                     ->components([
                         Section::make('مستأجر و اشتراک')
                             ->columnSpan(8)

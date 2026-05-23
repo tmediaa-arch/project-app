@@ -14,6 +14,10 @@ class ConversationResource extends JsonResource
     /** @return array<string, mixed> */
     public function toArray(Request $request): array
     {
+        $authId = auth('api')->id();
+        $myMember = $this->whenLoaded('members', fn () => $this->members->firstWhere('id', $authId));
+        $latest = $this->relationLoaded('latestMessage') ? $this->latestMessage : null;
+
         return [
             'id' => $this->id,
             'type' => $this->type,
@@ -30,8 +34,19 @@ class ConversationResource extends JsonResource
             ])->values()),
             'pinned_message' => MessageResource::make($this->whenLoaded('pinnedMessage')),
             // نقشِ کاربرِ جاری در گفتگو (member/admin) — برای محدودیتِ کانال.
-            'my_role' => $this->whenLoaded('members', fn () => $this->members
-                ->firstWhere('id', auth('api')->id())?->pivot->role),
+            'my_role' => $this->whenLoaded('members', fn () => $myMember?->pivot->role),
+            // پیش‌نمایشِ آخرین پیام و زمانش برای کارتِ فهرستِ گفتگوها.
+            'last_message' => $latest ? [
+                'id' => $latest->id,
+                'type' => $latest->type,
+                'body' => $latest->body,
+                'sender_name' => $latest->sender?->full_name,
+                'created_at' => $latest->created_at?->toIso8601String(),
+            ] : null,
+            // شمارهٔ پیامِ نخوانده برای کاربرِ جاری.
+            'unread_count' => $this->when(isset($this->unread_count), fn () => (int) $this->unread_count),
+            // وضعیتِ اعلانِ کاربر در این گفتگو (mute).
+            'notifications_enabled' => $this->whenLoaded('members', fn () => (bool) ($myMember?->pivot->notifications_enabled ?? true)),
             // نامِ کانالِ خصوصیِ WebSocket برای چتِ بی‌درنگ.
             'channel' => MessageSent::channelFor((int) $this->id),
             // نامِ کانالِ حضور برای نمایشِ کاربرانِ آنلاین.

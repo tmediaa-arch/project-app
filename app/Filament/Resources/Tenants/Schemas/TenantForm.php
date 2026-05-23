@@ -21,6 +21,7 @@ class TenantForm
         return $schema
             ->components([
                 Grid::make(12)
+                    ->columnSpanFull()
                     ->components([
                         Section::make('هویت مستأجر')
                             ->description('نام سازمانِ مشتری و شناسهٔ یکتا که مبنای زیردامنه است.')

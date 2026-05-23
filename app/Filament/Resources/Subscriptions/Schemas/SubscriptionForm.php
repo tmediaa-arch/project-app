@@ -21,6 +21,7 @@ class SubscriptionForm
         return $schema
             ->components([
                 Grid::make(12)
+                    ->columnSpanFull()
                     ->components([
                         Section::make('مستأجر و پلن')
                             ->columnSpan(8)

@@ -313,16 +313,17 @@ export function MobileShell() {
 }
 
 /** نوارِ بالای صفحاتِ موبایل — برای صفحاتِ inner مثل گفتگوی یک نفره. */
-export function MobileSubHeader({ title, subtitle, onBack, right }: {
+export function MobileSubHeader({ title, subtitle, onBack, right, backIcon = 'arrow-back' }: {
   title: ReactNode;
   subtitle?: ReactNode;
   onBack: () => void;
   right?: ReactNode;
+  backIcon?: 'arrow-back' | 'close';
 }) {
   return (
     <header className="m-topbar">
       <button className="m-tb-back" onClick={onBack} aria-label="back">
-        <Icon name="caret" size={18} />
+        <Icon name={backIcon} size={18} />
       </button>
       <div className="m-tb-ttl">
         <b>{title}</b>

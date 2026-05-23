@@ -263,6 +263,7 @@ function MChatThread({ conversation, title, onBack }: {
     <div style={{ position: 'fixed', inset: 0, background: 'var(--bg)', display: 'flex', flexDirection: 'column', zIndex: 100 }}>
       <MobileSubHeader
         title={title}
+        backIcon="close"
         subtitle={conversation.type === 'direct' ? t('chat.type_direct') : conversation.type === 'group' ? t('chat.type_group') : t('chat.type_channel')}
         onBack={onBack}
         right={

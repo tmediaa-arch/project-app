@@ -35,11 +35,19 @@ class ConversationController extends ApiController
      */
     public function index(Request $request): JsonResponse
     {
+        $userId = (int) auth('api')->id();
+
         $conversations = auth('api')->user()->conversations()
             ->when($request->filled('type'), fn ($q) => $q->where('type', $request->string('type')))
             ->withCount('conversationMembers')
-            ->with('members', 'pinnedMessage.sender', 'pinnedMessage.attachments')
-            ->latest('conversations.created_at')
+            ->with('members', 'pinnedMessage.sender', 'pinnedMessage.attachments', 'latestMessage.sender')
+            ->withCount(['messages as unread_count' => function ($q) use ($userId): void {
+                $q->where('sender_id', '!=', $userId)
+                    ->whereRaw('messages.id > COALESCE((select last_read_message_id from conversation_members
+                        where conversation_members.conversation_id = messages.conversation_id
+                        and conversation_members.user_id = ?), 0)', [$userId]);
+            }])
+            ->latest('conversations.updated_at')
             ->paginate(20);
 
         return $this->paginated('فهرستِ گفتگوها.', $conversations, ConversationResource::collection($conversations));

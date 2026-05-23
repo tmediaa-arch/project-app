@@ -33,6 +33,15 @@ interface Conversation {
   my_role?: string | null;
   channel?: string;
   presence_channel?: string;
+  unread_count?: number;
+  notifications_enabled?: boolean;
+  last_message?: {
+    id: number;
+    type: string;
+    body: string;
+    sender_name: string | null;
+    created_at: string | null;
+  } | null;
 }
 interface PollOption { id: number; text: string; votes_count: number }
 interface PollQuestion { id: number; text: string; position: number; options: PollOption[] }
@@ -71,6 +80,13 @@ function renderMessageBody(body: string): React.ReactNode {
     }
     return <React.Fragment key={i}>{p}</React.Fragment>;
   });
+}
+
+/** کلاسِ رنگِ پایدارِ آواتارِ شخصی بر اساس hash نام (c0..c7). */
+function avatarColorClass(name: string): string {
+  let h = 0;
+  for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;
+  return 'c' + (h % 8);
 }
 
 function sameDay(a: string | null, b: string | null): boolean {
@@ -147,24 +163,47 @@ export function ChatPage() {
           ) : visible.length === 0 ? (
             <div className="dcard-empty">گفتگویی وجود ندارد.</div>
           ) : (
-            visible.map((c) => (
-              <div
-                key={c.id}
-                className={selected?.id === c.id ? 'conv-row on' : 'conv-row'}
-                onClick={() => setSelected(c)}
-              >
-                <span className={`conv-av ${c.type}`}>
-                  {c.type === 'direct' ? initials(convName(c)) : convName(c).slice(0, 2)}
-                </span>
-                <div className="conv-cx">
-                  <div className="conv-nm">{convName(c)}</div>
-                  <div className="conv-meta">
-                    {TYPE_LABEL[c.type]}
-                    {c.members_count ? ` · ${c.members_count} عضو` : ''}
+            visible.map((c) => {
+              const name = convName(c);
+              const colorClass = c.type === 'direct' ? avatarColorClass(name) : c.type;
+              const unread = c.unread_count ?? 0;
+              const preview = c.last_message
+                ? (c.last_message.type === 'voice' ? '🎤 پیام صوتی'
+                  : c.last_message.type === 'image' ? '🖼 تصویر'
+                  : c.last_message.type === 'file' ? '📎 فایل'
+                  : c.last_message.body)
+                : 'هنوز پیامی نیست';
+              const time = c.last_message?.created_at ? faRelative(c.last_message.created_at) : '';
+              return (
+                <div
+                  key={c.id}
+                  className={selected?.id === c.id ? 'conv-row on' : 'conv-row'}
+                  onClick={() => setSelected(c)}
+                >
+                  <span className={`conv-av ${colorClass}`}>
+                    {c.type === 'direct' ? initials(name) : name.slice(0, 2)}
+                  </span>
+                  <div className="conv-cx">
+                    <div className="conv-r1">
+                      <div className="conv-nm">{name}</div>
+                      {c.notifications_enabled === false ? (
+                        <span className="conv-mute" title="بی‌صدا">🔕</span>
+                      ) : null}
+                      {c.pinned_message ? (
+                        <span className="conv-pin" title="پیامِ سنجاق‌شده"><Icon name="pin" size={10} /></span>
+                      ) : null}
+                      <span className="conv-time">{time}</span>
+                    </div>
+                    <div className="conv-r2">
+                      <div className={unread > 0 ? 'conv-prev unread' : 'conv-prev'}>{preview}</div>
+                      {unread > 0 ? (
+                        <span className="conv-badge">{faNum(unread > 99 ? '۹۹+' : String(unread))}</span>
+                      ) : null}
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))
+              );
+            })
           )}
         </div>
       </div>

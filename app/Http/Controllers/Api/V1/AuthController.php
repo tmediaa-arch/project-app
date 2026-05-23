@@ -137,27 +137,35 @@ class AuthController extends ApiController
     {
         $data = $request->validate(['token' => ['required', 'string', 'starts_with:imp_']]);
 
-        $key = 'impersonation.' . $data['token'];
-        $payload = cache()->pull($key); // یک‌بارمصرف — پس از خواندن حذف می‌شود
-        if (! is_array($payload)) {
+        // توکن در جدولِ central نگه داشته می‌شود تا CacheTenancyBootstrapper
+        // در زمانِ مصرف اختلال ایجاد نکند.
+        $row = \App\Models\Central\ImpersonationToken::where('token', $data['token'])
+            ->whereNull('consumed_at')
+            ->where('expires_at', '>', now())
+            ->first();
+
+        if ($row === null) {
             return $this->fail('توکنِ impersonation نامعتبر یا منقضی است.', 422);
         }
 
-        // مالکِ میزکارِ جاری را برمی‌داریم.
+        // در tenant جاری باید مالک پیدا شود.
         $owner = User::where('role', 'owner')->where('status', 'active')->first();
         if (! $owner) {
             return $this->fail('این میزکار مالکِ فعالی ندارد.', 422);
         }
+
+        // یک‌بارمصرف — علامت‌گذاری به‌عنوانِ مصرف‌شده
+        $row->update(['consumed_at' => now()]);
 
         $token = (string) auth('api')->login($owner);
 
         return $this->ok('impersonation موفق بود.', array_merge(
             $this->tokenPayload($token, $owner),
             ['impersonated_by' => [
-                'admin_id' => $payload['admin_id'] ?? null,
-                'admin_name' => $payload['admin_name'] ?? null,
-                'reason' => $payload['reason'] ?? null,
-                'expires_at' => $payload['expires_at'] ?? null,
+                'admin_id' => $row->admin_id,
+                'admin_name' => $row->admin_name,
+                'reason' => $row->reason,
+                'expires_at' => $row->expires_at?->toIso8601String(),
             ]],
         ));
     }
