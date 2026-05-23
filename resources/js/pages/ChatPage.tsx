@@ -129,7 +129,17 @@ export function ChatPage() {
   const loadConversations = useCallback(() => {
     api
       .get<Envelope<Conversation[]>>('/conversations')
-      .then((r) => setConversations(r.data.data ?? []))
+      .then((r) => {
+        const list = r.data.data ?? [];
+        setConversations(list);
+        // اگر URL پارامترِ conversation داشت، آن گفتگو را به‌صورتِ خودکار باز کن.
+        const params = new URLSearchParams(window.location.search);
+        const cid = params.get('conversation');
+        if (cid) {
+          const found = list.find((c) => String(c.id) === cid);
+          if (found) setSelected(found);
+        }
+      })
       .catch(() => setConversations([]));
   }, []);
 
@@ -1193,7 +1203,7 @@ interface GalleryMessage {
   created_at: string | null;
 }
 
-type GsSection = 'general' | 'members' | 'media' | 'notifications';
+type GsSection = 'general' | 'members' | 'pinned' | 'media' | 'notifications';
 
 function GroupSettingsModal({ conversation, onClose, onSaved, flash }: {
   conversation: Conversation;
@@ -1262,17 +1272,24 @@ function GroupSettingsModal({ conversation, onClose, onSaved, flash }: {
   const isAdmin = user?.role === 'owner' || user?.role === 'admin' || conversation.my_role === 'admin';
 
   return (
-    <div className="mov" onClick={onClose}>
-      <div className="mbox ps-modal" onClick={(e) => e.stopPropagation()}>
-        <div className="mbox-h">
+    <>
+      <div className="drawer-scrim" onClick={onClose} />
+      <aside className="drawer" style={{ width: 380 }}>
+        <div className="drawer-h">
           <h3>تنظیمات {conversation.type === 'channel' ? 'کانال' : 'گروه'}</h3>
+          <button className="drawer-x" onClick={onClose} aria-label="بستن">
+            <Icon name="close" size={14} />
+          </button>
         </div>
-        <div className="ps-tabs">
+        <div className="ps-tabs" style={{ display: 'flex', borderBottom: '1px solid var(--rule)', overflowX: 'auto' }}>
           <button type="button" className={section === 'general' ? 'ps-tab on' : 'ps-tab'} onClick={() => setSection('general')}>
             <Icon name="settings" size={12} />عمومی
           </button>
           <button type="button" className={section === 'members' ? 'ps-tab on' : 'ps-tab'} onClick={() => setSection('members')}>
             <Icon name="crm" size={12} />اعضا
+          </button>
+          <button type="button" className={section === 'pinned' ? 'ps-tab on' : 'ps-tab'} onClick={() => setSection('pinned')}>
+            <Icon name="pin" size={12} />سنجاق‌شده
           </button>
           <button type="button" className={section === 'media' ? 'ps-tab on' : 'ps-tab'} onClick={() => setSection('media')}>
             <Icon name="import" size={12} />رسانه
@@ -1281,7 +1298,7 @@ function GroupSettingsModal({ conversation, onClose, onSaved, flash }: {
             <Icon name="bell" size={12} />اعلان‌ها
           </button>
         </div>
-        <div className="mbox-b">
+        <div className="drawer-body" style={{ padding: 14 }}>
           {section === 'general' ? (
             <form onSubmit={saveTitle}>
               <div className="fld"><label>عنوانِ گفتگو</label>
@@ -1325,6 +1342,27 @@ function GroupSettingsModal({ conversation, onClose, onSaved, flash }: {
             </>
           ) : null}
 
+          {section === 'pinned' ? (
+            <>
+              {conversation.pinned_message ? (
+                <div style={{ border: '1px solid var(--rule)', background: 'var(--accent-soft)', padding: 11 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 6 }}>
+                    <Icon name="pin" size={12} />
+                    <span style={{ fontFamily: 'var(--mono)', fontSize: 10, color: 'var(--accent-ink)' }}>سنجاق‌شده</span>
+                    <span style={{ marginInlineStart: 'auto', fontSize: 10, color: 'var(--ink-3)' }}>
+                      {conversation.pinned_message.sender?.full_name ?? ''}
+                    </span>
+                  </div>
+                  <div style={{ fontSize: 12.5, lineHeight: 1.7, whiteSpace: 'pre-wrap' }}>
+                    {conversation.pinned_message.type === 'voice' ? '🎤 پیامِ صوتی' : conversation.pinned_message.body}
+                  </div>
+                </div>
+              ) : (
+                <div className="dcard-empty">پیامِ سنجاق‌شده‌ای نیست.</div>
+              )}
+            </>
+          ) : null}
+
           {section === 'media' ? (
             <>
               {media === null ? (
@@ -1332,7 +1370,7 @@ function GroupSettingsModal({ conversation, onClose, onSaved, flash }: {
               ) : media.length === 0 ? (
                 <div className="dcard-empty">پیوستی در این گفتگو نیست.</div>
               ) : (
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: 8 }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))', gap: 8 }}>
                   {media.map((m) => (
                     <a key={m.id} href={m.attachment?.url ?? '#'} target="_blank" rel="noreferrer"
                       style={{ display: 'block', border: '1px solid var(--rule)', padding: 8, fontSize: 11.5, textDecoration: 'none', color: 'inherit', background: 'var(--paper-2)' }}>
@@ -1365,10 +1403,7 @@ function GroupSettingsModal({ conversation, onClose, onSaved, flash }: {
             </>
           ) : null}
         </div>
-        <div className="mbox-f">
-          <button type="button" className="btn" onClick={onClose}>بستن</button>
-        </div>
-      </div>
-    </div>
+      </aside>
+    </>
   );
 }

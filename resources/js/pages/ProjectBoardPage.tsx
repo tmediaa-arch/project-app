@@ -46,6 +46,7 @@ interface BoardTaskFull extends BoardTask {
   checklist_total?: number;
   comments_count?: number;
   attachments_count?: number;
+  board_column_id?: number;
 }
 interface BoardColumn {
   id: number;
@@ -613,33 +614,43 @@ function GanttView({ projectId, projectTitle, flash }: {
         </select>
       </div>
 
-      {phases.length > 0 ? (
-        <div className="gantt-legend">
-          {phases.map((p) => (
-            <span className="gl-item" key={p.id}>
-              <span className="gl-dot" style={{ background: p.color || 'var(--ink-3)' }} />
-              {p.title}
-            </span>
+      <div className="gv-grid">
+        <aside className="gv-phases">
+          <h4>فازهای پروژه</h4>
+          {phases.length === 0 ? (
+            <div style={{ fontSize: 11.5, color: 'var(--ink-3)' }}>فازی تعریف نشده.</div>
+          ) : phases.map((p) => (
+            <div key={p.id} className="gv-phase-item">
+              <span className="dot" style={{ background: p.color || 'var(--ink-3)' }} />
+              <span style={{ flex: 1 }}>{p.title}</span>
+              <span style={{ fontFamily: 'var(--mono)', fontSize: 9.5, color: 'var(--ink-4)' }}>
+                {faNum(data.tasks.filter((t) => t.phase_id === p.id).length)}
+              </span>
+            </div>
           ))}
-          <span className="gl-item">
-            <span className="gl-dot" style={{ background: 'var(--ink-3)' }} />
-            مستقل
-          </span>
+          <div className="gv-phase-item">
+            <span className="dot" style={{ background: 'var(--ink-3)' }} />
+            <span style={{ flex: 1 }}>مستقل</span>
+            <span style={{ fontFamily: 'var(--mono)', fontSize: 9.5, color: 'var(--ink-4)' }}>
+              {faNum(data.tasks.filter((t) => !t.phase_id).length)}
+            </span>
+          </div>
+          {editable ? (
+            <form className="gv-phase-form" onSubmit={addPhase}>
+              <input value={phaseTitle} onChange={(e) => setPhaseTitle(e.target.value)} placeholder="عنوانِ فازِ جدید…" />
+              <button className="btn btn-sm" type="submit" disabled={!phaseTitle.trim()}>
+                <Icon name="plus" size={11} /> افزودنِ فاز
+              </button>
+            </form>
+          ) : null}
+        </aside>
+
+        <div style={{ minWidth: 0 }}>
+          <Suspense fallback={<SkeletonRows count={5} height={36} />}>
+            <GanttChart data={data} zoom={zoom} editable={editable} onReschedule={reschedule} />
+          </Suspense>
         </div>
-      ) : null}
-
-      <Suspense fallback={<SkeletonRows count={5} height={36} />}>
-        <GanttChart data={data} zoom={zoom} editable={editable} onReschedule={reschedule} />
-      </Suspense>
-
-      {editable ? (
-        <form className="gv-add" onSubmit={addPhase}>
-          <input value={phaseTitle} onChange={(e) => setPhaseTitle(e.target.value)} placeholder="عنوانِ فازِ جدید…" />
-          <button className="btn" type="submit" disabled={!phaseTitle.trim()}>
-            <Icon name="plus" size={11} /> افزودنِ فاز
-          </button>
-        </form>
-      ) : null}
+      </div>
 
       <div className="gv-deps">
         <h4>وابستگی‌ها</h4>
@@ -1212,43 +1223,168 @@ interface ProjectCalendarItem {
 
 function ProjectCalendarView({ projectId }: { projectId: number }) {
   const [items, setItems] = useState<ProjectCalendarItem[] | null>(null);
+  const [cursor, setCursor] = useState<{ year: number; month: number }>(() => {
+    const d = new Date();
+    return { year: d.getFullYear(), month: d.getMonth() };
+  });
+  const [hoverDay, setHoverDay] = useState<string | null>(null);
+  const [quickAddDate, setQuickAddDate] = useState<string | null>(null);
 
-  useEffect(() => {
+  function reload(): void {
     api.get<Envelope<ProjectCalendarItem[]>>(`/projects/${projectId}/tasks`, { params: { with_dates: 1 } })
       .then((r) => setItems(r.data.data ?? []))
       .catch(() => setItems([]));
-  }, [projectId]);
+  }
+  useEffect(reload, [projectId]);
 
-  if (items === null) return <div style={{ padding: 14 }}><SkeletonRows count={6} height={42} /></div>;
-  if (items.length === 0) return <div className="dcard-empty">وظیفه‌ای با تاریخ ندارید.</div>;
-
-  // Group by date
+  // گروه‌بندیِ آیتم‌ها بر اساس روز.
   const groups: Record<string, ProjectCalendarItem[]> = {};
-  for (const t of items) {
+  for (const t of items ?? []) {
     const d = (t.due_at ?? t.start_at ?? '').slice(0, 10);
     if (!d) continue;
     (groups[d] ||= []).push(t);
   }
-  const keys = Object.keys(groups).sort();
+
+  // ساختِ گردِ روزهای ماهِ جاری برای گریدِ تقویم.
+  const firstOfMonth = new Date(cursor.year, cursor.month, 1);
+  const lastOfMonth = new Date(cursor.year, cursor.month + 1, 0);
+  // شنبه = 6 در getDay() جاوااسکریپت برای شروعِ هفتهٔ ایرانی.
+  const startWeekday = (firstOfMonth.getDay() + 1) % 7; // 0=شنبه,1=یک‌شنبه,...
+  const totalCells = Math.ceil((startWeekday + lastOfMonth.getDate()) / 7) * 7;
+  const today = new Date().toISOString().slice(0, 10);
+  const monthName = firstOfMonth.toLocaleDateString('fa-IR', { month: 'long', year: 'numeric' });
+  const weekdays = ['شنبه', 'یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنج‌شنبه', 'جمعه'];
+
+  function shift(delta: number): void {
+    const m = cursor.month + delta;
+    const y = cursor.year + Math.floor(m / 12);
+    setCursor({ year: y, month: ((m % 12) + 12) % 12 });
+  }
+  function pad(n: number): string { return n < 10 ? `0${n}` : String(n); }
 
   return (
     <div className="board-wrap" style={{ padding: 14 }}>
-      <h3 style={{ fontSize: 14, marginBottom: 12 }}>تقویمِ وظایفِ پروژه</h3>
-      {keys.map((day) => (
-        <div key={day} style={{ marginBottom: 14 }}>
-          <div style={{ fontFamily: 'var(--mono)', fontSize: 11, color: 'var(--ink-3)', marginBottom: 6 }}>
-            {day} — {faNum(groups[day].length)} وظیفه
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
+        <h3 style={{ fontSize: 14, flex: 1 }}>تقویمِ پروژه</h3>
+        <button className="btn-sm" onClick={() => shift(-1)} aria-label="ماه قبل">
+          <Icon name="caret" size={11} />
+        </button>
+        <div style={{ minWidth: 120, textAlign: 'center', fontWeight: 600, fontSize: 13 }}>
+          {monthName}
+        </div>
+        <button className="btn-sm" onClick={() => shift(1)} aria-label="ماه بعد">
+          <Icon name="caret" size={11} />
+        </button>
+        <button className="btn-sm" onClick={() => {
+          const d = new Date(); setCursor({ year: d.getFullYear(), month: d.getMonth() });
+        }}>امروز</button>
+      </div>
+
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 1, background: 'var(--rule)', border: '1px solid var(--rule)' }}>
+        {weekdays.map((wd) => (
+          <div key={wd} style={{ background: 'var(--paper-2)', padding: '6px 8px', fontSize: 11, fontFamily: 'var(--mono)', color: 'var(--ink-3)', textAlign: 'center' }}>
+            {wd}
           </div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-            {groups[day].map((t) => (
-              <div key={t.id} style={{ padding: '8px 11px', background: 'var(--paper)', border: '1px solid var(--rule)', fontSize: 13 }}>
-                {t.title}
-                <span style={{ marginInlineStart: 8, fontFamily: 'var(--mono)', fontSize: 10, color: 'var(--ink-3)' }}>{t.state}</span>
-              </div>
-            ))}
+        ))}
+        {Array.from({ length: totalCells }).map((_, idx) => {
+          const dayNumber = idx - startWeekday + 1;
+          const inMonth = dayNumber >= 1 && dayNumber <= lastOfMonth.getDate();
+          const dateStr = inMonth ? `${cursor.year}-${pad(cursor.month + 1)}-${pad(dayNumber)}` : '';
+          const dayItems = inMonth ? (groups[dateStr] ?? []) : [];
+          const isToday = dateStr === today;
+          return (
+            <div key={idx}
+              onMouseEnter={() => inMonth && setHoverDay(dateStr)}
+              onMouseLeave={() => setHoverDay(null)}
+              style={{
+                background: 'var(--paper)', minHeight: 92, padding: 6, position: 'relative',
+                opacity: inMonth ? 1 : 0.4, cursor: inMonth ? 'pointer' : 'default',
+                outline: isToday ? '2px solid var(--accent)' : 'none', outlineOffset: -2,
+              }}>
+              {inMonth ? (
+                <>
+                  <div style={{ display: 'flex', alignItems: 'center' }}>
+                    <span style={{ fontFamily: 'var(--mono)', fontSize: 11, color: isToday ? 'var(--accent-ink)' : 'var(--ink-3)' }}>
+                      {faNum(dayNumber)}
+                    </span>
+                    {hoverDay === dateStr ? (
+                      <button onClick={() => setQuickAddDate(dateStr)} title="افزودنِ وظیفه به این روز"
+                        style={{
+                          marginInlineStart: 'auto', width: 18, height: 18, border: '1px solid var(--ink)',
+                          background: 'var(--paper)', color: 'var(--ink)', cursor: 'pointer',
+                          display: 'grid', placeItems: 'center', borderRadius: 3,
+                        }}>
+                        <Icon name="plus" size={10} />
+                      </button>
+                    ) : null}
+                  </div>
+                  <div style={{ marginTop: 4, display: 'flex', flexDirection: 'column', gap: 2 }}>
+                    {dayItems.slice(0, 3).map((t) => (
+                      <div key={t.id} title={t.title} style={{
+                        fontSize: 10.5, padding: '1px 5px', background: 'var(--accent-soft)',
+                        color: 'var(--accent-ink)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
+                      }}>{t.title}</div>
+                    ))}
+                    {dayItems.length > 3 ? (
+                      <div style={{ fontFamily: 'var(--mono)', fontSize: 9.5, color: 'var(--ink-3)' }}>
+                        +{faNum(dayItems.length - 3)} دیگر
+                      </div>
+                    ) : null}
+                  </div>
+                </>
+              ) : null}
+            </div>
+          );
+        })}
+      </div>
+
+      {quickAddDate ? (
+        <QuickProjectTaskModal projectId={projectId} date={quickAddDate}
+          onClose={() => setQuickAddDate(null)}
+          onCreated={() => { setQuickAddDate(null); reload(); }} />
+      ) : null}
+    </div>
+  );
+}
+
+function QuickProjectTaskModal({ projectId, date, onClose, onCreated }: {
+  projectId: number;
+  date: string;
+  onClose: () => void;
+  onCreated: () => void;
+}) {
+  const [title, setTitle] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  async function submit(e: FormEvent): Promise<void> {
+    e.preventDefault();
+    if (!title.trim() || busy) return;
+    setBusy(true);
+    try {
+      await api.post('/tasks', { project_id: projectId, title: title.trim(), due_at: date });
+      onCreated();
+    } catch { /* ignore */ }
+    finally { setBusy(false); }
+  }
+
+  return (
+    <div className="mov" onClick={onClose}>
+      <form className="mbox" onClick={(e) => e.stopPropagation()} onSubmit={submit} style={{ maxWidth: 420 }}>
+        <div className="mbox-h"><h3>وظیفهٔ جدید در {date}</h3></div>
+        <div className="mbox-b">
+          <div className="fld" style={{ marginBottom: 0 }}>
+            <label>عنوان وظیفه</label>
+            <input type="text" value={title} onChange={(e) => setTitle(e.target.value)}
+              autoFocus required maxLength={255} />
           </div>
         </div>
-      ))}
+        <div className="mbox-f">
+          <button type="button" className="btn" onClick={onClose}>انصراف</button>
+          <button type="submit" className="btn primary" disabled={busy || !title.trim()}>
+            {busy ? 'در حالِ ذخیره…' : 'افزودن'}
+          </button>
+        </div>
+      </form>
     </div>
   );
 }
@@ -1366,6 +1502,11 @@ function ProjectChatView({ projectId, flash }: { projectId: number; flash: (t: s
             {faNum(messages?.length ?? 0)} پیام
           </div>
         </div>
+        <a href={`/chat?conversation=${meta.conversation_id}`}
+          className="btn"
+          style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+          <Icon name="external" size={11} /> نمای کامل
+        </a>
       </header>
 
       <div style={{ flex: 1, overflowY: 'auto', padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -1410,19 +1551,87 @@ function ProjectChatView({ projectId, flash }: { projectId: number; flash: (t: s
         <div ref={endRef} />
       </div>
 
-      <form onSubmit={send} style={{
-        display: 'flex', gap: 7, padding: 10, borderTop: '1px solid var(--rule)', background: 'var(--paper-2)',
-      }}>
-        <input
-          value={text} onChange={(e) => setText(e.target.value)}
-          placeholder="پیامِ تازه…"
-          style={{ flex: 1, border: '1px solid var(--rule)', background: 'var(--paper)', padding: '8px 11px', fontSize: 13, outline: 'none', fontFamily: 'var(--sans)' }}
-        />
-        <button type="submit" className="btn primary" disabled={sending || !text.trim()} aria-busy={sending}>
-          <Icon name="send" size={12} /> ارسال
-        </button>
-      </form>
+      <ProjectChatComposer
+        conversationId={meta.conversation_id}
+        text={text}
+        setText={setText}
+        sending={sending}
+        onSend={send}
+        onUploaded={(msg) => setMessages((arr) => [...(arr ?? []), msg])}
+        flash={flash}
+      />
     </div>
+  );
+}
+
+const PROJECT_CHAT_EMOJIS = ['😀', '😁', '😂', '🤣', '😊', '😍', '😎', '🤔', '👍', '👎', '👌', '🙏', '🔥', '💯', '❤️', '🎉', '✨', '📌', '✏️', '📎'];
+
+function ProjectChatComposer({ conversationId, text, setText, sending, onSend, onUploaded, flash }: {
+  conversationId: number;
+  text: string;
+  setText: (v: string) => void;
+  sending: boolean;
+  onSend: (e: FormEvent) => void | Promise<void>;
+  onUploaded: (m: InlineMessage) => void;
+  flash: (t: string) => void;
+}) {
+  const fileRef = useRef<HTMLInputElement | null>(null);
+  const imgRef = useRef<HTMLInputElement | null>(null);
+  const inputRef = useRef<HTMLInputElement | null>(null);
+  const [emojiOpen, setEmojiOpen] = useState(false);
+
+  async function uploadFile(file: File): Promise<void> {
+    const fd = new FormData();
+    fd.append('file', file);
+    try {
+      const r = await api.post<Envelope<InlineMessage>>(`/conversations/${conversationId}/attachments`, fd);
+      if (r.data.data) onUploaded(r.data.data);
+    } catch (err) { flash(apiError(err)); }
+  }
+
+  return (
+    <form onSubmit={onSend} style={{
+      display: 'flex', gap: 7, padding: 10, borderTop: '1px solid var(--rule)', background: 'var(--paper-2)',
+      position: 'relative',
+    }}>
+      <button type="button" className="btn-sm" onClick={() => fileRef.current?.click()} title="پیوست فایل">
+        <Icon name="paperclip" size={12} />
+      </button>
+      <button type="button" className="btn-sm" onClick={() => imgRef.current?.click()} title="پیوست تصویر">
+        <Icon name="image" size={12} />
+      </button>
+      <button type="button" className="btn-sm" onClick={() => setEmojiOpen((v) => !v)} title="اموجی">
+        <Icon name="smile" size={12} />
+      </button>
+      <input
+        ref={inputRef}
+        value={text} onChange={(e) => setText(e.target.value)}
+        placeholder="پیامِ تازه… برای منشن از @ استفاده کنید"
+        style={{ flex: 1, border: '1px solid var(--rule)', background: 'var(--paper)', padding: '8px 11px', fontSize: 13, outline: 'none', fontFamily: 'var(--sans)' }}
+      />
+      <input type="file" ref={fileRef} style={{ display: 'none' }}
+        onChange={(e) => { const f = e.target.files?.[0]; if (f) void uploadFile(f); e.target.value = ''; }} />
+      <input type="file" accept="image/*" ref={imgRef} style={{ display: 'none' }}
+        onChange={(e) => { const f = e.target.files?.[0]; if (f) void uploadFile(f); e.target.value = ''; }} />
+      <button type="submit" className="btn primary" disabled={sending || !text.trim()} aria-busy={sending}>
+        <Icon name="send" size={12} /> ارسال
+      </button>
+      {emojiOpen ? (
+        <div style={{
+          position: 'absolute', bottom: 'calc(100% + 4px)', insetInlineStart: 8, width: 260,
+          background: 'var(--paper)', border: '1px solid var(--ink)', padding: 8,
+          display: 'grid', gridTemplateColumns: 'repeat(8, 1fr)', gap: 4, zIndex: 30,
+        }} className="anim-scale-in">
+          {PROJECT_CHAT_EMOJIS.map((e) => (
+            <button key={e} type="button"
+              style={{ width: 28, height: 28, fontSize: 18, border: 'none', background: 'transparent', cursor: 'pointer' }}
+              onClick={() => { setText(text + e); setEmojiOpen(false); inputRef.current?.focus(); }}>
+              {e}
+            </button>
+          ))}
+        </div>
+      ) : null}
+    </form>
   );
 }
 
@@ -1434,9 +1643,18 @@ interface ProjectMeeting {
   held_at: string | null;
 }
 
+const MEETING_STATE_LABEL: Record<string, string> = {
+  draft: 'پیش‌نویس', signing: 'در حالِ امضا', signed: 'امضا شده', archived: 'بایگانی',
+};
+const MEETING_STATE_COLOR: Record<string, string> = {
+  draft: 'var(--ink-3)', signing: 'var(--accent)', signed: 'var(--ok)', archived: 'var(--ink-4)',
+};
+
 function ProjectMeetingsView({ projectId, flash }: { projectId: number; flash: (t: string) => void }) {
   const navigate = useNavigate();
   const [items, setItems] = useState<ProjectMeeting[] | null>(null);
+  const [stateFilter, setStateFilter] = useState<string>('all');
+  const [search, setSearch] = useState('');
 
   useEffect(() => {
     api.get<Envelope<ProjectMeeting[]>>('/meetings', { params: { project_id: projectId } })
@@ -1444,28 +1662,74 @@ function ProjectMeetingsView({ projectId, flash }: { projectId: number; flash: (
       .catch((e) => { flash(apiError(e)); setItems([]); });
   }, [projectId, flash]);
 
+  const filtered = (items ?? []).filter((m) => {
+    if (stateFilter !== 'all' && m.state !== stateFilter) return false;
+    if (search.trim() && !m.title.toLowerCase().includes(search.toLowerCase())) return false;
+    return true;
+  });
+  const counts: Record<string, number> = { all: items?.length ?? 0 };
+  (items ?? []).forEach((m) => { counts[m.state] = (counts[m.state] ?? 0) + 1; });
+
   return (
     <div className="board-wrap" style={{ padding: 14 }}>
-      <div style={{ display: 'flex', alignItems: 'center', marginBottom: 12 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 9, marginBottom: 12, flexWrap: 'wrap' }}>
         <h3 style={{ fontSize: 14, flex: 1 }}>صورت‌جلساتِ پروژه</h3>
+        <input value={search} onChange={(e) => setSearch(e.target.value)}
+          placeholder="جستجو در عناوین…"
+          style={{ border: '1px solid var(--rule)', background: 'var(--paper-2)', padding: '6px 9px', fontSize: 12, outline: 'none', width: 200 }} />
         <button className="btn primary" onClick={() => navigate(`/meetings?project_id=${projectId}&new=1`)}>
           <Icon name="plus" size={12} /> صورت‌جلسهٔ جدید
         </button>
       </div>
+      <div style={{ display: 'flex', gap: 5, marginBottom: 10 }}>
+        {(['all', 'draft', 'signing', 'signed', 'archived'] as const).map((k) => (
+          <button key={k} onClick={() => setStateFilter(k)}
+            className={stateFilter === k ? 'tab on' : 'tab'}
+            style={{
+              padding: '5px 11px', fontSize: 11.5,
+              background: stateFilter === k ? 'var(--ink)' : 'transparent',
+              color: stateFilter === k ? '#fff' : 'var(--ink-2)',
+              border: '1px solid ' + (stateFilter === k ? 'var(--ink)' : 'var(--rule)'),
+              cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6,
+            }}>
+            {k === 'all' ? 'همه' : MEETING_STATE_LABEL[k]}
+            {counts[k] ? (
+              <span style={{
+                fontFamily: 'var(--mono)', fontSize: 10,
+                background: stateFilter === k ? 'rgba(255,255,255,.18)' : 'var(--paper-2)',
+                padding: '1px 5px', borderRadius: 4,
+              }}>{faNum(counts[k])}</span>
+            ) : null}
+          </button>
+        ))}
+      </div>
       {items === null ? (
-        <SkeletonRows count={4} height={42} />
-      ) : items.length === 0 ? (
-        <div className="dcard-empty">برای این پروژه صورت‌جلسه‌ای ثبت نشده.</div>
+        <SkeletonRows count={4} height={48} />
+      ) : filtered.length === 0 ? (
+        <div className="dcard-empty">صورت‌جلسه‌ای مطابق با فیلتر یافت نشد.</div>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 7 }}>
-          {items.map((m) => (
+          {filtered.map((m) => (
             <div key={m.id} onClick={() => navigate(`/meetings/${m.id}`)}
-              style={{ padding: 11, background: 'var(--paper)', border: '1px solid var(--rule)', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 9 }}>
+              style={{ padding: 11, background: 'var(--paper)', border: '1px solid var(--rule)', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 10 }}>
+              <span style={{ width: 4, alignSelf: 'stretch', background: MEETING_STATE_COLOR[m.state] ?? 'var(--ink-4)' }} />
               <Icon name="meetings" size={13} />
-              <span style={{ flex: 1, fontWeight: 500 }}>{m.title}</span>
-              <span style={{ fontFamily: 'var(--mono)', fontSize: 10, color: 'var(--ink-3)' }}>{m.type}</span>
-              <span style={{ fontFamily: 'var(--mono)', fontSize: 10, color: 'var(--ink-3)' }}>{m.state}</span>
-              {m.held_at ? <span style={{ fontFamily: 'var(--mono)', fontSize: 10, color: 'var(--ink-3)' }}>{m.held_at.slice(0, 10)}</span> : null}
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ fontWeight: 500, fontSize: 13.5 }}>{m.title}</div>
+                <div style={{ fontFamily: 'var(--mono)', fontSize: 10, color: 'var(--ink-3)', marginTop: 3 }}>
+                  {m.type === 'inperson' ? 'حضوری' : m.type === 'online' ? 'آنلاین' : m.type}
+                  {' · '}
+                  <span style={{ color: MEETING_STATE_COLOR[m.state] }}>{MEETING_STATE_LABEL[m.state] ?? m.state}</span>
+                </div>
+              </div>
+              {m.held_at ? (
+                <div style={{ fontFamily: 'var(--mono)', fontSize: 10.5, color: 'var(--ink-2)' }}>
+                  {m.held_at.slice(0, 10)}
+                </div>
+              ) : null}
+              <button className="btn-sm" title="باز کن">
+                <Icon name="external" size={11} />
+              </button>
             </div>
           ))}
         </div>
