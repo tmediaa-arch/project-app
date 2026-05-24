@@ -190,6 +190,8 @@ Route::prefix('api/v1')
             Route::middleware('plan.feature:gantt')->group(function (): void {
                 Route::get('projects/{project}/gantt', [GanttController::class, 'show']);
                 Route::post('projects/{project}/gantt/phases', [GanttController::class, 'storePhase']);
+                Route::post('projects/{project}/gantt/phases/reorder', [GanttController::class, 'reorderPhases']);
+                Route::delete('projects/{project}/gantt/phases/{phase}', [GanttController::class, 'destroyPhase']);
                 Route::put('projects/{project}/gantt/tasks/{task}', [GanttController::class, 'rescheduleTask']);
                 Route::post('projects/{project}/gantt/dependencies', [GanttController::class, 'storeDependency']);
                 Route::delete('projects/{project}/gantt/dependencies/{dependency}', [GanttController::class, 'destroyDependency']);

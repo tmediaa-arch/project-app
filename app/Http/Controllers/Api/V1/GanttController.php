@@ -78,6 +78,41 @@ class GanttController extends ApiController
     }
 
     /**
+     * ترتیب‌دهیِ فازها — برای drag-reorder در سایدبارِ گانت.
+     *
+     * @bodyParam phase_ids integer[] required ترتیبِ جدیدِ شناسه‌ها. Example: [3,1,2]
+     */
+    public function reorderPhases(Request $request, Project $project): JsonResponse
+    {
+        $this->requireEdit($project);
+        $data = $request->validate([
+            'phase_ids' => ['required', 'array'],
+            'phase_ids.*' => ['integer'],
+        ]);
+
+        foreach ($data['phase_ids'] as $position => $phaseId) {
+            $project->phases()->whereKey($phaseId)->update(['position' => $position]);
+        }
+
+        return $this->ok('ترتیبِ فازها به‌روزرسانی شد.');
+    }
+
+    /**
+     * حذفِ فاز — وظیفه‌هایِ متعلق به آن phase_id را null می‌کند.
+     */
+    public function destroyPhase(Project $project, int $phase): JsonResponse
+    {
+        $this->requireEdit($project);
+        $row = $project->phases()->whereKey($phase)->first();
+        abort_unless($row, 404, 'فاز یافت نشد.');
+
+        $project->tasks()->where('phase_id', $row->id)->update(['phase_id' => null]);
+        $row->delete();
+
+        return $this->ok('فاز حذف شد.');
+    }
+
+    /**
      * زمان‌بندیِ مجددِ وظیفه
      *
      * بازهٔ زمانیِ یک وظیفه را تغییر می‌دهد (نتیجهٔ کشیدنِ نوار در گانت).
@@ -98,12 +133,19 @@ class GanttController extends ApiController
         $data = $request->validate([
             'starts_at' => ['sometimes', 'nullable', 'date'],
             'due_at' => ['sometimes', 'nullable', 'date'],
+            'phase_id' => ['sometimes', 'nullable', 'integer'],
         ]);
+
+        // اطمینان از اینکه فاز متعلق به همین پروژه است.
+        if (array_key_exists('phase_id', $data) && $data['phase_id'] !== null) {
+            $exists = $project->phases()->whereKey($data['phase_id'])->exists();
+            abort_unless($exists, 422, 'فاز در این پروژه یافت نشد.');
+        }
 
         $task->update($data);
         $this->recomputeDependencies($project);
 
-        return $this->ok('بازهٔ زمانیِ وظیفه به‌روزرسانی شد.');
+        return $this->ok('وظیفه به‌روزرسانی شد.');
     }
 
     /**

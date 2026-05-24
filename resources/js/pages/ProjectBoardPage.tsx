@@ -3,7 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { api, apiError, type Envelope } from '@/lib/api';
 import { Icon } from '@/components/Icon';
 import { PlanUpgradeAlert } from '@/components/PlanUpgradeAlert';
-import type { GanttData } from '@/components/GanttChart';
+import type { GanttData, ZoomLevel } from '@/components/GanttChart';
 import { SkeletonRows } from '@/components/Skeleton';
 import { faNum, faDueLabel, initials } from '@/lib/format';
 import '@css/pages/project-board.css';
@@ -524,6 +524,10 @@ export function ProjectBoardPage() {
   );
 }
 
+const ZOOM_LABEL: Record<ZoomLevel, string> = {
+  day: 'روزانه', week: 'هفتگی', month: 'ماهانه', quarter: 'فصلی',
+};
+
 function GanttView({ projectId, projectTitle, flash }: {
   projectId: string;
   projectTitle: string;
@@ -534,6 +538,14 @@ function GanttView({ projectId, projectTitle, flash }: {
   const [phaseTitle, setPhaseTitle] = useState('');
   const [depPre, setDepPre] = useState<number | ''>('');
   const [depDep, setDepDep] = useState<number | ''>('');
+  const [zoom, setZoom] = useState<ZoomLevel>('week');
+  // فازی که modal تخصیصِ وظیفه برای آن باز است.
+  const [pickerPhaseId, setPickerPhaseId] = useState<number | null>(null);
+  // وظیفه‌ای که از کلیکِ روی نوارِ گانت در درآر باز شده.
+  const [chartTaskId, setChartTaskId] = useState<number | null>(null);
+  // درگ-ریوردرِ فازها — id فازِ در حالِ کشیدن و فاز روی هاور.
+  const [draggingPhaseId, setDraggingPhaseId] = useState<number | null>(null);
+  const [overPhaseId, setOverPhaseId] = useState<number | null>(null);
 
   const load = useCallback(() => {
     api
@@ -554,6 +566,29 @@ function GanttView({ projectId, projectTitle, flash }: {
     try {
       await api.post(`/projects/${projectId}/gantt/phases`, { title: phaseTitle.trim() });
       setPhaseTitle('');
+      load();
+    } catch (err) { flash(apiError(err)); }
+  }
+
+  async function deletePhase(phaseId: number): Promise<void> {
+    if (!window.confirm('این فاز حذف شود؟ وظیفه‌های آن از گانت برداشته می‌شوند.')) return;
+    try {
+      await api.delete(`/projects/${projectId}/gantt/phases/${phaseId}`);
+      load();
+      flash('فاز حذف شد.');
+    } catch (err) { flash(apiError(err)); }
+  }
+
+  async function reorderPhases(orderedIds: number[]): Promise<void> {
+    try {
+      await api.post(`/projects/${projectId}/gantt/phases/reorder`, { phase_ids: orderedIds });
+      load();
+    } catch (err) { flash(apiError(err)); }
+  }
+
+  async function setTaskPhase(taskId: number, phaseId: number | null): Promise<void> {
+    try {
+      await api.put(`/projects/${projectId}/gantt/tasks/${taskId}`, { phase_id: phaseId });
       load();
     } catch (err) { flash(apiError(err)); }
   }
@@ -595,14 +630,33 @@ function GanttView({ projectId, projectTitle, flash }: {
   const phases = [...data.phases].sort((a, b) => a.position - b.position);
   const editable = data.can_edit;
 
+  function onPhaseDrop(targetPhaseId: number): void {
+    if (draggingPhaseId === null || draggingPhaseId === targetPhaseId) return;
+    const ids = phases.map((p) => p.id);
+    const from = ids.indexOf(draggingPhaseId);
+    const to = ids.indexOf(targetPhaseId);
+    if (from < 0 || to < 0) return;
+    ids.splice(from, 1);
+    ids.splice(to, 0, draggingPhaseId);
+    void reorderPhases(ids);
+    setDraggingPhaseId(null);
+    setOverPhaseId(null);
+  }
+
   return (
     <div className="gv">
       <div className="gv-bar">
         <h3>گانتِ {projectTitle}</h3>
         {editable ? null : <span className="gv-ro">فقط‌خواندنی</span>}
         <span style={{ fontFamily: 'var(--mono)', fontSize: 10, color: 'var(--ink-3)' }}>
-          برای جابه‌جا کردنِ بازه، نوارِ وظیفه را با ماوس بکشید.
+          نوارِ وظیفه را به چپ/راست بکشید تا بازه عوض شود.
         </span>
+        <div style={{ marginInlineStart: 'auto', display: 'inline-flex', gap: 6, alignItems: 'center' }}>
+          <span style={{ fontSize: 11, color: 'var(--ink-3)', fontFamily: 'var(--mono)' }}>مقیاسِ زمان:</span>
+          <select value={zoom} onChange={(e) => setZoom(e.target.value as ZoomLevel)} className="gv-zoom">
+            {Object.entries(ZOOM_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+          </select>
+        </div>
       </div>
 
       <div className="gv-grid">
@@ -610,22 +664,45 @@ function GanttView({ projectId, projectTitle, flash }: {
           <h4>فازهای پروژه</h4>
           {phases.length === 0 ? (
             <div style={{ fontSize: 11.5, color: 'var(--ink-3)' }}>فازی تعریف نشده.</div>
-          ) : phases.map((p) => (
-            <div key={p.id} className="gv-phase-item">
-              <span className="dot" style={{ background: p.color || 'var(--ink-3)' }} />
-              <span style={{ flex: 1 }}>{p.title}</span>
-              <span style={{ fontFamily: 'var(--mono)', fontSize: 9.5, color: 'var(--ink-4)' }}>
-                {faNum(data.tasks.filter((t) => t.phase_id === p.id).length)}
-              </span>
-            </div>
-          ))}
-          <div className="gv-phase-item">
-            <span className="dot" style={{ background: 'var(--ink-3)' }} />
-            <span style={{ flex: 1 }}>مستقل</span>
-            <span style={{ fontFamily: 'var(--mono)', fontSize: 9.5, color: 'var(--ink-4)' }}>
-              {faNum(data.tasks.filter((t) => !t.phase_id).length)}
-            </span>
-          </div>
+          ) : phases.map((p) => {
+            const count = data.tasks.filter((t) => t.phase_id === p.id).length;
+            const isOver = overPhaseId === p.id && draggingPhaseId !== null && draggingPhaseId !== p.id;
+            return (
+              <div key={p.id}
+                draggable={editable}
+                onDragStart={() => setDraggingPhaseId(p.id)}
+                onDragEnd={() => { setDraggingPhaseId(null); setOverPhaseId(null); }}
+                onDragOver={(e) => { e.preventDefault(); setOverPhaseId(p.id); }}
+                onDragLeave={() => setOverPhaseId((c) => c === p.id ? null : c)}
+                onDrop={() => onPhaseDrop(p.id)}
+                className="gv-phase-item"
+                style={{
+                  opacity: draggingPhaseId === p.id ? 0.4 : 1,
+                  borderTop: isOver ? '2px solid var(--accent)' : undefined,
+                  cursor: editable ? 'grab' : 'default',
+                }}>
+                <span className="dot" style={{ background: p.color || 'var(--ink-3)' }} />
+                <span style={{ flex: 1, cursor: editable ? 'pointer' : 'default' }}
+                  onClick={() => editable && setPickerPhaseId(p.id)}
+                  title={editable ? 'برای افزودنِ وظیفه کلیک کنید' : ''}>
+                  {p.title}
+                </span>
+                <span style={{ fontFamily: 'var(--mono)', fontSize: 9.5, color: 'var(--ink-4)' }}>
+                  {faNum(count)}
+                </span>
+                {editable ? (
+                  <>
+                    <button className="btn-sm" title="افزودنِ وظیفه" onClick={() => setPickerPhaseId(p.id)}>
+                      <Icon name="plus" size={10} />
+                    </button>
+                    <button className="btn-sm" title="حذفِ فاز" onClick={() => void deletePhase(p.id)}>
+                      <Icon name="trash" size={10} />
+                    </button>
+                  </>
+                ) : null}
+              </div>
+            );
+          })}
           {editable ? (
             <form className="gv-phase-form" onSubmit={addPhase}>
               <input value={phaseTitle} onChange={(e) => setPhaseTitle(e.target.value)} placeholder="عنوانِ فازِ جدید…" />
@@ -638,7 +715,13 @@ function GanttView({ projectId, projectTitle, flash }: {
 
         <div style={{ minWidth: 0 }}>
           <Suspense fallback={<SkeletonRows count={5} height={36} />}>
-            <GanttChart data={data} editable={editable} onReschedule={reschedule} />
+            <GanttChart
+              data={data}
+              editable={editable}
+              zoom={zoom}
+              onReschedule={reschedule}
+              onTaskClick={(taskId) => setChartTaskId(taskId)}
+            />
           </Suspense>
         </div>
       </div>
@@ -676,6 +759,127 @@ function GanttView({ projectId, projectTitle, flash }: {
           </form>
         ) : null}
       </div>
+
+      {pickerPhaseId !== null ? (
+        <PhaseTaskPickerModal
+          tasks={data.tasks}
+          phase={phases.find((p) => p.id === pickerPhaseId)!}
+          onClose={() => setPickerPhaseId(null)}
+          onToggle={(taskId, on) => setTaskPhase(taskId, on ? pickerPhaseId : null)}
+          onOpenTask={(taskId) => { setPickerPhaseId(null); setChartTaskId(taskId); }}
+        />
+      ) : null}
+
+      {chartTaskId !== null ? (
+        <TaskDetailModal
+          taskId={chartTaskId}
+          onClose={() => setChartTaskId(null)}
+          onChanged={load}
+          flash={flash}
+        />
+      ) : null}
+    </div>
+  );
+}
+
+/** modal فهرستِ وظیفه‌های پروژه برای تخصیص به یک فاز. */
+function PhaseTaskPickerModal({ tasks, phase, onClose, onToggle, onOpenTask }: {
+  tasks: GanttTaskRow[];
+  phase: { id: number; title: string; color: string | null };
+  onClose: () => void;
+  onToggle: (taskId: number, on: boolean) => void;
+  onOpenTask: (taskId: number) => void;
+}) {
+  const [query, setQuery] = useState('');
+  const filtered = tasks.filter((t) => t.title.toLowerCase().includes(query.toLowerCase()));
+  const assigned = filtered.filter((t) => t.phase_id === phase.id);
+  const others = filtered.filter((t) => t.phase_id !== phase.id);
+
+  return (
+    <div className="mov" onClick={onClose}>
+      <div className="mbox" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 560, maxHeight: '85dvh', display: 'flex', flexDirection: 'column' }}>
+        <div className="mbox-h">
+          <span style={{ width: 10, height: 10, background: phase.color || 'var(--ink-3)', display: 'inline-block', marginInlineEnd: 8 }} />
+          <h3 style={{ flex: 1 }}>وظیفه‌های فاز «{phase.title}»</h3>
+          <span style={{ fontFamily: 'var(--mono)', fontSize: 10, color: 'var(--ink-3)' }}>
+            {faNum(assigned.length)} از {faNum(tasks.length)}
+          </span>
+        </div>
+        <div style={{ padding: '8px 14px', borderBottom: '1px solid var(--rule-soft)' }}>
+          <input value={query} onChange={(e) => setQuery(e.target.value)}
+            placeholder="جستجو در عناوین…"
+            style={{ width: '100%', border: '1px solid var(--rule)', background: 'var(--paper-2)', padding: '7px 10px', fontSize: 12.5, outline: 'none' }} />
+        </div>
+        <div className="mbox-b" style={{ overflowY: 'auto' }}>
+          {assigned.length > 0 ? (
+            <>
+              <div className="ps-h">روی این فاز</div>
+              {assigned.map((t) => (
+                <PickerRow key={t.id} task={t} checked
+                  onToggle={() => onToggle(t.id, false)}
+                  onOpen={() => onOpenTask(t.id)} />
+              ))}
+            </>
+          ) : null}
+          {others.length > 0 ? (
+            <>
+              <div className="ps-h">سایرِ وظیفه‌های پروژه</div>
+              {others.map((t) => (
+                <PickerRow key={t.id} task={t}
+                  checked={false}
+                  onToggle={() => onToggle(t.id, true)}
+                  onOpen={() => onOpenTask(t.id)} />
+              ))}
+            </>
+          ) : null}
+          {filtered.length === 0 ? (
+            <div className="dcard-empty">وظیفه‌ای یافت نشد.</div>
+          ) : null}
+        </div>
+        <div className="mbox-f">
+          <button className="btn" onClick={onClose}>بستن</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+interface GanttTaskRow {
+  id: number;
+  title: string;
+  phase_id: number | null;
+  state: string;
+  due_at: string | null;
+  progress_percent: number;
+}
+
+function PickerRow({ task, checked, onToggle, onOpen }: {
+  task: GanttTaskRow;
+  checked: boolean;
+  onToggle: () => void;
+  onOpen: () => void;
+}) {
+  return (
+    <div style={{
+      display: 'flex', alignItems: 'center', gap: 10, padding: '8px 4px',
+      borderBottom: '1px solid var(--rule-soft)',
+    }}>
+      <label style={{ display: 'inline-flex', alignItems: 'center', cursor: 'pointer' }}>
+        <input type="checkbox" checked={checked} onChange={onToggle} />
+      </label>
+      <div style={{ flex: 1, minWidth: 0, cursor: 'pointer' }} onClick={onOpen}>
+        <div style={{ fontSize: 13, fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+          {task.title}
+        </div>
+        <div style={{ fontFamily: 'var(--mono)', fontSize: 10, color: 'var(--ink-3)', marginTop: 2 }}>
+          {task.state}
+          {task.due_at ? ` · سررسید ${task.due_at.slice(0, 10)}` : ''}
+          {` · ${faNum(Math.round(task.progress_percent))}٪`}
+        </div>
+      </div>
+      <button className="btn-sm" onClick={onOpen} title="بازکردنِ جزئیات">
+        <Icon name="external" size={11} />
+      </button>
     </div>
   );
 }
