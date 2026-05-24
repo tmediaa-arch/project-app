@@ -51,10 +51,12 @@ class SubscriptionsRelationManager extends RelationManager
                     ->default('active')
                     ->required(),
                 DatePicker::make('starts_at')
+                    ->jalali()
                     ->label('تاریخ شروع')
                     ->default(now())
                     ->required(),
                 DatePicker::make('expires_at')
+                    ->jalali()
                     ->label('تاریخ پایان'),
             ]);
     }
@@ -89,10 +91,10 @@ class SubscriptionsRelationManager extends RelationManager
                     }),
                 TextColumn::make('starts_at')
                     ->label('شروع')
-                    ->date(),
+                    ->jalaliDate(),
                 TextColumn::make('expires_at')
                     ->label('پایان')
-                    ->date()
+                    ->jalaliDate()
                     ->placeholder('نامحدود'),
             ])
             ->headerActions([

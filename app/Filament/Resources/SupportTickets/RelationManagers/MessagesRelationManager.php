@@ -56,7 +56,7 @@ class MessagesRelationManager extends RelationManager
                     ->limit(120),
                 TextColumn::make('created_at')
                     ->label('زمان')
-                    ->dateTime()
+                    ->jalaliDateTime()
                     ->since(),
             ])
             ->defaultSort('created_at', 'asc')

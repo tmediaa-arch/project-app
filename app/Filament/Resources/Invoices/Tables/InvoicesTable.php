@@ -56,15 +56,15 @@ class InvoicesTable
                     }),
                 TextColumn::make('issued_at')
                     ->label('صدور')
-                    ->date()
+                    ->jalaliDate()
                     ->sortable(),
                 TextColumn::make('due_at')
                     ->label('سررسید')
-                    ->date()
+                    ->jalaliDate()
                     ->toggleable(),
                 TextColumn::make('paid_at')
                     ->label('تسویه')
-                    ->dateTime()
+                    ->jalaliDateTime()
                     ->toggleable(),
             ])
             ->filters([

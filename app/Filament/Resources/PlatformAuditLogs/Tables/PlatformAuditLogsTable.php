@@ -19,7 +19,7 @@ class PlatformAuditLogsTable
             ->columns([
                 TextColumn::make('created_at')
                     ->label('زمان')
-                    ->dateTime()
+                    ->jalaliDateTime()
                     ->sortable()
                     ->since(),
                 TextColumn::make('systemAdmin.name')
@@ -84,8 +84,8 @@ class PlatformAuditLogsTable
                 Filter::make('created_at')
                     ->label('بازهٔ زمانی')
                     ->schema([
-                        DatePicker::make('from')->label('از'),
-                        DatePicker::make('to')->label('تا'),
+                        DatePicker::make('from')->jalali()->label('از'),
+                        DatePicker::make('to')->jalali()->label('تا'),
                     ])
                     ->query(function (Builder $query, array $data): Builder {
                         return $query

@@ -40,7 +40,7 @@ class PaymentsTable
                     ->toggleable(),
                 TextColumn::make('paid_at')
                     ->label('زمان تراکنش')
-                    ->dateTime()
+                    ->jalaliDateTime()
                     ->sortable(),
             ])
             ->filters([

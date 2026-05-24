@@ -61,12 +61,15 @@ class SubscriptionForm
                             ->columns(3)
                             ->components([
                                 DatePicker::make('starts_at')
+                                    ->jalali()
                                     ->label('تاریخ شروع')
                                     ->default(now())
                                     ->required(),
                                 DatePicker::make('expires_at')
+                                    ->jalali()
                                     ->label('تاریخ پایان'),
                                 DateTimePicker::make('cancelled_at')
+                                    ->jalali(weekdaysShort: true)
                                     ->label('زمان لغو'),
                             ]),
 

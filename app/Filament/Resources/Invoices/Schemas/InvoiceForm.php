@@ -80,12 +80,15 @@ class InvoiceForm
                             ->columnSpan(4)
                             ->components([
                                 DatePicker::make('issued_at')
+                                    ->jalali()
                                     ->label('تاریخ صدور')
                                     ->default(now())
                                     ->required(),
                                 DatePicker::make('due_at')
+                                    ->jalali()
                                     ->label('مهلت پرداخت'),
                                 DateTimePicker::make('paid_at')
+                                    ->jalali(weekdaysShort: true)
                                     ->label('زمان تسویه'),
                             ]),
                     ]),

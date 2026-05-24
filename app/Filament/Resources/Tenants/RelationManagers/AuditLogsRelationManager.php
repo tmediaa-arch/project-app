@@ -33,7 +33,7 @@ class AuditLogsRelationManager extends RelationManager
             ->columns([
                 TextColumn::make('created_at')
                     ->label('زمان')
-                    ->dateTime()
+                    ->jalaliDateTime()
                     ->sortable()
                     ->since(),
                 TextColumn::make('systemAdmin.name')

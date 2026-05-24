@@ -92,11 +92,11 @@ class DomainsRelationManager extends RelationManager
                     }),
                 TextColumn::make('verified_at')
                     ->label('زمانِ تأیید')
-                    ->dateTime()
+                    ->jalaliDateTime()
                     ->placeholder('—'),
                 TextColumn::make('verification_checked_at')
                     ->label('آخرین بررسی')
-                    ->dateTime()
+                    ->jalaliDateTime()
                     ->placeholder('—')
                     ->toggleable(isToggledHiddenByDefault: true),
             ])

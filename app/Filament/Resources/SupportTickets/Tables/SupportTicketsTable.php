@@ -68,12 +68,12 @@ class SupportTicketsTable
                     ->color('gray'),
                 TextColumn::make('created_at')
                     ->label('باز شده')
-                    ->dateTime()
+                    ->jalaliDateTime()
                     ->sortable()
                     ->since(),
                 TextColumn::make('closed_at')
                     ->label('بسته شده')
-                    ->dateTime()
+                    ->jalaliDateTime()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([

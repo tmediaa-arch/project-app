@@ -78,6 +78,7 @@ class SupportTicketForm
                                     ->searchable()
                                     ->preload(),
                                 DateTimePicker::make('closed_at')
+                                    ->jalali(weekdaysShort: true)
                                     ->label('زمانِ بستن')
                                     ->visible(fn (callable $get): bool => $get('status') === 'closed'),
                             ]),

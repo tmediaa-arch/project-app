@@ -50,17 +50,17 @@ class SubscriptionsTable
                     }),
                 TextColumn::make('starts_at')
                     ->label('شروع')
-                    ->date()
+                    ->jalaliDate()
                     ->sortable(),
                 TextColumn::make('expires_at')
                     ->label('پایان')
-                    ->date()
+                    ->jalaliDate()
                     ->sortable()
                     ->placeholder('نامحدود')
                     ->color(fn ($state): string => $state && $state->isPast() ? 'danger' : 'gray'),
                 TextColumn::make('created_at')
                     ->label('تاریخ خرید')
-                    ->dateTime()
+                    ->jalaliDateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])

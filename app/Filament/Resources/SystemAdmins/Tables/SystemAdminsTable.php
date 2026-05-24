@@ -51,12 +51,12 @@ class SystemAdminsTable
                     ->boolean(),
                 TextColumn::make('last_login_at')
                     ->label('آخرین ورود')
-                    ->dateTime()
+                    ->jalaliDateTime()
                     ->sortable()
                     ->placeholder('—'),
                 TextColumn::make('created_at')
                     ->label('تاریخِ ساخت')
-                    ->dateTime()
+                    ->jalaliDateTime()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([

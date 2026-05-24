@@ -67,12 +67,12 @@ class TenantsTable
                     ->sortable(),
                 TextColumn::make('last_activity_at')
                     ->label('آخرین فعالیت')
-                    ->dateTime()
+                    ->jalaliDateTime()
                     ->sortable()
                     ->placeholder('—'),
                 TextColumn::make('created_at')
                     ->label('تاریخ ساخت')
-                    ->dateTime()
+                    ->jalaliDateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])

@@ -47,11 +47,11 @@ class SignupRequestsTable
                     }),
                 TextColumn::make('created_at')
                     ->label('تاریخ ثبت')
-                    ->dateTime()
+                    ->jalaliDateTime()
                     ->sortable(),
                 TextColumn::make('processed_at')
                     ->label('زمان تأمین')
-                    ->dateTime()
+                    ->jalaliDateTime()
                     ->toggleable(),
             ])
             ->filters([

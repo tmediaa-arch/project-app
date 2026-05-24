@@ -54,6 +54,7 @@ class PaymentForm
                                     ->preload()
                                     ->required(),
                                 DateTimePicker::make('paid_at')
+                                    ->jalali(weekdaysShort: true)
                                     ->label('زمانِ تراکنش')
                                     ->default(now())
                                     ->required(),

@@ -53,8 +53,8 @@ class InvoicesRelationManager extends RelationManager
                         'void' => 'باطل',
                         default => $state,
                     }),
-                TextColumn::make('issued_at')->label('صدور')->date(),
-                TextColumn::make('paid_at')->label('تسویه')->dateTime()->placeholder('—'),
+                TextColumn::make('issued_at')->label('صدور')->jalaliDate(),
+                TextColumn::make('paid_at')->label('تسویه')->jalaliDateTime()->placeholder('—'),
             ])
             ->defaultSort('issued_at', 'desc')
             ->recordActions([])
