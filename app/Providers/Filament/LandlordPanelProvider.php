@@ -33,10 +33,18 @@ class LandlordPanelProvider extends PanelProvider
 {
     public function panel(Panel $panel): Panel
     {
+        // پنلِ landlord فقط روی دامنه‌های مرکزی فعال است. روی زیردامنه‌های
+        // مستأجر، مسیرهای /landlord/* اصلاً ثبت نمی‌شوند و React-SPA با
+        // مسیرِ catch-all در routes/tenant.php سرو می‌شود.
+        $centralDomains = array_values(array_filter(
+            (array) config('tenancy.central_domains', []),
+        ));
+
         return $panel
             ->default()
             ->id('landlord')
             ->path('landlord')
+            ->domains($centralDomains)
             ->brandName('پروژه‌اپ — مدیر سامانه')
             ->login()
             // احراز هویت با guardِ اپراتورهای پلتفرم (مدل SystemAdmin، پایگاه‌دادهٔ مرکزی).
