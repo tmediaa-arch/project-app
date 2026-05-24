@@ -3,7 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { api, apiError, type Envelope } from '@/lib/api';
 import { Icon } from '@/components/Icon';
 import { PlanUpgradeAlert } from '@/components/PlanUpgradeAlert';
-import type { GanttData, ZoomLevel } from '@/components/GanttChart';
+import type { GanttData } from '@/components/GanttChart';
 import { SkeletonRows } from '@/components/Skeleton';
 import { faNum, faDueLabel, initials } from '@/lib/format';
 import '@css/pages/project-board.css';
@@ -524,10 +524,6 @@ export function ProjectBoardPage() {
   );
 }
 
-const ZOOM_LABEL: Record<ZoomLevel, string> = {
-  day: 'روزانه', week: 'هفتگی', month: 'ماهانه', quarter: 'فصلی',
-};
-
 function GanttView({ projectId, projectTitle, flash }: {
   projectId: string;
   projectTitle: string;
@@ -535,7 +531,6 @@ function GanttView({ projectId, projectTitle, flash }: {
 }) {
   const [data, setData] = useState<GanttData | null>(null);
   const [accessError, setAccessError] = useState('');
-  const [zoom, setZoom] = useState<ZoomLevel>('week');
   const [phaseTitle, setPhaseTitle] = useState('');
   const [depPre, setDepPre] = useState<number | ''>('');
   const [depDep, setDepDep] = useState<number | ''>('');
@@ -605,13 +600,9 @@ function GanttView({ projectId, projectTitle, flash }: {
       <div className="gv-bar">
         <h3>گانتِ {projectTitle}</h3>
         {editable ? null : <span className="gv-ro">فقط‌خواندنی</span>}
-        <select
-          value={zoom}
-          onChange={(e) => setZoom(e.target.value as ZoomLevel)}
-          className="gv-zoom"
-        >
-          {Object.entries(ZOOM_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-        </select>
+        <span style={{ fontFamily: 'var(--mono)', fontSize: 10, color: 'var(--ink-3)' }}>
+          برای جابه‌جا کردنِ بازه، نوارِ وظیفه را با ماوس بکشید.
+        </span>
       </div>
 
       <div className="gv-grid">
@@ -647,7 +638,7 @@ function GanttView({ projectId, projectTitle, flash }: {
 
         <div style={{ minWidth: 0 }}>
           <Suspense fallback={<SkeletonRows count={5} height={36} />}>
-            <GanttChart data={data} zoom={zoom} editable={editable} onReschedule={reschedule} />
+            <GanttChart data={data} editable={editable} onReschedule={reschedule} />
           </Suspense>
         </div>
       </div>
