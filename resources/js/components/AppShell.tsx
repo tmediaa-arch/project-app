@@ -17,6 +17,8 @@ interface NavItem {
   end?: boolean;
   /** اگر true، برای کاربرِ مهمان مخفی می‌شود (§۶.۶ نقش‌ها و دسترسی‌ها). */
   blockedForGuests?: boolean;
+  /** کلیدِ ویژگیِ پلن — در صورتِ غیرفعالیِ آن در پلن، آیتم مخفی می‌شود. */
+  requiredFeature?: string;
 }
 
 const NAV: Array<{ sectionKey: string; items: NavItem[] }> = [
@@ -34,7 +36,7 @@ const NAV: Array<{ sectionKey: string; items: NavItem[] }> = [
     sectionKey: 'nav.section_formal',
     items: [
       { to: '/letters', icon: 'letters', labelKey: 'nav.letters', blockedForGuests: true },
-      { to: '/secretariat', icon: 'archive', labelKey: 'nav.secretariat', blockedForGuests: true },
+      { to: '/secretariat', icon: 'archive', labelKey: 'nav.secretariat', blockedForGuests: true, requiredFeature: 'secretariat' },
       { to: '/meetings', icon: 'meetings', labelKey: 'nav.meetings' },
       { to: '/notes', icon: 'notes', labelKey: 'nav.notes' },
     ],
@@ -42,8 +44,8 @@ const NAV: Array<{ sectionKey: string; items: NavItem[] }> = [
   {
     sectionKey: 'nav.section_sales',
     items: [
-      { to: '/crm', icon: 'crm', labelKey: 'nav.crm', blockedForGuests: true },
-      { to: '/monitoring', icon: 'monitor', labelKey: 'nav.monitoring', blockedForGuests: true },
+      { to: '/crm', icon: 'crm', labelKey: 'nav.crm', blockedForGuests: true, requiredFeature: 'crm_finance' },
+      { to: '/monitoring', icon: 'monitor', labelKey: 'nav.monitoring', blockedForGuests: true, requiredFeature: 'monitoring' },
     ],
   },
   {
@@ -143,6 +145,20 @@ export function AppShell() {
   const [accountOpen, setAccountOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const [drawerTab, setDrawerTab] = useState<'notifs' | 'mentions'>('notifs');
+  const [featureFlags, setFeatureFlags] = useState<Record<string, boolean> | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    api
+      .get<Envelope<{ feature_flags?: Record<string, boolean> }>>('/workspace/plan')
+      .then((res) => {
+        if (!cancelled) setFeatureFlags(res.data.data?.feature_flags ?? {});
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
   const [notifications, setNotifications] = useState<NotificationItem[] | null>(null);
   const [mentions, setMentions] = useState<MentionItem[] | null>(null);
   const [mentionFilter, setMentionFilter] = useState<'all' | 'unseen'>('all');
@@ -330,9 +346,11 @@ export function AppShell() {
         <div className={navOpen ? 'sn-scrim show' : 'sn-scrim'} onClick={() => setNavOpen(false)} />
         <nav className={navOpen ? 'sidenav open' : 'sidenav'}>
           {NAV.map((group) => {
-            const items = user?.role === 'guest'
-              ? group.items.filter((i) => !i.blockedForGuests)
-              : group.items;
+            const items = group.items.filter((i) => {
+              if (user?.role === 'guest' && i.blockedForGuests) return false;
+              if (i.requiredFeature && featureFlags !== null && !featureFlags[i.requiredFeature]) return false;
+              return true;
+            });
             if (items.length === 0) return null;
             return (
               <div className="nav-sec" key={group.sectionKey}>

@@ -32,6 +32,12 @@ class PlanFeatureService
         return $plan?->hasFeature($key) ?? false;
     }
 
+    /** نقشهٔ همهٔ ویژگی‌های پلنِ فعالِ میزکارِ جاری. */
+    public function featureFlags(): array
+    {
+        return (array) ($this->currentPlan()?->feature_flags ?? []);
+    }
+
     /** نامِ پلنِ فعالِ میزکارِ جاری (برای پیامِ خطا). */
     public function currentPlanName(): ?string
     {

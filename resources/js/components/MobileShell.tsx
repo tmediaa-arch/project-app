@@ -43,6 +43,20 @@ export function MobileShell() {
   const connState = useConnectionState();
 
   const [drawer, setDrawer] = useState<null | 'account' | 'notif' | 'search' | 'more'>(null);
+  const [featureFlags, setFeatureFlags] = useState<Record<string, boolean> | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    api
+      .get<Envelope<{ feature_flags?: Record<string, boolean> }>>('/workspace/plan')
+      .then((res) => {
+        if (!cancelled) setFeatureFlags(res.data.data?.feature_flags ?? {});
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
   const [notifications, setNotifications] = useState<NotificationItem[] | null>(null);
   const [badge, setBadge] = useState(0);
   const [searchQ, setSearchQ] = useState('');
@@ -286,16 +300,18 @@ export function MobileShell() {
             </div>
             <div className="m-dbody anim-stagger">
               {([
-                ['/calendar', 'calendar', t('nav.calendar')],
-                ['/letters', 'letters', t('nav.letters')],
-                ['/secretariat', 'archive', t('nav.secretariat')],
-                ['/meetings', 'meetings', t('nav.meetings')],
-                ['/notes', 'notes', t('nav.notes')],
-                ['/crm', 'crm', t('nav.crm')],
-                ['/monitoring', 'monitor', t('nav.monitoring')],
-                ['/import', 'import', t('nav.import')],
-                ['/settings', 'settings', t('nav.workspace')],
-              ] as Array<[string, string, string]>).map(([url, icon, label]) => (
+                ['/calendar', 'calendar', t('nav.calendar'), undefined],
+                ['/letters', 'letters', t('nav.letters'), undefined],
+                ['/secretariat', 'archive', t('nav.secretariat'), 'secretariat'],
+                ['/meetings', 'meetings', t('nav.meetings'), undefined],
+                ['/notes', 'notes', t('nav.notes'), undefined],
+                ['/crm', 'crm', t('nav.crm'), 'crm_finance'],
+                ['/monitoring', 'monitor', t('nav.monitoring'), 'monitoring'],
+                ['/import', 'import', t('nav.import'), undefined],
+                ['/settings', 'settings', t('nav.workspace'), undefined],
+              ] as Array<[string, string, string, string | undefined]>)
+                .filter(([, , , feat]) => !feat || featureFlags === null || Boolean(featureFlags[feat]))
+                .map(([url, icon, label]) => (
                 <div className="m-row" key={url}
                   onClick={() => { setDrawer(null); navigate(url); }}>
                   <span className="mr-ic"><Icon name={icon} size={18} /></span>

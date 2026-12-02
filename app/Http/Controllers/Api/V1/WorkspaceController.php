@@ -239,6 +239,7 @@ class WorkspaceController extends ApiController
             'current_user_count' => $svc->currentUserCount(),
             'storage_quota_bytes' => $svc->storageQuotaBytes(),
             'storage_used_bytes' => $svc->currentStorageBytes(),
+            'feature_flags' => $svc->featureFlags(),
         ]);
     }
 
