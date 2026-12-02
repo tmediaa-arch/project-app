@@ -21,7 +21,7 @@ class PlatformAuditLogForm
                     ->columnSpanFull()
                     ->components([
                         Section::make('جزئیات')
-                            ->columnSpan(8)
+                            ->columnSpan(['default' => 12, 'lg' => 8])
                             ->components([
                                 TextInput::make('subject_type')->label('نوعِ موجودیتِ هدف')->disabled(),
                                 TextInput::make('subject_id')->label('شناسهٔ موجودیتِ هدف')->disabled(),
@@ -37,7 +37,7 @@ class PlatformAuditLogForm
                             ]),
 
                         Section::make('اقدام')
-                            ->columnSpan(4)
+                            ->columnSpan(['default' => 12, 'lg' => 4])
                             ->components([
                                 TextInput::make('action')->label('اقدام')->disabled(),
                                 TextInput::make('created_at')->label('زمان')->disabled(),

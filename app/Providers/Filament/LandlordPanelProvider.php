@@ -14,6 +14,7 @@ use App\Filament\Widgets\PlanDistributionChart;
 use App\Filament\Widgets\PlatformAlertsTable;
 use App\Filament\Widgets\PlatformStatsOverview;
 use App\Filament\Widgets\RevenueTrendChart;
+use App\Http\Middleware\SetLandlordLocale;
 use Filament\Widgets\AccountWidget;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
@@ -52,6 +53,8 @@ class LandlordPanelProvider extends PanelProvider
             ->colors([
                 'primary' => Color::Indigo,
             ])
+            ->font('Vazirmatn')
+            ->viteTheme('resources/css/filament/landlord/theme.css')
             // گروه‌بندیِ منوی ناوبریِ پنل.
             ->navigationGroups([
                 'مستأجرها و دامنه',
@@ -77,6 +80,7 @@ class LandlordPanelProvider extends PanelProvider
                 EncryptCookies::class,
                 AddQueuedCookiesToResponse::class,
                 StartSession::class,
+                SetLandlordLocale::class,
                 AuthenticateSession::class,
                 ShareErrorsFromSession::class,
                 PreventRequestForgery::class,

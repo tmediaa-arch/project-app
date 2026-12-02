@@ -6,11 +6,12 @@ use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 
 /**
- * فرمِ تیکتِ پشتیبانی — چیدمانِ ۱۲ ستونی: مستأجر/موضوع/تخصیص (۸) / اولویت+وضعیت (۴).
+ * فرمِ تیکتِ پشتیبانی — چیدمانِ ۸ + ۴: مستأجر/موضوع/تخصیص (۸) / اولویت+وضعیت (۴).
  */
 class SupportTicketForm
 {
@@ -21,24 +22,41 @@ class SupportTicketForm
                 Grid::make(12)
                     ->columnSpanFull()
                     ->components([
-                        Section::make('مستأجر و موضوع')
-                            ->columnSpan(8)
-                            ->columns(2)
+                        Group::make()
+                            ->columnSpan(['default' => 12, 'lg' => 8])
                             ->components([
-                                Select::make('tenant_id')
-                                    ->label('مستأجر')
-                                    ->relationship('tenant', 'name')
-                                    ->searchable()
-                                    ->preload()
-                                    ->required(),
-                                TextInput::make('subject')
-                                    ->label('موضوع')
-                                    ->required()
-                                    ->maxLength(255),
+                                Section::make('مستأجر و موضوع')
+                                    ->columns(2)
+                                    ->components([
+                                        Select::make('tenant_id')
+                                            ->label('مستأجر')
+                                            ->relationship('tenant', 'name')
+                                            ->searchable()
+                                            ->preload()
+                                            ->required(),
+                                        TextInput::make('subject')
+                                            ->label('موضوع')
+                                            ->required()
+                                            ->maxLength(255),
+                                    ]),
+
+                                Section::make('تخصیص و زمان')
+                                    ->columns(2)
+                                    ->components([
+                                        Select::make('assigned_admin_id')
+                                            ->label('اپراتورِ رسیدگی‌کننده')
+                                            ->relationship('assignedAdmin', 'name')
+                                            ->searchable()
+                                            ->preload(),
+                                        DateTimePicker::make('closed_at')
+                                            ->jalali(weekdaysShort: true)
+                                            ->label('زمانِ بستن')
+                                            ->visible(fn (callable $get): bool => $get('status') === 'closed'),
+                                    ]),
                             ]),
 
                         Section::make('اولویت و وضعیت')
-                            ->columnSpan(4)
+                            ->columnSpan(['default' => 12, 'lg' => 4])
                             ->components([
                                 Select::make('priority')
                                     ->label('اولویت')
@@ -66,21 +84,6 @@ class SupportTicketForm
                                             $set('closed_at', null);
                                         }
                                     }),
-                            ]),
-
-                        Section::make('تخصیص و زمان')
-                            ->columnSpan(8)
-                            ->columns(2)
-                            ->components([
-                                Select::make('assigned_admin_id')
-                                    ->label('اپراتورِ رسیدگی‌کننده')
-                                    ->relationship('assignedAdmin', 'name')
-                                    ->searchable()
-                                    ->preload(),
-                                DateTimePicker::make('closed_at')
-                                    ->jalali(weekdaysShort: true)
-                                    ->label('زمانِ بستن')
-                                    ->visible(fn (callable $get): bool => $get('status') === 'closed'),
                             ]),
                     ]),
             ]);

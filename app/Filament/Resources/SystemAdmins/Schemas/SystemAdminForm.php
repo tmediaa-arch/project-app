@@ -6,12 +6,13 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Illuminate\Support\Facades\Hash;
 
 /**
- * فرمِ اپراتور — چیدمانِ ۱۲ ستونی: هویت+رمز (۸) / نقش و وضعیت (۴).
+ * فرمِ اپراتور — چیدمانِ ۸ + ۴: هویت+رمز (۸) / نقش و وضعیت (۴).
  */
 class SystemAdminForm
 {
@@ -22,23 +23,40 @@ class SystemAdminForm
                 Grid::make(12)
                     ->columnSpanFull()
                     ->components([
-                        Section::make('هویت')
-                            ->columnSpan(8)
-                            ->columns(2)
+                        Group::make()
+                            ->columnSpan(['default' => 12, 'lg' => 8])
                             ->components([
-                                TextInput::make('name')
-                                    ->label('نام و نام خانوادگی')
-                                    ->required()
-                                    ->maxLength(255),
-                                TextInput::make('email')
-                                    ->label('ایمیل')
-                                    ->email()
-                                    ->required()
-                                    ->unique(ignoreRecord: true),
+                                Section::make('هویت')
+                                    ->columns(2)
+                                    ->components([
+                                        TextInput::make('name')
+                                            ->label('نام و نام خانوادگی')
+                                            ->required()
+                                            ->maxLength(255),
+                                        TextInput::make('email')
+                                            ->label('ایمیل')
+                                            ->email()
+                                            ->required()
+                                            ->unique(ignoreRecord: true),
+                                    ]),
+
+                                Section::make('رمز عبور')
+                                    ->description('در ویرایش، خالی بگذارید تا تغییر نکند.')
+                                    ->components([
+                                        TextInput::make('password')
+                                            ->label('رمز')
+                                            ->password()
+                                            ->revealable()
+                                            ->required(fn (string $operation): bool => $operation === 'create')
+                                            ->dehydrated(fn ($state): bool => filled($state))
+                                            ->dehydrateStateUsing(fn ($state): string => Hash::make((string) $state))
+                                            ->minLength(8)
+                                            ->maxLength(255),
+                                    ]),
                             ]),
 
                         Section::make('نقش و وضعیت')
-                            ->columnSpan(4)
+                            ->columnSpan(['default' => 12, 'lg' => 4])
                             ->components([
                                 Select::make('role')
                                     ->label('نقشِ داخلی')
@@ -55,21 +73,6 @@ class SystemAdminForm
                                     ->default(true),
                                 Toggle::make('two_factor_enabled')
                                     ->label('احراز دومرحله‌ای'),
-                            ]),
-
-                        Section::make('رمز عبور')
-                            ->description('در ویرایش، خالی بگذارید تا تغییر نکند.')
-                            ->columnSpan(8)
-                            ->components([
-                                TextInput::make('password')
-                                    ->label('رمز')
-                                    ->password()
-                                    ->revealable()
-                                    ->required(fn (string $operation): bool => $operation === 'create')
-                                    ->dehydrated(fn ($state): bool => filled($state))
-                                    ->dehydrateStateUsing(fn ($state): string => Hash::make((string) $state))
-                                    ->minLength(8)
-                                    ->maxLength(255),
                             ]),
                     ]),
             ]);

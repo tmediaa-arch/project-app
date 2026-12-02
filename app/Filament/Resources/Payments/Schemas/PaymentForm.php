@@ -22,7 +22,7 @@ class PaymentForm
                     ->columnSpanFull()
                     ->components([
                         Section::make('مبلغ و روش')
-                            ->columnSpan(8)
+                            ->columnSpan(['default' => 12, 'lg' => 8])
                             ->columns(3)
                             ->components([
                                 TextInput::make('amount')
@@ -45,7 +45,7 @@ class PaymentForm
                             ]),
 
                         Section::make('فاکتور و زمان')
-                            ->columnSpan(4)
+                            ->columnSpan(['default' => 12, 'lg' => 4])
                             ->components([
                                 Select::make('invoice_id')
                                     ->label('فاکتورِ مرتبط')

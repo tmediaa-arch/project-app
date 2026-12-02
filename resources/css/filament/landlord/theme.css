@@ -1,0 +1,86 @@
+@import '../../../../vendor/filament/filament/resources/css/theme.css';
+
+@source '../../../../app/Filament/**/*';
+@source '../../../../resources/views/filament/**/*';
+
+/* قالبِ اختصاصی پنل مدیر سامانه — پروژه‌اپ (Vazirmatn + RTL + Editorial SaaS) */
+@layer base {
+    :root {
+        --font-family: 'Vazirmatn', system-ui, -apple-system, 'Segoe UI', sans-serif;
+        --font-sans: 'Vazirmatn', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    }
+
+    html.fi,
+    body {
+        font-family: 'Vazirmatn', system-ui, -apple-system, 'Segoe UI', sans-serif;
+        -webkit-font-smoothing: antialiased;
+    }
+}
+
+/* ناوبری و نوار کناری */
+.fi-sidebar {
+    background-color: oklch(0.985 0.004 260);
+    border-inline-end: 1px solid oklch(0.91 0.008 260);
+}
+
+.dark .fi-sidebar {
+    background-color: oklch(0.16 0.01 260);
+    border-inline-end-color: oklch(0.25 0.01 260);
+}
+
+.fi-sidebar-header {
+    border-bottom: 1px solid oklch(0.92 0.006 260);
+}
+
+.dark .fi-sidebar-header {
+    border-bottom-color: oklch(0.24 0.01 260);
+}
+
+.fi-sidebar-item-active > a {
+    background-color: oklch(0.94 0.03 265);
+    color: oklch(0.42 0.16 265);
+    font-weight: 600;
+}
+
+.dark .fi-sidebar-item-active > a {
+    background-color: oklch(0.26 0.05 265);
+    color: oklch(0.84 0.1 265);
+}
+
+/* نوار بالایی */
+.fi-topbar > nav {
+    backdrop-filter: blur(8px);
+    background-color: oklch(0.995 0.002 260 / 0.88);
+    border-bottom: 1px solid oklch(0.92 0.006 260);
+}
+
+.dark .fi-topbar > nav {
+    background-color: oklch(0.15 0.01 260 / 0.88);
+    border-bottom-color: oklch(0.24 0.01 260);
+}
+
+/* کارت‌ها، بخش‌ها و ویجت‌ها */
+.fi-section,
+.fi-wi-stats-overview-stat,
+.fi-ta-ctn {
+    border-radius: 0.75rem;
+    border-color: oklch(0.91 0.008 260);
+    box-shadow: 0 1px 2px 0 rgb(15 23 42 / 0.03);
+}
+
+.dark .fi-section,
+.dark .fi-wi-stats-overview-stat,
+.dark .fi-ta-ctn {
+    border-color: oklch(0.26 0.01 260);
+}
+
+/* صفحهٔ ورود */
+.fi-simple-main {
+    border-radius: 1rem;
+    border: 1px solid oklch(0.9 0.01 260);
+    box-shadow: 0 20px 50px -20px rgb(15 23 42 / 0.12);
+}
+
+.dark .fi-simple-main {
+    border-color: oklch(0.28 0.01 260);
+}

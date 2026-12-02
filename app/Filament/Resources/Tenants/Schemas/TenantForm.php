@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Tenants\Schemas;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Illuminate\Support\Str;
@@ -12,7 +13,7 @@ use Illuminate\Support\Str;
 /**
  * فرمِ مستأجر — هویت، پلن/وضعیت و (در ویرایش) نامِ پایگاه‌دادهٔ اختصاصی.
  *
- * چیدمانِ ۱۲-ستونی: بخشِ اصلی (هویت) ۸ ستون، بخشِ کناری (پلن/وضعیت) ۴ ستون.
+ * چیدمانِ ۸ + ۴: بخشِ اصلی (هویت) ۸ ستون، بخشِ کناری (پلن/وضعیت + پایگاه‌داده) ۴ ستون.
  */
 class TenantForm
 {
@@ -25,7 +26,7 @@ class TenantForm
                     ->components([
                         Section::make('هویت مستأجر')
                             ->description('نام سازمانِ مشتری و شناسهٔ یکتا که مبنای زیردامنه است.')
-                            ->columnSpan(8)
+                            ->columnSpan(['default' => 12, 'lg' => 8])
                             ->columns(2)
                             ->components([
                                 TextInput::make('name')
@@ -44,36 +45,38 @@ class TenantForm
                                     ->helperText('مبنای زیردامنه و نام پایگاه‌دادهٔ اختصاصی.'),
                             ]),
 
-                        Section::make('پلن و وضعیت')
-                            ->columnSpan(4)
+                        Group::make()
+                            ->columnSpan(['default' => 12, 'lg' => 4])
                             ->components([
-                                Select::make('plan_id')
-                                    ->label('پلن فعال')
-                                    ->relationship('plan', 'name')
-                                    ->searchable()
-                                    ->preload(),
-                                Select::make('status')
-                                    ->label('وضعیت')
-                                    ->options([
-                                        'provisioning' => 'در حالِ آماده‌سازی',
-                                        'active' => 'فعال',
-                                        'suspended' => 'معلق',
-                                        'deactivated' => 'غیرفعال',
-                                    ])
-                                    ->default('active')
-                                    ->required(),
-                            ]),
+                                Section::make('پلن و وضعیت')
+                                    ->components([
+                                        Select::make('plan_id')
+                                            ->label('پلن فعال')
+                                            ->relationship('plan', 'name')
+                                            ->searchable()
+                                            ->preload(),
+                                        Select::make('status')
+                                            ->label('وضعیت')
+                                            ->options([
+                                                'provisioning' => 'در حالِ آماده‌سازی',
+                                                'active' => 'فعال',
+                                                'suspended' => 'معلق',
+                                                'deactivated' => 'غیرفعال',
+                                            ])
+                                            ->default('active')
+                                            ->required(),
+                                    ]),
 
-                        Section::make('پایگاه‌دادهٔ اختصاصی')
-                            ->columnSpan(12)
-                            ->components([
-                                TextInput::make('database_name')
-                                    ->label('نام پایگاه‌داده')
-                                    ->disabled()
-                                    ->dehydrated(false)
-                                    ->helperText('به‌صورتِ خودکار از روی شناسهٔ مستأجر ساخته می‌شود.'),
-                            ])
-                            ->visibleOn('edit'),
+                                Section::make('پایگاه‌دادهٔ اختصاصی')
+                                    ->components([
+                                        TextInput::make('database_name')
+                                            ->label('نام پایگاه‌داده')
+                                            ->disabled()
+                                            ->dehydrated(false)
+                                            ->helperText('به‌صورتِ خودکار از روی شناسهٔ مستأجر ساخته می‌شود.'),
+                                    ])
+                                    ->visibleOn('edit'),
+                            ]),
                     ]),
             ]);
     }
