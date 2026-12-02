@@ -169,7 +169,7 @@ class WorkspaceController extends ApiController
                     ->orWhere('last_name', 'like', $term));
             })
             ->with(['organizationalPosition', 'permissionGrants'])
-            ->orderByRaw("FIELD(role,'owner','admin','member','guest')")
+            ->orderByRaw("CASE role WHEN 'owner' THEN 1 WHEN 'admin' THEN 2 WHEN 'member' THEN 3 WHEN 'guest' THEN 4 ELSE 5 END")
             ->paginate(30);
 
         return $this->paginated('اعضای میزکار.', $members, UserSummaryResource::collection($members));
