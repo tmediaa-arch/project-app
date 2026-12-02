@@ -103,7 +103,7 @@ class DemoTenantSeeder extends Seeder
             }
 
             // بُرد + ستون‌های کانبان
-            $board = $project->board()->firstOrCreate(['title' => 'بُرد اصلی']);
+            $board = $project->board()->firstOrCreate([], ['progress_percent' => $project->progress_percent]);
             $columns = [];
             foreach (['برای انجام' => '#94a3b8', 'در حالِ انجام' => '#3b82f6', 'انجام‌شده' => '#16a34a'] as $title => $color) {
                 $columns[] = $board->columns()->create([
@@ -178,9 +178,8 @@ class DemoTenantSeeder extends Seeder
 
             CallReport::create([
                 'customer_file_id' => $cf->id,
-                'reporter_id' => $owner->id,
-                'subject' => 'تماس اولیه با ' . $cd['نام'],
-                'body' => 'مذاکره دربارهٔ نیازمندی‌های اولیهٔ پروژه.',
+                'author_id' => $owner->id,
+                'body' => 'تماس اولیه با ' . $cd['نام'] . ' — مذاکره دربارهٔ نیازمندی‌های اولیهٔ پروژه.',
                 'direction' => 'outbound',
                 'called_at' => now()->subDays(rand(1, 10)),
             ]);
